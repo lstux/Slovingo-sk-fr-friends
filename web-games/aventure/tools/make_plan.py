@@ -65,8 +65,9 @@ _tt = np.linspace(0, len(_sp) - 1, 400)
 stream = list(zip(CubicSpline(_t, _sp[:, 0])(_tt), CubicSpline(_t, _sp[:, 1])(_tt)))
 # le ruisseau finit au village (bas gauche) : on garde le tracé jusqu'au bord de l'image
 CABIN = (1186, 470)
-ROAD = [(1590, -10), (1560, 90), (1360, 150), (1240, 250), (1235, 340), (1330, 420), (1470, 500),
-        (1530, 600), (1450, 700), (1300, 790), (1300, 880), (1390, 960)]
+ROAD = [(1612, -12), (1545, 72), (1432, 108), (1334, 186), (1252, 236), (1218, 332), (1266, 398),
+        (1348, 438), (1392, 522), (1474, 556), (1496, 640), (1432, 694), (1326, 736), (1288, 802),
+        (1324, 862), (1398, 912), (1432, 962)]
 HOUSES = [(215, 560), (480, 520), (230, 660), (470, 650), (170, 740), (540, 740)]
 FIELDS = [(50, 790, 270, 915), (400, 790, 620, 915)]
 rng2 = np.random.default_rng(3)
@@ -82,7 +83,13 @@ def smooth_road(p, n=60):
     t = np.arange(len(a))
     cx, cy = CubicSpline(t, a[:, 0]), CubicSpline(t, a[:, 1])
     tt = np.linspace(0, len(a) - 1, n * len(a))
-    return list(zip(cx(tt), cy(tt)))
+    x, y = cx(tt), cy(tt)
+    dx, dy = np.gradient(x), np.gradient(y)
+    L = np.hypot(dx, dy)
+    nx, ny = -dy / L, dx / L
+    sacc = np.cumsum(L)
+    w = 9 * np.sin(sacc / 57.0 + 0.5) + 4 * np.sin(sacc / 26.0)
+    return list(zip(x + nx * w, y + ny * w))
 
 
 road = smooth_road(ROAD)
@@ -161,11 +168,25 @@ for x, y in trees:
     svg.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rng2.uniform(8, 13):.1f}"/>')
 svg.append("</g>")
 
-# route : bande grise, bords, tirets
-rd = poly(road)
-svg.append(f'<path d="{rd}" fill="none" stroke="{INK}" stroke-width="64" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>')
-svg.append(f'<path d="{rd}" fill="none" stroke="#9a9a96" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>')
-svg.append(f'<path d="{rd}" fill="none" stroke="#f4ecd6" stroke-width="4" stroke-dasharray="22 18" stroke-linecap="butt"/>')
+# route : le haut est fini (gris clair, tirets fins), le bas est encore de la terre nue (ocre)
+k = next(i for i, (_, yy) in enumerate(road) if yy > 440)
+done, bare = road[:k + 1], road[k:]
+for part, fill, dash in ((done, "#d9d6cb", True), (bare, "#d9b98a", False)):
+    d_ = poly(part)
+    s_edge = 'stroke-dasharray="14 7"' if not dash else ""
+    svg.append(f'<path d="{d_}" fill="none" stroke="{INK}" stroke-width="40" stroke-linecap="butt" stroke-linejoin="round" {s_edge}/>')
+    svg.append(f'<path d="{d_}" fill="none" stroke="{fill}" stroke-width="35" stroke-linecap="butt" stroke-linejoin="round"/>')
+    if dash:
+        svg.append(f'<path d="{d_}" fill="none" stroke="{INK}" stroke-width="2.2" stroke-dasharray="16 12" opacity=".8"/>')
+# talus de terrassement le long de la partie en travaux (petits traits)
+svg.append(f'<g stroke="{CONT2}" stroke-width="1.6" opacity=".8">')
+for i in range(0, len(bare) - 1, 14):
+    (x0, y0), (x1, y1) = bare[i], bare[i + 1]
+    L_ = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5 or 1
+    nx_, ny_ = -(y1 - y0) / L_, (x1 - x0) / L_
+    for sd in (-1, 1):
+        svg.append(f'<line x1="{x0 + nx_*sd*24:.1f}" y1="{y0 + ny_*sd*24:.1f}" x2="{x0 + nx_*sd*34:.1f}" y2="{y0 + ny_*sd*34:.1f}"/>')
+svg.append("</g>")
 
 # souches (petits cercles bruns) le long du chantier
 svg.append(f'<g fill="#c99a62" stroke="{INK}" stroke-width="1.4">')
