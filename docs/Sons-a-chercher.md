@@ -150,6 +150,16 @@ Déjà branchés dans `js/sound.js` et `js/ch6.js`. Le portail réutilise `porti
 | Canetons | piaillements de canetons | `ducklings peeping`, `baby ducks` | `sfx/kacatka.ogg` | ducklings peeping : [P](https://pixabay.com/sound-effects/search/ducklings%20peeping/) [F](https://freesound.org/search/?q=ducklings+peeping&f=license%3A%22Creative+Commons+0%22)<br>baby ducks : [P](https://pixabay.com/sound-effects/search/baby%20ducks/) [F](https://freesound.org/search/?q=baby+ducks&f=license%3A%22Creative+Commons+0%22) |
 | Pas dans l'eau, l'eau qui monte | pas qui pataugent ; un glouglou | `wading water footsteps`, `water rising gurgle` | `sfx/eau_pas.ogg`, `sfx/eau_monte.ogg` | wading water footsteps : [P](https://pixabay.com/sound-effects/search/wading%20water%20footsteps/) [F](https://freesound.org/search/?q=wading+water+footsteps&f=license%3A%22Creative+Commons+0%22)<br>water rising gurgle : [P](https://pixabay.com/sound-effects/search/water%20rising%20gurgle/) [F](https://freesound.org/search/?q=water+rising+gurgle&f=license%3A%22Creative+Commons+0%22) |
 
+## Chapitre 7 : Cesta (le chantier, la cabine)
+
+Déjà branchés dans `js/sound.js` (ambiances `stavba` et `kabina`).
+
+| Scène / action | Ce qu'on entend | Mots-clés | Fichiers visés | Liens |
+|---|---|---|---|---|
+| **Le chantier** | moteur de pelleteuse au loin, rouleau compresseur, gravier | `construction site ambience`, `road roller engine` | `amb/chantier.ogg` | construction site ambience : [P](https://pixabay.com/sound-effects/search/construction%20site%20ambience/) [F](https://freesound.org/search/?q=construction+site+ambience&f=license%3A%22Creative+Commons+0%22)<br>road roller engine : [P](https://pixabay.com/sound-effects/search/road%20roller%20engine/) [F](https://freesound.org/search/?q=road+roller+engine&f=license%3A%22Creative+Commons+0%22) |
+| Pic-vert sur le poteau | coups rapides sur du bois, de temps en temps | `woodpecker drumming` | `sfx/pic_vert.ogg` | woodpecker drumming : [P](https://pixabay.com/sound-effects/search/woodpecker%20drumming/) [F](https://freesound.org/search/?q=woodpecker+drumming&f=license%3A%22Creative+Commons+0%22) |
+| **La cabine** | moteur de camion régulier, route, un peu de radio | `truck cabin interior engine`, `truck interior ambience` | `amb/cabine_camion.ogg` | truck cabin interior engine : [P](https://pixabay.com/sound-effects/search/truck%20cabin%20interior%20engine/) [F](https://freesound.org/search/?q=truck+cabin+interior+engine&f=license%3A%22Creative+Commons+0%22)<br>truck interior ambience : [P](https://pixabay.com/sound-effects/search/truck%20interior%20ambience/) [F](https://freesound.org/search/?q=truck+interior+ambience&f=license%3A%22Creative+Commons+0%22) |
+
 ## Où chercher quoi (conseil)
 
 Les bons sites ne sont pas les mêmes selon le type de son.
@@ -172,7 +182,7 @@ Astuce : Freesound a un filtre de licence ; avec le lien ci-dessous (colonne « 
 | 4. Orage | voir la section « Chapitre 4 » ci-dessus | | fait |
 | 5. 42 centimètres (le village) | voir la section « Chapitre 5 » ci-dessus | | à chercher |
 | 6. Brána (l'inondation) | voir la section « Chapitre 6 » ci-dessus | | à chercher |
-| 7. La route | route, forêt coupée | tronçonneuse, engin de chantier lointain, asphalte et pas | à chercher |
+| 7. La route (Cesta) | voir la section « Chapitre 7 » ci-dessus | | à chercher |
 | 8. Centre de données | hall de serveurs | bourdonnement grave de ventilateurs, clics de relais, porte à badge | à chercher |
 | 9. Mine (Banská Štiavnica) | grille, galerie | grille qui grince, goutte dans un tunnel, écho | à chercher |
 | 10 à 13 | décision, Bratislava, château, rêve | à préciser (télé en direct, applaudissements, nuit calme) | à chercher |

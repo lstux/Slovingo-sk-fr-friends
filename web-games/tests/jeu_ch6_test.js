@@ -147,7 +147,7 @@ const srv = http.createServer((q, r) => {
   await click(60 + 3 * 140 + 70, 360);
   await until((q) => q.q, 'question du tableau', 3000);
   await pickCards('starosta', 'beton');
-  await until((q) => q.end, 'fin de l\'apercu', 3000);
+  await until((q) => q.sc === 'stavba', 'chantier (ch7)', 3000);
   await shot('6a_fin');
   s = await st(); if (!s.flags.ch6_done || !s.cards.includes('treba_vnutri') || !s.cards.includes('web_zmena')) await fail('fin ' + JSON.stringify(s.cards));
   if (errs.length) { console.error('ERREURS JS :', errs.slice(0, 5)); process.exit(1); }

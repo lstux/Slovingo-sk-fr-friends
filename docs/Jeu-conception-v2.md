@@ -432,6 +432,18 @@ Jouable de bout en bout, enchaîné après la carte du chapitre 5. Quatre scène
 - **Animations** : le paysage qui défile, le sapin désodorisant qui se balance, les essuie-glaces.
 - **Mots** : *stavba, cesta, kamión, čerpadlo, dodací list, kus (ks), sekunda, zastaviť*.
 
+#### Ce qui est fait (28 nov. 2026, `web-games/aventure/js/ch7.js`, test `web-games/tests/jeu_ch7_test.js`)
+
+Jouable de bout en bout, enchaîné après la carte du chapitre 6 (`ch6.js` finit par `g.goScene('stavba')`). Deux scènes : `stavba` (le chantier, 2160 px) et `kabina` (image fixe ; version silencieuse `kabina_ticho.webp` après la gaffe de Katka). Écarts avec le plan ci-dessus :
+- **Le plan est un dessin vectoriel**, pas une image d'IA (trop caricatural) : `python3 tools/make_plan.py` produit `art/plan_stavby.webp`, le terrain (courbes de niveau, crête, ruisseau, route finie / route en travaux) et `js/plan_flow.js` (les chemins que prend la goutte). Cliquer le plan choisit le point de départ le plus proche : chantier → l'eau part de l'autre côté de la crête (carte `plan_voda`, « chantier » rayé, Maťo : *Prepáčte.*) ; source ou village → Andrea dit que ce n'est pas ça.
+- **Pas de chrono de dix minutes** : l'horloge du préfabriqué est un simple décor. Le camion ne part pas sans nous.
+- **Le panneau** : carton (sous les sacs de ciment) + craie (sur la table) se combinent dans l'inventaire ; trois choix *Do Banská Štiavnica / Do Banskej Štiavnice / Do Banskú Štiavnicu*. Ferko corrige à voix haute (nominatif, accusatif) jusqu'au génitif. Le reste du carton (`zvysok`) sert à protéger les sièges (*Štyria? Zablatení?*), puis on monte.
+- **La cabine** : Ferko donne trois indices (*predvlani*, la glace qui fond → juillet, les pompes → Č), la boîte de papiers (année, mois, lettre) ouvre le bon de livraison, Gab dit *dvesto litrov za sekundu* (distracteurs : 20 et 2000). Pièce n° 6 (`dodak`) et question `q_dodak` (permis + bon). Puis la gaffe de Katka, la cabine silencieuse, les trois explications de la question du chapitre 1, les 20 km de « … » avec compteur, *Zastavte, prosím*, et *Uvidíme.* dit par Gab. Le téléphone se recharge à la prise du tableau de bord.
+- Figurants : taupe (creuse), sanglier sur le rouleau, pic-vert sur un poteau ; chien, sapin désodorisant et mouche dans la cabine.
+- Cartes du tableau : `stavba` (suspect, rayé), `plan_voda`, `dodak` (pièce n° 6).
+- La fin du chapitre ouvre la carte du chapitre 8 puis affiche « Koniec ukážky · kapitola 8 čoskoro ».
+- Sons : `docs/Sons-a-chercher.md`, section « Chapitre 7 ». Découpe des images : `python3 tools/cut_v2.py ch7`. Les prompts 60 (plan) et 62 (drapeau) de `art/PROMPTS_v2.md` sont dépassés (plan vectoriel, drapeau regénéré).
+
 ### Chapitre 8 : Portes ouvertes
 
 *Le datacentre, vendredi après-midi. Grammaire : la concession (*aj keď*), *preto*. Pièce n° 7 : la photo du compteur. Question du tableau : « Zéro litre : vrai ou faux ? » (ouverte depuis le chapitre 2).*

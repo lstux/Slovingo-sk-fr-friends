@@ -218,5 +218,8 @@ svg.append("</svg>")
 (OUT / "plan_stavby.svg").write_text("\n".join(svg), encoding="utf-8")
 (OUT / "plan_stavby_flow.json").write_text(json.dumps(
     {"w": W, "h": H, "spring": SPRING, "cabin": CABIN, "flows": flows}, indent=1), encoding="utf-8")
+(HERE / "js" / "plan_flow.js").write_text(
+    "// Genere par tools/make_plan.py : trajets de la goutte d'eau sur le plan du chantier (coordonnees de art/plan_stavby.webp, 1672 x 941).\n"
+    "globalThis.ZG_PLAN = " + json.dumps({"w": W, "h": H, "flows": flows}, separators=(",", ":")) + ";\n", encoding="utf-8")
 print("svg", len((OUT / "plan_stavby.svg").read_text()), {k: len(v) for k, v in flows.items()})
 print("fin du ruisseau", [round(v) for v in stream[-1]], "cabane ->", [round(v) for v in flows["cabane"][-1]])

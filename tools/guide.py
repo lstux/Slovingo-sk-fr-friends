@@ -51,7 +51,7 @@ AV["parts"] = [  # niveau 1 : grandes lignes
     ("Chapitres 1 à 2", "ok", "tram, rue, jardin, bureau, fontaine"),
     ("Chapitres 3 à 4", "ok", "forêt, gorge, cabane, lac, refuge, orage"),
     ("Chapitres 5 à 6", "ok", "ruisseau, cuisine, site web, inondation, portail, tuyau"),
-    ("Chapitre 7", "wip", "chantier et cabine : décors faits, personnages et code à venir"),
+    ("Chapitre 7", "ok", "chantier, plan, panneau en carton, cabine, bon de livraison, silence des 20 km"),
     ("Chapitres 8 à 12", "todo", "fête, lac du haut, offre, voiture noire, cinq minutes"),
     ("Épilogue", "todo", "le pommier"),
     ("Finitions du jeu entier", "todo", "sons, relecture slovaque, crédits, 🏰 final"),
@@ -65,7 +65,7 @@ AV["chapters"] = [  # niveau 2 : chaque partie, plus précis
     ("Ch. 4 · L'orage", "ok", "mur de photos, le noir, thé, traces à cacher, cuisine, matin", "jeu_ch4_test.js"),
     ("Ch. 5 · Quarante-deux centimètres", "ok", "Katka et sa batterie, Babka, silence, site web, maire", "jeu_ch5_test.js"),
     ("Ch. 6 · La brána", "ok", "voyages et eau qui monte, baignoire, portail, perche, vidéo, béton", "jeu_ch6_test.js"),
-    ("Ch. 7 · Quatre pompes", "wip", "décors chantier + cabine faits (images 55-57) ; reste les personnages, objets, plan, code et test", "à écrire : jeu_ch7_test.js"),
+    ("Ch. 7 · Quatre pompes", "ok", "chantier (plan vectoriel, carton + craie), cabine de Ferko, bon de livraison, gaffe de Katka", "jeu_ch7_test.js"),
     ("Ch. 8 · Portes ouvertes", "todo", "entrée et fête, hall, salle des pompes", ""),
     ("Ch. 9 · Le lac du haut", "todo", "ville en escaliers, deux lacs, bureau sous le toit", ""),
     ("Ch. 10 · L'offre", "todo", "compartiment, étiquettes de la phrase", ""),
@@ -75,12 +75,11 @@ AV["chapters"] = [  # niveau 2 : chaque partie, plus précis
 ]
 
 AV["now"] = [  # niveau 3 : maintenant — tâche > sous-tâche > action
-    ("Tâche en cours : chapitre 7 « Quatre pompes »", [
-        ("7.1 Décors et cabine", "ok", "images 55, 56, 57 validées et enregistrées dans art/sources (commit fb07d1c)."),
-        ("7.2 Personnages et accessoires", "wip", "À faire par Eric : générer 58 (chef de chantier + Ferko), 59 (figurants), 60 (plan), 61 (objets), 62 (animations) dans la même conversation ChatGPT, puis envoyer les images. Prompts : art/PROMPTS_v2.md."),
-        ("7.3 Découpe", "todo", "Claude : ajouter chapter7() à tools/cut_v2.py, lancer python3 tools/cut_v2.py ch7."),
-        ("7.4 Code", "todo", "Claude : js/ch7.js (chantier et plan, panneau en carton, cabine, bons de livraison, silence des 20 km, question du tableau)."),
-        ("7.5 Test et docs", "todo", "Claude : jeu_ch7_test.js, mise à jour de docs/Jeu-conception-v2.md, Sons-a-chercher.md, chaîner la fin du ch. 6 sur le ch. 7, pousser."),
+    ("Tâche en cours : chapitre 8 « Portes ouvertes »", [
+        ("8.0 Chapitre 7", "ok", "Terminé et enchaîné après le ch. 6 : images, découpe, ch7.js, jeu_ch7_test.js, docs (28 nov. 2026)."),
+        ("8.1 Prompts et images", "todo", "Claude : écrire les prompts du ch. 8 dans art/PROMPTS_v2.md (environ 12 images). Eric : les générer dans ChatGPT et envoyer les images."),
+        ("8.2 Découpe", "todo", "Claude : chapter8() dans tools/cut_v2.py."),
+        ("8.3 Code, test, docs", "todo", "Claude : js/ch8.js, jeu_ch8_test.js, docs/Jeu-conception-v2.md, Sons-a-chercher.md ; chaîner la fin du ch. 7 sur le ch. 8."),
     ]),
     ("Ensuite : chapitres 8 à 12 puis épilogue", [
         ("Pour chacun", "todo", "prompts → images d'Eric → découpe → code → test → docs. Environ 10 à 14 images par chapitre (docs/Jeu-conception-v2.md §9)."),
@@ -102,8 +101,8 @@ AV["sections"] = [
         do("o2", "Lancer les tests automatiques (facultatif)",
            "Depuis la racine du dépôt, avec Node et Chrome :" + code(
                "SHOTS=/tmp/s NODE_PATH=$(npm root -g) CHROME=/usr/bin/google-chrome \\",
-               "  timeout 290 node web-games/tests/jeu_ch6_test.js",
-               "# jeu_v2_test.js (prologue, ch. 1-2), jeu_ch3_test.js … jeu_ch6_test.js") +
+               "  timeout 290 node web-games/tests/jeu_ch7_test.js",
+               "# jeu_v2_test.js (prologue, ch. 1-2), jeu_ch3_test.js … jeu_ch7_test.js") +
            "Le test du ch. 3 a échoué une fois sans raison : le relancer avant de s'inquiéter."),
     ]),
     ("prologue", "1 · Ouverture, prologue, chapitres 1 et 2", "Partie du début : la gare de Košice jusqu'à la fontaine vide.", [
@@ -137,11 +136,13 @@ AV["sections"] = [
         test("b8", "Ch. 6 : vendredi matin", "Empreinte dans le béton, site avant/après (12 puis 42), question « Kto varoval sivú budovu? »."),
         test("b9", "Rendre le thermomètre", "À la souris sur le parking, avant de partir ; sinon SMS à Katka."),
     ]),
-    ("ch7", "4 · Chapitre 7 (à venir)", "Rien à tester tant que le code n'est pas écrit : cette liste sert de plan.", [
-        do("c7a", "Générer les images 58 à 62", "Voir « Maintenant » en haut de page et art/PROMPTS_v2.md."),
-        do("c7b", "Chantier et plan", "Maťo accuse le chantier ; le plan fait couler une goutte d'eau de l'autre côté de la crête ; rayer « chantier » au tableau."),
-        do("c7c", "Panneau en carton", "Carton aplati + craie jaune : écrire « Do Banskej Štiavnice », le chauffeur corrige."),
-        do("c7d", "Cabine de Ferko", "Bons de livraison à chercher par année, mois et lettre ; « dvesto litrov za sekundu » ; pièce n° 6 ; gaffe de Katka puis version silencieuse ; 20 km de silence ; question du chapitre 1 « Andrea est-elle là par hasard ? »."),
+    ("ch7", "4 · Chapitre 7", "Le chantier, la route et la cabine de Ferko.", [
+        test("c1", "Ch. 7 : le plan", "Le chef déplie le plan ; la goutte posée sur la source ou le village : Andrea dit que ce n'est pas ça ; sur le chantier elle coule de l'autre côté de la crête. « Chantier » rayé au tableau."),
+        test("c2", "Ch. 7 : carton, craie, panneau", "Carton sous les sacs de ciment, craie sur la table ; les combiner ; Ferko corrige *Do Banská Štiavnica* / *Do Banskú Štiavnicu* jusqu'à *Do Banskej Štiavnice*."),
+        test("c3", "Ch. 7 : monter dans le camion", "Sans le reste du carton, Ferko refuse (chaussures boueuses) ; avec, on monte."),
+        test("c4", "Ch. 7 : indices et boîte", "Trois questions à Ferko (quand, quel temps, quoi), puis la boîte : predvlani, júl, Č. Les mauvais choix donnent une indication, jamais de punition."),
+        test("c5", "Ch. 7 : bon de livraison", "Dire *dvesto litrov za sekundu* (20 et 2000 refusés), pièce n° 6, question « Nula litrov. A 200 litrov za sekundu ? » avec le permis."),
+        test("c6", "Ch. 7 : la gaffe et le silence", "Gaffe de Katka, décor silencieux, trois explications de la question du ch. 1, 20 km de « … » avec compteur, *Zastavte, prosím*, *Uvidíme.* dit par Gab, fin de l'aperçu."),
     ]),
     ("finitions", "5 · Finitions et son", "Ce qui concerne tout le jeu.", [
         test("f1", "Ambiances et bruitages", "Après dépôt des .ogg : les ambiances changent à chaque scène (ch. 4 à 6), pas d'erreur 404 dans la console."),
@@ -159,16 +160,17 @@ AV["trouble"] = [
 ]
 AV["limits"] = [
     "Les textes slovaques et français sont des premières écritures, jamais relues par une locutrice native.",
-    "Les sons des chapitres 4 à 6 n'existent pas encore : le jeu les ignore.",
+    "Les sons des chapitres 4 à 7 n'existent pas encore : le jeu les ignore.",
     "Pas encore fait dans le jeu : boîte aux lettres de la mairie, rideau qui ondule, linge de la bergerie, pluie animée dans les projecteurs (ch. 5-6).",
-    "Seuls les chapitres 1 à 6 sont jouables ; la carte annonce « fin de l'aperçu ».",
+    "Seuls les chapitres 1 à 7 sont jouables ; la carte annonce « fin de l'aperçu ».",
+    "Ch. 7 : pas de chrono de dix minutes (l'horloge est décorative) ; le bon de livraison est dessiné par le jeu sur l'image du papier.",
 ]
 AV["pending"] = [
     "Idée du court-métrage pour le final 🏰 : à trancher à la fin du jeu.",
     "Retouche facultative de la flèche de la cathédrale sur 4 images du jardin.",
-    "Sons : licences et crédits à renseigner, ch. 4 à 6 à déposer.",
-    "Relecture slovaque complète des chapitres 1 à 7.",
-    "Chapitre 6 : le SMS de Katka (thermomètre non rendu) arrive pour l'instant à la fin du chapitre ; à déplacer pendant le ch. 7.",
+    "Sons : licences et crédits à renseigner, ch. 4 à 7 à déposer.",
+    "Relecture slovaque complète des chapitres 1 à 7 (ch. 7 : panneau et génitif, bon de livraison, silence).",
+    "Chapitre 6 : le SMS de Katka (thermomètre non rendu) arrive toujours à la fin du ch. 6 ; il n'a pas été déplacé dans le ch. 7.",
 ]
 AV["sessions"] = [SESSION]
 

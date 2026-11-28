@@ -452,9 +452,37 @@ def fix_ch6():
         _store(n, a)
 
 
+def chapter7():
+    """Chapitre 7 « Quatre pompes » : chantier et cabine, chef de chantier et Ferko, figurants, objets, animations."""
+    Image.open(os.path.join(SRC, 'stavba_wide_src.png')).convert('RGB').resize((2160, 720), Image.LANCZOS).save(os.path.join(ART, 'stavba.webp'), quality=88)
+    for n, o in (('kabina_src', 'kabina'), ('kabina_ticho_src', 'kabina_ticho')):
+        Image.open(os.path.join(SRC, n + '.png')).convert('RGB').resize((1280, 720), Image.LANCZOS).save(os.path.join(ART, o + '.webp'), quality=88)
+    print('decors ch7')
+    c = cells(os.path.join(SRC, 'stavbyveduci_ferko_sheet_src.png'), 4, 2)
+    for cell, n in zip(c, ['stavbyv_unfold', 'stavbyv_point', 'stavbyv_arms', 'stavbyv_wave', 'ferko_eat', 'ferko_laugh', 'ferko_point', 'ferko_beckon']):
+        single(cell, n, 520)
+    c = cells(os.path.join(SRC, 'figurants_ch7_src.png'), 3, 2)
+    pair(c[0], c[3], 'krt7_a', 'krt7_b', 300)
+    pair(c[1], c[4], 'kanec7_a', 'kanec7_b', 330)
+    pair(c[2], c[5], 'datel7_a', 'datel7_b', 300)
+    c = cells(os.path.join(SRC, 'objets_ch7_src.png'), 4, 2)
+    for i, n, h in [(0, 'item_karton', 160), (1, 'item_krieda', 130), (2, 'obj_tabula', 260), (3, 'obj_skatula', 300),
+                    (4, 'obj_dodak', 300), (5, 'item_blocik', 150)]:
+        single(c[i], n, h)
+    pair(c[6], c[7], 'obj_pes_a', 'obj_pes_b', 200)
+    c = cells(os.path.join(SRC, 'ambiance_ch7_src.png'), 4, 2)
+    pair(c[0], c[1], 'strom_a', 'strom_b', 220)
+    single(c[2], 'prach7_a', 160); single(c[3], 'prach7_b', 220)
+    pair(c[6], c[7], 'muha_a', 'muha_b', 90)
+    c = cells(os.path.join(SRC, 'drapeau_ch7_src.png'), 2, 1)
+    pair(c[0], c[1], 'vlajka_a', 'vlajka_b', 300)
+
+
 if __name__ == '__main__':
     import sys
-    if 'ch6' in sys.argv:
+    if 'ch7' in sys.argv:
+        chapter7()
+    elif 'ch6' in sys.argv:
         chapter6()
     elif 'ch5b' in sys.argv:
         chapter5b()
