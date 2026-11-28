@@ -985,3 +985,169 @@ IMPORTANT: no green anywhere on the elements.
 ## Après la génération (chapitre 7)
 
 Me renvoyer les images ; je les découpe (`python3 tools/cut_v2.py ch7`) et je les range dans `art/`.
+
+# Chapitre 8 « Deň otvorených dverí » (28 nov. 2026)
+
+Le datacentre, vendredi après-midi : la fête devant l'entrée, le hall et la salle des serveurs, puis la salle des pompes. **Une seule conversation ChatGPT pour tout le chapitre**, dans l'ordre 63 → 72. Comme au ch. 7 : quand un prompt a des références, c'est **une seule image** à joindre (`sources/refs/NN.jpg`, faite par `python3 tools/make_refs.py`), avec un lien direct pour l'enregistrer depuis le téléphone.
+
+Choix faits pour limiter les images (10 au lieu de 12) :
+- **Le monsieur au sourire** est celui du jeu (`pan`, chapitres 1-2) : quatre poses nouvelles seulement (sur la scène), sur la planche 70 avec Marek.
+- **Marek** garde sa planche du ch. 6 ; quatre poses en plus pour la salle des pompes (planche 70).
+- **Le plan d'évacuation, le panneau du programme, l'écran d'accueil (« 0 l ») et l'écran du compteur** sont dessinés **vides** : le jeu écrit les heures, les chiffres et trace le plan, comme pour le bon de livraison du ch. 7.
+- **Les ballons, les diodes des serveurs et le gyrophare** sont verts ou proches du vert : leur planche (71) est sur **fond magenta** `#FF00FF`, pas vert.
+- **Maťo coincé dans le tourniquet** : le tourniquet est dans le décor du hall, et les deux poses de Maťo coincé (planche 68) le redessinent autour de lui.
+- Tout le monde **regarde à droite** sur les planches.
+
+## 63. L'entrée et la fête : `sources/datacentrum_vstup_wide_src.png` (décor 3:1)
+
+**À joindre (une seule image)** : `sources/refs/63.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/63.jpg)) : 1 = un décor du jeu (le style), 2 = l'illustration du cours (le bâtiment, de l'autre côté de la rivière).
+
+Disposition, de gauche à droite : la lisière avec de grands arbres et des buissons (Andrea s'y cache) ; le stand de limonade (gobelets en carton) ; le stand du gril (saucisses, fumée) ; un chevalet avec le **panneau du programme, vide** ; l'entrée vitrée du bâtiment gris, le logo des trois vagues au-dessus, et à côté de la porte **le plan d'évacuation encadré, vide** ; à droite, une petite scène avec deux haut-parleurs et un micro sur pied.
+
+```
+The attached reference sheet contains numbered images. Use image 1 (a background of the same game) as the reference for the drawing style, the colours and the level of detail. Use image 2 (an illustration of the same story) for the big grey building only (do not draw its characters). Do not copy the numbers or the dark bands of the sheet.
+
+Scene: the open day party in front of the big grey data-centre building, on a sunny summer afternoon, drawn as the long scrolling background of a point-and-click adventure game, as a very wide panoramic image in 3:1 format (3072x1024 pixels), seen from the front. From left to right: the edge of a forest with tall trees and thick bushes (a good hiding place); a small wooden lemonade stand with a stack of plain paper cups and a big glass jug of yellow lemonade; a grill stand with sausages on the grill and a little smoke, a pile of paper napkins; a wooden easel holding a big EMPTY white board (nothing written, it will be filled later); the glass entrance doors of the high windowless grey building, with a big logo of THREE parallel green wavy stripes above the doors (no letters); right beside the doors, on the wall, an EMPTY white framed panel (an evacuation plan, nothing drawn on it); on the right, a small open-air stage with a striped awning, two black loudspeakers on stands and a microphone on a stand, a few bunches of green balloons tied to the stage. Paper bunting between poles. The scene is EMPTY (no people, no animals). The lower third along the whole width is open paved ground (characters will walk there). No text, no letters, no numbers, no logos other than the three green waves.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D): clean ink outlines, flat colours with soft cel shading, simplified shapes, gentle gradients. Landscape 3:1 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : le **panneau du programme** et le **plan d'évacuation** bien vides, les arbres à gauche assez touffus pour s'y cacher, la scène à droite, le bas dégagé.
+
+## 64. Le hall et la salle des serveurs : `sources/datacentrum_hala_wide_src.png` (décor 3:1)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/64.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/64.jpg)) : 1 = le bâtiment gris dans le jeu, 2 = la salle des serveurs dans le cours.
+
+Disposition, de gauche à droite : les portes vitrées vues de l'intérieur ; le comptoir d'accueil et **un grand écran mural vide** ; une rangée de **trois tourniquets** en inox ; le poste de sécurité (petit bureau avec une chaise vide) devant **la porte grise** en métal, avec une **plaque vide** dessus ; une paroi vitrée, puis les allées de baies de serveurs avec leurs diodes.
+
+```
+Now, in the same drawing style, draw the next scrolling background of the game: INSIDE the same building, as a very wide panoramic image in 3:1 format (3072x1024 pixels), seen from the front, cool white light from the ceiling, polished grey floor. From left to right: the glass entrance doors seen from inside, with the sunny party outside; a white reception counter and above it a big EMPTY dark wall screen (nothing on it); a row of THREE stainless-steel turnstile gates (waist-high, with three metal arms each), the passage between them clear; then a small security desk with an empty office chair, standing right in front of a plain GREY METAL DOOR with a small EMPTY metal sign plate on it (nothing written); then a glass wall and, behind it and further right, long rows of tall black server racks with many tiny blue lights, cables in trays under the ceiling, like image 2. The scene is EMPTY (no people, no animals, no robot). The lower third along the whole width is open floor (characters will walk there). No text, no letters, no numbers, no logos.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D): clean ink outlines, flat colours with soft cel shading, simplified shapes. Landscape 3:1 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : l'**écran mural** et la **plaque de la porte grise** vides, les trois tourniquets bien lisibles, le bureau de l'agent **devant** la porte grise, le bas dégagé.
+
+## 65. La salle des pompes : `sources/cerpadla_wide_src.png` (décor 3:1)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/65.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/65.jpg)) : 1 = l'arrière du bâtiment dans le jeu (le gros tuyau), 2 = la salle des pompes dans le cours.
+
+Disposition, de gauche à droite : **un escalier qui monte vers la gauche** (vers la scène) ; la porte grise vue de l'intérieur ; **quatre grosses pompes vertes** alignées, des tuyaux gros comme Gab qui partent dans le mur ; au milieu, à hauteur d'yeux, **un boîtier de compteur avec un écran vide** et deux cadrans ; un gyrophare orange éteint au plafond ; à droite, **un deuxième escalier qui monte vers la droite** (la sortie).
+
+```
+Now, in the same drawing style, draw the next scrolling background of the game: the PUMP ROOM in the basement of the same building, as a very wide panoramic image in 3:1 format (3072x1024 pixels), seen from the front, warm and humid, orange wall lamps, a little mist near the ceiling, grey concrete walls, a floor with a long metal drain grate. From left to right: a concrete STAIRCASE with a metal handrail going UP to the left; the grey metal door seen from inside; FOUR big GREEN industrial water pumps in a row on concrete bases with yellow-and-black stripes, like image 2, each with a big electric motor, connected by huge green pipes as wide as a child that go up and into the right wall (the same kind of pipe that comes out at the back of the building in image 1); between pump 2 and pump 3, on a post at eye level, a grey metal meter box with a big EMPTY dark rectangular screen (no digits) and two round dials (needles pointing up, no numbers); a small orange rotating beacon, switched off, on the ceiling; drops of condensation on the pipes; on the far right, a second concrete STAIRCASE going UP to the right towards a lit doorway. The scene is EMPTY (no people, no animals). The lower third along the whole width is open floor (characters will walk there). No text, no letters, no numbers, no logos.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D): clean ink outlines, flat colours with soft cel shading, simplified shapes. Landscape 3:1 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : **deux escaliers** (un à chaque bout), les quatre pompes, l'**écran du compteur vide** à hauteur d'yeux, le bas dégagé.
+
+## 66. Le guide, l'agent et l'hôtesse : `sources/guide_agent_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/66.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/66.jpg)) : 1 = les humains du jeu (le style), 2 = le guide en chemise blanche dans le cours.
+
+```
+The attached reference sheet contains numbered images. Use image 1 as the reference for how humans are drawn in this game: very simple cartoon shapes, flat colours, small simple eyes, few lines on the face. Create a character pose sheet: 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, full body, same scale, feet on the same baseline near the bottom of each cell, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no text.
+Cells 1 to 3, the same man: the tour guide, the man in the white shirt of image 2, about thirty-five, white shirt, grey trousers, a lanyard badge (no text), short brown hair, very talkative: 1 explaining with one hand raised, delighted; 2 pointing proudly to the side; 3 answering with a short nod, already turning away.
+Cells 4 to 6, the same man: the security agent, about fifty, big and calm, a dark blue uniform shirt with a plain badge (no text), black trousers, a radio on his belt, a moustache: 4 standing, arms crossed, guarding; 5 walking fast, worried, one hand on his radio; 6 sitting on an office chair (the chair drawn), yawning.
+Cells 7 and 8, the same young woman: the hostess, about twenty-five, a plain WHITE T-shirt with three small wavy stripes on the chest (draw the stripes BLUE, not green), jeans, a ponytail, a big smile: 7 holding out a paper cup with both hands; 8 waving.
+All facing RIGHT. IMPORTANT: no green on the characters.
+```
+
+À vérifier : **la même tête** pour chaque personnage dans toutes ses cases (moustache de l'agent !), rien de vert.
+
+## 67. Les visiteurs : `sources/figurants_ch8_src.png`
+
+**À la suite. À joindre (une seule image)** : `sources/refs/67.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/67.jpg)) : les figurants du ch. 7 (le style et la taille).
+
+```
+Same style as the animals of the attached sheet. A 3:1 sheet (3072x1024 pixels) of 4 columns x 2 rows of equal cells, pure green #00FF00 background, no text, nothing touching the cell borders. Each COLUMN is one figurant: pose 1 in the top cell, pose 2 in the bottom cell, at exactly the same size and position, all facing RIGHT. Anthropomorphic animals, summer clothes.
+Column 1: a rabbit family standing close together as ONE group (a mother, a father and two small children holding hands): (top) all looking up, amazed; (bottom) the father taking a photo with a phone, the others pointing.
+Column 2: an old deer with big antlers, a beige jacket and a walking stick: (top) listening, a hand behind his ear; (bottom) nodding, satisfied.
+Column 3: a small fox child in a red T-shirt holding the string of ONE blue balloon: (top) happy, the balloon above him; (bottom) the string slipping out of his hand, mouth open (the balloon slightly higher, still in the cell).
+Column 4: a round cleaning robot (a low grey disc on wheels, two small blue lights, no text): (top) seen from the side; (bottom) the same, its little brush turned.
+IMPORTANT: no green on the figurants.
+```
+
+## 68. La bande, poses du chapitre : `sources/bande_ch8_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/68.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/68.jpg)) : 1 = Gab, 2 = Katka, 3 = Maťo dans le jeu.
+
+```
+The attached reference sheet contains numbered images: 1 the fox Gab, 2 the small marmot-like girl Katka (NO big front teeth), 3 the big bear Maťo, as they are drawn in this game. Draw them EXACTLY the same (same clothes, same colours, same proportions, same size relative to each other). Create a pose sheet: 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, full body, feet on the same baseline near the bottom of each cell, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no text.
+1 Gab holding a phone against his ear, listening carefully;
+2 Gab holding a phone up with both hands, taking a photo;
+3 Gab wiping the phone's camera with a white paper napkin;
+4 Gab sneaking, bent forward, on tiptoe;
+5 Katka asking a question to someone taller, one finger raised, very interested;
+6 Katka holding her phone out at arm's length, as if giving it to someone;
+7 Maťo stuck in a stainless-steel waist-high turnstile (the turnstile drawn around his belly, its three metal arms blocked), embarrassed smile;
+8 the same, Maťo pushing with both hands, panicking.
+All facing RIGHT. IMPORTANT: no green on the characters (Maťo's shirt is green and brown checked in the game: keep it, but make the green darker, olive).
+```
+
+À vérifier : les **mêmes personnages** que dans le jeu (Katka sans grandes dents), Maťo et son tourniquet **entiers** dans les cases 7-8.
+
+## 69. Objets du chapitre 8 : `sources/objets_ch8_src.png`
+
+**À la suite.**
+
+```
+Same style. Create an object sheet for a 2D point-and-click adventure game: a very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns and 2 rows of equal cells, ONE object per cell, centred, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no shadows, no text, no numbers.
+1 a plain paper cup full of yellow lemonade, with a straw, as an inventory icon;
+2 the same paper cup, empty and a little crumpled, with sticky drips, as an inventory icon;
+3 a grilled sausage in a bread roll, on a white paper napkin, as an inventory icon;
+4 a white paper napkin, folded, as an inventory icon;
+5 a big blurry photo of an industrial room, white mist on it, in a thin white frame (like a phone photo, no buttons);
+6 a lanyard visitor badge with an empty white card (nothing written);
+7 a small orange rotating ceiling beacon, switched off;
+8 the same beacon, switched on, with orange light rays.
+IMPORTANT: no green on any object.
+```
+
+## 70. Marek et le monsieur au sourire : `sources/marek_pan_ch8_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/70.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/70.jpg)) : 1 = Marek dans le jeu, 2 = le monsieur au sourire dans le jeu.
+
+```
+The attached reference sheet contains numbered images: 1 the badger Marek, 2 the man in the dark suit, as they are drawn in this game. Draw them EXACTLY the same (same clothes, same colours, same faces). Create a pose sheet: 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, full body, same scale for each character as in the references, feet on the same baseline near the bottom of each cell, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no text.
+TOP ROW, Marek: 1 looking at a phone screen held close to his face, frowning ("is it sharp?"); 2 sitting on a low concrete block (the block drawn), elbows on his knees, tired; 3 both hands raised, palms out, refusing, shaking his head; 4 one hand on his chest, eyes down, moved.
+BOTTOM ROW, the man in the dark suit: 5 standing, speaking into a microphone on a stand (the stand drawn), smiling widely; 6 the same, seen from BEHIND, one arm open towards an audience; 7 turning his head to look over his shoulder, a small cold smile; 8 slowly clapping his hands, smiling.
+All facing RIGHT. IMPORTANT: no green on the characters.
+```
+
+À vérifier : Marek **identique** à sa planche du ch. 6 (gilet bleu marine, badge), le monsieur **identique** aux ch. 1-2 ; le sourire de la case 7 doit faire un peu froid dans le dos.
+
+## 71. Animations du chapitre 8 : `sources/ambiance_ch8_src.png` (fond MAGENTA)
+
+**À la suite.**
+
+```
+Same style. An animation sheet: a very wide image in 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, ONE element per cell, centred, nothing touching the cell borders, no cell borders drawn. Background: one flat, uniform pure MAGENTA colour (#FF00FF) everywhere, no gradient, no shadows. Do not use magenta or pink anywhere on the elements. No text.
+1 a bunch of five GREEN balloons on strings, tied together, leaning left;
+2 the same bunch, leaning right;
+3 a small cloud of grey grill smoke, shape A;
+4 the same smoke, shape B;
+5 a vertical strip of a server rack front with many tiny blue and green lights, pattern A;
+6 the same strip, other lights on, pattern B;
+7 one big drop of water (condensation), round;
+8 the same drop, stretched, about to fall.
+```
+
+À vérifier : le fond **magenta partout**, rien de rose sur les éléments.
+
+## 72. Derrière les arbres : `sources/stromy_cine_src.png` (image fixe 16:9, cinématique)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/72.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/72.jpg)) : 1 = l'illustration du cours (le lieu, la lumière), 2 à 5 = Gab, Andrea, Katka, Maťo, 6 = le monsieur au sourire.
+
+```
+The attached reference sheet contains numbered images. Draw a still image for a cut-scene, landscape 16:9 (1672x941 pixels), in the drawing style and the evening light of image 1, with the characters drawn EXACTLY as in the sprite sheets 2 to 6 (do not copy the numbers, the dark bands or the green backgrounds).
+Foreground, hidden behind tree trunks and bushes on the left half: the fox Gab (blue hoodie), the hare Andrea (green T-shirt, bag strap), the small marmot-like girl Katka (purple hoodie, headphones around her neck, NO big front teeth), the big bear Maťo (green and brown checked shirt), crouching, peeking out, worried, whispering. Background, on the right half, beyond a lawn: the small open-air stage of the open day party in front of the big grey building, with green balloons; on the stage, the man in the dark suit of image 6, small in the distance, has stopped talking and looks straight towards the trees, with a calm, cold smile. Late afternoon golden light, long shadows.
+Style: same clean 2D hand-drawn animated-film style as the reference images. No text, no letters, no numbers, no logos, no watermark.
+```
+
+À vérifier : la bande **cachée** mais reconnaissable, Katka sans grandes dents, le monsieur **petit, au loin**, qui regarde vers les arbres.
+
+## Après la génération (chapitre 8)
+
+Me renvoyer les images ; je les découpe (`python3 tools/cut_v2.py ch8`, en gérant le fond magenta de la planche 71) et je les range dans `art/`.

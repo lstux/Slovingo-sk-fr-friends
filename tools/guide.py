@@ -77,9 +77,10 @@ AV["chapters"] = [  # niveau 2 : chaque partie, plus précis
 AV["now"] = [  # niveau 3 : maintenant — tâche > sous-tâche > action
     ("Tâche en cours : chapitre 8 « Portes ouvertes »", [
         ("8.0 Chapitre 7", "ok", "Terminé et enchaîné après le ch. 6 : images, découpe, ch7.js, jeu_ch7_test.js, docs (28 nov. 2026)."),
-        ("8.1 Prompts et images", "todo", "Claude : écrire les prompts du ch. 8 dans art/PROMPTS_v2.md (environ 12 images). Eric : les générer dans ChatGPT et envoyer les images."),
-        ("8.2 Découpe", "todo", "Claude : chapter8() dans tools/cut_v2.py."),
-        ("8.3 Code, test, docs", "todo", "Claude : js/ch8.js, jeu_ch8_test.js, docs/Jeu-conception-v2.md, Sons-a-chercher.md ; chaîner la fin du ch. 7 sur le ch. 8."),
+        ("8.1 Prompts", "ok", "Prompts 63 à 72 écrits dans art/PROMPTS_v2.md (10 images), planches de références dans art/sources/refs (tools/make_refs.py)."),
+        ("8.2 Images", "wip", "Eric : générer 63 → 72 dans une seule conversation ChatGPT (la 71 sur fond magenta), puis envoyer les images."),
+        ("8.3 Découpe", "todo", "Claude : chapter8() dans tools/cut_v2.py."),
+        ("8.4 Code, test, docs", "todo", "Claude : js/ch8.js, jeu_ch8_test.js, docs/Jeu-conception-v2.md, Sons-a-chercher.md ; chaîner la fin du ch. 7 sur le ch. 8."),
     ]),
     ("Ensuite : chapitres 8 à 12 puis épilogue", [
         ("Pour chacun", "todo", "prompts → images d'Eric → découpe → code → test → docs. Environ 10 à 14 images par chapitre (docs/Jeu-conception-v2.md §9)."),
