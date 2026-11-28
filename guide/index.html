@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guides de test · Zajko Friends</title><style>
+:root{--bg:#f3f6ef;--card:#fff;--ink:#243b35;--soft:#5f726a;--line:#dbe4d7;--accent:#2f6b52;--warn:#b4530a;--warnbg:#fdebdc;--code:#eaf0e6;--ok:#2f6b52;--wip:#b4730a;--todo:#6b6f80}
+@media (prefers-color-scheme:dark){:root{--bg:#121a17;--card:#1b2521;--ink:#e6efe9;--soft:#9db0a7;--line:#31403a;--accent:#7fd0a8;--warn:#ffb375;--warnbg:#43301f;--code:#101714;--ok:#7fd0a8;--wip:#f0c36d;--todo:#a4a8bb}}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px} h1{font-size:26px;line-height:1.2} h2{font-size:20px;margin:32px 0 4px} h4{margin:16px 0 4px}
+a{color:var(--accent)} [id]{scroll-margin-top:70px} .soft{color:var(--soft)}
+.bar{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
+progress{width:100%;height:10px;accent-color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0} nav a{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;text-decoration:none}
+ol,ul.plain{list-style:none;padding:0}
+li[data-item]{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+ul.plain>li{margin:8px 0} .d2{margin:2px 0 0 0;color:var(--soft);font-size:15px}
+li.ok{opacity:.65} li.bad{border-color:var(--warn);background:var(--warnbg)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;margin:10px 0} summary{cursor:pointer;font-weight:600}
+.chip{font-size:11px;text-transform:uppercase;border-radius:6px;padding:1px 6px;border:1px solid;white-space:nowrap}
+.chip.ok{color:var(--ok)} .chip.wip{color:var(--wip)} .chip.todo{color:var(--todo)} .chip.skip{color:var(--todo);border-style:dashed}
+label{display:flex;gap:12px;cursor:pointer} input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
+.d{color:var(--soft);margin:4px 0 0 36px;overflow-wrap:anywhere} .tag{font-size:11px;text-transform:uppercase;border:1px solid var(--accent);color:var(--accent);border-radius:6px;padding:1px 5px}
+pre{background:var(--code);color:var(--ink);padding:10px;border-radius:8px;overflow-x:auto;font-size:13px} code{background:var(--code);border-radius:4px;padding:0 3px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+.pb{font-size:13px;margin:8px 0 0 36px;padding:4px 10px} .pb[aria-pressed=true]{border-color:var(--warn);color:var(--warn)}
+textarea{width:100%;margin-top:8px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.hub a.big{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;text-decoration:none;color:var(--ink)}
+.hub a.big b{color:var(--accent)}
+</style></head>
+<body><main class="hub"><h1>Guides de test</h1>
+<p class="soft">Un guide par jeu : état des lieux, cases à tester, rapport à renvoyer à Claude.</p>
+<a class="big" href="aventure/"><b>Point & click « Circuit fermé » </b><br><span class="soft">8 grandes parties, 4 terminée(s)</span></a><a class="big" href="run/"><b>Zajko Run </b><br><span class="soft">5 grandes parties, 2 terminée(s)</span></a>
+<p><a href="../">← Le cours</a></p></main></body></html>

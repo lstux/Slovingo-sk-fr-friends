@@ -1,0 +1,433 @@
+#!/usr/bin/env python3
+"""Génère les guides de test : guide/index.html (accueil), guide/aventure/index.html (point & click)
+et guide/run/index.html (Zajko Run).
+
+Modifier CE SCRIPT, jamais les pages. Puis : python3 tools/guide.py
+
+Chaque guide a :
+  - un état des lieux en trois niveaux (grandes lignes → chaque partie → « maintenant » avec la
+    sous-tâche et l'action concrète) ;
+  - des sections de cases « à faire » / « à tester » (coches gardées dans le navigateur, bouton
+    « souci », rapport à coller à Claude) ;
+  - dépannage, limites connues, points en suspens, conversations.
+
+Le principe pour un autre projet est décrit dans docs/Guide-de-test-modele.md.
+"""
+import html
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SITE = "https://lstux.github.io/Slovingo-sk-fr-friends/"
+REPO = "https://github.com/lstux/Slovingo-sk-fr-friends"
+SESSION = ("Guides de test, point & click et Zajko Run",
+           "https://claude.ai/code/session_017uTLcb4ks9ZVtt15isWSWj")
+
+
+# ---------------------------------------------------------------- petits outils
+def do(i, t, d=""): return ("do", i, t, d)
+def test(i, t, d=""): return ("test", i, t, d)
+def code(*l): return "<pre><code>" + html.escape("\n".join(l)) + "</code></pre>"
+def c(s): return "<code>" + html.escape(s) + "</code>"
+
+
+# statuts : ok = fait, wip = en cours, todo = à faire, skip = reporté
+LABEL = {"ok": "fait", "wip": "en cours", "todo": "à faire", "skip": "plus tard"}
+
+
+# ================================================================ POINT & CLICK
+AV = dict(
+    slug="aventure",
+    title="Zajko — point & click : guide de test",
+    h1="Point & click « Circuit fermé » : état des lieux et tests",
+    key="slovingo.guide.aventure.v1",
+    intro=(f'Le jeu se joue sur <a href="{SITE}games/aventure/jeu.html">{SITE}games/aventure/jeu.html</a> '
+           "(souris ou doigt ; Espace montre les zones cliquables). Coche au fur et à mesure ; si quelque chose cloche, "
+           "touche « Un souci », note ce que tu vois, puis colle le rapport du bas à Claude."),
+)
+
+AV["parts"] = [  # niveau 1 : grandes lignes
+    ("Ouverture et prologue (gare)", "ok", "cinématique, distributeur, kiosque"),
+    ("Chapitres 1 à 2", "ok", "tram, rue, jardin, bureau, fontaine"),
+    ("Chapitres 3 à 4", "ok", "forêt, gorge, cabane, lac, refuge, orage"),
+    ("Chapitres 5 à 6", "ok", "ruisseau, cuisine, site web, inondation, portail, tuyau"),
+    ("Chapitre 7", "wip", "chantier et cabine : décors faits, personnages et code à venir"),
+    ("Chapitres 8 à 12", "todo", "fête, lac du haut, offre, voiture noire, cinq minutes"),
+    ("Épilogue", "todo", "le pommier"),
+    ("Finitions du jeu entier", "todo", "sons, relecture slovaque, crédits, 🏰 final"),
+]
+
+AV["chapters"] = [  # niveau 2 : chaque partie, plus précis
+    ("Prologue · gare de Košice", "ok", "ticket de tram : langue (lístok), billet de 20 €, kiosque et bouteille d'eau", "jeu_v2_test.js"),
+    ("Ch. 1 · Košice", "ok", "composteur, babička et lynx, Andrea, chat et gamelle, jardin de nuit, cinématique du téléphone", "jeu_v2_test.js"),
+    ("Ch. 2 · Zéro litre", "ok", "veľa / veľmi, photos du ruisseau, dossier de 400 pages, stylo, voiture noire", "jeu_v2_test.js"),
+    ("Ch. 3 · Le registre", "ok", "forêt, gorge dans le noir, cabane d'Orol, lac des castors", "jeu_ch3_test.js"),
+    ("Ch. 4 · L'orage", "ok", "mur de photos, le noir, thé, traces à cacher, cuisine, matin", "jeu_ch4_test.js"),
+    ("Ch. 5 · Quarante-deux centimètres", "ok", "Katka et sa batterie, Babka, silence, site web, maire", "jeu_ch5_test.js"),
+    ("Ch. 6 · La brána", "ok", "voyages et eau qui monte, baignoire, portail, perche, vidéo, béton", "jeu_ch6_test.js"),
+    ("Ch. 7 · Quatre pompes", "wip", "décors chantier + cabine faits (images 55-57) ; reste les personnages, objets, plan, code et test", "à écrire : jeu_ch7_test.js"),
+    ("Ch. 8 · Portes ouvertes", "todo", "entrée et fête, hall, salle des pompes", ""),
+    ("Ch. 9 · Le lac du haut", "todo", "ville en escaliers, deux lacs, bureau sous le toit", ""),
+    ("Ch. 10 · L'offre", "todo", "compartiment, étiquettes de la phrase", ""),
+    ("Ch. 11 · La voiture noire", "todo", "parvis de la télévision, deux jauges", ""),
+    ("Ch. 12 · Cinq minutes", "todo", "coulisses, plateau, terrasse de nuit", ""),
+    ("Épilogue · Le pommier", "todo", "jardin du matin, le ticket « 0 litrov? »", ""),
+]
+
+AV["now"] = [  # niveau 3 : maintenant — tâche > sous-tâche > action
+    ("Tâche en cours : chapitre 7 « Quatre pompes »", [
+        ("7.1 Décors et cabine", "ok", "images 55, 56, 57 validées et enregistrées dans art/sources (commit fb07d1c)."),
+        ("7.2 Personnages et accessoires", "wip", "À faire par Eric : générer 58 (chef de chantier + Ferko), 59 (figurants), 60 (plan), 61 (objets), 62 (animations) dans la même conversation ChatGPT, puis envoyer les images. Prompts : art/PROMPTS_v2.md."),
+        ("7.3 Découpe", "todo", "Claude : ajouter chapter7() à tools/cut_v2.py, lancer python3 tools/cut_v2.py ch7."),
+        ("7.4 Code", "todo", "Claude : js/ch7.js (chantier et plan, panneau en carton, cabine, bons de livraison, silence des 20 km, question du tableau)."),
+        ("7.5 Test et docs", "todo", "Claude : jeu_ch7_test.js, mise à jour de docs/Jeu-conception-v2.md, Sons-a-chercher.md, chaîner la fin du ch. 6 sur le ch. 7, pousser."),
+    ]),
+    ("Ensuite : chapitres 8 à 12 puis épilogue", [
+        ("Pour chacun", "todo", "prompts → images d'Eric → découpe → code → test → docs. Environ 10 à 14 images par chapitre (docs/Jeu-conception-v2.md §9)."),
+    ]),
+    ("En parallèle (n'importe quand)", [
+        ("Sons des ch. 4 à 6", "wip", "Session locale d'Eric (docs/Sons-session-locale.md) : 13 sons + liste du ch. 4. Fichiers .ogg à déposer dans audio/."),
+        ("Relecture slovaque", "todo", "Tous les textes slovaques sont des brouillons à faire relire par une locutrice (docs/Relecture-locutrice.md)."),
+        ("Licences des sons", "todo", "Renseigner img/credits.md, section « Sons »."),
+    ]),
+    ("À la toute fin", [
+        ("Flèche de la cathédrale", "skip", "Retouche facultative sur 4 images du jardin (fiches 01-05, 01-06, 13-02, 13-05)."),
+        ("Le final 🏰", "skip", "Décider : court-métrage (décors fixes, sprites, dialogues lus par la synthèse vocale) ou mettre les jeux dans le 🏰 au lieu d'une annexe."),
+    ]),
+]
+
+AV["sections"] = [
+    ("outils", "0 · Avant de commencer", "Tout se fait dans un navigateur ; les tests automatiques sont facultatifs.", [
+        do("o1", "Ouvrir le jeu", f'<a href="{SITE}games/aventure/jeu.html">jeu.html</a>. Au besoin, vider le cache (la page porte un numéro de version <code>?v=…</code>).'),
+        do("o2", "Lancer les tests automatiques (facultatif)",
+           "Depuis la racine du dépôt, avec Node et Chrome :" + code(
+               "SHOTS=/tmp/s NODE_PATH=$(npm root -g) CHROME=/usr/bin/google-chrome \\",
+               "  timeout 290 node web-games/tests/jeu_ch6_test.js",
+               "# jeu_v2_test.js (prologue, ch. 1-2), jeu_ch3_test.js … jeu_ch6_test.js") +
+           "Le test du ch. 3 a échoué une fois sans raison : le relancer avant de s'inquiéter."),
+    ]),
+    ("prologue", "1 · Ouverture, prologue, chapitres 1 et 2", "Partie du début : la gare de Košice jusqu'à la fontaine vide.", [
+        test("p1", "Ouverture", "Europe → Slovaquie → train, cartons SK/FR. « Passer » ou un clic raccourcit."),
+        test("p2", "Gare : le ticket", "Le distributeur refuse le billet de 20 €, le guichet est fermé, le photomaton ne rend rien. Acheter une bouteille d'eau au kiosque (*Prosím si vodu*) donne la monnaie ; choisir *Jeden lístok*."),
+        test("p3", "Tram : valider", "Le composteur de l'avant est hors service ; la babička bloque l'allée tant que son ticket n'est pas retrouvé (sous la chaussure du lynx : épaule, puis *Zdvihni nohu*)."),
+        test("p4", "Tram : Andrea", "Livre à l'envers, première pièce au tableau. Par la vitre : la fontaine à sec."),
+        test("p5", "Rue : la clé", "Le chat dort sur le pot bleu : verser la bouteille dans la gamelle le fait partir. Fausses pistes (pots rouge et jaune, sonnette, nain) amusantes mais sans blocage."),
+        test("p6", "Jardin le soir", "Détecteur de mouvement (couvrir avec la serviette, monter sur la brouette), pierres plates à la place du gravier. Cinématique du téléphone, question « Qu'est-ce qu'Andrea sait ? »."),
+        test("p7", "Ch. 2 : jardin du matin", "Choix veľa / veľmi sans traduction ; photos d'Andrea à remettre dans l'ordre ; robinet sans poignée."),
+        test("p8", "Ch. 2 : bureau", "Ticket de numéro, dialogue dans l'ordre (se présenter d'abord), dossier de 400 pages en moins de 12 gestes, stylo du monsieur aux mots croisés."),
+        test("p9", "Ch. 2 : fontaine", "Se cacher quand le monsieur se tourne ; question « Zéro litre : vrai ou faux ? » qui reste ouverte."),
+    ]),
+    ("ch34", "2 · Chapitres 3 et 4", "Les Tatras et les premières preuves.", [
+        test("a1", "Ch. 3 : forêt", "On ne sort pas sans avoir bu et sans le bâton ; les hérissons ont la carte à l'envers (*Máte mapu hore nohami*)."),
+        test("a2", "Ch. 3 : gorge dans le noir", "7 prises de 8 s ; après deux erreurs, Andrea donne un indice en slovaque (jamais traduit)."),
+        test("a3", "Ch. 3 : cabane et lac", "Deux vouvoiements, registre 1995-2025, castor devant le barrage. Une 2e pomme de pin existe (jamais bloqué)."),
+        test("a4", "Ch. 4 : mur de photos", "20 cadres, la tranchée en 2024, la loupe sur la pelleteuse : pièce n° 3."),
+        test("a5", "Ch. 4 : le noir et le thé", "Bougie + allumettes sèches, bouilloire, deux tasses ; halos de lumière et éclairs."),
+        test("a6", "Ch. 4 : les coups à la porte", "48 s pour cacher trois traces (sac jaune, tasse, baskets) ; *Nerozumiem, som Francúz* ; *Horí ti chvost!* 3 s sans bouger."),
+        test("a7", "Ch. 4 : le matin", "Carte de visite, question « Kábel, alebo rúra ? », fin sur la carte du voyage."),
+    ]),
+    ("ch56", "3 · Chapitres 5 et 6", "Katka et Maťo rejoignent la bande ; la batterie du téléphone limite les indices.", [
+        test("b1", "Ch. 5 : batterie de Katka", "Les indices coûtent 1, 2 ou 3 barres. À zéro : « vybitý ». Le chargeur se branche chez Babka."),
+        test("b2", "Ch. 5 : brebis et repas", "Feuille de chou, assiettes qui se resservent, deux sorties (*Ďakujem, bolo to výborné…* ou le chien sous la table). Le verre se demande en vouvoyant."),
+        test("b3", "Ch. 5 : silence", "*Pst!*, tracteur à laisser passer, trois sons à nommer, mot OPTIKA."),
+        test("b4", "Ch. 5 : site et maire", "Comparaison semaine/semaine, cliquer sur « st » (jeudi), trois façons de retenir Maťo qui échouent."),
+        test("b5", "Ch. 6 : les voyages", "L'eau monte après chaque voyage de Maťo ; un noyé fait recommencer. Ordre : l'eau la plus haute d'abord."),
+        test("b6", "Ch. 6 : baignoire et portail", "Gaffe demandée en vouvoyant, corde ; au portail *Nerozumiem, som Francúz* échoue ; le panier de canetons fait venir Marek."),
+        test("b7", "Ch. 6 : tuyau et vidéo", "Perche = thermomètre + gaffe + corde ; cadrage de la vidéo (tuyau, thermomètre, vapeur, vague verte) coûte 1 barre."),
+        test("b8", "Ch. 6 : vendredi matin", "Empreinte dans le béton, site avant/après (12 puis 42), question « Kto varoval sivú budovu? »."),
+        test("b9", "Rendre le thermomètre", "À la souris sur le parking, avant de partir ; sinon SMS à Katka."),
+    ]),
+    ("ch7", "4 · Chapitre 7 (à venir)", "Rien à tester tant que le code n'est pas écrit : cette liste sert de plan.", [
+        do("c7a", "Générer les images 58 à 62", "Voir « Maintenant » en haut de page et art/PROMPTS_v2.md."),
+        do("c7b", "Chantier et plan", "Maťo accuse le chantier ; le plan fait couler une goutte d'eau de l'autre côté de la crête ; rayer « chantier » au tableau."),
+        do("c7c", "Panneau en carton", "Carton aplati + craie jaune : écrire « Do Banskej Štiavnice », le chauffeur corrige."),
+        do("c7d", "Cabine de Ferko", "Bons de livraison à chercher par année, mois et lettre ; « dvesto litrov za sekundu » ; pièce n° 6 ; gaffe de Katka puis version silencieuse ; 20 km de silence ; question du chapitre 1 « Andrea est-elle là par hasard ? »."),
+    ]),
+    ("finitions", "5 · Finitions et son", "Ce qui concerne tout le jeu.", [
+        test("f1", "Ambiances et bruitages", "Après dépôt des .ogg : les ambiances changent à chaque scène (ch. 4 à 6), pas d'erreur 404 dans la console."),
+        test("f2", "Voix", "La synthèse vocale lit les répliques slovaques (Chrome conseillé)."),
+        test("f3", "Sauvegarde", "Fermer l'onglet en plein chapitre, rouvrir : la partie reprend."),
+        test("f4", "Téléphone", "Le jeu reste jouable au doigt, en paysage."),
+    ]),
+]
+
+AV["trouble"] = [
+    ("Le jeu affiche une ancienne version", "Recharger sans cache (Ctrl+Maj+R) ; le numéro de version est dans jeu.html."),
+    ("Pas de son", "Cliquer d'abord dans le jeu (le navigateur bloque le son avant un geste) ; les fichiers manquants sont simplement ignorés."),
+    ("Un test automatique échoue", "Relancer une fois : le test du ch. 3 est capricieux. Les 404 de sons sont filtrés."),
+    ("Une image est coupée ou mal découpée", "Le décor attendu est en webp 2160 × 720 ; relancer python3 tools/cut_v2.py chN depuis web-games/aventure."),
+]
+AV["limits"] = [
+    "Les textes slovaques et français sont des premières écritures, jamais relues par une locutrice native.",
+    "Les sons des chapitres 4 à 6 n'existent pas encore : le jeu les ignore.",
+    "Pas encore fait dans le jeu : boîte aux lettres de la mairie, rideau qui ondule, linge de la bergerie, pluie animée dans les projecteurs (ch. 5-6).",
+    "Seuls les chapitres 1 à 6 sont jouables ; la carte annonce « fin de l'aperçu ».",
+]
+AV["pending"] = [
+    "Idée du court-métrage pour le final 🏰 : à trancher à la fin du jeu.",
+    "Retouche facultative de la flèche de la cathédrale sur 4 images du jardin.",
+    "Sons : licences et crédits à renseigner, ch. 4 à 6 à déposer.",
+    "Relecture slovaque complète des chapitres 1 à 7.",
+    "Chapitre 6 : le SMS de Katka (thermomètre non rendu) arrive pour l'instant à la fin du chapitre ; à déplacer pendant le ch. 7.",
+]
+AV["sessions"] = [SESSION]
+
+
+# ================================================================ ZAJKO RUN
+RUN = dict(
+    slug="run",
+    title="Zajko Run : guide de test",
+    h1="Zajko Run : état des lieux et tests",
+    key="slovingo.guide.run.v1",
+    intro=(f'Jeu de plateforme (renard et Andrea) : version web sur <a href="{SITE}games/zajko-run/">{SITE}games/zajko-run/</a>, '
+           "et firmware ODROID-GO dans <code>esp32/zajko-run</code>. Il a été fait avant la réécriture du scénario « Circuit fermé » : "
+           "ce guide sert aussi à repérer ce qui ne colle plus."),
+)
+
+RUN["parts"] = [
+    ("Firmware ODROID-GO", "ok", "4 niveaux, renard et Andrea, sauvegarde, sons"),
+    ("Version web", "ok", "portage identique au firmware, comparé par les tests"),
+    ("Mise en accord avec le scénario v2", "todo", "textes, personnages et ordre des niveaux"),
+    ("Niveaux suivants", "todo", "au-delà de la tempête des Tatras"),
+    ("Finitions", "todo", "tactile, sons de la version web, équilibrage"),
+]
+
+RUN["chapters"] = [
+    ("Niveau 1 · Košice, rue Hlavná", "ok", "pavés, tram-ascenseur, pigeons, guêpes, medovníky ; Andrea arrive (« Ahoj! To si ty? »)", "compare_run.sh"),
+    ("Niveau 2 · Sucho", "ok", "buses de la fontaine, sol qui s'effondre, boue, jardinier à l'arrivée", "compare_run.sh"),
+    ("Niveau 3 · Slovenský raj", "ok", "échelles, passerelles, torrent, écureuils, pán Orol à l'arrivée", "compare_run.sh"),
+    ("Niveau 4 · Vysoké Tatry", "ok", "orage, chaînes, éboulis, rafales, chatár à l'arrivée", "compare_run.sh"),
+    ("Niveau 5 et suivants", "todo", "pas commencés ; la série 5 du cours est « Domov » (ruisseau, Babka), la 6 « Povoden » (inondation)", ""),
+]
+
+RUN["now"] = [
+    ("Tâche en cours : le guide et la revue du jeu", [
+        ("R.1 Jouer les 4 niveaux", "todo", "Eric : parcourir ce guide en jouant ; noter ce qui paraît faux ou vieux."),
+        ("R.2 Écarts avec le scénario v2", "todo", "Claude, avec les soucis notés : liste des textes et personnages à changer (section 3 du guide)."),
+    ]),
+    ("Ensuite", [
+        ("R.3 Décider du périmètre", "todo", "Garder 4 niveaux et les adapter, ou aligner sur les chapitres du jeu point & click ?"),
+        ("R.4 Corriger", "todo", "Textes, noms et enchaînement des niveaux dans esp32/zajko-run/levels/*.txt ; régénérer les données web (web-games/tools/export_run.py) ; relancer compare_run.sh."),
+    ]),
+]
+
+RUN["sections"] = [
+    ("jouer", "1 · Jouer dans le navigateur", f'Ouvre <a href="{SITE}games/zajko-run/">{SITE}games/zajko-run/</a>.', [
+        do("r0", "Touches", "Flèches ou ZQSD/WASD : se déplacer ; Espace ou K : sauter (A) ; Maj, J ou X : courir (B) ; Entrée ou P : pause ; Tab, Retour arrière ou C : changer de personnage ; V : volume. Au doigt : boutons à l'écran."),
+        test("r1", "Écran titre", "Gauche/droite choisit le niveau ; seuls les niveaux débloqués sont accessibles ; meilleur temps et medovníky affichés."),
+        test("r2", "Son", "Musique et bruitages après le premier appui ; « V » change le volume."),
+        test("r3", "Sauvegarde", "Finir un niveau, recharger la page : le niveau suivant est débloqué."),
+    ]),
+    ("niveaux", "2 · Les quatre niveaux", "Un niveau doit pouvoir se finir sans aide en quelques minutes.", [
+        test("n1", "Niveau 1 · Košice", "Tram qui sert d'ascenseur, pigeons et guêpes, 50 medovníky = une vie, Andrea arrive : « Ahoj! To si ty? »."),
+        test("n2", "Niveau 2 · Sucho", "Les jets de la fontaine propulsent (A maintenu = plus haut) ; le sol fendu s'effondre ; la boue est à éviter. Deux personnages à partir d'ici : Tab/SELECT change."),
+        test("n3", "Andrea et le renard", "Andrea plane en tombant (A tenu). Un coup qui tue le personnage contrôlé bascule sur l'autre sans perdre de vie."),
+        test("n4", "Niveau 3 · Slovenský raj", "Échelles (haut/bas), passerelles mobiles et ascenseur, eau = une vie en moins, bouteilles = un cœur, pán Orol à l'arrivée."),
+        test("n5", "Niveau 4 · Vysoké Tatry", "La pluie puis l'orage arrivent, éclairs et tonnerre ; chaînes ; éboulis qui cèdent ; rafales qui repoussent ; lac glacé ; chatár à l'arrivée."),
+        test("n6", "Passages secrets", "Faux murs (on les traverse) et blocs cachés (invisibles, révélés par en dessous) : au moins un par niveau doit être trouvable."),
+        test("n7", "Mort et vies", "Les vies et medovníky sont communs aux deux personnages ; si les deux tombent, une vie est perdue."),
+    ]),
+    ("ecarts", "3 · Écarts avec le scénario v2 « Circuit fermé »", "À vérifier en jouant : le jeu suit l'ancienne histoire. Noter ce qui doit changer.", [
+        test("e1", "Andrea au niveau 1", "Dans le scénario v2, Gab retrouve Andrea dans le tram, par hasard (apparemment) : la rencontre « à l'arrivée » du niveau 1 est-elle encore juste ? Son âge et son ton (elle ne veut pas parler du passé) ?"),
+        test("e2", "Niveau 2 : fontaine et jardinier", "Hint « Dobrý deň. Hľadáte vodu? » et jardinier : dans la v2, la fontaine est vide (Zéro litre), il n'y a plus de jardinier ; la tante, le bureau de l'environnement et le monsieur au sourire existent."),
+        test("e3", "Niveau 3 : pán Orol", "Dans la v2, Orol est dans sa cabane avec le registre ; les castors sont une fausse piste. La gorge dans le noir est un défi du ch. 3 du jeu."),
+        test("e4", "Niveau 4 : le chatár", "La v2 parle d'un gardien de refuge, d'un orage et d'une panne ; le « Zajtra bude búrka » colle-t-il ?"),
+        test("e5", "Enchaînement des niveaux", "Les niveaux 1 et 2 annoncent tous deux « Slovenský raj » comme suite ; le 4 annonce « Ždiar » (ancienne histoire). Dans la v2 le chapitre 5 se passe dans le village (Babka, ruisseau)."),
+        test("e6", "Personnages absents", "Katka, Maťo et Babka n'existent pas dans le jeu de plateforme : les ajouter, ou assumer un jeu parallèle ?"),
+    ]),
+    ("tech", "4 · Version web et firmware identiques", "Pour qui modifie le code ou les niveaux.", [
+        do("t1", "Comparer web et C++", code("web-games/tests/compare_run.sh") + "Résultat attendu : « 0 lignes différentes, 0 captures différentes, son ok ». Il faut g++ et node ≥ 18."),
+        do("t2", "Régénérer les données web", code("python3 web-games/tools/export_run.py", "python3 web-games/tools/export_audio.py run") + "À faire après toute modification de esp32/zajko-run/levels ou des images."),
+        do("t3", "Compiler le firmware", "Workflow GitHub « Zajko Run (ODROID-GO) » ou " + c("pio run") + " dans esp32/zajko-run ; le .fw sort dans les Artifacts."),
+        test("t4", "Console réelle", "Copier ZajkoRun.fw dans /odroid/firmware/ de la carte SD, démarrer en tenant B : le jeu se lance, la sauvegarde marche."),
+    ]),
+]
+
+RUN["trouble"] = [
+    ("Écran noir dans le navigateur", "Toucher ou appuyer sur une touche : le jeu attend un premier geste (son)."),
+    ("Les touches ne répondent pas", "Cliquer sur l'écran de jeu pour lui donner le focus."),
+    ("Le .fw ne démarre pas", "Utiliser l'environnement odroid-go-idf (par défaut) : la version Arduino plante sans somme MD5."),
+    ("compare_run.sh trouve des différences", "Les données web n'ont pas été régénérées : relancer export_run.py."),
+]
+RUN["limits"] = [
+    "Pas de test automatisé de la « jouabilité » : les robots du simulateur vérifient l'identité web/firmware, pas le plaisir de jeu.",
+    "Le jeu suit l'ancienne histoire (jardinier, Ždiar…) ; seul le guide « écarts » (section 3) dit ce qui a changé.",
+    "Le firmware n'a pas été revu depuis l'arrivée de la v2 du point & click.",
+]
+RUN["pending"] = [
+    "Périmètre : adapter les 4 niveaux ou les aligner sur les chapitres du point & click ?",
+    "Zajko Quest (esp32/zajko-quest, chapitres 1 à 3) : même question, hors de ce guide pour l'instant.",
+    "Niveaux 5 et suivants.",
+    "Textes slovaques du jeu à faire relire.",
+]
+RUN["sessions"] = [SESSION]
+
+GUIDES = [AV, RUN]
+
+
+# ---------------------------------------------------------------- rendu
+def md(s): return re.sub(r"\*([^*<>]+)\*", r"<i>\1</i>", s)
+
+
+def render_item(it):
+    kind, i, t, d = it
+    t, d = md(t), md(d)
+    tag = '<span class="tag">test</span> ' if kind == "test" else ""
+    pb = (f'<button type="button" class="pb" data-id="{i}" aria-pressed="false">⚠️ Un souci</button>'
+          f'<textarea data-note="{i}" rows="2" placeholder="Qu\'as-tu vu ?" aria-label="Description du souci" hidden></textarea>')
+    return (f'<li data-item="{i}"><label><input type="checkbox" id="{i}"><span>{tag}<b>{t}</b></span></label>'
+            f'<div class="d">{d}</div>{pb}</li>')
+
+
+def chip(st): return f'<span class="chip {st}">{LABEL[st]}</span>'
+
+
+def overview(g):
+    parts, chapters, now = g["parts"], g["chapters"], g["now"]
+    done = sum(1 for _, s, _ in parts if s == "ok")
+    n1 = "".join(f'<li>{chip(s)} <b>{html.escape(t)}</b> <span class="soft">{html.escape(d)}</span></li>' for t, s, d in parts)
+    n2 = "".join(
+        f'<li>{chip(s)} <b>{html.escape(t)}</b><div class="d2">{html.escape(d)}'
+        + (f' <span class="soft">· test : {html.escape(tst)}</span>' if tst else "") + "</div></li>"
+        for t, s, d, tst in chapters)
+    n3 = ""
+    for task, subs in now:
+        n3 += f"<h4>{html.escape(task)}</h4><ul class='plain'>" + "".join(
+            f'<li>{chip(s)} <b>{html.escape(t)}</b><div class="d2">{html.escape(d)}</div></li>' for t, s, d in subs) + "</ul>"
+    return f'''<section id="etat"><h2>État des lieux</h2>
+<p class="soft">Du plus large au plus précis. {done} grande(s) partie(s) sur {len(parts)} terminée(s).</p>
+<details open><summary>① Les grandes lignes</summary><ul class="plain">{n1}</ul></details>
+<details><summary>② Partie par partie</summary><ul class="plain">{n2}</ul></details>
+<details open><summary>③ Maintenant : quoi faire, dans quelle sous-tâche</summary>{n3}</details>
+</section>'''
+
+
+CSS = """
+:root{--bg:#f3f6ef;--card:#fff;--ink:#243b35;--soft:#5f726a;--line:#dbe4d7;--accent:#2f6b52;--warn:#b4530a;--warnbg:#fdebdc;--code:#eaf0e6;--ok:#2f6b52;--wip:#b4730a;--todo:#6b6f80}
+@media (prefers-color-scheme:dark){:root{--bg:#121a17;--card:#1b2521;--ink:#e6efe9;--soft:#9db0a7;--line:#31403a;--accent:#7fd0a8;--warn:#ffb375;--warnbg:#43301f;--code:#101714;--ok:#7fd0a8;--wip:#f0c36d;--todo:#a4a8bb}}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px} h1{font-size:26px;line-height:1.2} h2{font-size:20px;margin:32px 0 4px} h4{margin:16px 0 4px}
+a{color:var(--accent)} [id]{scroll-margin-top:70px} .soft{color:var(--soft)}
+.bar{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
+progress{width:100%;height:10px;accent-color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0} nav a{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;text-decoration:none}
+ol,ul.plain{list-style:none;padding:0}
+li[data-item]{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+ul.plain>li{margin:8px 0} .d2{margin:2px 0 0 0;color:var(--soft);font-size:15px}
+li.ok{opacity:.65} li.bad{border-color:var(--warn);background:var(--warnbg)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;margin:10px 0} summary{cursor:pointer;font-weight:600}
+.chip{font-size:11px;text-transform:uppercase;border-radius:6px;padding:1px 6px;border:1px solid;white-space:nowrap}
+.chip.ok{color:var(--ok)} .chip.wip{color:var(--wip)} .chip.todo{color:var(--todo)} .chip.skip{color:var(--todo);border-style:dashed}
+label{display:flex;gap:12px;cursor:pointer} input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
+.d{color:var(--soft);margin:4px 0 0 36px;overflow-wrap:anywhere} .tag{font-size:11px;text-transform:uppercase;border:1px solid var(--accent);color:var(--accent);border-radius:6px;padding:1px 5px}
+pre{background:var(--code);color:var(--ink);padding:10px;border-radius:8px;overflow-x:auto;font-size:13px} code{background:var(--code);border-radius:4px;padding:0 3px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+.pb{font-size:13px;margin:8px 0 0 36px;padding:4px 10px} .pb[aria-pressed=true]{border-color:var(--warn);color:var(--warn)}
+textarea{width:100%;margin-top:8px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.hub a.big{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;text-decoration:none;color:var(--ink)}
+.hub a.big b{color:var(--accent)}
+"""
+
+SCRIPT = """
+(function(){
+  var KEY="__KEY__", state={};
+  try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+  var items=[].slice.call(document.querySelectorAll("li[data-item]"));
+  function get(id){return state[id]||(state[id]={})}
+  function refresh(){
+    var done=0,bad=[],todo=[];
+    items.forEach(function(li){
+      var id=li.dataset.item,s=get(id),title=li.querySelector("b").textContent;
+      li.querySelector("input").checked=!!s.ok;li.classList.toggle("ok",!!s.ok&&!s.bad);li.classList.toggle("bad",!!s.bad);
+      li.querySelector(".pb").setAttribute("aria-pressed",String(!!s.bad));li.querySelector("textarea").hidden=!s.bad;
+      if(s.ok)done++;
+      if(s.bad)bad.push("- "+id+" "+title+" : "+(s.note||"(sans détail)"));else if(!s.ok)todo.push(id);
+    });
+    document.getElementById("count").textContent=done+" / "+items.length+" faits"+(bad.length?" · "+bad.length+" souci(s)":"");
+    document.getElementById("progress").value=100*done/items.length;
+    document.getElementById("report").value="Rapport de test __NAME__\\nFaits : "+done+"/"+items.length+"\\nSoucis :\\n"+(bad.join("\\n")||"aucun noté")+"\\nPas encore faits : "+(todo.join(", ")||"aucun");
+    try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+  }
+  items.forEach(function(li){
+    var id=li.dataset.item,note=li.querySelector("textarea");
+    note.value=get(id).note||"";
+    li.querySelector("input").onchange=function(e){get(id).ok=e.target.checked;refresh()};
+    li.querySelector(".pb").onclick=function(){get(id).bad=!get(id).bad;refresh()};
+    note.oninput=function(){get(id).note=note.value;refresh()};
+  });
+  document.getElementById("copy").onclick=function(){
+    var area=document.getElementById("report"),out=document.getElementById("copied");
+    function manual(){area.focus();area.select();out.textContent="Sélectionné : copie-le à la main."}
+    try{navigator.clipboard.writeText(area.value).then(function(){out.textContent="Copié."},manual)}catch(e){manual()}
+  };
+  refresh();
+})();
+"""
+
+
+def page(g):
+    S = g["sections"]
+    nav = '<a href="#etat">État des lieux</a>' + "".join(
+        f'<a href="#{a}">{t.split(" · ")[0]} · {t.split(" · ")[1].split(" (")[0]}</a>' for a, t, _, _ in S
+    ) + '<a href="#depannage">Dépannage</a><a href="#suspens">Suspens</a>'
+    body = "".join(
+        f'<section id="{a}"><h2>{t}</h2><p>{intro}</p><ol>{"".join(map(render_item, items))}</ol></section>'
+        for a, t, intro, items in S)
+    trouble = "".join(f"<li><p><b>{q}</b><br>{a}</p></li>" for q, a in g["trouble"])
+    limits = "".join(f"<li>{l}</li>" for l in g["limits"])
+    pending = "".join(f"<li>{l}</li>" for l in g["pending"])
+    sessions = "".join(f'<li><a href="{u}">{t}</a></li>' for t, u in g["sessions"])
+    js = SCRIPT.replace("__KEY__", g["key"]).replace("__NAME__", g["h1"].split(":")[0])
+    return f'''<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{g["title"]}</title>
+<style>{CSS}</style>
+</head>
+<body><main>
+<p><a href="../">← Guides</a></p>
+<h1>{g["h1"]}</h1>
+<p>{g["intro"]}</p>
+<div class="bar"><span id="count"></span><progress id="progress" max="100" value="0"></progress></div>
+<nav aria-label="Parties">{nav}</nav>
+{overview(g)}
+{body}
+<section id="depannage"><h2>Dépannage</h2><ul class="plain">{trouble}</ul></section>
+<section><h2>Limites connues</h2><ul>{limits}</ul></section>
+<section id="suspens"><h2>Points en suspens</h2><ul>{pending}</ul></section>
+<section id="conversations"><h2>Conversations</h2><p>Sessions Claude qui ont modifié ce projet.</p><ul>{sessions}</ul></section>
+<section id="rapport"><h2>Mon rapport</h2><p><button type="button" id="copy">Copier le rapport</button> <span id="copied" role="status"></span></p><textarea id="report" rows="8" readonly aria-label="Rapport"></textarea></section>
+</main>
+<script>{js}</script>
+</body></html>
+'''
+
+
+def hub():
+    cards = "".join(
+        f'<a class="big" href="{g["slug"]}/"><b>{g["h1"].split(":")[0]}</b><br><span class="soft">{len(g["parts"])} grandes parties, '
+        f'{sum(1 for _, s, _ in g["parts"] if s == "ok")} terminée(s)</span></a>' for g in GUIDES)
+    return f'''<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guides de test · Zajko Friends</title><style>{CSS}</style></head>
+<body><main class="hub"><h1>Guides de test</h1>
+<p class="soft">Un guide par jeu : état des lieux, cases à tester, rapport à renvoyer à Claude.</p>
+{cards}
+<p><a href="../">← Le cours</a></p></main></body></html>
+'''
+
+
+def main():
+    out = ROOT / "guide"
+    for g in GUIDES:
+        d = out / g["slug"]
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(page(g), encoding="utf-8")
+        print(g["slug"], len(page(g)))
+    (out / "index.html").write_text(hub(), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

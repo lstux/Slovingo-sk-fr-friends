@@ -2,6 +2,7 @@ name: GitHub Pages
 
 # Publie sur la même Page :
 #   - la racine (/) : la branche main
+#   - /guide/       : les guides de test (dossier guide/, genere par tools/guide.py)
 #   - /games/       : les jeux Zajko Run et Zajko Quest en HTML/JS (dossier web-games/ de main),
 #                     fichiers statiques copiés tels quels
 # Déclenché par un push sur main, ou manuellement.
@@ -60,7 +61,7 @@ jobs:
         run: |
           mkdir -p engine/langs/sk-fr-friends
           tar --exclude=.git --exclude=.github --exclude=LICENSE --exclude='README*' \
-            --exclude=./esp32 --exclude=./web-games \
+            --exclude=./esp32 --exclude=./web-games --exclude=./guide --exclude=./CLAUDE.md \
             -cf - -C content . | tar -xf - -C engine/langs/sk-fr-friends
 
       - name: Adapter url_path (sans toucher au repo)
@@ -102,6 +103,11 @@ jobs:
             mkdir -p _site/games
             cp -r content/web-games/index.html content/web-games/common content/web-games/img content/web-games/zajko-run \
               content/web-games/zajko-quest content/web-games/aventure _site/games/
+          fi
+          # les guides de test
+          if [ -d content/guide ]; then
+            mkdir -p _site/guide
+            cp -r content/guide/. _site/guide/
           fi
           touch _site/.nojekyll
 
