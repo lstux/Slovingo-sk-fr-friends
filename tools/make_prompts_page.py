@@ -3,7 +3,7 @@
 
     python3 tools/make_prompts_page.py ch8 > /tmp/prompts.html
 
-Une carte par prompt : titre, image de référence à joindre (lien), prompt à copier, points à vérifier, case « générée ».
+Onglet Images : une carte par prompt : titre, image de référence à joindre (lien), prompt à copier, points à vérifier, case « générée ».
 L'état (URL de la conversation ChatGPT, cases cochées) est publié dans la page elle-même par l'artifact
 (capacité « artifact ») : Claude le relit avec read_artifact. Pour un nouveau chapitre : ajouter une entrée à CHAPTERS.
 """
@@ -24,6 +24,37 @@ def clean(t):
     t = re.sub(r'\(\s*\)', '', t).replace('**', '').replace('`', '')
     t = re.sub(r'sources/refs/\d+\.jpg', '(bouton ci-dessous)', t)
     return re.sub(r'\s+', ' ', t).replace(' :', ' :').strip()
+
+
+SONS = os.path.join(HERE, 'docs/Sons-a-chercher.md')
+
+
+def parse_sons(first=4, last=8):
+    """Tableaux « ## Chapitre N » de docs/Sons-a-chercher.md -> [{ch, title, rows:[{id, scene, what, kw, file, links:[{kw, urls:[[label,url]]}]}]}]."""
+    md = open(SONS, encoding='utf-8').read()
+    out = []
+    for m in re.finditer(r'^## Chapitre (\d+) : (.+?)$', md, re.M):
+        n = int(m.group(1))
+        if not first <= n <= last:
+            continue
+        end = re.search(r'^## ', md[m.end():], re.M)
+        body = md[m.end(): m.end() + end.start()] if end else md[m.end():]
+        rows = []
+        for line in body.split('\n'):
+            if not line.startswith('|') or line.startswith('|---') or line.startswith('| Scène'):
+                continue
+            c = [x.strip() for x in line.strip().strip('|').split(' | ')]
+            if len(c) < 5:
+                continue
+            links = []
+            for seg in c[4].split('<br>'):
+                urls = [[a, b] for a, b in re.findall(r'\[([^\]]+)\]\(([^)]+)\)', seg)]
+                kw = re.split(r'\s*:?\s*\[', seg, 1)[0].strip(' :')
+                if urls:
+                    links.append({'kw': kw, 'urls': urls})
+            rows.append({'id': 'c%d-%d' % (n, len(rows)), 'scene': clean(c[0]), 'what': clean(c[1]), 'kw': clean(c[2]), 'file': clean(c[3]), 'links': links})
+        out.append({'ch': n, 'title': m.group(2).strip(), 'rows': rows})
+    return out
 
 
 def parse(nums, anchor):
@@ -55,7 +86,7 @@ def parse(nums, anchor):
 
 TEMPLATE = r'''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zajko Friends · prompts des images</title>
+<title>Zajko Friends · prompts et sons</title>
 <style>
 :root{--bg:#f6f3ec;--card:#fff;--ink:#2b2a26;--mute:#6f6b60;--line:#e1dccf;--ok:#2e7d4f;--acc:#c4622d;--code:#f1ede2}
 @media(prefers-color-scheme:dark){:root{--bg:#1d1c19;--card:#27261f;--ink:#ece8dc;--mute:#a39e8f;--line:#3a382f;--ok:#6fcf97;--acc:#f0975f;--code:#1a1914}}
@@ -82,6 +113,8 @@ pre{background:var(--code);border:1px solid var(--line);border-radius:8px;paddin
 .verif{border-left:3px solid var(--ok);padding:2px 10px;margin:.5em 0;font-size:.92rem}
 .step{margin:.7em 0 .2em;font-weight:600;font-size:.9rem}
 .ok{color:var(--ok)}
+button.tab{background:var(--code);color:var(--ink);border:1px solid var(--line)}button.tab.on{background:var(--acc);color:#fff}
+.srow{border-top:1px solid var(--line);padding:10px 0}.srow.done{opacity:.6}a.btn.sm{padding:3px 10px;font-size:.85rem}
 </style></head><body><main id="root"></main>
 <script type="application/json" id="data">__DATA__</script>
 <script id="app">
@@ -113,12 +146,13 @@ async function copy(text, btn) {
 }
 
 function render() {
+  if (S.tab === 'sons') return renderSons();
   const root = $('#root'); root.textContent = '';
   const cards = DATA.cards, done = cards.filter((c) => S.done[c.n]).length;
   const chat = el('input', { type: 'url', placeholder: 'https://chatgpt.com/c/…', value: S.chat || '' });
   chat.addEventListener('change', () => { S.chat = chat.value.trim(); save(); });
   root.append(el('div', { class: 'top' },
-    el('h1', {}, DATA.title),
+    tabs(), el('h1', {}, DATA.title),
     el('label', {}, 'Conversation ChatGPT de ce chapitre'),
     chat,
     S.chat && /^https:\/\//.test(S.chat) ? el('a', { class: 'btn alt', href: S.chat, target: '_blank', rel: 'noopener' }, 'Ouvrir la conversation ChatGPT') : '',
@@ -151,18 +185,53 @@ function render() {
   }
   try { const y = sessionStorage.getItem('scroll'); if (y) { scrollTo(0, +y); sessionStorage.removeItem('scroll'); } } catch (e) {}
 }
+function tabs() {
+  const mk = (id, t) => el('button', { class: 'tab' + ((S.tab || 'images') === id ? ' on' : ''), onclick: () => { S.tab = id; save(); render(); scrollTo(0, 0); } }, t);
+  return el('div', {}, mk('images', 'Images'), mk('sons', 'Sons'));
+}
+function renderSons() {
+  const root = $('#root'); root.textContent = '';
+  S.sdone = S.sdone || {}; S.snotes = S.snotes || {};
+  const all = DATA.sounds.flatMap((c) => c.rows), n = all.filter((r) => S.sdone[r.id]).length;
+  root.append(el('div', { class: 'top' }, tabs(), el('h1', {}, 'Sons à chercher · chapitres 4 à 8'),
+    el('div', { class: 'bar' }, el('i', { style: 'width:' + Math.round(100 * n / all.length) + '%' })),
+    el('div', { class: 'mute' }, n + ' / ' + all.length + ' sons trouvés. Cherche avec les mots-clés (liens Pixabay « P » et Freesound « F », déjà filtrés CC0), télécharge le .ogg, range-le dans audio/ depuis ta session locale. Note la source et la licence ici pour les crédits.'),
+    el('div', { class: 'mute', id: 'msg' })));
+  for (const ch of DATA.sounds) {
+    const open = S.sopen === ch.ch, d = ch.rows.filter((r) => S.sdone[r.id]).length;
+    const sec = el('div', { class: 'card' + (open ? ' open' : '') });
+    sec.append(el('div', { class: 'head', onclick: () => { S.sopen = open ? null : ch.ch; render(); } }, el('span', { class: 'num' }, ch.ch), el('h2', {}, ch.title), el('span', { class: 'mute' }, d + '/' + ch.rows.length)));
+    const b = el('div', { class: 'body' });
+    for (const r of ch.rows) {
+      const box = el('input', { type: 'checkbox' }); box.checked = !!S.sdone[r.id];
+      box.addEventListener('change', () => { S.sdone[r.id] = box.checked; save(); render(); });
+      const row = el('div', { class: 'srow' + (box.checked ? ' done' : '') });
+      row.append(el('label', { class: 'chk' }, box, el('b', {}, r.scene)), el('div', { class: 'mute' }, r.what), el('div', {}, el('span', { class: 'tag' }, r.file), el('span', { class: 'tag' }, r.kw)));
+      for (const l of r.links) row.append(el('div', {}, l.kw ? l.kw + ' : ' : '', l.urls.map((u) => el('a', { class: 'btn alt sm', href: u[1], target: '_blank', rel: 'noopener' }, u[0].length <= 2 ? (u[0] === 'P' ? 'Pixabay' : u[0] === 'F' ? 'Freesound' : u[0]) : u[0]))));
+      const nt = el('input', { type: 'text', placeholder: 'Source, licence, remarque…', value: S.snotes[r.id] || '' });
+      nt.addEventListener('change', () => { S.snotes[r.id] = nt.value; save(); });
+      row.append(nt); b.append(row);
+    }
+    sec.append(b); root.append(sec);
+  }
+  try { const y = sessionStorage.getItem('scroll'); if (y) { scrollTo(0, +y); sessionStorage.removeItem('scroll'); } } catch (e) {}
+}
 render();
 (async () => { try { artifact = await claude.use('artifact'); } catch (e) {} if (!artifact) setMsg('Mode lecture : les cases ne sont pas sauvegardées dans cette vue.'); })();
 </script></body></html>
 '''
 
 
-def build(ch):
+def build(ch, state=None):
     title, nums, anchor = CHAPTERS[ch]
     intro, cards = parse(nums, anchor)
-    data = {'claudeUrl': 'https://claude.ai/code/session_017uTLcb4ks9ZVtt15isWSWj', 'title': title, 'intro': intro, 'cards': cards, 'state': {'chat': '', 'done': {}, 'notes': {}, 'open': cards[0]['n']}}
+    data = {'claudeUrl': 'https://claude.ai/code/session_017uTLcb4ks9ZVtt15isWSWj', 'title': title, 'intro': intro, 'cards': cards, 'sounds': parse_sons(), 'state': {'chat': '', 'done': {}, 'notes': {}, 'open': cards[0]['n']}}
+    if state:
+        data['state'].update(state)
     return TEMPLATE.replace('__DATA__', json.dumps(data, ensure_ascii=False).replace('<', '\\u003c'))
 
 
 if __name__ == '__main__':
-    sys.stdout.write(build(sys.argv[1] if len(sys.argv) > 1 else 'ch8'))
+    # python3 tools/make_prompts_page.py ch8 [etat.json] : l'état existant (cases cochées, notes) est repris tel quel
+    st = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else None
+    sys.stdout.write(build(sys.argv[1] if len(sys.argv) > 1 else 'ch8', st))
