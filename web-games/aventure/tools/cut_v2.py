@@ -478,9 +478,81 @@ def chapter7():
     pair(c[0], c[1], 'vlajka_a', 'vlajka_b', 300)
 
 
+def key_magenta(im):
+    """Fond magenta #FF00FF -> transparent (pour les elements verts : ballons, diodes)."""
+    a = np.asarray(im.convert('RGB')).astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = np.minimum(r, b)
+    k = (m - g) / np.maximum(m, 1)
+    alpha = np.clip((0.85 - k) / (0.85 - 0.6), 0, 1)
+    spill = alpha < 1
+    r2 = np.where(spill, np.minimum(r, g + 10), r); b2 = np.where(spill, np.minimum(b, g + 10), b)
+    out = np.dstack([r2, g, b2, alpha * 255]).astype(np.uint8)
+    return Image.fromarray(out, 'RGBA')
+
+
+def grey_out(im):
+    """Fumee : le fond magenta l'a teintee de mauve ; on la passe en gris chaud, translucide."""
+    a = np.asarray(im).astype(np.float32)
+    lum = 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
+    grey = np.clip(lum * 0.92, 0, 255)
+    out = np.dstack([grey, grey * 0.99, grey * 0.97, a[..., 3] * 0.85]).astype(np.uint8)
+    return Image.fromarray(out, 'RGBA')
+
+
+def chapter8():
+    """Chapitre 8 « Portes ouvertes » : le datacentre (3 decors + cinematique), guide/agent/hotesse, visiteurs, la bande, objets, Marek, animations."""
+    for n, o, size in (('datacentrum_vstup_wide_src', 'dc_vstup', (2160, 720)), ('datacentrum_hala_wide_src', 'dc_hala', (2160, 720)),
+                       ('cerpadla_wide_src', 'dc_cerpadla', (2160, 720)), ('stromy_cine_src', 'stromy_cine', (1280, 720))):
+        Image.open(os.path.join(SRC, n + '.png')).convert('RGB').resize(size, Image.LANCZOS).save(os.path.join(ART, o + '.webp'), quality=88)
+    print('decors ch8')
+    c = cells(os.path.join(SRC, 'guide_agent_sheet_src.png'), 4, 2)
+    for cell, n in zip(c, ['guide_talk', 'guide_point', 'guide_nod', 'agent_arms', 'agent_run', 'agent_sit', 'hostesse_cup', 'hostesse_wave']):
+        single(cell, n, 520)
+    c = cells(os.path.join(SRC, 'figurants_ch8_src.png'), 4, 2)
+    pair(c[0], c[4], 'zajace_a', 'zajace_b', 300)
+    pair(c[1], c[5], 'jelen8_a', 'jelen8_b', 330)
+    # le ballon de la pose du bas deborde sur la case du haut : on rallonge les deux cases de 30 px vers le haut
+    km = key(Image.open(os.path.join(SRC, 'figurants_ch8_src.png')))
+    W, H = km.size
+    x0, x1, hh, ext = round(2 * W / 4), round(3 * W / 4), round(H / 2), 70
+    top = Image.new('RGBA', (x1 - x0, hh + ext), (0, 0, 0, 0)); top.paste(km.crop((x0, 0, x1, hh - 20)), (0, ext))
+    ta = np.asarray(top).copy(); ta[ext + hh - 70:, round(W * 299 / 2172):, 3] = 0   # idem : le ballon de l'autre pose n'appartient pas a la pose du haut
+    top = Image.fromarray(ta, 'RGBA')
+    bot = km.crop((x0, hh - ext, x1, H))
+    ba = np.asarray(bot).copy(); ba[:ext, :round(W * 299 / 2172), 3] = 0     # dans la bande ajoutee, on ne garde que le ballon (pas le haut du renardeau de l'autre pose)
+    bot = Image.fromarray(ba, 'RGBA')
+    def full(im):   # le ballon est detache du renardeau : bbox sur tout ce qui n'est pas transparent
+        ys, xs = np.nonzero(np.asarray(im)[..., 3] > 24)
+        return [max(0, xs.min() - 6), max(0, ys.min() - 6), min(im.width, xs.max() + 7), min(im.height, ys.max() + 7)]
+    bb = union(full(top), full(bot))
+    save(top.crop(bb), 'lisiak_a', 300); save(bot.crop(bb), 'lisiak_b', 300)
+    pair(c[3], c[7], 'robot_a', 'robot_b', 120)
+    c = cells(os.path.join(SRC, 'bande_ch8_sheet_src.png'), 4, 2)
+    for cell, n in zip(c, ['gab_phone', 'gab_photo', 'gab_wipe', 'gab_sneak', 'katka_ask', 'katka_give']):
+        single(cell, n, 520)
+    pair(c[6], c[7], 'mato_stuck_a', 'mato_stuck_b', 520)
+    c = cells(os.path.join(SRC, 'marek_pan_ch8_sheet_src.png'), 4, 2)
+    for cell, n in zip(c, ['marek_phone', 'marek_sit', 'marek_refuse', 'marek_moved', 'pan_mic', 'pan_back', 'pan_look', 'pan_clap']):
+        single(cell, n, 520)
+    c = cells(os.path.join(SRC, 'objets_ch8_src.png'), 4, 2)
+    for i, n, h in [(0, 'item_limonada', 160), (1, 'item_pohar_lep', 160), (2, 'item_parok', 160), (3, 'item_servitka', 150), (4, 'item_fotka_hmla', 200), (5, 'item_visacka', 160)]:
+        single(c[i], n, h)
+    pair(c[6], c[7], 'obj_majak_off', 'obj_majak_on', 200)
+    im = Image.open(os.path.join(SRC, 'ambiance_ch8_src.png')).convert('RGB')
+    W, H = im.size
+    cm = [key_magenta(im.crop((round(col * W / 4), round(r * H / 2), round((col + 1) * W / 4), round((r + 1) * H / 2)))) for r in range(2) for col in range(4)]
+    pair(cm[0], cm[1], 'balony_a', 'balony_b', 330)
+    pair(grey_out(cm[2]), grey_out(cm[3]), 'dym_a', 'dym_b', 260)
+    pair(cm[4], cm[5], 'rack_a', 'rack_b', 330)
+    pair(cm[6], cm[7], 'kvapka_a', 'kvapka_b', 130)
+
+
 if __name__ == '__main__':
     import sys
-    if 'ch7' in sys.argv:
+    if 'ch8' in sys.argv:
+        chapter8()
+    elif 'ch7' in sys.argv:
         chapter7()
     elif 'ch6' in sys.argv:
         chapter6()
