@@ -441,7 +441,7 @@ Jouable de bout en bout, enchaîné après la carte du chapitre 6 (`ch6.js` fini
 - **La cabine** : Ferko donne trois indices (*predvlani*, la glace qui fond → juillet, les pompes → Č), la boîte de papiers (année, mois, lettre) ouvre le bon de livraison, Gab dit *dvesto litrov za sekundu* (distracteurs : 20 et 2000). Pièce n° 6 (`dodak`) et question `q_dodak` (permis + bon). Puis la gaffe de Katka, la cabine silencieuse, les trois explications de la question du chapitre 1, les 20 km de « … » avec compteur, *Zastavte, prosím*, et *Uvidíme.* dit par Gab. Le téléphone se recharge à la prise du tableau de bord.
 - Figurants : taupe (creuse), sanglier sur le rouleau, pic-vert sur un poteau ; chien, sapin désodorisant et mouche dans la cabine.
 - Cartes du tableau : `stavba` (suspect, rayé), `plan_voda`, `dodak` (pièce n° 6).
-- La fin du chapitre ouvre la carte du chapitre 8 puis affiche « Koniec ukážky · kapitola 8 čoskoro ».
+- La fin du chapitre ouvre la carte du chapitre 8 puis enchaîne sur `dc_vstup` (chapitre 8).
 - Sons : `docs/Sons-a-chercher.md`, section « Chapitre 7 ». Découpe des images : `python3 tools/cut_v2.py ch7`. Les prompts 60 (plan) et 62 (drapeau) de `art/PROMPTS_v2.md` sont dépassés (plan vectoriel, drapeau regénéré).
 
 ### Chapitre 8 : Portes ouvertes
@@ -485,6 +485,18 @@ Jouable de bout en bout, enchaîné après la carte du chapitre 6 (`ch6.js` fini
 - **Cinématique** : derrière les arbres. « Pas n'importe qui. » Le monsieur les voit, et sourit.
 - **Animations** : les pompes qui vibrent, les aiguilles, les gouttes de condensation, un gyrophare orange.
 - **Mots** : *deň otvorených dverí, prehliadka, zakázaný, čerpadlo, merač, ostrý, okruh, stupeň*.
+
+#### Ce qui est fait (29 nov. 2026, `web-games/aventure/js/ch8.js`, test `web-games/tests/jeu_ch8_test.js`)
+
+Jouable de bout en bout, enchaîné après la carte du chapitre 8 (`ch7.js` finit par `g.goScene('dc_vstup')`). Quatre scènes : `dc_vstup` (l'entrée en fête, 2160 px), `dc_hala` (le hall), `dc_cerpadla` (la salle des pompes) et `dc_stromy` (image fixe, derrière les arbres). Écarts avec le plan ci-dessus :
+- **Andrea ne rentre pas** (le monsieur au sourire la connaît) : elle reste derrière les arbres et les indices viennent du téléphone de Katka (batterie rechargée à l'entrée du chapitre). Dans le hall et la salle des pompes, la bande est Gab, Maťo et Katka.
+- **L'entrée** : hôtesse (*Dám si limonádu* puis *Prosím si visačku*, accusatif ; *Je zadarmo!* – *Práve preto.*), gril (un `parok` et une `servitka`), chevalet du programme (carte `prehliadka`), plan d'évacuation, figurants (famille de lièvres, cerf, renardeau au ballon bleu, robot balayeur). Sans visačka, les portes vitrées restent fermées.
+- **Le hall** : le guide doit être occupé avant l'agent. Katka pose des questions : *Koľko… ? Dokedy… ? A prečo… ?* le retiennent (deux suffisent), *Je tu wifi ?* le libère. Puis le `parok` donné à Maťo : il passe le tourniquet, s'y coince, l'agent accourt. Donné trop tôt, Katka dit « d'abord le guide ». La porte grise demande le sens de *zakázaný* (interdit / ouvert / gratuit).
+- **La salle des pompes** : le compteur ouvre le téléphone. Première photo floue (`fotka_hmla`, objectif embué), la `servitka` sur le compteur l'essuie, puis un cadrage en trois zones (gauche / centre / droite ; seul le centre montre pompes et compteur). Le compteur lit *Litrov za sekundu : 180* : Gab dit *stoosemdesiat* (18 et 80 refusés). Pièce n° 7 (`merac180`) et question `q_merac` (permis + compteur). L'écran du compteur est dessiné par le jeu sur l'image (zoom), pas dans le décor.
+- **Marek** arrive par l'escalier de droite (*Je ostrá ?* : « nette » ou « en service »). Sujets : *Nerozumiem, som Francúz* (« tu as très bien compris la porte interdite »), la baguette (il s'assoit), le permis (circuit fermé jusqu'à 25 °C → carte `okruh25`), les captures d'écran (*Malý program. Dvanásť riadkov.*), *Kto ho napísal ?* (*Ja.* → carte `marek_program`, « Marek » rayé), *Poďte to povedať* (*Mám štyri deti.* → `vnutri_marek`, « Treba : niekoho zvnútra » rayé), *Pijú vaše deti vodu ?* qui le touche (`marek_done`). Question `q_okruh` (okruh25 + teplota : 25 °C contre 31 °C). L'escalier de gauche monte sur la scène : le monsieur au micro sourit, on redescend.
+- **Fin** : derrière les arbres (`stromy_cine.webp`), le monsieur au sourire regarde vers eux (*Nie je to len tak nejaký pán.*), carte du chapitre 9, « Koniec ukážky · kapitola 9 čoskoro ».
+- Les sprites passent devant les zones dans `ch8.js` (`rank` : la boucle de clic part de la fin du tableau). Les poses de Gab (`phone`, `photo`, `wipe`, `sneak`) sont ajoutées par `gab8()`.
+- Sons : `docs/Sons-a-chercher.md`, section « Chapitre 8 ». Découpe des images : `python3 tools/cut_v2.py ch8` (animations sur fond magenta). Page de suivi des prompts : `tools/make_prompts_page.py`.
 
 ### Chapitre 9 : Le lac du haut
 

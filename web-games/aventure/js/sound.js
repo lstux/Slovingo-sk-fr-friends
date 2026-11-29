@@ -33,6 +33,10 @@
     zadok_rano: { f: 'village', v: 0.4 },
     stavba: { f: 'chantier', v: 0.4, rand: [{ f: 'pic_vert', every: [8, 15], v: 0.3 }] },
     kabina: { f: 'cabine_camion', v: 0.45 },
+    dc_vstup: { f: 'fete_jardin', v: 0.45 },
+    dc_hala: { f: 'datacentre', v: 0.4 },
+    dc_cerpadla: { f: 'pompes', v: 0.5 },
+    dc_stromy: { f: 'foret', v: 0.4 },
     zadok: { f: 'village', v: 0.4, rand: [{ f: 'cloche_mouton', every: [10, 20], v: 0.25 }] },
   };
   // sol sous les pieds : par defaut dur (carrelage, pave) ; herbe pour les jardins, le parc et la foret ; rien = pas de bruit de pas

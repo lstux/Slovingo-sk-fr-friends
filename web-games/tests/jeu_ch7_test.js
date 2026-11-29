@@ -99,7 +99,7 @@ const srv = http.createServer((q, r) => {
   await until((q) => q.q, 'question q_dodak', 2500);
   await pickCards('permis', 'dodak');
   await until((q) => q.sc === 'kabina' && q.flags.ticho, 'la gaffe', 2500); await shot('77_ticho');
-  await until((q) => q.end, 'fin de l\'apercu', 4000);
+  await until((q) => q.sc === 'dc_vstup', 'chaine vers le chapitre 8', 4000);
   s = await st(); if (!s.flags.piece6 || !s.flags.ch7_done) await fail('flags de fin ' + JSON.stringify(s.flags));
   if (errs.length) await fail('erreurs JS : ' + errs.slice(0, 3).join(' | '));
   if (missing.length) await fail('fichiers manquants : ' + [...new Set(missing)].slice(0, 5).join(' '));

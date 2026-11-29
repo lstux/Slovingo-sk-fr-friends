@@ -472,6 +472,6 @@
     g.setFlag('ch7_done');
     await g.animate(1500, (k) => g.fade(k));
     await g.showMap('ch8');
-    g.end('Koniec ukážky · kapitola 8 čoskoro', 'Fin de l\'aperçu · le chapitre 8 arrive bientôt');
+    g.goScene('dc_vstup');
   }
 })();

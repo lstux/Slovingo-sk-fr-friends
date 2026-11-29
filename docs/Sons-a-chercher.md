@@ -160,6 +160,18 @@ Déjà branchés dans `js/sound.js` (ambiances `stavba` et `kabina`).
 | Pic-vert sur le poteau | coups rapides sur du bois, de temps en temps | `woodpecker drumming` | `sfx/pic_vert.ogg` | woodpecker drumming : [P](https://pixabay.com/sound-effects/search/woodpecker%20drumming/) [F](https://freesound.org/search/?q=woodpecker+drumming&f=license%3A%22Creative+Commons+0%22) |
 | **La cabine** | moteur de camion régulier, route, un peu de radio | `truck cabin interior engine`, `truck interior ambience` | `amb/cabine_camion.ogg` | truck cabin interior engine : [P](https://pixabay.com/sound-effects/search/truck%20cabin%20interior%20engine/) [F](https://freesound.org/search/?q=truck+cabin+interior+engine&f=license%3A%22Creative+Commons+0%22)<br>truck interior ambience : [P](https://pixabay.com/sound-effects/search/truck%20interior%20ambience/) [F](https://freesound.org/search/?q=truck+interior+ambience&f=license%3A%22Creative+Commons+0%22) |
 
+## Chapitre 8 : Deň otvorených dverí (le datacentre)
+
+Déjà branchés dans `js/sound.js` (ambiances `dc_vstup`, `dc_hala`, `dc_cerpadla`, `dc_stromy`). Le bruit de pas du tourniquet réutilise `sfx/portillon.ogg`, la photo `sfx/photo.ogg`.
+
+| Scène / action | Ce qu'on entend | Mots-clés | Fichiers visés | Liens |
+|---|---|---|---|---|
+| **L'entrée en fête** | fête de jardin au loin, musique douce, voix et rires, oiseaux | `garden party ambience`, `outdoor crowd murmur` | `amb/fete_jardin.ogg` | garden party ambience : [P](https://pixabay.com/sound-effects/search/garden%20party%20ambience/) [F](https://freesound.org/search/?q=garden+party+ambience&f=license%3A%22Creative+Commons+0%22)<br>outdoor crowd murmur : [P](https://pixabay.com/sound-effects/search/outdoor%20crowd%20murmur/) [F](https://freesound.org/search/?q=outdoor+crowd+murmur&f=license%3A%22Creative+Commons+0%22) |
+| **Le hall** | bourdonnement grave de ventilateurs, climatisation, écho de hall | `data center ambience`, `server room hum` | `amb/datacentre.ogg` | data center ambience : [P](https://pixabay.com/sound-effects/search/data%20center%20ambience/) [F](https://freesound.org/search/?q=data+center+ambience&f=license%3A%22Creative+Commons+0%22)<br>server room hum : [P](https://pixabay.com/sound-effects/search/server%20room%20hum/) [F](https://freesound.org/search/?q=server+room+hum&f=license%3A%22Creative+Commons+0%22) |
+| **La salle des pompes** | ronronnement de grosses pompes, eau dans les tuyaux, sifflement de vapeur | `water pump room ambience`, `industrial pump hum` | `amb/pompes.ogg` | water pump room ambience : [P](https://pixabay.com/sound-effects/search/water%20pump%20room%20ambience/) [F](https://freesound.org/search/?q=water+pump+room+ambience&f=license%3A%22Creative+Commons+0%22)<br>industrial pump hum : [P](https://pixabay.com/sound-effects/search/industrial%20pump%20hum/) [F](https://freesound.org/search/?q=industrial+pump+hum&f=license%3A%22Creative+Commons+0%22) |
+| Le grésillement du gril | saucisses qui grillent | `sausage sizzling grill` | `sfx/gril.ogg` | sausage sizzling grill : [P](https://pixabay.com/sound-effects/search/sausage%20sizzling%20grill/) [F](https://freesound.org/search/?q=sausage+sizzling+grill&f=license%3A%22Creative+Commons+0%22) |
+| Le tourniquet | un tourniquet qui bloque avec un clac métallique | `turnstile gate metal` | `sfx/portillon.ogg` (déjà prévu) | turnstile gate metal : [P](https://pixabay.com/sound-effects/search/turnstile%20gate%20metal/) [F](https://freesound.org/search/?q=turnstile+gate+metal&f=license%3A%22Creative+Commons+0%22) |
+
 ## Où chercher quoi (conseil)
 
 Les bons sites ne sont pas les mêmes selon le type de son.
@@ -183,7 +195,7 @@ Astuce : Freesound a un filtre de licence ; avec le lien ci-dessous (colonne « 
 | 5. 42 centimètres (le village) | voir la section « Chapitre 5 » ci-dessus | | à chercher |
 | 6. Brána (l'inondation) | voir la section « Chapitre 6 » ci-dessus | | à chercher |
 | 7. La route (Cesta) | voir la section « Chapitre 7 » ci-dessus | | à chercher |
-| 8. Centre de données | hall de serveurs | bourdonnement grave de ventilateurs, clics de relais, porte à badge | à chercher |
+| 8. Portes ouvertes (le datacentre) | voir la section « Chapitre 8 » ci-dessus | | à chercher |
 | 9. Mine (Banská Štiavnica) | grille, galerie | grille qui grince, goutte dans un tunnel, écho | à chercher |
 | 10 à 13 | décision, Bratislava, château, rêve | à préciser (télé en direct, applaudissements, nuit calme) | à chercher |
 

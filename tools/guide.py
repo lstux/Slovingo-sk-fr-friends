@@ -52,7 +52,8 @@ AV["parts"] = [  # niveau 1 : grandes lignes
     ("Chapitres 3 à 4", "ok", "forêt, gorge, cabane, lac, refuge, orage"),
     ("Chapitres 5 à 6", "ok", "ruisseau, cuisine, site web, inondation, portail, tuyau"),
     ("Chapitre 7", "ok", "chantier, plan, panneau en carton, cabine, bon de livraison, silence des 20 km"),
-    ("Chapitres 8 à 12", "todo", "fête, lac du haut, offre, voiture noire, cinq minutes"),
+    ("Chapitre 8", "ok", "fête devant le datacentre, hall (guide et agent), salle des pompes, Marek, derrière les arbres"),
+    ("Chapitres 9 à 12", "todo", "lac du haut, offre, voiture noire, cinq minutes"),
     ("Épilogue", "todo", "le pommier"),
     ("Finitions du jeu entier", "todo", "sons, relecture slovaque, crédits, 🏰 final"),
 ]
@@ -66,7 +67,7 @@ AV["chapters"] = [  # niveau 2 : chaque partie, plus précis
     ("Ch. 5 · Quarante-deux centimètres", "ok", "Katka et sa batterie, Babka, silence, site web, maire", "jeu_ch5_test.js"),
     ("Ch. 6 · La brána", "ok", "voyages et eau qui monte, baignoire, portail, perche, vidéo, béton", "jeu_ch6_test.js"),
     ("Ch. 7 · Quatre pompes", "ok", "chantier (plan vectoriel, carton + craie), cabine de Ferko, bon de livraison, gaffe de Katka", "jeu_ch7_test.js"),
-    ("Ch. 8 · Portes ouvertes", "todo", "entrée et fête, hall, salle des pompes", ""),
+    ("Ch. 8 · Portes ouvertes", "ok", "entrée et fête, hall (guide, agent, Maťo coincé), salle des pompes (photo, compteur), Marek", "jeu_ch8_test.js"),
     ("Ch. 9 · Le lac du haut", "todo", "ville en escaliers, deux lacs, bureau sous le toit", ""),
     ("Ch. 10 · L'offre", "todo", "compartiment, étiquettes de la phrase", ""),
     ("Ch. 11 · La voiture noire", "todo", "parvis de la télévision, deux jauges", ""),
@@ -75,14 +76,14 @@ AV["chapters"] = [  # niveau 2 : chaque partie, plus précis
 ]
 
 AV["now"] = [  # niveau 3 : maintenant — tâche > sous-tâche > action
-    ("Tâche en cours : chapitre 8 « Portes ouvertes »", [
-        ("8.0 Chapitre 7", "ok", "Terminé et enchaîné après le ch. 6 : images, découpe, ch7.js, jeu_ch7_test.js, docs (28 nov. 2026)."),
-        ("8.1 Prompts", "ok", "Prompts 63 à 72 écrits dans art/PROMPTS_v2.md (10 images), planches de références dans art/sources/refs (tools/make_refs.py)."),
-        ("8.2 Images", "wip", "Eric : générer 63 → 72 dans une seule conversation ChatGPT (la 71 sur fond magenta), puis envoyer les images."),
-        ("8.3 Découpe", "todo", "Claude : chapter8() dans tools/cut_v2.py."),
-        ("8.4 Code, test, docs", "todo", "Claude : js/ch8.js, jeu_ch8_test.js, docs/Jeu-conception-v2.md, Sons-a-chercher.md ; chaîner la fin du ch. 7 sur le ch. 8."),
+    ("Tâche en cours : chapitre 9 « Le lac du haut »", [
+        ("9.0 Chapitre 8", "ok", "Terminé et enchaîné après le ch. 7 : images, découpe, ch8.js, jeu_ch8_test.js, docs (29 nov. 2026)."),
+        ("9.1 Prompts", "todo", "Claude : relire la section du ch. 9 dans docs/Jeu-conception-v2.md, écrire les prompts dans art/PROMPTS_v2.md, ajouter le chapitre à tools/make_prompts_page.py et publier la page de suivi."),
+        ("9.2 Images", "todo", "Eric : générer les images dans une conversation ChatGPT, puis les envoyer."),
+        ("9.3 Découpe", "todo", "Claude : chapter9() dans tools/cut_v2.py."),
+        ("9.4 Code, test, docs", "todo", "Claude : js/ch9.js, jeu_ch9_test.js, docs, Sons-a-chercher.md ; chaîner la fin du ch. 8 sur le ch. 9."),
     ]),
-    ("Ensuite : chapitres 8 à 12 puis épilogue", [
+    ("Ensuite : chapitres 9 à 12 puis épilogue", [
         ("Pour chacun", "todo", "prompts → images d'Eric → découpe → code → test → docs. Environ 10 à 14 images par chapitre (docs/Jeu-conception-v2.md §9)."),
     ]),
     ("En parallèle (n'importe quand)", [
@@ -102,8 +103,8 @@ AV["sections"] = [
         do("o2", "Lancer les tests automatiques (facultatif)",
            "Depuis la racine du dépôt, avec Node et Chrome :" + code(
                "SHOTS=/tmp/s NODE_PATH=$(npm root -g) CHROME=/usr/bin/google-chrome \\",
-               "  timeout 290 node web-games/tests/jeu_ch7_test.js",
-               "# jeu_v2_test.js (prologue, ch. 1-2), jeu_ch3_test.js … jeu_ch7_test.js") +
+               "  timeout 290 node web-games/tests/jeu_ch8_test.js",
+               "# jeu_v2_test.js (prologue, ch. 1-2), jeu_ch3_test.js … jeu_ch8_test.js") +
            "Le test du ch. 3 a échoué une fois sans raison : le relancer avant de s'inquiéter."),
     ]),
     ("prologue", "1 · Ouverture, prologue, chapitres 1 et 2", "Partie du début : la gare de Košice jusqu'à la fontaine vide.", [
@@ -145,7 +146,16 @@ AV["sections"] = [
         test("c5", "Ch. 7 : bon de livraison", "Dire *dvesto litrov za sekundu* (20 et 2000 refusés), pièce n° 6, question « Nula litrov. A 200 litrov za sekundu ? » avec le permis."),
         test("c6", "Ch. 7 : la gaffe et le silence", "Gaffe de Katka, décor silencieux, trois explications de la question du ch. 1, 20 km de « … » avec compteur, *Zastavte, prosím*, *Uvidíme.* dit par Gab, fin de l'aperçu."),
     ]),
-    ("finitions", "5 · Finitions et son", "Ce qui concerne tout le jeu.", [
+    ("ch8", "5 · Chapitre 8", "Le datacentre en fête : Andrea reste derrière les arbres, les indices viennent du téléphone de Katka.", [
+        test("d1", "Ch. 8 : l'entrée", "Hôtesse : *Dám si limonádu* puis *Prosím si visačku* (les mauvaises formes sont corrigées par Andrea). *Je zadarmo!* – *Práve preto.* Gril : un párok et une servítka. Programme et plan d'évacuation. Sans badge, on n'entre pas."),
+        test("d2", "Ch. 8 : le guide", "Dans le hall, Katka doit occuper le guide : trois questions longues (*Koľko… ? Dokedy… ? A prečo… ?*), mais *Je tu wifi ?* le libère. Deux bonnes questions suffisent."),
+        test("d3", "Ch. 8 : l'agent", "Donner le párok à Maťo trop tôt : refusé (« d'abord le guide »). Une fois le guide occupé, Maťo se coince dans le tourniquet et l'agent quitte son poste. La porte grise reste fermée tant que les deux conditions ne sont pas remplies."),
+        test("d4", "Ch. 8 : la porte", "Plaquette *Technická miestnosť. Vstup zakázaný.* : choisir le sens de *zakázaný* (interdit, pas gratuit), Katka : *Presne preto ideme dnu.*"),
+        test("d5", "Ch. 8 : la photo", "Clic sur le compteur : première photo floue (objectif embué). Utiliser la servítka sur le compteur, puis cadrer : gauche ou droite ne montrent pas le compteur, le centre oui. Dire *stoosemdesiat litrov za sekundu* (18 et 80 refusés). Pièce n° 7 et question « Nula litrov. A 180 litrov za sekundu ? »."),
+        test("d6", "Ch. 8 : Marek", "Menu de sujets : *Nerozumiem, som Francúz* (« tu as très bien compris la porte interdite »), la baguette, le permis (circuit fermé jusqu'à 25 °C), les captures d'écran (programme de douze lignes), qui l'a écrit (*Ja.*), *Poďte to povedať* (refus, quatre enfants), puis *Pijú vaše deti vodu?* qui le touche. Question « circuit fermé » (okruh + teplota)."),
+        test("d7", "Ch. 8 : la sortie", "Escalier de droite seulement quand Marek s'est confié ; escalier de gauche : le monsieur au micro sourit, on redescend. Derrière les arbres : le monsieur au sourire regarde vers eux, puis la carte du chapitre 9 et la fin de l'aperçu."),
+    ]),
+    ("finitions", "6 · Finitions et son", "Ce qui concerne tout le jeu.", [
         test("f1", "Ambiances et bruitages", "Après dépôt des .ogg : les ambiances changent à chaque scène (ch. 4 à 6), pas d'erreur 404 dans la console."),
         test("f2", "Voix", "La synthèse vocale lit les répliques slovaques (Chrome conseillé)."),
         test("f3", "Sauvegarde", "Fermer l'onglet en plein chapitre, rouvrir : la partie reprend."),
@@ -161,16 +171,17 @@ AV["trouble"] = [
 ]
 AV["limits"] = [
     "Les textes slovaques et français sont des premières écritures, jamais relues par une locutrice native.",
-    "Les sons des chapitres 4 à 7 n'existent pas encore : le jeu les ignore.",
+    "Les sons des chapitres 4 à 8 n'existent pas encore : le jeu les ignore.",
     "Pas encore fait dans le jeu : boîte aux lettres de la mairie, rideau qui ondule, linge de la bergerie, pluie animée dans les projecteurs (ch. 5-6).",
-    "Seuls les chapitres 1 à 7 sont jouables ; la carte annonce « fin de l'aperçu ».",
+    "Seuls les chapitres 1 à 8 sont jouables ; la carte annonce « fin de l'aperçu ».",
+    "Ch. 8 : la dernière scène (derrière les arbres) est une image fixe ; le monsieur au sourire n'y est qu'un regard hors champ, il n'est pas animé.",
     "Ch. 7 : pas de chrono de dix minutes (l'horloge est décorative) ; le bon de livraison est dessiné par le jeu sur l'image du papier.",
 ]
 AV["pending"] = [
     "Idée du court-métrage pour le final 🏰 : à trancher à la fin du jeu.",
     "Retouche facultative de la flèche de la cathédrale sur 4 images du jardin.",
-    "Sons : licences et crédits à renseigner, ch. 4 à 7 à déposer.",
-    "Relecture slovaque complète des chapitres 1 à 7 (ch. 7 : panneau et génitif, bon de livraison, silence).",
+    "Sons : licences et crédits à renseigner, ch. 4 à 8 à déposer.",
+    "Relecture slovaque complète des chapitres 1 à 8 (ch. 8 : limonádu / visačku, questions longues du guide, stoosemdesiat, sujets de Marek).",
     "Chapitre 6 : le SMS de Katka (thermomètre non rendu) arrive toujours à la fin du ch. 6 ; il n'a pas été déplacé dans le ch. 7.",
 ]
 AV["sessions"] = [SESSION]
