@@ -121,7 +121,8 @@ function render() {
     el('h1', {}, DATA.title),
     el('label', {}, 'Conversation ChatGPT de ce chapitre'),
     chat,
-    S.chat && /^https:\/\//.test(S.chat) ? el('a', { class: 'btn alt', href: S.chat, target: '_blank', rel: 'noopener' }, 'Ouvrir la conversation') : '',
+    S.chat && /^https:\/\//.test(S.chat) ? el('a', { class: 'btn alt', href: S.chat, target: '_blank', rel: 'noopener' }, 'Ouvrir la conversation ChatGPT') : '',
+    DATA.claudeUrl ? el('a', { class: 'btn alt', href: DATA.claudeUrl, target: '_blank', rel: 'noopener' }, 'Conversation Claude (cette session)') : '',
     el('div', { class: 'bar' }, el('i', { style: 'width:' + Math.round(100 * done / cards.length) + '%' })),
     el('div', { class: 'mute' }, done + ' / ' + cards.length + ' images générées. Quand tu as des images, envoie-les-moi dans la conversation Claude Code ; je lis cette page pour savoir où tu en es.'),
     el('div', { class: 'mute', id: 'msg' }),
@@ -159,7 +160,7 @@ render();
 def build(ch):
     title, nums, anchor = CHAPTERS[ch]
     intro, cards = parse(nums, anchor)
-    data = {'title': title, 'intro': intro, 'cards': cards, 'state': {'chat': '', 'done': {}, 'notes': {}, 'open': cards[0]['n']}}
+    data = {'claudeUrl': 'https://claude.ai/code/session_017uTLcb4ks9ZVtt15isWSWj', 'title': title, 'intro': intro, 'cards': cards, 'state': {'chat': '', 'done': {}, 'notes': {}, 'open': cards[0]['n']}}
     return TEMPLATE.replace('__DATA__', json.dumps(data, ensure_ascii=False).replace('<', '\\u003c'))
 
 
