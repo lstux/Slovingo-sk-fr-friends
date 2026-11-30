@@ -535,6 +535,15 @@ Jouable de bout en bout, enchaîné après la carte du chapitre 8 (`ch7.js` fini
 - **Animations** : la poussière dans le rayon de la lucarne, une araignée, l'horloge qui avance.
 - **Mots** : *schody, pekáreň, lekáreň, cukráreň, jazero, tajch, koleso, krabica, meranie, najstarší*.
 
+#### Ce qui est fait (30 nov. 2026, `web-games/aventure/js/ch9.js`, test `web-games/tests/jeu_ch9_test.js`)
+
+Jouable de bout en bout, enchaîné après le chapitre 8 (`ch8.js` finit par `g.goScene('st_mesto')`). Trois scènes de 2160 px : `st_mesto` (la ville en escaliers), `st_jazera` (les deux lacs) et `st_kancelaria` (le bureau sous le toit). Écarts avec le plan :
+- **La ville** : Ján parle sans respirer ; Andrea souffle la phrase, le joueur choisit *Dýchaj.* (pas *Dýchať*, pas *Dýchajte*). Il donne les noix (`orechy`) et le chemin (carte `cesta_jazero`). Le chemin se joue dans l'ordre pekáreň → lekáreň → cukráreň (enseignes dessinées par le jeu, café et librairie sont des leurres qui remettent à zéro). L'escalier de la boulangerie boucle toujours (Maťo ressort avec un rožok) ; celui de la pâtisserie mène au lac une fois le chemin fait. L'horloge de la tour avance avec le chapitre.
+- **Les lacs** : Vydrová laisse tomber sa règle, Ján la rapporte sur l'ordre *Prines pravítko!* (impératif). Banc : sept papiers que le vent emporte, chacun lesté d'une noix, puis rangés dans l'ordre prvý → siedmy (pièces 1 à 7). *Ukážeme vám to* (datif). Panneau des tajchy : trois vannes sur un schéma ; 1 + 3 ouvertes font baisser le lac et tarir la source. Vraies roues : la 1 est rouillée (Maťo), la 2 arrose Ján, la 3 vide le lac et tarit la source ; on referme dans l'ordre inverse (3 puis 1). Cartes `tajch_klesa`, `koleso3`, `pramen_nula` ; question `q_jazero`.
+- **Le bureau** : Ján grimpe sur les boîtes, guidé par quatre boutons (*vyššie, nižšie, vľavo, vpravo*) et par des années dites en lettres (2021, 2023, 2025) ; Raj n'a rien pour 2024-2025. Pièce n° 8 (`vydra_data`), cartes `trou2` et `zapisnik_roky`, question `q_trou`, « Treba : čísla » rayé, carte `vydra_svedok`. Fin : carte du chapitre 10, « Koniec ukážky · kapitola 10 čoskoro ».
+- Poses ajoutées par `gab9/andrea9/mato9/katka9`. Le lac passe sous les autres zones (`unshift`). Textes slovaques : première écriture, à faire relire.
+- Sons : `docs/Sons-a-chercher.md`, section « Chapitre 9 ». Découpe : `python3 tools/cut_v2.py ch9`.
+
 ### Chapitre 10 : L'offre
 
 *Le train pour Bratislava, samedi après-midi. Grammaire : le discours rapporté (*píše, že…*), *mal by som*. Pas de pièce : une phrase. Un seul décor, le compartiment (3:1, avec le couloir), et le paysage qui défile.*

@@ -90,6 +90,16 @@ Les candidats faits le 18 nov. pour l'ancien plan « Inondation » (pluie, eau q
 | `sfx/photo.ogg` | bruitage | déclic de photo de téléphone (le même fichier que le chapitre 5) | voir chapitre 5 |
 | `amb/foret.ogg` | ambiance | derrière les arbres, fin du chapitre (le fichier du chapitre 3) | déjà livré |
 
+### Chapitre 9 : Le lac du haut (Banská Štiavnica) — branché
+
+| Fichier visé | Type | Ce qu'on entend | Statut |
+|---|---|---|---|
+| `amb/ville_matin.ogg` | ambiance | matin de petite ville : cloche lointaine, pigeons, pas sur les pavés | à chercher |
+| `amb/lac.ogg` | ambiance | eau calme, roseaux, canards, oiseaux de forêt | à chercher |
+| `amb/bureau.ogg` | ambiance | bureau sous le toit : bois qui craque, horloge qui tictaque, papier | à chercher |
+| `sfx/rez.ogg` | bruitage (2 à 4 s) | roue de vanne rouillée qui grince | à chercher |
+| `sfx/plesk.ogg` | bruitage | plouf d'une règle ou d'un écureuil dans l'eau | à chercher |
+
 ## Déjà livrés (pour mémoire)
 
 Sons communs, prologue, chapitres 1 à 3 : 13 ambiances et 39 bruitages dans `audio/amb/` et `audio/sfx/` (18 nov. 2026). Crédits à compléter dans `img/credits.md`. Musique : rien encore (voir « Musique » dans `docs/Sons-a-chercher.md`).

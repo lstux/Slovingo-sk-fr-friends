@@ -629,7 +629,7 @@
       g.setFlag('ch8_done');
       await g.animate(1500, (k) => g.fade(k));
       await g.showMap('ch9');
-      g.end('Koniec ukážky · kapitola 9 čoskoro', 'Fin de l\'aperçu · le chapitre 9 arrive bientôt');
+      g.goScene('st_mesto');
     },
   };
 })();

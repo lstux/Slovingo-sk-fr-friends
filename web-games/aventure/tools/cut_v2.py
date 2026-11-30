@@ -122,7 +122,7 @@ def main():
         a = np.asarray(im).copy()
         a[205:, 196:, 3] = 0
         Image.fromarray(a, 'RGBA').crop((0, 0, 214, im.height)).save(os.path.join(ART, n + '_bez.png'), optimize=True)
-    pair(c[6], c[7], 'jez_a', 'jez_b')
+    pair(c[6], c[7], 'turisti_a', 'turisti_b')
     c = cells(os.path.join(SRC, 'figurants_ch1_lynx_chat_src.png'), 4, 1)
     pair(c[0], c[1], 'rys_a', 'rys_b')
     pair(c[2], c[3], 'macka_a', 'macka_b', 300)
@@ -548,9 +548,69 @@ def chapter8():
     pair(cm[6], cm[7], 'kvapka_a', 'kvapka_b', 130)
 
 
+def fix_pink(im, tint):
+    """Le fond magenta a laisse des reflets roses dans les creux (roseaux, linge) : ils prennent la teinte donnee."""
+    a = np.asarray(im).copy()
+    r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
+    m = (r > g + 22) & (b > g + 22) & (a[..., 3] > 0)
+    a[m, 0], a[m, 1], a[m, 2] = tint
+    return Image.fromarray(a, 'RGBA')
+
+
+def water_rings(im):
+    """Ondes : le magenta les a teintees de mauve ; on les passe en blanc bleute, translucide."""
+    a = np.asarray(im).astype(np.float32)
+    lum = 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
+    al = np.clip(a[..., 3] * 0.9, 0, 255)
+    out = np.dstack([np.full_like(lum, 215), np.full_like(lum, 235), np.full_like(lum, 250), al]).astype(np.uint8)
+    return Image.fromarray(out, 'RGBA')
+
+
+def chapter9():
+    """Chapitre 9 « Le lac du haut » : la ville, les tajchy, le bureau, Jan, Vydrova, figurants, la bande, objets, roues et source, animations."""
+    for n, o, size in (('stiavnica_wide_src', 'st_mesto', (2160, 720)), ('tajchy_wide_src', 'st_jazera', (2160, 720)),
+                       ('bureau_wide_src', 'st_kancelaria', (2160, 720)), ('tajchy_panneau_src', 'tajchy_panel', (1280, 720))):
+        Image.open(os.path.join(SRC, n + '.png')).convert('RGB').resize(size, Image.LANCZOS).save(os.path.join(ART, o + '.webp'), quality=88)
+    print('decors ch9')
+    c = cells(os.path.join(SRC, 'jan_sheet_src.png'), 4, 2)
+    for cell, n in zip(c, ['jan_talk', 'jan_jump', 'jan_nuts', 'jan_wet', 'jan_climb', 'jan_reach', 'jan_sit', 'jan_point']):
+        if n == 'jan_reach':   # la main touche la limite de la case : on rallonge la case vers le haut
+            km = key(Image.open(os.path.join(SRC, 'jan_sheet_src.png')))
+            W, H = km.size
+            x0, x1, y0 = round(W / 4), round(2 * W / 4), round(H / 2)
+            cell = km.crop((x0, y0 - 14, x1, H))
+        single(cell, n, 520)
+    c = cells(os.path.join(SRC, 'vydrova_sheet_src.png'), 4, 2)
+    for cell, n in zip(c, ['vydra_ruler', 'vydra_drop', 'vydra_arms', 'vydra_point', 'vydra_read', 'vydra_book', 'vydra_sad', 'vydra_write']):
+        single(cell, n, 520)
+    c = cells(os.path.join(SRC, 'figurants_ch9_src.png'), 4, 2)
+    pair(c[0], c[4], 'jezci_a', 'jezci_b', 320)
+    pair(c[1], c[5], 'pekarka_a', 'pekarka_b', 330)
+    pair(c[2], c[6], 'kominar_a', 'kominar_b', 340)
+    pair(c[3], c[7], 'kacky_a', 'kacky_b', 200)
+    c = cells(os.path.join(SRC, 'bande_ch9_sheet_src.png'), 4, 2)
+    for cell, n in zip(c, ['andrea_breathe', 'gab_bench', 'gab_wind', 'mato_roll', 'mato_wheel', 'mato_boxes', 'katka_dir', 'andrea_book']):
+        single(cell, n, 520)
+    c = cells(os.path.join(SRC, 'objets_ch9_src.png'), 4, 2)
+    for i, n, h in [(0, 'item_orechy', 150), (1, 'item_orech', 120), (2, 'item_pravitko', 150), (3, 'item_rozok', 130), (4, 'item_papier', 170), (5, 'item_papier_orech', 170), (6, 'obj_krabica', 220)]:
+        single(c[i], n, h)
+    c = cells(os.path.join(SRC, 'roues_ch9_src.png'), 4, 2)
+    for i, n in enumerate(['kolo1', 'kolo2', 'kolo2_voda', 'galeria', 'pramen_a', 'pramen_b', 'pramen_c', 'pramen_d']):
+        single(c[i], n, 330)
+    im = Image.open(os.path.join(SRC, 'ambiance_ch9_src.png')).convert('RGB')
+    W, H = im.size
+    cm = [key_magenta(im.crop((round(col * W / 4), round(r * H / 2), round((col + 1) * W / 4), round((r + 1) * H / 2)))) for r in range(2) for col in range(4)]
+    pair(cm[0], cm[1], 'holub_a', 'holub_b', 150)
+    pair(fix_pink(cm[2], (120, 150, 200)), fix_pink(cm[3], (120, 150, 200)), 'pradlo_a', 'pradlo_b', 200)
+    pair(fix_pink(cm[4], (110, 150, 50)), fix_pink(cm[5], (110, 150, 50)), 'trstina_a', 'trstina_b', 260)
+    pair(water_rings(cm[6]), water_rings(cm[7]), 'kruhy_a', 'kruhy_b', 150)
+
+
 if __name__ == '__main__':
     import sys
-    if 'ch8' in sys.argv:
+    if 'ch9' in sys.argv:
+        chapter9()
+    elif 'ch8' in sys.argv:
         chapter8()
     elif 'ch7' in sys.argv:
         chapter7()

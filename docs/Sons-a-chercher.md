@@ -172,6 +172,17 @@ Déjà branchés dans `js/sound.js` (ambiances `dc_vstup`, `dc_hala`, `dc_cerpad
 | Le grésillement du gril | saucisses qui grillent | `sausage sizzling grill` | `sfx/gril.ogg` | sausage sizzling grill : [P](https://pixabay.com/sound-effects/search/sausage%20sizzling%20grill/) [F](https://freesound.org/search/?q=sausage+sizzling+grill&f=license%3A%22Creative+Commons+0%22) |
 | Le tourniquet | un tourniquet qui bloque avec un clac métallique | `turnstile gate metal` | `sfx/portillon.ogg` (déjà prévu) | turnstile gate metal : [P](https://pixabay.com/sound-effects/search/turnstile%20gate%20metal/) [F](https://freesound.org/search/?q=turnstile+gate+metal&f=license%3A%22Creative+Commons+0%22) |
 
+## Chapitre 9 : Le lac du haut (Banská Štiavnica)
+
+Branchés dans `js/sound.js` (ambiances `st_mesto`, `st_jazera`, `st_kancelaria`).
+
+| Scène / action | Ce qu'on entend | Mots-clés | Fichiers visés | Liens |
+|---|---|---|---|---|
+| **La ville en escaliers** | matin de petite ville, cloche lointaine, pigeons, pas sur des pavés | `town morning ambience`, `pigeons cooing street` | `amb/ville_matin.ogg` | town morning ambience : [P](https://pixabay.com/sound-effects/search/town%20morning%20ambience/) [F](https://freesound.org/search/?q=town+morning+ambience&f=license%3A%22Creative+Commons+0%22)<br>pigeons cooing street : [P](https://pixabay.com/sound-effects/search/pigeons%20cooing%20street/) [F](https://freesound.org/search/?q=pigeons+cooing+street&f=license%3A%22Creative+Commons+0%22) |
+| **Le lac** | eau calme, roseaux, canards, oiseaux de forêt | `lake ambience birds`, `ducks pond ambience` | `amb/lac.ogg` | lake ambience birds : [P](https://pixabay.com/sound-effects/search/lake%20ambience%20birds/) [F](https://freesound.org/search/?q=lake+ambience+birds&f=license%3A%22Creative+Commons+0%22)<br>ducks pond ambience : [P](https://pixabay.com/sound-effects/search/ducks%20pond%20ambience/) [F](https://freesound.org/search/?q=ducks+pond+ambience&f=license%3A%22Creative+Commons+0%22) |
+| **Le bureau sous le toit** | bois qui craque, horloge qui tictaque, papier | `attic wood creak ambience`, `wall clock ticking` | `amb/bureau.ogg` | attic wood creak ambience : [P](https://pixabay.com/sound-effects/search/attic%20wood%20creak%20ambience/) [F](https://freesound.org/search/?q=attic+wood+creak+ambience&f=license%3A%22Creative+Commons+0%22)<br>wall clock ticking : [P](https://pixabay.com/sound-effects/search/wall%20clock%20ticking/) [F](https://freesound.org/search/?q=wall+clock+ticking&f=license%3A%22Creative+Commons+0%22) |
+| Les roues des vannes | grincement de roue rouillée, puis eau qui jaillit | `rusty valve wheel creak`, `water gush tunnel` | `sfx/rez.ogg, sfx/plesk.ogg` | rusty valve wheel creak : [P](https://pixabay.com/sound-effects/search/rusty%20valve%20wheel%20creak/) [F](https://freesound.org/search/?q=rusty+valve+wheel+creak&f=license%3A%22Creative+Commons+0%22)<br>water gush tunnel : [P](https://pixabay.com/sound-effects/search/water%20gush%20tunnel/) [F](https://freesound.org/search/?q=water+gush+tunnel&f=license%3A%22Creative+Commons+0%22) |
+
 ## Où chercher quoi (conseil)
 
 Les bons sites ne sont pas les mêmes selon le type de son.

@@ -124,9 +124,7 @@ const srv = http.createServer((q, r) => {
   await shot('90_marek_fin');
   // ---------------------------------------------------------------- 5. la sortie
   await useW(2000, 420, 'escalier droit', 2000);
-  await until((q) => q.sc === 'dc_stromy', 'derriere les arbres', 4000);
-  await shot('91_stromy');
-  await until((q) => q.end, 'fin de l\'apercu', 8000);
+  await until((q) => q.sc === 'st_mesto', 'la ville du chapitre 9', 8000);
   s = await st(); if (!s.flags.piece7 || !s.flags.ch8_done) await fail('flags de fin ' + JSON.stringify(s.flags));
   if (errs.length) await fail('erreurs JS : ' + errs.slice(0, 3).join(' | '));
   if (missing.length) await fail('fichiers manquants : ' + [...new Set(missing)].slice(0, 5).join(' '));
