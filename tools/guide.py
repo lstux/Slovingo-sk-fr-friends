@@ -87,7 +87,7 @@ AV["now"] = [  # niveau 3 : maintenant — tâche > sous-tâche > action
         ("Pour chacun", "todo", "prompts → images d'Eric → découpe → code → test → docs. Environ 10 à 14 images par chapitre (docs/Jeu-conception-v2.md §9)."),
     ]),
     ("En parallèle (n'importe quand)", [
-        ("Sons des ch. 4 à 6", "wip", "Session locale d'Eric (docs/Sons-session-locale.md) : 13 sons + liste du ch. 4. Fichiers .ogg à déposer dans audio/."),
+        ("Sons des ch. 4 à 8", "wip", "À dire à ta session locale (sur ton ordinateur) : « Lis docs/Sons-session-locale.md et fais ce qui est à faire. » Elle prépare les candidats des ch. 7 et 8 (et les ch. 4 à 6 non encore choisis), tu choisis, elle livre les .ogg dans audio/. Suivi : page « Zajko Friends · prompts et sons », onglet Sons."),
         ("Relecture slovaque", "todo", "Tous les textes slovaques sont des brouillons à faire relire par une locutrice (docs/Relecture-locutrice.md)."),
         ("Licences des sons", "todo", "Renseigner img/credits.md, section « Sons »."),
     ]),
@@ -156,6 +156,7 @@ AV["sections"] = [
         test("d7", "Ch. 8 : la sortie", "Escalier de droite seulement quand Marek s'est confié ; escalier de gauche : le monsieur au micro sourit, on redescend. Derrière les arbres : le monsieur au sourire regarde vers eux, puis la carte du chapitre 9 et la fin de l'aperçu."),
     ]),
     ("finitions", "6 · Finitions et son", "Ce qui concerne tout le jeu.", [
+        do("f0", "Lancer la session locale pour les sons", "Sur ton ordinateur, dans le dépôt, dis à ta session Claude Code locale : « Lis docs/Sons-session-locale.md et fais ce qui est à faire. » Elle prépare les candidats à écouter (ch. 7 et 8 en plus des ch. 4 à 6) ; tu choisis, puis elle livre les .ogg."),
         test("f1", "Ambiances et bruitages", "Après dépôt des .ogg : les ambiances changent à chaque scène (ch. 4 à 6), pas d'erreur 404 dans la console."),
         test("f2", "Voix", "La synthèse vocale lit les répliques slovaques (Chrome conseillé)."),
         test("f3", "Sauvegarde", "Fermer l'onglet en plein chapitre, rouvrir : la partie reprend."),

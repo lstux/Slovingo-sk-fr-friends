@@ -17,7 +17,7 @@ Les sons marqués « **branché** » sont déjà appelés par le jeu : dès que 
 
 ## Sons à trouver
 
-Mis à jour le 19 nov. 2026 (après le chapitre 6). Les mots-clés et la description sont dans `docs/Sons-a-chercher.md`, section du chapitre.
+Mis à jour le 30 nov. 2026 (après le chapitre 8 ; les chapitres 7 et 8 sont plus bas). Les mots-clés et la description sont dans `docs/Sons-a-chercher.md`, section du chapitre.
 
 **19 nov. (session locale)** : candidats prêts pour les chapitres 4 à 6 (3 à 8 par son, tous CC0 Freesound), en attente du choix d'Eric. Rangement réel : `_candidats/amb/<nom>/` et `_candidats/sfx/<nom>/` (un dossier par fichier visé, pas par chapitre), liste dans `_candidats/candidats.tsv`. La page présélectionne les choix déjà livrés (`_candidats/choix.txt`) et « Copier » ne sort que les choix nouveaux ou changés. Les outils (recherche, téléchargement, page, conversion) sont dans `_candidats/outils/` (voir `LISEZMOI.txt`).
 
@@ -68,6 +68,27 @@ Les candidats faits le 18 nov. pour l'ancien plan « Inondation » (pluie, eau q
 | `sfx/kacatka.ogg` | bruitage | piaillements de canetons | candidats prêts |
 | `sfx/eau_pas.ogg` | bruitage | pas qui pataugent dans l'eau | candidats prêts |
 | `sfx/eau_monte.ogg` | bruitage | glouglou de l'eau qui monte | candidats prêts |
+
+### Chapitre 7 : Cesta (le chantier, la cabine) — branché
+
+| Fichier visé | Type | Ce qu'on entend | Statut |
+|---|---|---|---|
+| `amb/chantier.ogg` | ambiance | chantier au loin : moteur de pelleteuse, rouleau compresseur, gravier | à chercher |
+| `sfx/pic_vert.ogg` | bruitage | pic-vert : coups rapides sur du bois, de temps en temps (joué au hasard) | à chercher |
+| `amb/cabine_camion.ogg` | ambiance | intérieur de camion : moteur régulier, route, un peu de radio | à chercher |
+| `sfx/eau_pas.ogg` | bruitage | pas qui pataugent (le même fichier que le chapitre 6) | voir chapitre 6 |
+
+### Chapitre 8 : Deň otvorených dverí (le datacentre) — branché
+
+| Fichier visé | Type | Ce qu'on entend | Statut |
+|---|---|---|---|
+| `amb/fete_jardin.ogg` | ambiance | fête de jardin au loin : musique douce, voix et rires, oiseaux (l'entrée) | à chercher |
+| `amb/datacentre.ogg` | ambiance | hall de serveurs : bourdonnement grave de ventilateurs, climatisation, écho | à chercher |
+| `amb/pompes.ogg` | ambiance | salle des pompes : gros ronronnement, eau dans les tuyaux, sifflement de vapeur | à chercher |
+| `sfx/gril.ogg` | bruitage (2 à 4 s) | saucisses qui grillent | à chercher |
+| `sfx/portillon.ogg` | bruitage | tourniquet qui bloque avec un clac métallique (déjà prévu au prologue ; sert aussi à l'arrivée de Marek) | voir prologue |
+| `sfx/photo.ogg` | bruitage | déclic de photo de téléphone (le même fichier que le chapitre 5) | voir chapitre 5 |
+| `amb/foret.ogg` | ambiance | derrière les arbres, fin du chapitre (le fichier du chapitre 3) | déjà livré |
 
 ## Déjà livrés (pour mémoire)
 

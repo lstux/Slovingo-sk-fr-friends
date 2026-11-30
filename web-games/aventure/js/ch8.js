@@ -194,7 +194,7 @@
       { id: 'gril', name: { sk: 'gril', fr: 'le barbecue' }, poly: box(625, 405, 800, 570), walk: [720, 620],
         async onUse(g) {
           if (!g.flag('gril_ok')) {
-            g.setFlag('gril_ok'); g.give('parok'); g.give('servitka');
+            g.setFlag('gril_ok'); g.give('parok'); g.give('servitka'); g.sfx('gril');
             await say(g, 'narrator', 'Na grile sa opekajú párky. Vedľa leží hŕba papierových servítok.', 'Sur le gril, des saucisses grillent. À côté, une pile de serviettes en papier.', [['párok', 'la saucisse'], ['servítka', 'la serviette en papier']]);
             await say(g, 'mato', 'Párok! Gab, ten je pre mňa?', 'Une saucisse ! Gab, c\'est pour moi ?');
             await say(g, 'fox', 'Možno. Neskôr.', 'Peut-être. Plus tard.');
