@@ -24,6 +24,16 @@ REFS = {
     '70': ['art/sources/marek_sheet_src.png', 'art/sources/pan_sheet_src.png'],
     '72': ['img/illus_08_datacentrum_2.jpg', 'art/sources/gab_sheet_src.png', 'art/sources/andrea_sheet_src.png',
            'art/sources/katka_sheet_src.png', 'art/sources/mato_sheet_src.png', 'art/sources/pan_sheet_src.png'],
+    # chapitre 9 « Le lac du haut »
+    '73': ['art/sources/stavba_wide_src.png', 'img/banska-stiavnica-panorama.jpg'],
+    '74': ['art/sources/stavba_wide_src.png', 'img/illus_09_bana_2.jpg', 'img/tajch-stiavnica.jpg'],
+    '75': ['art/sources/datacentrum_hala_wide_src.png', 'img/illus_09_krabice.jpg'],
+    '76': ['img/illus_09_bana_2.jpg', 'art/sources/gab_sheet_src.png'],
+    '77': ['img/illus_09_krabice.jpg', 'art/sources/gab_sheet_src.png'],
+    '78': ['art/sources/figurants_ch7_src.png'],
+    '79': ['art/sources/gab_sheet_src.png', 'art/sources/andrea_sheet_src.png', 'art/sources/katka_sheet_src.png',
+           'art/sources/mato_sheet_src.png'],
+    '81': ['art/sources/plan_stavby_ia_src.png'],
 }
 
 

@@ -78,8 +78,8 @@ AV["chapters"] = [  # niveau 2 : chaque partie, plus précis
 AV["now"] = [  # niveau 3 : maintenant — tâche > sous-tâche > action
     ("Tâche en cours : chapitre 9 « Le lac du haut »", [
         ("9.0 Chapitre 8", "ok", "Terminé et enchaîné après le ch. 7 : images, découpe, ch8.js, jeu_ch8_test.js, docs (29 nov. 2026)."),
-        ("9.1 Prompts", "todo", "Claude : relire la section du ch. 9 dans docs/Jeu-conception-v2.md, écrire les prompts dans art/PROMPTS_v2.md, ajouter le chapitre à tools/make_prompts_page.py et publier la page de suivi."),
-        ("9.2 Images", "todo", "Eric : générer les images dans une conversation ChatGPT, puis les envoyer."),
+        ("9.1 Prompts", "ok", "Prompts 73 à 83 écrits (art/PROMPTS_v2.md), références faites, page de suivi publiée."),
+        ("9.2 Images", "wip", "Eric : générer les 11 images (73 à 83) dans une conversation ChatGPT, puis me les envoyer."),
         ("9.3 Découpe", "todo", "Claude : chapter9() dans tools/cut_v2.py."),
         ("9.4 Code, test, docs", "todo", "Claude : js/ch9.js, jeu_ch9_test.js, docs, Sons-a-chercher.md ; chaîner la fin du ch. 8 sur le ch. 9."),
     ]),

@@ -1151,3 +1151,208 @@ Style: same clean 2D hand-drawn animated-film style as the reference images. No 
 ## Après la génération (chapitre 8)
 
 Me renvoyer les images ; je les découpe (`python3 tools/cut_v2.py ch8`, en gérant le fond magenta de la planche 71) et je les range dans `art/`.
+
+
+# Chapitre 9 « Le lac du haut » (30 nov. 2026)
+
+Banská Štiavnica, samedi matin : la ville en escaliers, les deux lacs (les *tajchy*), puis le bureau sous le toit de doktorka Vydrová. **Une seule conversation ChatGPT pour tout le chapitre**, dans l'ordre 73 → 83. Comme aux ch. 7 et 8 : quand un prompt a des références, c'est **une seule image** à joindre (`sources/refs/NN.jpg`, faite par `python3 tools/make_refs.py`), avec un lien direct pour l'enregistrer depuis le téléphone.
+
+Choix faits (11 images, un peu plus que d'habitude : deux nouveaux personnages) :
+- **Ján** (l'écureuil étudiant, bavard) et **doktorka Vydrová** (la loutre hydrologue, en bottes) n'ont pas encore de planche dans le jeu : une planche chacune (76 et 77), à partir des illustrations du cours.
+- **Toutes les enseignes** (*pekáreň, lekáreň, kaviareň, cukráreň, kníhkupectvo*), **le panneau d'information des tajchy**, **les étiquettes des boîtes** et **le diplôme** sont dessinés **vides** : le jeu écrit les mots, les chiffres et trace le schéma.
+- **Le chat sur le toit, les pigeons, le linge, les rides du lac, la source, les roseaux, la poussière** : la planche d'animations (83) est sur **fond magenta** `#FF00FF` (il y a du vert : roseaux, herbe).
+- **Les trois roues en fer et la source** (qui coule, puis filet, puis sèche) sont sur la planche 82 : ce sont des objets sur lesquels on clique.
+- Tout le monde **regarde à droite** sur les planches.
+
+## 73. La ville en escaliers : `sources/stiavnica_wide_src.png` (décor 3:1)
+
+**À joindre (une seule image)** : `sources/refs/73.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/73.jpg)) : 1 = un décor du jeu (le style), 2 = la vraie ville de Banská Štiavnica (les toits, les collines).
+
+Disposition, de gauche à droite : une **boulangerie** d'angle (vitrine avec pains, auvent rayé) ; un **escalier de pierre qui monte** entre deux maisons ; une **pharmacie** (une croix verte sur l'enseigne, sans lettres) ; un **café** avec deux tables et des parasols ; un second **escalier qui monte vers la droite** ; une **pâtisserie** (vitrine de gâteaux) ; une **librairie** avec une caisse de livres devant la porte ; tout à droite, la tour de l'**horloge de la ville** au-dessus d'une ruelle. Entre deux maisons, une corde à linge vide. Toits en tuiles, cheminées, collines boisées au fond.
+
+```
+The attached reference sheet contains numbered images. Use image 1 (a background of the same game) as the reference for the drawing style, the colours and the level of detail. Use image 2 (the real town) only for the mood: a small old mining town on steep wooded hills, with tiled roofs and stairs. Do not copy the numbers or the dark bands of the sheet.
+
+Scene: the old town of Banská Štiavnica on a sunny Saturday morning, drawn as the long scrolling background of a point-and-click adventure game, as a very wide panoramic image in 3:1 format (3072x1024 pixels), seen from the front. A steep little town built on hills: the street is on the lower third, and the houses climb up behind. From left to right: a corner BAKERY with a striped awning, bread and rolls in the window; a narrow stone STAIRCASE going up between two tall houses; a PHARMACY with a green cross on a hanging board; a small CAFE with two tables and parasols; a second stone STAIRCASE going up to the right; a PASTRY SHOP with cakes in the window; a BOOKSHOP with a crate of books in front of the door; on the far right, the tall town CLOCK TOWER over a narrow lane, its clock face showing NO hands. Every shop has an EMPTY plain shop sign above the door (a blank wooden board or blank white plate, nothing written). An empty clothes line between two houses on the left. Tiled roofs, chimneys, a distant forested hill. The scene is EMPTY (no people, no animals). The lower third along the whole width is open cobbled street (characters will walk there). No text, no letters, no numbers, no logos.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D): clean ink outlines, flat colours with soft cel shading, simplified shapes, gentle gradients. Landscape 3:1 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : **cinq enseignes vides** (aucune lettre), la boulangerie **à gauche**, l'horloge **sans aiguilles** (le jeu les dessine), deux escaliers bien distincts, le bas dégagé.
+
+## 74. Les deux lacs : `sources/tajchy_wide_src.png` (décor 3:1)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/74.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/74.jpg)) : 1 = un décor du jeu (le style), 2 = l'illustration du cours (le lac, le ponton, la lumière), 3 = un vrai tajch.
+
+Disposition, de gauche à droite : un **chemin de terre** qui arrive de la gauche ; **le lac du haut** (petit, entouré de roseaux et d'arbres, légèrement en hauteur) ; un **panneau d'information en bois vide**, sur deux poteaux, au bord du chemin ; au milieu, **un banc de bois** face à l'eau ; **trois grosses roues en fer** (des vannes, de la taille d'un enfant) fixées à des poteaux de pierre au bord d'un petit mur ; plus bas, une **petite arche de pierre** (la galerie) d'où sort un fossé ; à droite, **le lac du bas**, plus grand, avec un ponton de bois, et une **source** qui sort de la pierre dans l'herbe, au pied d'un petit mur.
+
+```
+The attached reference sheet contains numbered images. Use image 1 (a background of the same game) as the reference for the drawing style, the colours and the level of detail. Use image 2 (an illustration of the same story) for the mood, the lake and the light. Use image 3 (a real mountain reservoir) for the shape of the water and the banks. Do not draw characters. Do not copy the numbers or the dark bands of the sheet.
+
+Scene: two old mountain reservoir lakes (called tajchy) near a small mining town, on a bright summer morning, drawn as the long scrolling background of a point-and-click adventure game, as a very wide panoramic image in 3:1 format (3072x1024 pixels), seen from the front. From left to right: a dirt path arriving from the left edge; the small UPPER lake, slightly higher, surrounded by reeds and tall pines; a wooden information board on two posts, with a big EMPTY pale board (nothing drawn, nothing written); a wooden bench facing the water; a low stone wall with THREE big iron wheels (valve wheels, as big as a child, round with four spokes), side by side on three stone posts, the first one rusty brown, the other two dark grey; below, a small round stone arch (a drainage gallery) from which a ditch runs; on the right, the bigger LOWER lake with a wooden jetty, and a SPRING coming out of the stone at the foot of a little wall, in the grass, with a small wet stone basin. Wooded hills and a hilltop chapel far in the background. The scene is EMPTY (no people, no animals). The lower third along the whole width is open ground and path (characters will walk there). No text, no letters, no numbers, no logos.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D): clean ink outlines, flat colours with soft cel shading, simplified shapes, gentle gradients. Landscape 3:1 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : le **panneau vide**, les **trois roues** bien séparées (la première rouillée), le **banc**, la **source** au sol à droite, le bas dégagé, aucun personnage.
+
+## 75. Le bureau sous le toit : `sources/bureau_wide_src.png` (décor 3:1)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/75.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/75.jpg)) : 1 = l'intérieur du datacentre dans le jeu (le style des intérieurs), 2 = le bureau sous le toit dans le cours.
+
+Disposition, de gauche à droite : la **porte d'entrée** avec l'escalier qui arrive d'en bas ; un **grand mur de boîtes d'archives** empilées jusqu'au plafond, en **quatre colonnes**, chaque boîte avec une **étiquette blanche vide** ; une lucarne qui laisse tomber un rayon de lumière ; un grand bureau couvert de papiers avec une lampe à pétrole ; une **boîte étiquetée « Divers »** (étiquette vide) pleine de règles cassées ; un **diplôme encadré de travers** au mur (vide) ; à droite, une table basse avec une grosse boîte vide ouverte, de la taille d'un carnet posé à plat.
+
+```
+The attached reference sheet contains numbered images. Use image 1 (a background of the same game) as the reference for the drawing style, the colours and the level of detail. Use image 2 (an illustration of the same story) for the mood and the place only (do not draw its characters). Do not copy the numbers or the dark bands of the sheet.
+
+Scene: the cluttered attic office of a hydrologist, under a sloping wooden roof, drawn as the long scrolling background of a point-and-click adventure game, as a very wide panoramic image in 3:1 format (3072x1024 pixels), seen from the front, warm dusty light. From left to right: a wooden door with the top of a staircase arriving from below; a huge wall of cardboard archive boxes piled up to the ceiling in FOUR neat columns, each box with a small EMPTY white label (nothing written); a skylight in the roof letting a beam of light with floating dust fall onto the floor; a big wooden desk covered with papers, an oil lamp, jars of pencils and a roll of maps; a cardboard box with an EMPTY label, overflowing with broken wooden rulers; a framed diploma hanging crooked on the wall, with EMPTY (blank) paper inside; on the right, a low table with a big open empty cardboard box. Old beams, cobwebs in the corners, a small round wall clock WITHOUT hands. The scene is EMPTY (no people, no animals). The lower third along the whole width is open wooden floor (characters will walk there). No text, no letters, no numbers, no logos.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D): clean ink outlines, flat colours with soft cel shading, simplified shapes. Landscape 3:1 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : **quatre colonnes** de boîtes bien alignées (on les réorganise dans le jeu), **toutes les étiquettes vides**, le diplôme et l'horloge vides, le bas dégagé.
+
+## 76. Ján : `sources/jan_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/76.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/76.jpg)) : 1 = l'illustration du cours (Ján, l'écureuil orange avec son sac), 2 = Gab dans le jeu (le style des personnages).
+
+```
+The attached reference sheet contains numbered images. Image 1 shows the young orange squirrel Ján (a student, a big bushy tail, a canvas backpack with a rolled mat on top): draw HIM, with the same face and colours. Image 2 shows the fox Gab as drawn in this game: use it as the reference for the drawing style, the proportions and the level of detail. Do not copy the numbers or the dark bands. Create a character pose sheet: 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, full body, same scale, feet (or tail) on the same baseline near the bottom of each cell, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no text.
+Ján is small, cheerful and cannot stop talking:
+1 standing, talking very fast, both hands waving, mouth wide open;
+2 jumping in the air from one roof to another, arms stretched forward, tail up;
+3 holding out a handful of walnuts in his open palm, proud smile;
+4 soaked with water, hair and tail dripping, eyes shut, arms out, shocked;
+5 climbing up a pile of cardboard boxes (a small stack of three boxes drawn under his feet), one hand reaching up;
+6 standing on tiptoe on the boxes, stretching to reach something very high above him;
+7 sitting on the ground, a walnut in each hand, listening, head tilted;
+8 pointing proudly to the side with one finger, backpack on.
+All facing RIGHT. IMPORTANT: no green on the character.
+```
+
+À vérifier : **le même Ján** que dans l'illustration (queue touffue orange, sac avec sa natte), la **même tête** dans les huit cases, rien de vert.
+
+## 77. Doktorka Vydrová : `sources/vydrova_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/77.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/77.jpg)) : 1 = l'illustration du cours (la loutre en tenue de terrain), 2 = Gab dans le jeu (le style des personnages).
+
+```
+The attached reference sheet contains numbered images. Image 1 shows the otter hydrologist doktorka Vydrová (a woman of about sixty, an olive field jacket, a wide hat, rubber boots, glasses): draw HER, with the same face and colours. Image 2 shows the fox Gab as drawn in this game: use it as the reference for the drawing style, the proportions and the level of detail. Do not copy the numbers or the dark bands. Create a character pose sheet: 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, full body, same scale, feet on the same baseline near the bottom of each cell, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no text.
+She is stern, precise and dry, but fair:
+1 standing, planting a long wooden ruler upright in front of her as if in water, concentrating;
+2 the same, but the ruler slipping out of her hand, startled (the ruler falling to the right);
+3 standing, arms crossed, severe, one eyebrow raised ("seven things going the same way is not a proof");
+4 standing, one hand on her hip, the other pointing towards the lake;
+5 reading an old notebook held open in both hands, glasses on her nose;
+6 holding up one heavy old archive book in both hands, almost smiling;
+7 bending forward, hands on her knees, looking down at something small on the ground, worried and sad;
+8 sitting at a desk (the desk drawn), writing in a notebook with a pencil.
+All facing RIGHT. IMPORTANT: no green on the character (her jacket is olive-brown, not green).
+```
+
+À vérifier : la **même loutre** dans toutes les cases (lunettes, chapeau, bottes), rien de vert (veste plutôt kaki-brun).
+
+## 78. Les figurants du chapitre 9 : `sources/figurants_ch9_src.png`
+
+**À la suite. À joindre (une seule image)** : `sources/refs/78.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/78.jpg)) : les figurants du ch. 7 (le style et la taille).
+
+```
+Same style as the animals of the attached sheet. A 3:1 sheet (3072x1024 pixels) of 4 columns x 2 rows of equal cells, pure green #00FF00 background, no text, nothing touching the cell borders. Each COLUMN is one figurant: pose 1 in the top cell, pose 2 in the bottom cell, at exactly the same size and position, all facing RIGHT. Anthropomorphic animals, summer clothes (except the ducks).
+Column 1: a hedgehog tourist couple standing close together as ONE group (a man in a flowered shirt and a woman in a sun hat), a camera around his neck: (top) both smiling at a camera, posing; (bottom) both looking up at a tower, pointing.
+Column 2: a plump baker, a brown bear woman in a white apron and a white cap, holding a tray of fresh rolls: (top) calling out cheerfully, mouth open; (bottom) holding out ONE roll with a smile.
+Column 3: a chimney sweep, a stocky black cat in a black work suit with a black top hat, a long brush over his shoulder: (top) seen standing, calm; (bottom) walking, the brush swinging.
+Column 4: two white ducks side by side as ONE group: (top) floating (seen from the side, only the top half above a thin blue water line, the water line drawn); (bottom) one duck diving with its tail up in the air, the other looking at it.
+IMPORTANT: no green on the figurants.
+```
+
+À vérifier : la couple de hérissons et les deux canards bien **ensemble** (un seul groupe), l'eau des canards **dessinée** (une fine ligne bleue).
+
+## 79. La bande, poses du chapitre : `sources/bande_ch9_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/79.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/79.jpg)) : 1 = Gab, 2 = Andrea, 3 = Katka, 4 = Maťo dans le jeu.
+
+```
+The attached reference sheet contains numbered images: 1 the fox Gab, 2 the hare Andrea, 3 the small marmot-like girl Katka (NO big front teeth), 4 the big bear Maťo, as they are drawn in this game. Draw them EXACTLY the same (same clothes, same colours, same proportions, same size relative to each other). Create a pose sheet: 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, full body, feet on the same baseline near the bottom of each cell, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no text.
+1 Andrea with one hand raised, palm out, calm, taking a deep breath, eyes closed ("breathe");
+2 Gab leaning over a very wide wooden bench, putting a sheet of paper flat on it, concentrating;
+3 Gab holding a sheet of paper with both hands against a strong wind, the paper flapping, hair blown back;
+4 Maťo holding a bread roll in one hand and eating from it, a happy face, crumbs;
+5 Maťo gripping a big rusty round wheel with both hands (the wheel drawn, as tall as his belly, on a stone post), straining, teeth clenched;
+6 Maťo carrying two heavy cardboard boxes (one on the other) against his chest, bent under the weight, trudging;
+7 Katka pointing with one hand and looking up, calling out directions to someone high above;
+8 Andrea holding a small notebook open in both hands, looking at it, moved and determined.
+All facing RIGHT. IMPORTANT: no green on the characters (Maťo's shirt is green and brown checked in the game: keep it, but make the green darker, olive).
+```
+
+À vérifier : les **mêmes personnages** que dans le jeu (Katka sans grandes dents), la roue **entière** dans la case 5, les **deux boîtes** entières dans la case 6.
+
+## 80. Objets du chapitre 9 : `sources/objets_ch9_src.png`
+
+**À la suite.**
+
+```
+Same style. Create an object sheet for a 2D point-and-click adventure game: a very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns and 2 rows of equal cells, ONE object per cell, centred, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no shadows, no text, no numbers.
+1 a small handful of three walnuts in their shells, as an inventory icon;
+2 one single walnut in its shell, as an inventory icon;
+3 a long wooden ruler with painted bands (no numbers, no letters), floating slightly tilted, as an object;
+4 a round bread roll, golden and warm, as an inventory icon;
+5 one white sheet of paper with a few blank lines on it (a document, nothing readable), as an inventory icon;
+6 the same sheet, but with a walnut resting on top of it as a paperweight;
+7 a heavy cardboard archive box with an EMPTY white label, closed, tied with string;
+8 a small leather notebook with a black ribbon, closed, a little worn, as an inventory icon.
+IMPORTANT: no green on any object.
+```
+
+## 81. Le panneau d'information des tajchy : `sources/tajchy_panneau_src.png` (image de panneau 16:9)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/81.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/81.jpg)) : le plan du chantier du ch. 7 (la manière de dessiner un panneau).
+
+Le jeu y trace le schéma (les lacs, la galerie, la source, les vannes) et y met les mots : l'image ne doit montrer que **le panneau lui-même**, un cadre en bois, vide.
+
+```
+The attached reference image shows how a framed information panel is drawn in this game. Draw ONLY the frame of a similar panel, to be filled in later: landscape 16:9 (1672x941 pixels), the panel seen straight from the front, filling the whole image: a thick weathered wooden frame, a pale cream blank board inside, a thin darker border line inside the frame, a small old metal plate screwed in the top left corner (blank), and a few small drops of rain and a tiny bit of moss on the lower edge of the frame. The inside of the board is completely EMPTY (nothing drawn, nothing written, no lines, no symbols).
+Style: same clean 2D hand-drawn animated-film style as the reference. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : l'intérieur **totalement vide**, le cadre bien droit (le jeu y dessine par-dessus).
+
+## 82. Les roues et la source : `sources/roues_ch9_src.png`
+
+**À la suite.**
+
+```
+Same style. An object sheet for a 2D point-and-click adventure game: a very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns and 2 rows of equal cells, ONE object per cell, centred, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no shadows, no text, no numbers.
+1 a big iron valve wheel (round, four spokes) on a short stone post, covered in rust, brown and orange, flaking;
+2 a big iron valve wheel on a stone post, dark grey painted iron, a little wet, a few droplets, a small spout beside it;
+3 the same dark grey valve wheel on its post, a different one, spokes turned by a quarter, with a small stream of water arching out of the spout (water drawn in blue);
+4 a stone gallery arch (a small round dark opening in a stone wall) with a fast stream of water coming out;
+5 a spring coming out of a stone in the grass: a nice stream of water falling into a small stone basin, water blue, many ripples;
+6 the same spring, only a thin trickle, the basin half empty;
+7 the same spring, a few last drops, the basin almost dry, wet stone;
+8 the same spring, completely dry, bare dark stone and an empty dry basin.
+IMPORTANT: no green on any object (the water is blue, the stone grey).
+```
+
+À vérifier : **trois états de la source** (4 → 5 → 6 → 7 → 8, de plus en plus sec), la roue 1 bien rouillée et la roue 2 bien grise.
+
+## 83. Animations du chapitre 9 : `sources/ambiance_ch9_src.png` (fond MAGENTA)
+
+**À la suite.**
+
+```
+Same style. An animation sheet: a very wide image in 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, ONE element per cell, centred, nothing touching the cell borders, no cell borders drawn. Background: one flat, uniform pure MAGENTA colour (#FF00FF) everywhere, no gradient, no shadows. Do not use magenta or pink anywhere on the elements. No text.
+1 a grey pigeon with its wings folded, perched, seen from the side;
+2 the same pigeon with its wings wide open, taking off;
+3 a clothes line with four garments (a blue shirt, a yellow towel, two white socks) hanging and swaying, leaning left;
+4 the same clothes line, leaning right;
+5 a clump of tall GREEN reeds with brown cattail tops, leaning left;
+6 the same clump of reeds, leaning right;
+7 a ring of concentric ripples on water, small (blue-white, transparent look, on its own);
+8 the same ripples, bigger and fainter.
+```
+
+À vérifier : le fond **magenta partout**, rien de rose sur les éléments.
+
+## Après la génération (chapitre 9)
+
+Me renvoyer les images ; je les découpe (`python3 tools/cut_v2.py ch9`, en gérant le fond magenta de la planche 83), je les range dans `art/` et je code le chapitre.
