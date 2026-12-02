@@ -606,9 +606,58 @@ def chapter9():
     pair(water_rings(cm[6]), water_rings(cm[7]), 'kruhy_a', 'kruhy_b', 150)
 
 
+def chapter10():
+    """Chapitre 10 « L'offre » : le compartiment (sans le couloir, vitres transparentes), le paysage en boucle,
+    le monsieur au sourire, la bande assise, figurants, loutre endormie, objets, animations, la tablette."""
+    im = Image.open(os.path.join(SRC, 'kupe_wide_src.png')).convert('RGB')
+    im = im.crop((415, 0, im.width, im.height))          # le couloir (en perspective) est coupe : on commence a la porte vitree
+    a = np.asarray(im).astype(int)
+    m = (a[..., 0] > 200) & (a[..., 1] < 90) & (a[..., 2] > 200)
+    rgba = np.dstack([a, np.where(m, 0, 255)]).astype(np.uint8)
+    out = Image.fromarray(rgba, 'RGBA')
+    out = out.resize((round(out.width * 720 / out.height), 720), Image.LANCZOS)
+    out.save(os.path.join(ART, 'vlak_kupe.webp'), quality=90)
+    print('vlak_kupe.webp', out.size)
+    # le paysage : on fond le debut dans la fin pour qu'il tourne en boucle
+    st = np.asarray(Image.open(os.path.join(SRC, 'krajina_vlak_src.png')).convert('RGB')).astype(float)
+    W = st.shape[1]; B = 260; L = W - B
+    loop = st[:, :L].copy()
+    t = np.linspace(0, 1, B)[None, :, None]
+    loop[:, :B] = t * st[:, :B] + (1 - t) * st[:, L:L + B]
+    Image.fromarray(loop.astype(np.uint8)).resize((round(L * 720 / st.shape[0]), 720), Image.LANCZOS).save(os.path.join(ART, 'vlak_krajina.webp'), quality=86)
+    Image.open(os.path.join(SRC, 'tablette_panel_src.png')).convert('RGB').resize((1280, 720), Image.LANCZOS).save(os.path.join(ART, 'vlak_stolik.webp'), quality=88)
+    print('decors ch10')
+    c = cells(os.path.join(SRC, 'pan_vlak_sheet_src.png'), 4, 2)
+    for cell, n in zip(c, ['pan_door', 'pan_sit', 'pan_papers', 'pan_offer', 'pan_finger', 'pan_wrist', 'pan_button', 'pan_leave']):
+        single(cell, n, 520)
+    c = cells(os.path.join(SRC, 'bande_ch10_sheet_src.png'), 4, 2)
+    for cell, n in zip(c, ['gab_read', 'gab_joke', 'andrea_paper', 'andrea_ask', 'mato_nut', 'mato_write', 'katka_phone', 'katka_horalka']):
+        single(cell, n, 520)
+    c = cells(os.path.join(SRC, 'figurants_ch10_src.png'), 4, 2)
+    pair(c[0], c[4], 'predavac_a', 'predavac_b', 340)
+    pair(c[1], c[5], 'sprievodca_a', 'sprievodca_b', 380)
+    pair(c[2], c[6], 'pletie_a', 'pletie_b', 320)
+    c = cells(os.path.join(SRC, 'vydra_spi_src.png'), 2, 1)
+    pair(c[0], c[1], 'vydra_spi_a', 'vydra_spi_b', 460)
+    c = cells(os.path.join(SRC, 'objets_ch10_src.png'), 4, 2)
+    for i, n, h in [(0, 'item_studna', 170), (1, 'item_stipendium', 170), (2, 'item_ceruzka', 120), (3, 'item_horalka', 120),
+                    (4, 'item_horalky', 150), (5, 'item_orech_puk', 130), (6, 'obj_stitok', 120), (7, 'item_mobil', 160)]:
+        single(c[i], n, h)
+    im = Image.open(os.path.join(SRC, 'ambiance_ch10_src.png')).convert('RGB')
+    W, H = im.size
+    cm = [key_magenta(im.crop((round(col * W / 4), round(r * H / 2), round((col + 1) * W / 4), round((r + 1) * H / 2)))) for r in range(2) for col in range(4)]
+    single(cm[0], 'zaves', 260)                    # un seul rideau : il ondule par le code (la tringle change de cote d'une case a l'autre)
+    pair(cm[2], cm[3], 'pohar_caj_a', 'pohar_caj_b', 110)
+    pair(cm[4], cm[5], 'popruh_a', 'popruh_b', 220)
+    single(cm[6], 'stlp', 420)
+    single(cm[7], 'breza', 420)
+
+
 if __name__ == '__main__':
     import sys
-    if 'ch9' in sys.argv:
+    if 'ch10' in sys.argv:
+        chapter10()
+    elif 'ch9' in sys.argv:
         chapter9()
     elif 'ch8' in sys.argv:
         chapter8()

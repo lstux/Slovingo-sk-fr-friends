@@ -117,7 +117,7 @@ const srv = http.createServer((q, r) => {
   for (const [a, b2] of [['trou2', 'zapisnik_roky'], ['trou2', 'marek_program']]) { await pickCards(a, b2); await pg.waitForTimeout(400); while ((await st()).dlg) { await click(640, 600); await pg.waitForTimeout(80); } }
   await idle('q_trou'); s = await st(); if (!s.cards.includes('vydra_svedok')) await fail('vydra_svedok ' + JSON.stringify(s.cards));
   await useW(160, 400, 'porte', 180);
-  await until((q) => q.end, 'fin ch9', 8000);
+  await until((q) => q.sc === 'vl_kupe', 'le train du chapitre 10', 8000);
   if (errs.length) await fail('erreurs JS : ' + errs.slice(0, 3).join(' | '));
   if (missing.length) await fail('fichiers manquants : ' + [...new Set(missing)].slice(0, 5).join(' '));
   console.log('OK : chapitre 9 joue de bout en bout');

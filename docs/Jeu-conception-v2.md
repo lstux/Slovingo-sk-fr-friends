@@ -568,6 +568,17 @@ Jouable de bout en bout, enchaîné après le chapitre 8 (`ch8.js` finit par `g.
 - **Animations** : le paysage (collines, puis le Váh et son pont), les rideaux, la tablette qui vibre, la loutre qui ronfle.
 - **Mots** : *lietadlo, studňa, štipendium, výmenou, pravda, zatvoriť, otvoriť, vrátenie*.
 
+#### Ce qui est fait (2 déc. 2026, `web-games/aventure/js/ch10.js`, test `web-games/tests/jeu_ch10_test.js`)
+
+Jouable de bout en bout, enchaîné après le chapitre 9 (`ch9.js` finit par `g.goScene('vl_kupe')`). Une seule scène, `vl_kupe` (1747 px) :
+- **Le décor** : le couloir de l'image (dessiné en perspective) est coupé, la scène commence à la porte vitrée. Les vitres sont transparentes : la bande de paysage (`vlak_krajina.webp`, fondue en boucle) défile derrière, par un nouveau crochet du moteur, `scene.under` (dessin avant le décor). De temps en temps, un poteau ou un bouleau passe tout près.
+- **Le message** : choix *Píše, že lietadlo letí zajtra o desiatej.* (pas *Píšem…*, pas *letieť*). Carte `lietadlo`.
+- **Le monsieur** arrive à la porte puis s'assoit en face (poses `pan_*` du ch. 10). Les deux offres sont posées sur la tablette (dessinées par le jeu). On lui demande *A výmenou?* et *Inak?* (on peut essayer de signer : « Je ne suis pas du village »). Il part quand les deux questions sont posées. Cartes `ponuka_studna`, `ponuka_stip`, `vymenou`, `inak`.
+- **Babka** appelle quand on recharge le téléphone de Katka à la prise sous la tablette (même mécanique que les ch. 5 à 7). « Mangez d'abord » : le vendeur apparaît à la porte. Gab retrouve la monnaie du distributeur de la gare ; choix *štyri horalky* (pas *štyri horalka*, pas *štyroch horaliek*). Maťo casse les noix entre deux doigts. Les deux posés sur la tablette : ils ont mangé, les contraintes entrent au tableau (`katka_studna`, `andrea_stip`, `mato_tak`, avec `babka_obe`).
+- **Le crayon** de la loutre (dessiné derrière son oreille) se prend quand elle expire (cycle de 4 s ; sinon elle marmonne « štyridsaťdva centimetrov »). *Mal by som…*
+- **La phrase** : panneau `vlak_stolik.webp`, six étiquettes à mettre dans l'ordre (*Nechceme · zatvoriť · budovu / Chceme · znova otvoriť · potok*), trois distracteurs. Carte `veta`. Puis la nuit tombe (assombrissement), la question d'Andrea (*Pôjdeš mi po zápisník?*), les deux choix mènent au oui. Fin : carte du chapitre 11, « Koniec ukážky · kapitola 11 čoskoro ».
+- Figurants : le contrôleur (au début), le vendeur et son chariot, la dame qui tricote derrière la vitre du compartiment voisin. Découpe : `python3 tools/cut_v2.py ch10`.
+
 ### Chapitre 11 : La voiture noire
 
 *Bratislava, samedi, fin d'après-midi. Grammaire : *Máte…? Nemáme…*, les transports (*električkou*), *dva / dve*. Pièce n° 9 : le carnet d'Andrea, et son papier jaune.*

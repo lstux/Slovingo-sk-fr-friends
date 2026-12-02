@@ -100,6 +100,15 @@ Les candidats faits le 18 nov. pour l'ancien plan « Inondation » (pluie, eau q
 | `sfx/rez.ogg` | bruitage (2 à 4 s) | roue de vanne rouillée qui grince | à chercher |
 | `sfx/plesk.ogg` | bruitage | plouf d'une règle ou d'un écureuil dans l'eau | à chercher |
 
+### Chapitre 10 : L'offre (le train) — ambiance déjà là
+
+| Fichier visé | Type | Ce qu'on entend | Statut |
+|---|---|---|---|
+| `amb/train.ogg` | ambiance | (celle du prologue, réutilisée) | existe |
+| `sfx/chariot.ogg` | bruitage (2 à 4 s) | roulettes d'un chariot dans un couloir de train | à chercher |
+| `sfx/ronflement.ogg` | bruitage (4 s, en boucle) | ronflement doux, inspire et expire | à chercher |
+| `sfx/noix.ogg` | bruitage | craquement de coquille de noix | à chercher |
+
 ## Déjà livrés (pour mémoire)
 
 Sons communs, prologue, chapitres 1 à 3 : 13 ambiances et 39 bruitages dans `audio/amb/` et `audio/sfx/` (18 nov. 2026). Crédits à compléter dans `img/credits.md`. Musique : rien encore (voir « Musique » dans `docs/Sons-a-chercher.md`).

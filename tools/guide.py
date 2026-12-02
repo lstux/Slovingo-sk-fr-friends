@@ -69,24 +69,24 @@ AV["chapters"] = [  # niveau 2 : chaque partie, plus précis
     ("Ch. 7 · Quatre pompes", "ok", "chantier (plan vectoriel, carton + craie), cabine de Ferko, bon de livraison, gaffe de Katka", "jeu_ch7_test.js"),
     ("Ch. 8 · Portes ouvertes", "ok", "entrée et fête, hall (guide, agent, Maťo coincé), salle des pompes (photo, compteur), Marek", "jeu_ch8_test.js"),
     ("Ch. 9 · Le lac du haut", "ok", "ville en escaliers (Ján, chemin), deux lacs (règle, banc, tableau, roues), bureau (boîtes, trou de deux ans)", "jeu_ch9_test.js"),
-    ("Ch. 10 · L'offre", "todo", "compartiment, étiquettes de la phrase", ""),
+    ("Ch. 10 · L'offre", "ok", "le train : message de maman, le monsieur et ses deux offres, Babka, horalky et noix, crayon de la loutre, la phrase, la question d'Andrea", "jeu_ch10_test.js"),
     ("Ch. 11 · La voiture noire", "todo", "parvis de la télévision, deux jauges", ""),
     ("Ch. 12 · Cinq minutes", "todo", "coulisses, plateau, terrasse de nuit", ""),
     ("Épilogue · Le pommier", "todo", "jardin du matin, le ticket « 0 litrov? »", ""),
 ]
 
 AV["now"] = [  # niveau 3 : maintenant — tâche > sous-tâche > action
-    ("Tâche en cours : chapitre 10 « L'offre »", [
-        ("10.0 Chapitre 9", "ok", "Terminé et enchaîné après le ch. 8 : images, découpe, ch9.js, jeu_ch9_test.js, docs (30 nov. 2026)."),
-        ("10.1 Prompts", "ok", "Prompts 84 à 91 écrits (art/PROMPTS_v2.md), références faites, page de suivi publiée."),
-        ("10.2 Images", "wip", "Eric : générer les 8 images (84 à 91) dans une conversation ChatGPT, puis me les envoyer."),
-        ("10.3 Découpe, code, test, docs", "todo", "Claude : chapter10() dans cut_v2.py, js/ch10.js, jeu_ch10_test.js, docs ; chaîner la fin du ch. 9."),
+    ("Tâche en cours : chapitre 11 « La voiture noire »", [
+        ("11.0 Chapitre 10", "ok", "Terminé et enchaîné après le ch. 9 : images, découpe, ch10.js, jeu_ch10_test.js, docs (2 déc. 2026)."),
+        ("11.1 Prompts", "todo", "Claude : prompts du ch. 11 (parvis de la télévision, la voiture noire, le tram, la rédactrice)."),
+        ("11.2 Images", "todo", "Eric : générer les images dans une conversation ChatGPT, puis me les envoyer."),
+        ("11.3 Découpe, code, test, docs", "todo", "Claude : chapter11() dans cut_v2.py, js/ch11.js, jeu_ch11_test.js, docs ; chaîner la fin du ch. 10."),
     ]),
-    ("Ensuite : chapitres 11 et 12 puis épilogue", [
+    ("Ensuite : chapitre 12 puis épilogue", [
         ("Pour chacun", "todo", "prompts → images d'Eric → découpe → code → test → docs. Environ 10 à 14 images par chapitre (docs/Jeu-conception-v2.md §9)."),
     ]),
     ("En parallèle (n'importe quand)", [
-        ("Sons des ch. 4 à 9", "wip", "À dire à ta session locale (sur ton ordinateur) : « Lis docs/Sons-session-locale.md et fais ce qui est à faire. » Elle prépare les candidats des ch. 7 à 9 (et les ch. 4 à 6 non encore choisis), tu choisis, elle livre les .ogg dans audio/. Suivi : page « Zajko Friends · prompts et sons », onglet Sons."),
+        ("Sons des ch. 4 à 10", "wip", "À dire à ta session locale (sur ton ordinateur) : « Lis docs/Sons-session-locale.md et fais ce qui est à faire. » Elle prépare les candidats des ch. 7 à 10 (et les ch. 4 à 6 non encore choisis), tu choisis, elle livre les .ogg dans audio/. Suivi : page « Zajko Friends · prompts et sons », onglet Sons."),
         ("Relecture slovaque", "todo", "Tous les textes slovaques sont des brouillons à faire relire par une locutrice (docs/Relecture-locutrice.md)."),
         ("Licences des sons", "todo", "Renseigner img/credits.md, section « Sons »."),
     ]),
@@ -102,8 +102,8 @@ AV["sections"] = [
         do("o2", "Lancer les tests automatiques (facultatif)",
            "Depuis la racine du dépôt, avec Node et Chrome :" + code(
                "SHOTS=/tmp/s NODE_PATH=$(npm root -g) CHROME=/usr/bin/google-chrome \\",
-               "  timeout 290 node web-games/tests/jeu_ch9_test.js",
-               "# jeu_v2_test.js (prologue, ch. 1-2), jeu_ch3_test.js … jeu_ch9_test.js") +
+               "  timeout 290 node web-games/tests/jeu_ch10_test.js",
+               "# jeu_v2_test.js (prologue, ch. 1-2), jeu_ch3_test.js … jeu_ch10_test.js") +
            "Le test du ch. 3 a échoué une fois sans raison : le relancer avant de s'inquiéter."),
     ]),
     ("prologue", "1 · Ouverture, prologue, chapitres 1 et 2", "Partie du début : la gare de Košice jusqu'à la fontaine vide.", [
@@ -160,7 +160,12 @@ AV["sections"] = [
         test("e3", "Ch. 9 : tableau et roues", "Panneau : ouvrir les vannes 1 et 3 fait baisser le lac et tarir la source. Roues : la 1 (Maťo), la 2 arrose Ján, la 3 vide le lac ; refermer 3 puis 1, sinon Vydrová refuse. Question « Un tuyau, là-haut… »."),
         test("e4", "Ch. 9 : les boîtes", "Guider Ján (vyššie, nižšie, vľavo, vpravo) vers Raj 2021, 2023, 2025 ; Raj n'a rien pour les deux dernières années. Pièce n° 8, question « Čo chýba ? », puis porte et carte du chapitre 10."),
     ]),
-    ("finitions", "7 · Finitions et son", "Ce qui concerne tout le jeu.", [
+    ("ch10", "7 · Chapitre 10", "Le train pour Bratislava : un seul décor, le compartiment.", [
+        test("f1", "Ch. 10 : le message et le monsieur", "Rapporter le message de la mère en slovaque : *Píše, že lietadlo letí zajtra o desiatej.* Le monsieur pose deux offres (le puits, la bourse). Lui demander *A výmenou?* et *Inak?* (on peut aussi essayer de signer) : il s'en va."),
+        test("f2", "Ch. 10 : Babka, manger", "Recharger Katka à la prise sous la tablette : Babka appelle (« mangez d'abord »). Acheter *štyri horalky* au vendeur (pas *štyri horalka*), faire casser les noix par Maťo, poser les deux sur la tablette."),
+        test("f3", "Ch. 10 : le crayon et la phrase", "Prendre le crayon de la loutre quand elle expire (sinon elle marmonne). Tablette : construire *Nechceme zatvoriť budovu. Chceme znova otvoriť potok.* (les distracteurs sont refusés). Puis la question d'Andrea et la carte du chapitre 11."),
+    ]),
+    ("finitions", "8 · Finitions et son", "Ce qui concerne tout le jeu.", [
         do("f0", "Lancer la session locale pour les sons", "Sur ton ordinateur, dans le dépôt, dis à ta session Claude Code locale : « Lis docs/Sons-session-locale.md et fais ce qui est à faire. » Elle prépare les candidats à écouter (ch. 7 et 8 en plus des ch. 4 à 6) ; tu choisis, puis elle livre les .ogg."),
         test("f1", "Ambiances et bruitages", "Après dépôt des .ogg : les ambiances changent à chaque scène (ch. 4 à 6), pas d'erreur 404 dans la console."),
         test("f2", "Voix", "La synthèse vocale lit les répliques slovaques (Chrome conseillé)."),
@@ -179,7 +184,8 @@ AV["limits"] = [
     "Les textes slovaques et français sont des premières écritures, jamais relues par une locutrice native.",
     "Les sons des chapitres 4 à 9 n'existent pas encore : le jeu les ignore.",
     "Pas encore fait dans le jeu : boîte aux lettres de la mairie, rideau qui ondule, linge de la bergerie, pluie animée dans les projecteurs (ch. 5-6).",
-    "Seuls les chapitres 1 à 9 sont jouables ; la carte annonce « fin de l'aperçu ».",
+    "Seuls les chapitres 1 à 10 sont jouables ; la carte annonce « fin de l'aperçu ».",
+    "Ch. 10 : textes slovaques en première écriture ; le couloir du décor est coupé (on commence à la porte vitrée) ; les sons du train sont ceux du prologue.",
     "Ch. 9 : textes slovaques en première écriture ; le sprite de la source et l'arche de la galerie sont à ajuster à l'œil sur le décor.",
     "Ch. 8 : la dernière scène (derrière les arbres) est une image fixe ; le monsieur au sourire n'y est qu'un regard hors champ, il n'est pas animé.",
     "Ch. 7 : pas de chrono de dix minutes (l'horloge est décorative) ; le bon de livraison est dessiné par le jeu sur l'image du papier.",
@@ -187,8 +193,8 @@ AV["limits"] = [
 AV["pending"] = [
     "Idée du court-métrage pour le final 🏰 : à trancher à la fin du jeu.",
     "Retouche facultative de la flèche de la cathédrale sur 4 images du jardin.",
-    "Sons : licences et crédits à renseigner, ch. 4 à 9 à déposer.",
-    "Relecture slovaque complète des chapitres 1 à 9 (ch. 9 : toute la première écriture ; ch. 8 : limonádu / visačku, questions longues du guide, stoosemdesiat, sujets de Marek).",
+    "Sons : licences et crédits à renseigner, ch. 4 à 10 à déposer.",
+    "Relecture slovaque complète des chapitres 1 à 10 (ch. 10 et ch. 9 : toute la première écriture ; ch. 8 : limonádu / visačku, questions longues du guide, stoosemdesiat, sujets de Marek).",
     "Chapitre 6 : le SMS de Katka (thermomètre non rendu) arrive toujours à la fin du ch. 6 ; il n'a pas été déplacé dans le ch. 7.",
 ]
 AV["sessions"] = [SESSION]

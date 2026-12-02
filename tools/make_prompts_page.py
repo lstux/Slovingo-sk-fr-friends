@@ -31,7 +31,7 @@ def clean(t):
 SONS = os.path.join(HERE, 'docs/Sons-a-chercher.md')
 
 
-def parse_sons(first=4, last=9):
+def parse_sons(first=4, last=10):
     """Tableaux « ## Chapitre N » de docs/Sons-a-chercher.md -> [{ch, title, rows:[{id, scene, what, kw, file, links:[{kw, urls:[[label,url]]}]}]}]."""
     md = open(SONS, encoding='utf-8').read()
     out = []

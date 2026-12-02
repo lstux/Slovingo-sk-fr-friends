@@ -768,6 +768,6 @@
     await g.animate(1500, (k) => g.fade(k));
     g.setFlag('ch9_done');
     await g.showMap('ch10');
-    g.end('Koniec ukážky · kapitola 10 čoskoro', 'Fin de l\'aperçu · le chapitre 10 arrive bientôt');
+    g.goScene('vl_kupe');
   }
 })();

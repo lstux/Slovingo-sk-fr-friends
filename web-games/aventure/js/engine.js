@@ -661,6 +661,7 @@
       c.save();
       c.translate(-Math.round(this.cam), 0);   // le decor (et tout ce qui est dedans) defile avec la camera ; l'interface, non
       if (sc.pics) this.drawPics(sc);
+      if (sc.under) sc.under(c, this.api(), this);   // dessin libre DERRIERE le decor (le paysage vu par une vitre transparente)
       const bg = this.img(sc.bg);
       if (bg && bg.naturalWidth) c.drawImage(bg, 0, 0, sc.worldW || W, H);
       else if (!sc.bg && !sc.pics) this.drawPlaceholder(sc);

@@ -183,6 +183,17 @@ Branchés dans `js/sound.js` (ambiances `st_mesto`, `st_jazera`, `st_kancelaria`
 | **Le bureau sous le toit** | bois qui craque, horloge qui tictaque, papier | `attic wood creak ambience`, `wall clock ticking` | `amb/bureau.ogg` | attic wood creak ambience : [P](https://pixabay.com/sound-effects/search/attic%20wood%20creak%20ambience/) [F](https://freesound.org/search/?q=attic+wood+creak+ambience&f=license%3A%22Creative+Commons+0%22)<br>wall clock ticking : [P](https://pixabay.com/sound-effects/search/wall%20clock%20ticking/) [F](https://freesound.org/search/?q=wall+clock+ticking&f=license%3A%22Creative+Commons+0%22) |
 | Les roues des vannes | grincement de roue rouillée, puis eau qui jaillit | `rusty valve wheel creak`, `water gush tunnel` | `sfx/rez.ogg, sfx/plesk.ogg` | rusty valve wheel creak : [P](https://pixabay.com/sound-effects/search/rusty%20valve%20wheel%20creak/) [F](https://freesound.org/search/?q=rusty+valve+wheel+creak&f=license%3A%22Creative+Commons+0%22)<br>water gush tunnel : [P](https://pixabay.com/sound-effects/search/water%20gush%20tunnel/) [F](https://freesound.org/search/?q=water+gush+tunnel&f=license%3A%22Creative+Commons+0%22) |
 
+## Chapitre 10 : L'offre (le train)
+
+Une seule scène, `vl_kupe` : l'ambiance du prologue (`train`) est réutilisée. À brancher plus tard : les bruitages ci-dessous.
+
+| Scène / action | Ce qu'on entend | Mots-clés | Fichiers visés | Liens |
+|---|---|---|---|---|
+| **Le compartiment** | déjà branché : `amb/train.ogg` (celui du prologue) | `train interior ambience` | `amb/train.ogg (existe)` | train interior ambience : [P](https://pixabay.com/sound-effects/search/train%20interior%20ambience/) [F](https://freesound.org/search/?q=train+interior+ambience&f=license%3A%22Creative+Commons+0%22) |
+| Le chariot du vendeur | roulettes de chariot dans un couloir, petit tintement | `trolley wheels corridor`, `food cart rolling` | `sfx/chariot.ogg` | trolley wheels corridor : [P](https://pixabay.com/sound-effects/search/trolley%20wheels%20corridor/) [F](https://freesound.org/search/?q=trolley+wheels+corridor&f=license%3A%22Creative+Commons+0%22)<br>food cart rolling : [P](https://pixabay.com/sound-effects/search/food%20cart%20rolling/) [F](https://freesound.org/search/?q=food+cart+rolling&f=license%3A%22Creative+Commons+0%22) |
+| La loutre qui ronfle | ronflement doux, régulier (inspire, expire) | `soft snoring` | `sfx/ronflement.ogg` | soft snoring : [P](https://pixabay.com/sound-effects/search/soft%20snoring/) [F](https://freesound.org/search/?q=soft+snoring&f=license%3A%22Creative+Commons+0%22) |
+| Les noix | craquement de coquille de noix | `walnut crack` | `sfx/noix.ogg` | walnut crack : [P](https://pixabay.com/sound-effects/search/walnut%20crack/) [F](https://freesound.org/search/?q=walnut+crack&f=license%3A%22Creative+Commons+0%22) |
+
 ## Où chercher quoi (conseil)
 
 Les bons sites ne sont pas les mêmes selon le type de son.
