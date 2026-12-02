@@ -16,6 +16,7 @@ RAW = 'https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-g
 # chapitre -> (titre, numéros de prompts, ligne « Choix faits » du chapitre : ancre du titre de chapitre dans le .md)
 CHAPTERS = {
     'ch9': ('Chapitre 9 · Le lac du haut (Banská Štiavnica)', range(73, 84), '# Chapitre 9 '),
+    'ch10': ('Chapitre 10 · L\'offre (le train)', range(84, 92), '# Chapitre 10 '),
     'ch8': ('Chapitre 8 · Portes ouvertes (le datacentre)', range(63, 73), '# Chapitre 8 '),
 }
 
@@ -30,7 +31,7 @@ def clean(t):
 SONS = os.path.join(HERE, 'docs/Sons-a-chercher.md')
 
 
-def parse_sons(first=4, last=8):
+def parse_sons(first=4, last=9):
     """Tableaux « ## Chapitre N » de docs/Sons-a-chercher.md -> [{ch, title, rows:[{id, scene, what, kw, file, links:[{kw, urls:[[label,url]]}]}]}]."""
     md = open(SONS, encoding='utf-8').read()
     out = []

@@ -34,6 +34,14 @@ REFS = {
     '79': ['art/sources/gab_sheet_src.png', 'art/sources/andrea_sheet_src.png', 'art/sources/katka_sheet_src.png',
            'art/sources/mato_sheet_src.png'],
     '81': ['art/sources/plan_stavby_ia_src.png'],
+    # chapitre 10 « L'offre »
+    '84': ['art/sources/tram_wide_src.png', 'img/illus_10_veta.jpg', 'img/illus_10_most.jpg'],
+    '85': ['art/sources/stavba_wide_src.png', 'img/illus_10_rozhodnutie_2.jpg', 'img/illus_10_most.jpg'],
+    '86': ['art/sources/pan_sheet_src.png'],
+    '87': ['art/sources/gab_sheet_src.png', 'art/sources/andrea_sheet_src.png', 'art/sources/katka_sheet_src.png',
+           'art/sources/mato_sheet_src.png'],
+    '88': ['art/sources/figurants_ch9_src.png', 'art/sources/vydrova_sheet_src.png'],
+    '91': ['art/sources/tajchy_panneau_src.png'],
 }
 
 

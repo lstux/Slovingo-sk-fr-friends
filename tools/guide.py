@@ -78,8 +78,8 @@ AV["chapters"] = [  # niveau 2 : chaque partie, plus précis
 AV["now"] = [  # niveau 3 : maintenant — tâche > sous-tâche > action
     ("Tâche en cours : chapitre 10 « L'offre »", [
         ("10.0 Chapitre 9", "ok", "Terminé et enchaîné après le ch. 8 : images, découpe, ch9.js, jeu_ch9_test.js, docs (30 nov. 2026)."),
-        ("10.1 Prompts", "todo", "Claude : prompts du ch. 10 (compartiment de train, poses, Babka au téléphone, environ 8 images)."),
-        ("10.2 Images", "todo", "Eric : générer les images dans une conversation ChatGPT, puis me les envoyer."),
+        ("10.1 Prompts", "ok", "Prompts 84 à 91 écrits (art/PROMPTS_v2.md), références faites, page de suivi publiée."),
+        ("10.2 Images", "wip", "Eric : générer les 8 images (84 à 91) dans une conversation ChatGPT, puis me les envoyer."),
         ("10.3 Découpe, code, test, docs", "todo", "Claude : chapter10() dans cut_v2.py, js/ch10.js, jeu_ch10_test.js, docs ; chaîner la fin du ch. 9."),
     ]),
     ("Ensuite : chapitres 11 et 12 puis épilogue", [

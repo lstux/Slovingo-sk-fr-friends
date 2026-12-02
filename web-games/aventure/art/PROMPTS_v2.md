@@ -1356,3 +1356,150 @@ Same style. An animation sheet: a very wide image in 3:1 format (3072x1024 pixel
 ## Après la génération (chapitre 9)
 
 Me renvoyer les images ; je les découpe (`python3 tools/cut_v2.py ch9`, en gérant le fond magenta de la planche 83), je les range dans `art/` et je code le chapitre.
+
+# Chapitre 10 « L'offre » (2 déc. 2026)
+
+Samedi après-midi, dans le train pour Bratislava. **Un seul décor** : le compartiment, avec le couloir, et le paysage qui défile derrière la fenêtre. **Une seule conversation ChatGPT pour tout le chapitre**, dans l'ordre 84 → 91. Comme d'habitude : quand un prompt a des références, c'est **une seule image** à joindre (`sources/refs/NN.jpg`), avec un lien direct.
+
+Choix faits (8 images) :
+- **La vitre de la fenêtre est peinte en magenta** `#FF00FF` dans le décor (84) : le jeu fait défiler derrière elle une **longue bande de paysage** (85), collines puis le Váh et son pont.
+- **Tout le monde est assis** dans ce chapitre : la planche de la bande (87) et celle du monsieur au sourire (86) sont surtout des poses **assises sur un banc invisible** (le banc est dans le décor).
+- **La loutre dort sans crayon** sur sa planche (88) : le crayon derrière son oreille est un objet à part (89), que le jeu pose dessus et qu'on lui prend pendant qu'elle expire.
+- **Les deux offres, l'étiquette et le dos de l'offre sont vides** : le jeu écrit les mots de la phrase (*Nechceme · zatvoriť · budovu…*).
+- Tout le monde **regarde à droite** sur les planches.
+
+## 84. Le compartiment : `sources/kupe_wide_src.png` (décor 3:1)
+
+**À joindre (une seule image)** : `sources/refs/84.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/84.jpg)) : 1 = l'intérieur du tram dans le jeu (le style des intérieurs), 2 et 3 = le compartiment dans les illustrations du cours (sièges bleus à motifs, boiseries, tablette, porte-bagages).
+
+Disposition, de gauche à droite : **le couloir** (moquette, barre d'appui, fenêtres de couloir, au bout la porte vers le wagon suivant) ; la **porte coulissante vitrée** du compartiment, ouverte ; **le compartiment** : banquette de gauche (bleue à motifs), au centre la **grande fenêtre** avec sa **tablette** pliante dessous et une **prise électrique** sous la tablette, banquette de droite, porte-bagages au-dessus des deux banquettes ; tout à droite, à travers une **cloison vitrée**, **le compartiment voisin** (une banquette vide). Le bas de l'image (le sol) est dégagé.
+
+```
+The attached reference sheet contains numbered images. Use image 1 (an interior background of the same game) as the reference for the drawing style, the colours and the level of detail. Use images 2 and 3 (illustrations of the same story) for the place itself: an old Slovak train compartment with blue patterned seats, warm wood panels, a fold-down table under the window, luggage racks. Do not draw characters. Do not copy the numbers or the dark bands of the sheet.
+
+Scene: the inside of an old passenger train on a sunny Saturday afternoon, drawn as the long scrolling background of a point-and-click adventure game, as a very wide panoramic image in 3:1 format (3072x1024 pixels), seen from the side, as if the front wall had been removed. From left to right: the narrow CORRIDOR with a carpet, a metal hand rail, two corridor windows and, at the far left end, the closed door to the next carriage; the glass SLIDING DOOR of the compartment, pushed open; inside the COMPARTMENT: a long blue patterned bench seat on the left, a big WINDOW in the middle with a small fold-down wooden TABLE under it and a small electric SOCKET on the wall just under the table, a second long blue patterned bench seat on the right facing the first one, luggage racks with a few bags above both benches, short curtains tied on each side of the window; on the far right, behind a glass partition, the NEXT COMPARTMENT with an empty bench seat. IMPORTANT: the GLASS of the big compartment window and of the two corridor windows is filled with ONE flat, uniform pure MAGENTA colour (#FF00FF), with no landscape, no reflection and no gradient (the game will draw the moving landscape there). Do not use magenta or pink anywhere else. Keep the lower part of the picture (the floor) clear of objects so that characters can stand there.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D): clean ink outlines, flat colours with soft cel shading, simplified shapes, gentle gradients. Landscape 3:1 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : **les vitres entièrement magenta** (grande fenêtre et fenêtres du couloir), rien de rose ailleurs, les **deux banquettes** bien face à face, la **tablette** et la **prise** sous la fenêtre, le compartiment voisin à droite, le sol dégagé, aucun personnage.
+
+## 85. Le paysage qui défile : `sources/krajina_vlak_src.png` (bande 3:1)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/85.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/85.jpg)) : 1 = un décor extérieur du jeu (le style), 2 = les collines dans l'illustration du cours, 3 = le pont sur le Váh dans l'illustration du cours.
+
+```
+The attached reference sheet contains numbered images. Use image 1 (a background of the same game) as the reference for the drawing style, the colours and the level of detail. Use image 2 for the Slovak hills and image 3 for the river and the iron railway bridge. Do not draw characters. Do not copy the numbers or the dark bands of the sheet.
+
+Scene: the landscape seen from a moving train window on a sunny afternoon in western Slovakia, as ONE very long continuous strip, in 3:1 format (3072x1024 pixels). From left to right: rolling green hills with small forests and fields, a little village with a church tower and red roofs, a few telegraph poles, wide yellow fields, then the broad river Váh with an old iron railway bridge crossing it, and more gentle hills. Blue sky with a few white clouds on the upper part. Seen at the height of a train window, the horizon in the middle. IMPORTANT: the left edge and the right edge of the picture must join seamlessly (same hills, same height of the horizon, same sky), so that the strip can be repeated endlessly.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D): clean ink outlines, flat colours with soft cel shading, simplified shapes, gentle gradients. Landscape 3:1 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : l'horizon **à la même hauteur** à gauche et à droite (la bande tourne en boucle ; je fondrai les bords), le **pont sur la rivière** bien visible, aucun personnage.
+
+## 86. Le monsieur au sourire, dans le train : `sources/pan_vlak_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/86.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/86.jpg)) : la planche du monsieur au sourire dans le jeu.
+
+```
+Same style, same layout as the attached sheet (3:1, 4 columns x 2 rows, same scale, same baseline, pure green #00FF00 background, no text). The character: EXACTLY the smiling man in a dark charcoal suit of the attached sheet (same face, same thin wide smile that never changes, same hair, red tie). He is polite, calm and very sure of himself.
+Poses, all facing RIGHT:
+1 standing at a sliding door, one hand on the door frame, greeting with a small nod;
+2 sitting on an invisible bench, legs crossed, hands folded on his knee, smiling kindly ("I am not your enemy");
+3 sitting, leaning forward, laying two sheets of paper side by side on an invisible table with both hands;
+4 sitting, one hand open towards someone in front of him, as if offering something generous;
+5 sitting, leaning back, one finger raised, still smiling, a little cold ("otherwise...");
+6 sitting, looking at his wristwatch, patient;
+7 standing up, buttoning his jacket, about to leave;
+8 walking away, seen from the side, one hand raised over his shoulder as a goodbye, without turning round.
+IMPORTANT: no green on the character.
+```
+
+À vérifier : le **même homme** que dans la planche (sourire fin, cravate rouge), assis **sans banc dessiné** (cases 2 à 6), les **deux papiers** bien posés dans la case 3.
+
+## 87. La bande, assise : `sources/bande_ch10_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/87.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/87.jpg)) : 1 = Gab, 2 = Andrea, 3 = Katka, 4 = Maťo dans le jeu.
+
+```
+The attached reference sheet contains numbered images: 1 the fox Gab, 2 the hare Andrea, 3 the small marmot-like girl Katka (NO big front teeth), 4 the big bear Maťo, as they are drawn in this game. Draw them EXACTLY the same (same clothes, same colours, same proportions, same size relative to each other). Create a pose sheet: 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, full body, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no text. They are SITTING on an invisible bench (no bench drawn), feet on the same baseline near the bottom of each cell.
+1 Gab sitting, reading a message on his phone, a little sad, ears slightly down;
+2 Gab sitting, laughing, teasing, one hand raised ("just kidding!");
+3 Andrea sitting, holding one sheet of paper in both hands and staring at it for too long, tempted;
+4 Andrea sitting, turned towards the side, hands on her knees, ears a bit lowered, shyly asking something;
+5 Maťo sitting, cracking a walnut between two fingers as if it were nothing, pieces of shell falling;
+6 Maťo sitting and leaning forward, writing slowly with a short pencil on a sheet of paper on his knee, tongue out in concentration;
+7 Katka sitting, a phone at her ear, listening seriously, her other hand on her knee;
+8 Katka sitting, eating a wafer bar in its wrapper (plain wrapper, nothing written), crumbs, thinking hard.
+All facing RIGHT. IMPORTANT: no green on the characters (Maťo's shirt is green and brown checked in the game: keep it, but make the green darker, olive).
+```
+
+À vérifier : les **mêmes personnages** que dans le jeu (Katka sans grandes dents), tout le monde **assis** à la même hauteur, pas de banc dessiné, rien d'écrit sur le papier ni sur l'emballage.
+
+## 88. Les figurants du train et la loutre endormie : `sources/figurants_ch10_src.png`
+
+**À la suite. À joindre (une seule image)** : `sources/refs/88.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/88.jpg)) : 1 = les figurants du ch. 9 (le style et la taille), 2 = la planche de doktorka Vydrová.
+
+```
+Same style as the animals of the attached sheet (image 1). A 3:1 sheet (3072x1024 pixels) of 4 columns x 2 rows of equal cells, pure green #00FF00 background, no text, nothing touching the cell borders. Each COLUMN is one figurant: pose 1 in the top cell, pose 2 in the bottom cell, at exactly the same size and position, all facing RIGHT. Do not copy the numbers or the dark bands of the sheet.
+Column 1: an old hedgehog vendor in a white jacket and a little cap, pushing a small metal snack trolley (the trolley drawn, with plain snack boxes and wafer bars, nothing written): (top) pushing the trolley, calling out; (bottom) standing next to the trolley, holding out one wafer bar.
+Column 2: a train conductor, a tall thin heron in a dark blue uniform and a peaked cap, a ticket punch in his hand: (top) walking, looking at a ticket; (bottom) standing, punching a ticket with a click, very serious.
+Column 3: an old lady, a plump grey rabbit with round glasses, a cardigan and a long knitted scarf on her knees, SITTING on an invisible bench: (top) knitting, two needles and a ball of red wool; (bottom) looking up over her glasses, curious, the needles still.
+Column 4: EXACTLY the otter doktorka Vydrová of image 2 (glasses, wide hat, olive-brown field jacket, rubber boots), asleep, SITTING on an invisible bench, head tilted back, hat over one eye, arms crossed, WITHOUT any pencil: (top) breathing in, mouth closed, chest raised; (bottom) breathing out, mouth open, whiskers fluttering. Exactly the same position in both cells, only the mouth and chest change.
+IMPORTANT: no green on the figurants (the otter's jacket is olive-brown, not green).
+```
+
+À vérifier : la **même loutre** que sa planche, **sans crayon**, identique en haut et en bas sauf la bouche ; le chariot du hérisson **entier** et sans texte.
+
+## 89. Objets du chapitre 10 : `sources/objets_ch10_src.png`
+
+**À la suite.**
+
+```
+Same style. Create an object sheet for a 2D point-and-click adventure game: a very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns and 2 rows of equal cells, ONE object per cell, centred, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no shadows, no text, no numbers.
+1 an official sheet of paper with a small drawing of a stone water well at the top and blank grey lines below (nothing readable);
+2 an official sheet of paper with a small drawing of a graduation cap at the top and blank grey lines below (nothing readable);
+3 a short yellow pencil, a little chewed, as an inventory icon;
+4 one Slovak wafer bar in a plain brown and gold wrapper (nothing written), as an inventory icon;
+5 a small stack of four of the same wafer bars;
+6 two cracked walnut halves and a few pieces of shell;
+7 a small blank paper label, like a word card, slightly curled (nothing written);
+8 a smartphone with its screen glowing plain white, with a phone charger cable plugged in.
+IMPORTANT: no green on any object.
+```
+
+## 90. Animations du chapitre 10 : `sources/ambiance_ch10_src.png` (fond MAGENTA)
+
+**À la suite.**
+
+```
+Same style. An animation sheet: a very wide image in 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, ONE element per cell, centred, nothing touching the cell borders, no cell borders drawn. Background: one flat, uniform pure MAGENTA colour (#FF00FF) everywhere, no gradient, no shadows. Do not use magenta or pink anywhere on the elements. No text.
+1 a short beige train curtain, tied, hanging and swaying slightly to the left;
+2 the same curtain swaying slightly to the right;
+3 a paper cup of tea on its own, the tea tilted to the left (vibration of the train);
+4 the same cup, the tea tilted to the right;
+5 a canvas bag strap hanging down from a luggage rack (only the strap and a bit of the bag), swinging left;
+6 the same, swinging right;
+7 a single wooden telegraph pole with wires, seen very close and slightly motion-blurred, dark;
+8 a small birch tree, seen very close and slightly motion-blurred.
+```
+
+À vérifier : le fond **magenta partout**, rien de rose sur les éléments.
+
+## 91. La tablette, vue de dessus : `sources/tablette_panel_src.png` (image de panneau 16:9)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/91.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/91.jpg)) : le panneau des tajchy du ch. 9 (la manière de dessiner un panneau).
+
+Le jeu y pose les deux offres, puis y écrit la phrase avec les étiquettes : l'image ne montre que **la tablette** et **le dos de l'offre**, vide.
+
+```
+The attached reference image shows how a close-up panel is drawn in this game. Draw a similar close-up: landscape 16:9 (1672x941 pixels), seen straight from above: the small wooden fold-down table of a train compartment, filling the whole image, warm wood with a slightly worn edge; in the middle, one big sheet of white paper lying flat, turned over (the blank back of an official letter, completely EMPTY, nothing written, no lines); around it, a few walnut shells, an empty plain wafer bar wrapper (nothing written) and a few crumbs; a band of afternoon sunlight from the window falling across one corner.
+Style: same clean 2D hand-drawn animated-film style as the reference. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : la **feuille totalement vide** et bien à plat au centre (le jeu y écrit la phrase).
+
+## Après la génération (chapitre 10)
+
+Me renvoyer les images ; je les découpe (`python3 tools/cut_v2.py ch10` : la vitre magenta du décor devient transparente, la bande de paysage est fondue en boucle, la planche 90 est sur fond magenta), je les range dans `art/` et je code le chapitre.
