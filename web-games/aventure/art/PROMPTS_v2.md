@@ -1503,3 +1503,330 @@ Style: same clean 2D hand-drawn animated-film style as the reference. No text, n
 ## Après la génération (chapitre 10)
 
 Me renvoyer les images ; je les découpe (`python3 tools/cut_v2.py ch10` : la vitre magenta du décor devient transparente, la bande de paysage est fondue en boucle, la planche 90 est sur fond magenta), je les range dans `art/` et je code le chapitre.
+
+# Chapitre 11 « La voiture noire » (5 déc. 2026)
+
+Samedi, fin d'après-midi, à Bratislava. **Un seul nouveau décor** : le parvis de la télévision (la pyramide inversée de Mlynská dolina), avec la loge du portier, l'entrée et le parking. **Le tram n° 9 réutilise le décor du tram du chapitre 1.** **Une seule conversation ChatGPT pour le chapitre 11**, dans l'ordre 92 → 99. Le **chapitre 12** (100 → 109) suit sur la même page : **ouvre une nouvelle conversation** à partir de la 100. Les références sont des **planches d'une seule image** (`sources/refs/NN.jpg`), avec un lien direct.
+
+Choix faits (8 images) :
+- Les **humains** (le portier, la rédactrice, le chauffeur, le monsieur au sourire) sont dessinés comme le monsieur au sourire : même style, mêmes proportions. Les autres figurants sont des animaux.
+- **Pas de texte** dans les images : le jeu écrit le panneau de l'arrêt (*9 → Hrad*), le carnet et le papier jaune.
+- Les **trois voitures noires sont identiques** : le jeu allume l'écran du téléphone sur le tableau de bord de la bonne, et pose le carnet vert sur son siège arrière.
+- Le carnet ouvert (97) est **une double page vide** (quadrillage) : le jeu y trace les chiffres qui tombent.
+- Tout le monde **regarde à droite** sur les planches.
+
+## 92. Le parvis de la télévision : `sources/televizia_wide_src.png` (décor 3:1)
+
+**À joindre (une seule image)** : `sources/refs/92.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/92.jpg)) : 1 = un décor de ville du jeu (le style), 2 = le bâtiment dans l'illustration du cours (la pyramide inversée, la loge du portier, la barrière), 3 = la vraie photo du bâtiment.
+
+```
+The attached reference sheet contains numbered images. Use image 1 (a city background of the same game) as the reference for the drawing style, the colours and the level of detail. Use images 2 and 3 for the building itself: the Slovak television building in Bratislava, a huge inverted pyramid of dark rust-brown steel and glass standing on a low concrete base. Do not draw characters. Do not copy the numbers or the dark bands of the sheet. Do not write the name of the television, nor any sign or logo.
+
+Scene: the forecourt of the television building on a sunny late afternoon, drawn as the long scrolling background of a point-and-click adventure game, as a very wide panoramic image in 3:1 format (3072x1024 pixels), seen from the front at street level. From left to right: a small glass PORTER'S LODGE with a counter and a sliding window, a red and white car barrier, and next to the lodge a small metal stand with folded city maps; the ENTRANCE of the building with its glass doors under the huge inverted pyramid; a wide paved forecourt with a big tree giving a pool of SHADE, a flagpole with a plain flag, a few bushes; a small PARKING area with THREE identical black saloon cars parked side by side, seen from the side, the rear side window of the right-hand car slightly open; at the far right, a TRAM STOP shelter with an empty sign board. In the background, above the trees, Bratislava Castle (white with four corner towers and red roofs) on its hill, and a tall TV antenna mast. Keep the lower part of the picture (the pavement) clear so that characters can walk there.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D): clean ink outlines, flat colours with soft cel shading, simplified shapes, gentle gradients. Landscape 3:1 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : la pyramide inversée reconnaissable, **trois voitures noires identiques** (vitre arrière de la dernière entrouverte), l'ombre de l'arbre au milieu du parvis, le château au loin, l'arrêt de tram à droite, **aucun texte ni logo**, aucun personnage.
+
+## 93. Le portier et la rédactrice : `sources/tv_ludia_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/93.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/93.jpg)) : 1 = la planche du monsieur au sourire (le style des humains du jeu), 2 = l'illustration du cours (la rédactrice au chignon, avec son badge et son appareil photo ; le portier dans sa loge).
+
+```
+Same style, same layout as the human pose sheet of image 1 (3:1, 4 columns x 2 rows, same scale, same baseline, pure green #00FF00 background, no text, nothing touching the cell borders). Do not copy the numbers or the dark bands of the sheet. Two new HUMAN characters, drawn exactly in the style of the man of image 1, full body, all facing RIGHT:
+TOP ROW, the PORTER of the television: a stocky man in his sixties, grey moustache, a dark blue uniform with a peaked cap, a little belly, bored and stubborn:
+1 standing, holding out one open hand, asking for an invitation;
+2 arms crossed, shaking his head, refusing;
+3 pointing far away with his whole arm (towards the railway station);
+4 holding an old telephone receiver to his ear, calling someone, rolling his eyes.
+BOTTOM ROW, the TV EDITOR of image 2: a young woman with a messy hair bun, a beige jacket, khaki trousers, a press badge on a lanyard, a camera on her shoulder, very busy:
+5 looking at a stopwatch in her hand, frowning;
+6 listening, arms crossed, sceptical;
+7 raising two fingers ("two minutes");
+8 raising one open hand, five fingers ("five, with an original!"), finally interested.
+IMPORTANT: no green on the characters; no text on the badge.
+```
+
+À vérifier : le **même style humain** que le monsieur au sourire, le chronomètre (case 5), les **doigts bien lisibles** (2 et 5), rien d'écrit sur le badge.
+
+## 94. Le chauffeur et les figurants de la télé : `sources/figurants_ch11_src.png`
+
+**À la suite. À joindre (une seule image)** : `sources/refs/94.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/94.jpg)) : 1 = la planche du monsieur au sourire (les humains), 2 = les figurants du ch. 10 (les animaux).
+
+```
+A 3:1 sheet (3072x1024 pixels) of 4 columns x 2 rows of equal cells, pure green #00FF00 background, no text, nothing touching the cell borders, full body, all facing RIGHT. Do not copy the numbers or the dark bands of the sheet.
+Columns 1 and 2: the DRIVER, a HUMAN drawn exactly in the style of the man of image 1: a tall broad man in a black suit and black sunglasses, short hair, an earpiece, very serious, slow:
+1 (top left) leaning back, arms crossed, bored, as against a car;
+5 (bottom left) pointing up and to the right with one arm ("up there!");
+2 (top, second column) pointing to the LEFT with his other arm, a little annoyed;
+6 (bottom, second column) turning his head back over his shoulder, suspicious, eyes narrowed.
+Columns 3 and 4: animals in the style of image 2, same size as the animals there:
+3 (top) a raccoon TV technician in a black T-shirt, carrying a big coil of black cable on his shoulder, walking;
+7 (bottom) the same raccoon, putting the coil down, wiping his forehead;
+4 (top) a stylish stoat WEATHER PRESENTER in a bright dress, rehearsing in front of an invisible window, one arm sweeping to the left, a big smile;
+8 (bottom) the same stoat, the other arm sweeping to the right, same smile.
+IMPORTANT: no green on the characters.
+```
+
+À vérifier : le chauffeur **humain** (lunettes noires) dans les 4 premières cases, les deux poses du raton laveur et de l'hermine **à la même taille**.
+
+## 95. La bande, au parking : `sources/bande_ch11_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/95.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/95.jpg)) : 1 = Gab, 2 = Andrea, 3 = Katka, 4 = Maťo dans le jeu.
+
+```
+The attached reference sheet contains numbered images: 1 the fox Gab, 2 the hare Andrea, 3 the small marmot-like girl Katka (NO big front teeth), 4 the big bear Maťo, as they are drawn in this game. Draw them EXACTLY the same (same clothes, same colours, same proportions, same size relative to each other). Create a pose sheet: 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, full body, standing, feet on the same baseline near the bottom of each cell, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no text. Do not copy the numbers or the dark bands of the sheet.
+1 Gab as a lost tourist, holding a big unfolded city map in both hands (plain map, no names), looking at it with a puzzled face;
+2 Gab pointing clearly to HIS RIGHT with one finger while asking, with an innocent, slightly silly face;
+3 Gab with one arm stretched straight forward, stuck at the shoulder, pulling back with a grimace (as if his sleeve were caught in a car window);
+4 Maťo standing very straight, chin up, trying very hard to look like an adult, wearing a borrowed tie that is far too short;
+5 Maťo leaning forward, trying to push one huge finger into a small gap, frustrated;
+6 Katka on tiptoe, one arm stretched as far forward as possible, tongue out in concentration (reaching through a car window);
+7 Andrea standing, reading an open green notebook, very focused, one finger on a line;
+8 Andrea hugging a closed green notebook against her chest, eyes closed, relieved.
+All facing RIGHT. IMPORTANT: no green on the characters except the notebook; Maťo's checked shirt keeps its olive tones, darker than the background.
+```
+
+À vérifier : les **mêmes personnages** que dans le jeu (Katka sans grandes dents), la carte **sans noms**, le carnet **vert** bien visible (7 et 8), tout le monde à la même échelle.
+
+## 96. Objets du chapitre 11 : `sources/objets_ch11_src.png`
+
+**À la suite.**
+
+```
+Same style. Create an object sheet for a 2D point-and-click adventure game: a very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns and 2 rows of equal cells, ONE object per cell, centred, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no shadows, no text, no numbers.
+1 a folded paper city map, as an inventory icon (plain cover with a small drawing of a castle, nothing written);
+2 a sports stopwatch with a silver button;
+3 a small sheet of pale YELLOW paper with a round blue rubber stamp in the corner and blank grey lines (nothing readable);
+4 a closed small GREEN notebook with an elastic band, a bit worn;
+5 four small paper tram tickets fanned out, blank;
+6 a smartphone in a car phone holder, its screen glowing bright white;
+7 a press badge on a lanyard, blank;
+8 a black car sun visor clip with a parking card, blank.
+IMPORTANT: no green on any object except the notebook (darker bottle green, not the background green).
+```
+
+À vérifier : le carnet vert **plus foncé** que le fond (sinon il disparaît au détourage), rien d'écrit nulle part.
+
+## 97. Le carnet ouvert : `sources/zapisnik_panel_src.png` (image de panneau 16:9)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/97.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/97.jpg)) : la tablette du ch. 10 (la manière de dessiner un panneau).
+
+Le jeu y trace deux ans de mesures, la chute, la date entourée en rouge, et pose le papier jaune.
+
+```
+The attached reference image shows how a close-up panel is drawn in this game. Draw a similar close-up: landscape 16:9 (1672x941 pixels), seen straight from above: a small green notebook lying OPEN on the seat of a tram, filling most of the image: two facing pages of light squared paper, completely EMPTY (no numbers, no writing, no drawing), a ribbon bookmark, the green cover visible around the pages; a bit of the red tram seat fabric around; soft evening light.
+Style: same clean 2D hand-drawn animated-film style as the reference. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : les deux pages **vides** (juste le quadrillage), bien à plat.
+
+## 98. Animations du chapitre 11 : `sources/ambiance_ch11_src.png` (fond MAGENTA)
+
+**À la suite.**
+
+```
+Same style. An animation sheet: a very wide image in 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, ONE element per cell, centred, nothing touching the cell borders, no cell borders drawn. Background: one flat, uniform pure MAGENTA colour (#FF00FF) everywhere, no gradient, no shadows. Do not use magenta or pink anywhere on the elements. No text.
+1 a plain light blue flag on the top of a pole, waving to the left;
+2 the same flag waving to the right;
+3 the top of a TV antenna mast with a small rotating dish, the dish turned to the left;
+4 the same, the dish turned to the right;
+5 a bright white glint of sunlight (a soft star-shaped reflection), small;
+6 the same glint, bigger;
+7 a yellow tram hand strap (grip) hanging from a bar, swinging left;
+8 the same strap swinging right.
+```
+
+À vérifier : le fond **magenta partout**, rien de rose sur les éléments.
+
+## 99. Le tram n° 9 : figurants et monsieur sans sourire : `sources/figurants_ch11b_src.png`
+
+**À la suite. À joindre (une seule image)** : `sources/refs/99.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/99.jpg)) : 1 = les figurants du ch. 10, 2 = la planche du monsieur au sourire.
+
+```
+A 3:1 sheet (3072x1024 pixels) of 4 columns x 2 rows of equal cells, pure green #00FF00 background, no text, nothing touching the cell borders. Each COLUMN is one character: pose 1 in the top cell, pose 2 in the bottom cell, at exactly the same size and position. Do not copy the numbers or the dark bands of the sheet.
+Column 1: an old tortoise lady with a flowered headscarf, SITTING on an invisible tram seat, knitting a long purple scarf: (top) needles up; (bottom) needles down. Facing LEFT.
+Column 2: a young goat student with headphones around his neck and a backpack on his knees, asleep SITTING on an invisible seat: (top) head down; (bottom) head tilted back, mouth open. Facing RIGHT.
+Column 3: EXACTLY the smiling man of image 2 (same face, same charcoal suit, same red tie), standing, facing RIGHT: (top) filling in a long three-page form on a clipboard, still smiling but tense; (bottom) standing on a pavement, arms down, for the first time NOT SMILING at all, a cold and tired face.
+Column 4: two grey city pigeons on the ground, facing RIGHT: (top) pecking; (bottom) heads up, looking around.
+IMPORTANT: no green on the characters.
+```
+
+À vérifier : le **même homme** que d'habitude, et dans la case du bas **sans aucun sourire** ; la tortue regarde à gauche.
+
+## Après la génération (chapitre 11)
+
+Me renvoyer les images ; je les découpe (`python3 tools/cut_v2.py ch11`), je les range dans `art/` et je code le chapitre (le parvis, puis le tram du chapitre 1 avec le n° 9).
+
+# Chapitre 12 « Cinq minutes » (5 déc. 2026)
+
+Samedi soir, au château de Bratislava. **Deux nouveaux décors** : les coulisses, et le plateau sur la terrasse du château (avec sa **version de nuit**, pour la scène d'après). **Une nouvelle conversation ChatGPT pour le chapitre 12**, dans l'ordre 100 → 109.
+
+Choix faits (10 images) :
+- La **directrice** et la **présentatrice** sont des humaines, dessinées comme le monsieur au sourire.
+- Le **public** est peint dans le décor du plateau, **sauf cinq sièges vides au premier rang** : le jeu y assoit Marek et ses quatre petits (104), qu'il faut retrouver dans la foule.
+- Le **grand écran** du plateau est **vide** (le jeu y affiche les pièces), comme la pancarte de la chaise vide (*Hovorca*).
+- Le panneau de la régie (107) montre des **prises de formes différentes** : le jeu y fait comparer les trois câbles (106).
+- **Babka en visio** (109) : un téléphone tenu devant nous, pour la dernière scène.
+- Tout le monde **regarde à droite** sur les planches.
+
+## 100. Les coulisses : `sources/zakulisie_wide_src.png` (décor 3:1)
+
+**À joindre (une seule image)** : `sources/refs/100.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/100.jpg)) : 1 = un intérieur du jeu (le style), 2 = la vraie photo d'un studio de télévision (caméra, projecteurs).
+
+```
+The attached reference sheet contains numbered images. Use image 1 (an interior background of the same game) as the reference for the drawing style, the colours and the level of detail. Use image 2 for the TV equipment. Do not draw characters. Do not copy the numbers or the dark bands of the sheet.
+
+Scene: the backstage area of an outdoor live TV show, set up in an old vaulted stone hall of Bratislava Castle, in the evening, drawn as the long scrolling background of a point-and-click adventure game, as a very wide panoramic image in 3:1 format (3072x1024 pixels), seen from the front. From left to right: a MAKE-UP corner with a big mirror surrounded by round light bulbs, a make-up chair and a small table with brushes; a long BUFFET table covered with a white tablecloth falling down to the floor, with plates of small sandwiches, glasses and bottles of water; the CONTROL ROOM: a big window showing rows of small dark screens and a mixing desk, with an empty round wall CLOCK above it (only the face and the 12 marks, no hands, no numbers) and an electric SOCKET on the wall under the window; on the floor, a few black cables; at the far right, a heavy red velvet CURTAIN, half open, with a glimpse of an orange sunset sky and a terrace behind it. Warm light, old stone vaults. Keep the lower part of the picture (the floor) clear so that characters can walk there.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D): clean ink outlines, flat colours with soft cel shading, simplified shapes, gentle gradients. Landscape 3:1 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : la **nappe du buffet jusqu'au sol** (un chariot s'y cache), l'horloge **sans aiguilles ni chiffres**, la prise sous la vitre de la régie, le rideau rouge à droite, aucun personnage.
+
+## 101. Le plateau sur la terrasse : `sources/plateau_wide_src.png` (décor 3:1)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/101.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/101.jpg)) : 1 = l'illustration du cours (le plateau sur la terrasse, le public, les caméras), 2 = la vraie vue du château sur le Danube et le pont.
+
+```
+The attached reference sheet contains numbered images. Use image 1 (an illustration of the same story) for the place, the mood and the style, image 2 for the real view. Do not draw the main characters of image 1 (no fox, no hare, no bear, no marmot, no otter, no badgers, no woman in white). Do not copy the numbers or the dark bands of the sheet.
+
+Scene: a live TV show set up on the terrace of Bratislava Castle at sunset, drawn as the long scrolling background of a point-and-click adventure game, as a very wide panoramic image in 3:1 format (3072x1024 pixels), seen from the side of the audience. From left to right: two TV CAMERAS on tripods with their operators seen from behind (animals), a big spotlight; the STAGE on the terrace: a low white stone balustrade with the Danube, the UFO bridge and the city behind it at sunset, a presenter's desk, a microphone stand, three armchairs and one EMPTY chair standing a bit apart with a blank little sign on it, and a big blank SCREEN on a stand (completely empty, dark grey); a string QUARTET of four small animals playing on the side; the AUDIENCE in the foreground on the right: three rows of golden chairs seen from behind, filled with animals in suits and dresses (journalists, officials), EXCEPT FIVE EMPTY CHAIRS side by side in the middle of the front row. Warm orange and pink sky, spotlights. Keep the stage floor clear so that characters can stand there.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D): clean ink outlines, flat colours with soft cel shading, simplified shapes, gentle gradients. Landscape 3:1 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : le **grand écran vide**, la **chaise vide** à part avec sa pancarte vide, **cinq sièges vides** au premier rang du public, le pont et le Danube au coucher de soleil, aucun des héros.
+
+## 102. La terrasse, plus tard : `sources/terasa_noc_src.png` (décor 3:1)
+
+**À la suite** (pas de référence : on garde l'image 101).
+
+```
+Now draw EXACTLY the same terrace as the previous image (same place, same framing, same 3:1 format, same balustrade, same view), but later that night, after the show: the cameras, the chairs, the desk, the screen and the audience are gone; a few chairs are stacked on the side; strings of small warm light bulbs hang along the balustrade; the night sky is dark blue with a few stars; the city, the bridge and the castle are lit; very calm. No characters.
+
+Style: same clean 2D hand-drawn animated-film style. Landscape 3:1 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : **même cadrage** que la 101 (la balustrade au même endroit), la terrasse vide, les guirlandes.
+
+## 103. La directrice et la présentatrice : `sources/riaditelka_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/103.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/103.jpg)) : 1 = la planche du monsieur au sourire (les humains), 2 = l'illustration du cours (la directrice en tailleur blanc, la goutte de verre).
+
+```
+Same style, same layout as the human pose sheet of image 1 (3:1, 4 columns x 2 rows, same scale, same baseline, pure green #00FF00 background, no text, nothing touching the cell borders). Do not copy the numbers or the dark bands of the sheet. Two HUMAN women drawn exactly in the style of the man of image 1, full body, all facing RIGHT:
+TOP ROW, the DIRECTOR of the company (the woman of image 2): about fifty, brown hair in a neat bun, an elegant white suit, pearl earrings, the same thin polite smile as the man:
+1 holding up a glass sculpture shaped like a big water drop, proudly;
+2 talking with confidence, one hand open, smiling;
+3 raising one hand to stop someone, dismissive ("children's drawings");
+4 losing her smile, staring at something in the audience, shocked.
+BOTTOM ROW, the TV PRESENTER: a woman in her thirties, short dark hair, a dark blue blazer, a microphone in her hand, professional:
+5 speaking to the camera, smiling;
+6 leaning forward, puzzled, eyebrows raised ("Sorry?");
+7 turning to a guest, holding out the microphone;
+8 shrugging with a resigned smile, pointing behind her (time for the weather).
+IMPORTANT: no green on the characters.
+```
+
+À vérifier : la directrice en **tailleur blanc** avec la **goutte de verre** (case 1), le sourire qui **disparaît** en case 4, le même style que le monsieur au sourire.
+
+## 104. Coulisses et public : la maquilleuse, le technicien, Marek et ses petits : `sources/figurants_ch12_src.png`
+
+**À la suite. À joindre (une seule image)** : `sources/refs/104.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/104.jpg)) : 1 = les figurants du ch. 10 (le style), 2 = la planche de Marek (le père blaireau), 3 = l'illustration du cours (ses quatre petits, au premier rang du public).
+
+```
+A 3:1 sheet (3072x1024 pixels) of 4 columns x 2 rows of equal cells, pure green #00FF00 background, no text, nothing touching the cell borders. Each COLUMN is one figurant: pose 1 in the top cell, pose 2 in the bottom cell, at exactly the same size and position, all facing RIGHT. Do not copy the numbers or the dark bands of the sheet.
+Column 1: a fluffy white poodle MAKE-UP ARTIST in a black apron with brushes in the pocket: (top) running forward with a big powder puff held out; (bottom) dabbing the powder puff in the air, a cloud of powder.
+Column 2: a beaver TV TECHNICIAN with headphones: (top) tapping a microphone on a stand; (bottom) speaking into it, one finger raised (testing "one, two, three").
+Column 3: EXACTLY Marek, the father badger of image 2 (same face, same clothes): (top) SITTING on an invisible chair, hands on his knees, worried; (bottom) STANDING up, one hand raised high, brave.
+Column 4: his four little badger children (like the small badgers in the front row of image 3, in Marek's style of image 2), all four together in one cell, SITTING side by side on invisible chairs: (top) sitting quietly, a bit bored; (bottom) all four cheering, arms up, delighted.
+IMPORTANT: no green on the characters.
+```
+
+À vérifier : **Marek** identique à sa planche, ses **quatre petits** qui lui ressemblent, assis **sans chaises dessinées**, les quatre petits **dans une seule case**.
+
+## 105. La bande, en direct : `sources/bande_ch12_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/105.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/105.jpg)) : 1 = Gab, 2 = Andrea, 3 = Katka, 4 = Maťo dans le jeu.
+
+```
+The attached reference sheet contains numbered images: 1 the fox Gab, 2 the hare Andrea, 3 the small marmot-like girl Katka (NO big front teeth), 4 the big bear Maťo, as they are drawn in this game. Draw them EXACTLY the same (same clothes, same colours, same proportions, same size relative to each other). Create a pose sheet: 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, full body, standing, feet on the same baseline near the bottom of each cell, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no text. Do not copy the numbers or the dark bands of the sheet.
+1 Gab backing away, both hands up in front of his face, refusing make-up, a few specks of white powder on his nose;
+2 Gab holding up a sheet of paper towards the viewer with one hand, confident (showing a piece of evidence);
+3 Gab with both hands lowered and open, calm, speaking softly to someone ("breathe");
+4 Andrea trembling with stage fright, holding a green notebook tightly against her chest, ears flat;
+5 Andrea standing tall, holding up the open green notebook towards the viewer, brave;
+6 Maťo putting a half-eaten sandwich down on an invisible chair, very dignified;
+7 Maťo holding a sheet of paper with both hands, reading it out loud, nervous but proud;
+8 Katka kneeling, plugging a cable into something low, her phone in the other hand.
+All facing RIGHT. IMPORTANT: no green on the characters except the notebook (dark bottle green).
+```
+
+À vérifier : les **mêmes personnages**, le carnet **vert foncé**, rien d'écrit sur les papiers.
+
+## 106. Objets du chapitre 12 : `sources/objets_ch12_src.png`
+
+**À la suite.**
+
+```
+Same style. Create an object sheet for a 2D point-and-click adventure game: a very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns and 2 rows of equal cells, ONE object per cell, centred, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no shadows, no text, no numbers.
+1 a big soft pink powder puff;
+2 a glass sculpture shaped like a big water drop on a small black base, very shiny;
+3 a coiled black cable ending with a small flat phone plug (USB-C), the plug clearly visible;
+4 a coiled black cable ending with a big wide flat video plug (HDMI), the plug clearly visible;
+5 a coiled black cable ending with an old round audio jack plug, the plug clearly visible;
+6 a small metal trolley on four wheels, empty;
+7 a half-eaten sandwich with ham and lettuce;
+8 a clipboard with a blank checklist (empty boxes, grey lines, nothing readable).
+IMPORTANT: no green on any object (the lettuce can be yellow-green but darker than the background).
+```
+
+À vérifier : les **trois prises bien différentes** et bien visibles (3, 4, 5), rien d'écrit sur la liste.
+
+## 107. La régie, de près : `sources/rezia_panel_src.png` (image de panneau 16:9)
+
+**À la suite.**
+
+Le jeu y fait brancher le bon câble : il faut voir trois prises de formes différentes, vides.
+
+```
+Same panel style as before. Landscape 16:9 (1672x941 pixels), seen from the front: the lower part of a TV control room desk, close up: a dark grey metal panel with a row of THREE empty sockets of clearly different shapes, well spaced (from left to right: a big wide flat HDMI socket, a small round audio jack socket, a small flat USB-C socket), each with a small unlit green LED above it; above the panel, the edge of the mixing desk with sliders and buttons, a few dark screens; a power socket on the side. Evening light from the monitors.
+Style: same clean 2D hand-drawn animated-film style. No text, no letters, no numbers, no labels, no watermark.
+```
+
+À vérifier : les **trois prises vides bien distinctes**, sans étiquette.
+
+## 108. Animations du chapitre 12 : `sources/ambiance_ch12_src.png` (fond MAGENTA)
+
+**À la suite.**
+
+```
+Same style. An animation sheet: a very wide image in 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, ONE element per cell, centred, nothing touching the cell borders, no cell borders drawn. Background: one flat, uniform pure MAGENTA colour (#FF00FF) everywhere, no gradient, no shadows. Do not use magenta or pink anywhere on the elements. No text.
+1 the top of a TV camera with its small red light OFF;
+2 the same camera with its small red light ON, glowing;
+3 a short strip of small coloured control-room LEDs (green, orange), some on;
+4 the same strip, other LEDs on;
+5 a heavy red velvet curtain edge, swaying to the left;
+6 the same curtain edge, swaying to the right;
+7 a short string of small warm light bulbs, all dim;
+8 the same string, all bright.
+```
+
+À vérifier : le fond **magenta partout**, rien de rose sur les éléments (le rideau est **rouge**, pas rose).
+
+## 109. Babka en visio : `sources/babka_visio_src.png` (image de panneau 16:9)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/109.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/109.jpg)) : Babka dans le jeu.
+
+```
+The attached image shows Babka, the old sheep grandmother of this game. Draw a close-up panel: landscape 16:9 (1672x941 pixels): a smartphone held in front of the viewer, filling most of the image, its screen showing a video call: EXACTLY Babka of the attached image, very close to her camera (her face too big, a bit from below, like grandmothers do), in her village kitchen, pointing at the viewer with one finger, shouting happily ("You are too thin! Eat!"). Around the phone, a dark night background with blurred warm string lights.
+Style: same clean 2D hand-drawn animated-film style. No text, no letters, no numbers, no interface buttons, no watermark.
+```
+
+À vérifier : **la même Babka** que dans le jeu, le visage trop près de la caméra, aucun bouton ni texte à l'écran.
+
+## Après la génération (chapitre 12)
+
+Me renvoyer les images ; je les découpe (`python3 tools/cut_v2.py ch12`), je les range dans `art/` et je code le chapitre (les coulisses, le direct, la terrasse de nuit).

@@ -42,6 +42,22 @@ REFS = {
            'art/sources/mato_sheet_src.png'],
     '88': ['art/sources/figurants_ch9_src.png', 'art/sources/vydrova_sheet_src.png'],
     '91': ['art/sources/tajchy_panneau_src.png'],
+    # chapitre 11 « La voiture noire »
+    '92': ['art/sources/rue_wide_src.png', 'img/illus_11_bratislava.jpg', 'img/stvr-mlynska-dolina.jpg'],
+    '93': ['art/sources/pan_sheet_src.png', 'img/illus_11_bratislava.jpg'],
+    '94': ['art/sources/pan_sheet_src.png', 'art/sources/figurants_ch10_src.png'],
+    '95': ['art/sources/gab_sheet_src.png', 'art/sources/andrea_sheet_src.png', 'art/sources/katka_sheet_src.png',
+           'art/sources/mato_sheet_src.png'],
+    '97': ['art/sources/tablette_panel_src.png'],
+    '99': ['art/sources/figurants_ch10_src.png', 'art/sources/pan_sheet_src.png'],
+    # chapitre 12 « Cinq minutes »
+    '100': ['art/sources/urad_wide_src.png', 'img/stvr-studio-kamera.jpg'],
+    '101': ['img/illus_12_mato.jpg', 'img/bratislava-vyhlad-hrad-dunaj.jpg'],
+    '103': ['art/sources/pan_sheet_src.png', 'img/illus_12_mato.jpg'],
+    '104': ['art/sources/figurants_ch10_src.png', 'art/sources/marek_sheet_src.png', 'img/illus_12_mato.jpg'],
+    '105': ['art/sources/gab_sheet_src.png', 'art/sources/andrea_sheet_src.png', 'art/sources/katka_sheet_src.png',
+           'art/sources/mato_sheet_src.png'],
+    '109': ['art/sources/babka_dedina_sheet_src.png'],
 }
 
 
