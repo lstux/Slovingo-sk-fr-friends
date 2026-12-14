@@ -410,7 +410,11 @@
     if (!g.has('ceruzka')) { await say(g, 'mato', 'Bez ceruzky nič nenapíšem.', 'Sans crayon, je n\'écris rien.'); return; }
     await say(g, 'narrator', 'Andrea otočí papier. Maťo zoberie ceruzku.', 'Andrea retourne le papier. Maťo prend le crayon.');
     g.pose('mato', 'write');
-    const r = await g.openPanel(vetaPanel, { placed: [], msg: '', wrong: null });
+    const vst = { placed: [], msg: '', wrong: null };
+    const r = await g.openPanel(vetaPanel, vst);
+    if (r && !vst.miss && !g.flagv('veta_miss')) g.setFlag('veta_first');
+    if (!r && vst.miss) g.setFlag('veta_miss', (g.flagv('veta_miss') || 0) + vst.miss);
+    if (r && vst.miss) g.setFlag('veta_miss', (g.flagv('veta_miss') || 0) + vst.miss);
     if (!r) { g.pose('mato', 'nut'); await say(g, 'mato', 'Ešte rozmýšľam.', 'Je réfléchis encore.'); return; }
     g.take('ceruzka'); g.setFlag('veta'); g.addCard('veta');
     await say(g, 'mato', 'Nechceme zatvoriť budovu. Chceme znova otvoriť potok.', 'On ne veut pas fermer le bâtiment. On veut rouvrir le ruisseau.', [['znova otvoriť', 'rouvrir'], ['budova', 'le bâtiment']]);

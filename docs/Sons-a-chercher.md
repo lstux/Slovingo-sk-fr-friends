@@ -205,6 +205,17 @@ Les deux ambiances existent déjà (ch. 1). À brancher plus tard : les bruitage
 | Le téléphone dans la voiture | sonnerie de téléphone étouffée, derrière une vitre | `phone ringing muffled car` | `sfx/sonnerie_auto.ogg` | phone ringing muffled car : [P](https://pixabay.com/sound-effects/search/phone%20ringing%20muffled%20car/) [F](https://freesound.org/search/?q=phone+ringing+muffled+car&f=license%3A%22Creative+Commons+0%22) |
 | Le chrono de la rédactrice | bip de chronomètre | `stopwatch beep` | `sfx/chrono.ogg` | stopwatch beep : [P](https://pixabay.com/sound-effects/search/stopwatch%20beep/) [F](https://freesound.org/search/?q=stopwatch+beep&f=license%3A%22Creative+Commons+0%22) |
 
+## Chapitre 12 : Cinq minutes (le château)
+
+Branchés dans `js/sound.js` (`hr_zakulisie`, `hr_plateau`, `hr_terasa`).
+
+| Scène / action | Ce qu'on entend | Mots-clés | Fichiers visés | Liens |
+|---|---|---|---|---|
+| **Les coulisses** | branché sur `amb/datacentre.ogg` en attendant ; idéal : murmure de coulisses, techniciens, écho de voûte | `backstage ambience` | `amb/coulisses.ogg` | backstage ambience : [P](https://pixabay.com/sound-effects/search/backstage%20ambience/) [F](https://freesound.org/search/?q=backstage+ambience&f=license%3A%22Creative+Commons+0%22) |
+| **Le plateau** | branché sur `amb/fete_jardin.ogg` ; idéal : public qui murmure en plein air, quatuor au loin | `outdoor audience murmur`, `string quartet distant` | `amb/plateau.ogg` | outdoor audience murmur : [P](https://pixabay.com/sound-effects/search/outdoor%20audience%20murmur/) [F](https://freesound.org/search/?q=outdoor+audience+murmur&f=license%3A%22Creative+Commons+0%22)<br>string quartet distant : [P](https://pixabay.com/sound-effects/search/string%20quartet%20distant/) [F](https://freesound.org/search/?q=string+quartet+distant&f=license%3A%22Creative+Commons+0%22) |
+| **La terrasse de nuit** | ville la nuit vue de haut, grillons, vent léger | `city night ambience crickets` | `amb/nuit.ogg` | city night ambience crickets : [P](https://pixabay.com/sound-effects/search/city%20night%20ambience%20crickets/) [F](https://freesound.org/search/?q=city+night+ambience+crickets&f=license%3A%22Creative+Commons+0%22) |
+| La houppette | « pouf » doux de poudre | `powder puff` | `sfx/poudre.ogg` | powder puff : [P](https://pixabay.com/sound-effects/search/powder%20puff/) [F](https://freesound.org/search/?q=powder+puff&f=license%3A%22Creative+Commons+0%22) |
+
 ## Où chercher quoi (conseil)
 
 Les bons sites ne sont pas les mêmes selon le type de son.

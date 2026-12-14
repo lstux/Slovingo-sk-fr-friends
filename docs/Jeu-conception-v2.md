@@ -676,6 +676,17 @@ Jouable de bout en bout, enchaîné après le chapitre 10 (`ch10.js` finit par `
 - **Animations** : les lumières de la ville qui s'allument une à une, les guirlandes, les étoiles.
 - **Mots** : *naživo, tréma, cena, riaditeľka, dôkaz, svedok, sľúbiť, uvidíme*.
 
+
+#### Ce qui est fait (14 déc. 2026, `web-games/aventure/js/ch12.js`, test `web-games/tests/jeu_ch12_test.js`)
+
+Jouable de bout en bout, enchaîné après le chapitre 11 (`ch11.js` finit par `g.goScene('hr_zakulisie')`). Trois scènes de 2160 px : `hr_zakulisie`, `hr_plateau`, `hr_terasa`.
+- **Les coulisses** : l'horloge de la régie (dessinée par le jeu) marque sept heures moins cinq. La maquilleuse dès l'arrivée : *Nepúdrujte ma!* La liste de Katka (objet `zoznam`, un clic sur Katka la relit avec ✓) : la vidéo demande la prise sous la régie (recharge), le câble à petite prise plate (Katka compare : les deux autres « ne rentrent pas dans le téléphone »), puis le panneau de la régie (`rezia_panel.webp`, recadré sans la prise 220 V) où il faut viser la prise de même forme ; le chariot sort de sous la nappe du buffet ; le carnet compte comme prêt quand Andrea dit « Nie. » Le trac : *Dýchaj.* — « C'est ma phrase. — Je te l'ai empruntée. » Le rideau mène au plateau.
+- **Le plateau** : la directrice reçoit la goutte de verre (« l'air des Tatras, zéro litre »). Le direct est un panneau : neuf phrases, neuf pièces dans l'ordre du tableau, chrono de cinq minutes réelles ; une erreur coûte quinze secondes et un *Prosím?* ; à zéro, la météo et retour aux coulisses (« Odznova. Naživo. »). La dernière pièce s'affiche sur le grand écran. *Kresby detí.* — la loutre — *Kto to videl? Nikto.*
+- **Le témoin** : chercher dans le public. Le blaireau du quatuor (peint dans le décor) est un leurre ; il faut cliquer les quatre petits (assis sur les sièges vides), puis leur père : *Ja.* La question `kto_zlty` est rayée, carte `marek_svedok`. *Ocko skončil!*
+- **Maťo** pose son sandwich sur la chaise vide et lit la phrase ; il bute si la phrase du ch. 10 n'a pas été construite du premier coup (drapeaux `veta_first` / `veta_miss`, posés par `ch10.js`).
+- **La terrasse** : trois cartes (`cerpadla_stop`, `inspekcia`, `pramen_pomaly`), Marek embauché, Babka en visio (panneau `babka_visio.webp`, la marmite de goulasch), puis *Sľubujem* (refusé : *Nesľubuj.*) ou *Uvidíme*. Fin : « Koniec · epilóg čoskoro ».
+- Découpe : `python3 tools/cut_v2.py ch12` (cheveux de la présentatrice foncés pour la distinguer de la directrice ; le nuage de poudre vert pâle repeint en blanc).
+
 ### Épilogue : Le pommier
 
 *Košice, mardi matin. Le jardin du chapitre 2 (`rano_wide`), une pomme en plus.*

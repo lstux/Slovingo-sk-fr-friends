@@ -707,9 +707,60 @@ def chapter11():
     pair(c[3], c[7], 'holuby2_a', 'holuby2_b', 160)
 
 
+def chapter12():
+    """Chapitre 12 « Cinq minutes » : coulisses, plateau, terrasse de nuit, regie (recadree sans la prise 220 V), Babka en visio,
+    la directrice et la presentatrice (cheveux fonces pour les distinguer), figurants, la bande, objets, animations."""
+    for src, out in [('zakulisie_wide_src.png', 'zakulisie.webp'), ('plateau_wide_src.png', 'plateau.webp'), ('terasa_noc_src.png', 'terasa_noc.webp')]:
+        Image.open(os.path.join(SRC, src)).convert('RGB').resize((2160, 720), Image.LANCZOS).save(os.path.join(ART, out), quality=88)
+    rz = Image.open(os.path.join(SRC, 'rezia_panel_src.png')).convert('RGB')
+    rz.crop((0, 100, 1440, 910)).resize((1280, 720), Image.LANCZOS).save(os.path.join(ART, 'rezia_panel.webp'), quality=88)   # sans la prise 220 V
+    Image.open(os.path.join(SRC, 'babka_visio_src.png')).convert('RGB').resize((1280, 720), Image.LANCZOS).save(os.path.join(ART, 'babka_visio.webp'), quality=88)
+    print('decors ch12')
+    c = cells(os.path.join(SRC, 'riaditelka_sheet_src.png'), 4, 2)
+    for cell, n in zip(c[:4], ['riad_drop', 'riad_talk', 'riad_stop', 'riad_shock']):
+        single(cell, n, 520)
+    for cell, n in zip(c[4:], ['moderatorka_cam', 'moderatorka_sorry', 'moderatorka_mic', 'moderatorka_shrug']):
+        q = np.asarray(cell).copy().astype(int); h = q.shape[0]
+        r, g, b = q[..., 0], q[..., 1], q[..., 2]
+        hair = (np.arange(h)[:, None] < h * 0.30) & (r > 90) & (r - b > 40) & (r - g > 18) & (r < 215)   # les cheveux bruns -> presque noirs
+        for k, f in ((0, 0.32), (1, 0.30), (2, 0.36)):
+            q[..., k] = np.where(hair, q[..., k] * f, q[..., k])
+        single(Image.fromarray(q.astype(np.uint8), 'RGBA'), n, 520)
+    im = Image.open(os.path.join(SRC, 'figurants_ch12_src.png')).convert('RGB')
+    a = np.asarray(im).copy().astype(int)
+    pale = (a[..., 1] > a[..., 0] + 15) & (a[..., 0] > 110)          # le nuage de poudre vert pale -> blanc
+    a[pale] = [244, 242, 236]
+    tmp = os.path.join(SRC, '_fig12_tmp.png'); Image.fromarray(a.astype(np.uint8)).save(tmp)
+    c = cells(tmp, 4, 2); os.remove(tmp)
+    pair(c[0], c[4], 'pudel_a', 'pudel_b', 360)
+    q = np.asarray(Image.open(os.path.join(ART, 'pudel_b.png')).convert('RGBA')).copy().astype(int)
+    m = (q[..., 1] > q[..., 0] + 8) & (q[..., 3] > 0) & (q[..., 1] > 150); q[m, 0] = 244; q[m, 1] = 242; q[m, 2] = 236   # le reste de vert de la poudre
+    Image.fromarray(q.astype(np.uint8)).save(os.path.join(ART, 'pudel_b.png'))
+    pair(c[1], c[5], 'technik2_a', 'technik2_b', 360)
+    single(c[2], 'marek_sedi', 520)
+    single(c[6], 'marek_vstane', 520)
+    pair(c[3], c[7], 'mladi_a', 'mladi_b', 300)
+    c = cells(os.path.join(SRC, 'bande_ch12_sheet_src.png'), 4, 2)
+    for cell, n in zip(c, ['gab_puder', 'gab_paper', 'gab_calm', 'andrea_trema', 'andrea_open', 'mato_sandwich', 'mato_read', 'katka_plug']):
+        single(cell, n, 520)
+    c = cells(os.path.join(SRC, 'objets_ch12_src.png'), 4, 2)
+    for i, n, h in [(0, 'obj_pudrenka', 130), (1, 'obj_kvapka', 170), (2, 'kabel_c', 150), (3, 'kabel_hdmi', 150),
+                    (4, 'kabel_jack', 150), (5, 'obj_vozik', 170), (6, 'item_sendvic', 130), (7, 'obj_zoznam', 170)]:
+        single(c[i], n, h)
+    im = Image.open(os.path.join(SRC, 'ambiance_ch12_src.png')).convert('RGB')
+    W, H = im.size
+    cm = [key_magenta(im.crop((round(col * W / 4), round(r * H / 2), round((col + 1) * W / 4), round((r + 1) * H / 2)))) for r in range(2) for col in range(4)]
+    pair(cm[0], cm[1], 'tv_kamera_off', 'tv_kamera_on', 200)
+    pair(cm[2], cm[3], 'ledky_a', 'ledky_b', 60)
+    pair(cm[4], cm[5], 'opona_a', 'opona_b', 330)
+    pair(cm[6], cm[7], 'girlanda_a', 'girlanda_b', 140)
+
+
 if __name__ == '__main__':
     import sys
-    if 'ch11' in sys.argv:
+    if 'ch12' in sys.argv:
+        chapter12()
+    elif 'ch11' in sys.argv:
         chapter11()
     elif 'ch10' in sys.argv:
         chapter10()

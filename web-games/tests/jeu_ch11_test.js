@@ -110,7 +110,7 @@ const srv = http.createServer((q, r) => {
   await shot('b7_carnet');
   await click(1170, 672);
   picks = [1, 0, 0];
-  await until((q) => q.end, 'fin ch11', 6000);
+  await until((q) => q.sc === 'hr_zakulisie', 'les coulisses du chapitre 12', 8000);
   s = await st(); if (!s.cards.includes('zlty_papier')) await fail('zlty_papier');
   if (errs.length) await fail('erreurs JS : ' + errs.slice(0, 3).join(' | '));
   if (missing.length) await fail('fichiers manquants : ' + [...new Set(missing)].slice(0, 5).join(' '));

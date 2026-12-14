@@ -117,6 +117,14 @@ Les candidats faits le 18 nov. pour l'ancien plan « Inondation » (pluie, eau q
 | `sfx/sonnerie_auto.ogg` | bruitage (2 à 3 s) | sonnerie de téléphone étouffée, dans une voiture fermée | à chercher |
 | `sfx/chrono.ogg` | bruitage | bip de chronomètre | à chercher |
 
+### Chapitre 12 : Cinq minutes (le château) — branché
+
+| Fichier visé | Type | Ce qu'on entend | Statut |
+|---|---|---|---|
+| `amb/nuit.ogg` | ambiance | ville la nuit vue de haut, grillons, vent léger (la terrasse) | à chercher |
+| `sfx/poudre.ogg` | bruitage | « pouf » doux d'une houppette de poudre | à chercher |
+| (plus tard) `amb/coulisses.ogg`, `amb/plateau.ogg` | ambiances | coulisses sous des voûtes ; public en plein air et quatuor au loin (en attendant : `datacentre`, `fete_jardin`) | à chercher |
+
 ## Déjà livrés (pour mémoire)
 
 Sons communs, prologue, chapitres 1 à 3 : 13 ambiances et 39 bruitages dans `audio/amb/` et `audio/sfx/` (18 nov. 2026). Crédits à compléter dans `img/credits.md`. Musique : rien encore (voir « Musique » dans `docs/Sons-a-chercher.md`).

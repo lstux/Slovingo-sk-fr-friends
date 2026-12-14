@@ -581,6 +581,6 @@
     g.setFlag('ch11_done');
     await g.animate(1500, (k) => g.fade(k));
     await g.showMap('ch12');
-    g.end('Koniec ukážky · kapitola 12 čoskoro', 'Fin de l\'aperçu · le chapitre 12 arrive bientôt');
+    g.goScene('hr_zakulisie');
   }
 })();
