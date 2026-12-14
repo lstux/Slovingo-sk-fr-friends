@@ -109,6 +109,14 @@ Les candidats faits le 18 nov. pour l'ancien plan « Inondation » (pluie, eau q
 | `sfx/ronflement.ogg` | bruitage (4 s, en boucle) | ronflement doux, inspire et expire | à chercher |
 | `sfx/noix.ogg` | bruitage | craquement de coquille de noix | à chercher |
 
+### Chapitre 11 : La voiture noire — ambiances déjà là
+
+| Fichier visé | Type | Ce qu'on entend | Statut |
+|---|---|---|---|
+| `amb/rue.ogg`, `amb/tram.ogg` | ambiances | (celles du ch. 1, réutilisées) | existent |
+| `sfx/sonnerie_auto.ogg` | bruitage (2 à 3 s) | sonnerie de téléphone étouffée, dans une voiture fermée | à chercher |
+| `sfx/chrono.ogg` | bruitage | bip de chronomètre | à chercher |
+
 ## Déjà livrés (pour mémoire)
 
 Sons communs, prologue, chapitres 1 à 3 : 13 ambiances et 39 bruitages dans `audio/amb/` et `audio/sfx/` (18 nov. 2026). Crédits à compléter dans `img/credits.md`. Musique : rien encore (voir « Musique » dans `docs/Sons-a-chercher.md`).

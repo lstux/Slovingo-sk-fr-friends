@@ -194,6 +194,17 @@ Une seule scène, `vl_kupe` : l'ambiance du prologue (`train`) est réutilisée.
 | La loutre qui ronfle | ronflement doux, régulier (inspire, expire) | `soft snoring` | `sfx/ronflement.ogg` | soft snoring : [P](https://pixabay.com/sound-effects/search/soft%20snoring/) [F](https://freesound.org/search/?q=soft+snoring&f=license%3A%22Creative+Commons+0%22) |
 | Les noix | craquement de coquille de noix | `walnut crack` | `sfx/noix.ogg` | walnut crack : [P](https://pixabay.com/sound-effects/search/walnut%20crack/) [F](https://freesound.org/search/?q=walnut+crack&f=license%3A%22Creative+Commons+0%22) |
 
+## Chapitre 11 : La voiture noire (la télé, le tram n° 9)
+
+Les deux ambiances existent déjà (ch. 1). À brancher plus tard : les bruitages ci-dessous.
+
+| Scène / action | Ce qu'on entend | Mots-clés | Fichiers visés | Liens |
+|---|---|---|---|---|
+| **Le parvis de la télé** | déjà branché : `amb/rue.ogg` (la rue du ch. 1) | `city street ambience` | `amb/rue.ogg (existe)` | city street ambience : [P](https://pixabay.com/sound-effects/search/city%20street%20ambience/) [F](https://freesound.org/search/?q=city+street+ambience&f=license%3A%22Creative+Commons+0%22) |
+| **Le tram n° 9** | déjà branché : `amb/tram.ogg` (le tram du ch. 1) | `tram interior ambience` | `amb/tram.ogg (existe)` | tram interior ambience : [P](https://pixabay.com/sound-effects/search/tram%20interior%20ambience/) [F](https://freesound.org/search/?q=tram+interior+ambience&f=license%3A%22Creative+Commons+0%22) |
+| Le téléphone dans la voiture | sonnerie de téléphone étouffée, derrière une vitre | `phone ringing muffled car` | `sfx/sonnerie_auto.ogg` | phone ringing muffled car : [P](https://pixabay.com/sound-effects/search/phone%20ringing%20muffled%20car/) [F](https://freesound.org/search/?q=phone+ringing+muffled+car&f=license%3A%22Creative+Commons+0%22) |
+| Le chrono de la rédactrice | bip de chronomètre | `stopwatch beep` | `sfx/chrono.ogg` | stopwatch beep : [P](https://pixabay.com/sound-effects/search/stopwatch%20beep/) [F](https://freesound.org/search/?q=stopwatch+beep&f=license%3A%22Creative+Commons+0%22) |
+
 ## Où chercher quoi (conseil)
 
 Les bons sites ne sont pas les mêmes selon le type de son.

@@ -653,9 +653,65 @@ def chapter10():
     single(cm[7], 'breza', 420)
 
 
+def chapter11():
+    """Chapitre 11 « La voiture noire » : le parvis de la television (phares avant repeints), le portier, la redactrice,
+    le chauffeur, figurants, la bande au parking, objets, le carnet ouvert, animations, figurants du tram n° 9."""
+    im = Image.open(os.path.join(SRC, 'televizia_wide_src.png')).convert('RGB')
+    a = np.asarray(im).copy()
+    # la voiture de droite : ses phares avant etaient rouges comme des feux arriere -> blanc chaud
+    zone = a[512:540, 1838:1878].astype(int)
+    red = (zone[..., 0] > 140) & (zone[..., 0] - zone[..., 1] > 30)
+    zone[red] = [246, 240, 214]
+    a[512:540, 1838:1878] = zone.astype(np.uint8)
+    Image.fromarray(a).resize((2160, 720), Image.LANCZOS).save(os.path.join(ART, 'tv_parvis.webp'), quality=88)
+    Image.open(os.path.join(SRC, 'zapisnik_panel_src.png')).convert('RGB').resize((1280, 720), Image.LANCZOS).save(os.path.join(ART, 'tram_zapisnik.webp'), quality=88)
+    print('decors ch11')
+    c = cells(os.path.join(SRC, 'tv_ludia_sheet_src.png'), 4, 2)
+    for cell, n in zip(c, ['vratnik_ask', 'vratnik_no', 'vratnik_point', 'vratnik_phone', 'redaktorka_watch', 'redaktorka_arms', 'redaktorka_two', 'redaktorka_five']):
+        single(cell, n, 520)
+    c = cells(os.path.join(SRC, 'figurants_ch11_src.png'), 4, 2)
+    # la voiture dessinee derriere lui : on coupe a gauche, puis on retire la carrosserie bleu nuit et le feu sous ses bras
+    q = np.asarray(c[0]).copy().astype(int); h, w = q.shape[:2]
+    r, g, b = q[..., 0], q[..., 1], q[..., 2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    zone = (xx < w * 0.56) & (yy > h * 0.40)
+    q[..., 3] = np.where((xx < w * 0.37) | (zone & (((b - r > 6) & (r + g + b < 330)) | ((r > 150) & (g < 110)))), 0, q[..., 3])
+    single(Image.fromarray(q.astype(np.uint8), 'RGBA'), 'sofer_lean', 520)
+    sl = np.asarray(Image.open(os.path.join(ART, 'sofer_lean.png')).convert('RGBA')).copy()
+    sh, sw = sl.shape[:2]; sl[int(sh * 0.49):, :int(sw * 0.32), 3] = 0     # la roue et le contour du feu, a gauche des jambes
+    Image.fromarray(sl, 'RGBA').save(os.path.join(ART, 'sofer_lean.png'))
+    single(c[4], 'sofer_up', 520)
+    single(c[1], 'sofer_left', 520)
+    single(c[5], 'sofer_back', 520)
+    pair(c[2], c[6], 'technik_a', 'technik_b', 360)
+    pair(c[3], c[7], 'meteo_a', 'meteo_b', 360)
+    c = cells(os.path.join(SRC, 'bande_ch11_sheet_src.png'), 4, 2)
+    for cell, n in zip(c, ['gab_map', 'gab_left', 'gab_stuck', 'mato_tie', 'mato_finger', 'katka_reach', 'andrea_zapisnik', 'andrea_hug']):
+        single(cell, n, 520)
+    c = cells(os.path.join(SRC, 'objets_ch11_src.png'), 4, 2)
+    for i, n, h in [(0, 'item_plan', 150), (1, 'item_stopky', 140), (2, 'obj_zlty_papier', 200), (3, 'item_zapisnik_z', 150),
+                    (4, 'item_listky4', 140), (5, 'obj_mobil_drziak', 150), (6, 'item_preukaz', 150), (7, 'obj_parkovacia', 120)]:
+        single(c[i], n, h)
+    im = Image.open(os.path.join(SRC, 'ambiance_ch11_src.png')).convert('RGB')
+    W, H = im.size
+    cm = [key_magenta(im.crop((round(col * W / 4), round(r * H / 2), round((col + 1) * W / 4), round((r + 1) * H / 2)))) for r in range(2) for col in range(4)]
+    pair(cm[0], cm[1], 'tv_vlajka_a', 'tv_vlajka_b', 220)
+    pair(cm[2], cm[3], 'anten_a', 'anten_b', 200)
+    pair(cm[4], cm[5], 'lesk_a', 'lesk_b', 90)
+    pair(cm[6], cm[7], 'drzadlo_a', 'drzadlo_b', 200)
+    c = cells(os.path.join(SRC, 'figurants_ch11b_src.png'), 4, 2)
+    pair(c[0], c[4], 'korytnacka_a', 'korytnacka_b', 330)
+    pair(c[1], c[5], 'kozel_a', 'kozel_b', 330)
+    single(c[2], 'pan_form', 520)
+    single(c[6], 'pan_cold', 520)
+    pair(c[3], c[7], 'holuby2_a', 'holuby2_b', 160)
+
+
 if __name__ == '__main__':
     import sys
-    if 'ch10' in sys.argv:
+    if 'ch11' in sys.argv:
+        chapter11()
+    elif 'ch10' in sys.argv:
         chapter10()
     elif 'ch9' in sys.argv:
         chapter9()

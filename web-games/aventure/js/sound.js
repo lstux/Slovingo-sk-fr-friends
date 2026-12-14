@@ -41,6 +41,8 @@
     st_jazera: { f: 'lac', v: 0.4 },
     st_kancelaria: { f: 'bureau', v: 0.35 },
     vl_kupe: { f: 'train', v: 0.45 },
+    tv_parvis: { f: 'rue', v: 0.45 },
+    tram9: { f: 'tram', v: 0.5 },
     zadok: { f: 'village', v: 0.4, rand: [{ f: 'cloche_mouton', every: [10, 20], v: 0.25 }] },
   };
   // sol sous les pieds : par defaut dur (carrelage, pave) ; herbe pour les jardins, le parc et la foret ; rien = pas de bruit de pas

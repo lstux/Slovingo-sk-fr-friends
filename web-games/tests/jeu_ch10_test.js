@@ -96,7 +96,7 @@ const srv = http.createServer((q, r) => {
   await shot('a4_phrase_ok');
   await until((q) => q.flags.veta, 'veta', 1500);
   picks = [0];
-  await until((q) => q.end, 'fin ch10', 3000);
+  await until((q) => q.sc === 'tv_parvis', 'la tele du chapitre 11', 6000);
   s = await st(); if (!s.cards.includes('veta')) await fail('carte veta');
   if (errs.length) await fail('erreurs JS : ' + errs.slice(0, 3).join(' | '));
   if (missing.length) await fail('fichiers manquants : ' + [...new Set(missing)].slice(0, 5).join(' '));

@@ -616,6 +616,17 @@ Jouable de bout en bout, enchaîné après le chapitre 9 (`ch9.js` finit par `g.
 - **Animations** : Bratislava qui défile, le château qui grandit à chaque virage, les poignées.
 - **Mots** : *vrátnik, pozvánka, redaktorka, okno, zápisník, plán mesta, hrad, hovorca, pokuta, správne*.
 
+#### Ce qui est fait (14 déc. 2026, `web-games/aventure/js/ch11.js`, test `web-games/tests/jeu_ch11_test.js`)
+
+Jouable de bout en bout, enchaîné après le chapitre 10 (`ch10.js` finit par `g.goScene('tv_parvis')`). Deux scènes : `tv_parvis` (2160 px, nouveau décor) et `tram9` (le décor du tram du chapitre 1).
+- **Le portier** : *Máte pozvánku?* → *Nemáme.* Les trois tentatives échouent exprès. Les boîtes (objet `krabice`) posées sur lui : choix *Máme dve veľmi ťažké krabice* (pas *dva*, pas *dvoch… krabíc*), la loutre parle, il téléphone, la rédactrice sort.
+- **La rédactrice** : panneau des huit pièces, trois à choisir sous un chrono de trois minutes (affiché, sans pénalité). Les quatre faibles (ticket, registre, tranchée, copie du site) sont refusées une par une avec la raison. Verdict : deux minutes, cinq avec un original (cartes `tri_minuty`, `original`).
+- **Laquelle ?** La carte de visite donnée à Katka : un téléphone s'allume sur le tableau de bord de la troisième voiture, et le carnet vert apparaît sur sa banquette (dessinés par le jeu). Qui passe le bras : Maťo, Gab, Katka.
+- **La diversion** : le plan pris au présentoir, utilisé sur le chauffeur. Trois étapes de dialogue (*Kde je hrad? / Hore vpravo? / Túto ľavú?*), trois réponses à chaque fois (bonne, trop maligne, trop bête), dans un ordre qui change. Deux jauges en haut à gauche : la patience du chauffeur (la bêtise la fait baisser, à zéro il retourne à sa voiture) et le bras de Katka (une case par bonne étape). Trop malin : il se retourne, on recommence. Il finit à l'ombre, de dos. *Ďakujem veľmi pekne* (si on choisit *veľa*, Gab se reprend tout seul).
+- **Le tram n° 9** : le panneau de l'arrêt est écrit par le jeu (4 → SNP, 7 → Stanica, 9 → Hrad). Composter au fond (le composteur de devant est toujours hors service). Sans composter, le contrôle donne une amende et ramène à l'arrêt avec de nouveaux tickets. Le monsieur monte, n'a pas de billet, descend avec le contrôleur et son formulaire ; par la vitre, il ne sourit plus (carte `bez_usmevu`).
+- **Le carnet** (panneau `tram_zapisnik.webp`) : 24 barres mensuelles 2024-2025, juin entouré en rouge, il faut cliquer septembre (trois mois après). Le papier jaune s'affiche, puis deux choix de compréhension (*správne*, *nešíriť*). Pièce n° 9 (`zlty_papier`) et la question ouverte `kto_zlty`. Fin : carte du chapitre 12, « Koniec ukážky · kapitola 12 čoskoro ».
+- Découpe : `python3 tools/cut_v2.py ch11` (les phares avant de la troisième voiture, rouges sur l'image, sont repeints en blanc ; la voiture dessinée derrière le chauffeur est retirée).
+
 ### Chapitre 12 : Cinq minutes
 
 *Le château, samedi soir. Grammaire : l'heure (*o siedmej*), l'impératif négatif (*Nepúdrujte ma!*), *mať trému / pravdu*. Le direct. Témoin trouvé : quelqu'un de l'intérieur.*

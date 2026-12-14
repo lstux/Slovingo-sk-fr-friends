@@ -451,6 +451,6 @@
     g.setFlag('ch10_done');
     await g.animate(1500, (k) => g.fade(k));
     await g.showMap('ch11');
-    g.end('Koniec ukážky · kapitola 11 čoskoro', 'Fin de l\'aperçu · le chapitre 11 arrive bientôt');
+    g.goScene('tv_parvis');
   }
 })();
