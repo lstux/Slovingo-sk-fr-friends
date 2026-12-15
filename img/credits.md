@@ -301,3 +301,4 @@ Tous viennent de [Freesound](https://freesound.org) sous licence **CC0** (domain
 | `sfx/poudre.ogg` | [Soft explosion puff](https://freesound.org/people/ihitokage/sounds/656066/) | ihitokage | CC0 |
 | `amb/coulisses.ogg` | [In c (backstage)](https://freesound.org/people/lrogland/sounds/824856/) | lrogland | CC0 |
 | `amb/plateau.ogg` | [Large Crowd at an Outdoor Reception](https://freesound.org/people/timothyd4y/sounds/472606/) | timothyd4y | CC0 |
+| `amb/cuisine.ogg` | [simmering sauce](https://freesound.org/people/bittermelonheart/sounds/560564/) + [Old clock.MP3](https://freesound.org/people/DocSmilax/sounds/466308/) (mélange) | bittermelonheart, DocSmilax | CC0 |

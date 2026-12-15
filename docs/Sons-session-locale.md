@@ -17,7 +17,7 @@ Les sons marqués « **branché** » sont déjà appelés par le jeu : dès que 
 
 ## Sons à trouver
 
-**15 déc. (session locale)** : choix d'Eric reçus et convertis : chapitres 4 à 12 posés dans `audio/` (seul `amb/cuisine.ogg` reste, choix « autre »). Bruitages longs coupés à 4–8 s. Crédits ajoutés. Avant : candidats prêts pour les chapitres 7 à 12 (2 à 4 par son, tous CC0 Freesound, dans `_candidats/amb|sfx/<nom>/`, page `index.html` régénérée), en attente du choix d'Eric. Pas de bon candidat trouvé pour un rouleau compresseur ni pour les poules/pigeons de `ville_matin` précis : le chantier utilise pelleteuse/tracteur. `fete_jardin` : pas de musique douce CC0 trouvée, seulement des foules en plein air. Le chapitre 12 `coulisses`/`plateau` n'a qu'un candidat chacun.
+**15 déc. (session locale)** : choix d'Eric reçus et convertis : chapitres 4 à 12 posés dans `audio/`. Bruitages longs coupés à 4–8 s. Crédits ajoutés. Avant : candidats prêts pour les chapitres 7 à 12 (2 à 4 par son, tous CC0 Freesound, dans `_candidats/amb|sfx/<nom>/`, page `index.html` régénérée), en attente du choix d'Eric. Pas de bon candidat trouvé pour un rouleau compresseur ni pour les poules/pigeons de `ville_matin` précis : le chantier utilise pelleteuse/tracteur. `fete_jardin` : pas de musique douce CC0 trouvée, seulement des foules en plein air. Le chapitre 12 `coulisses`/`plateau` n'a qu'un candidat chacun.
 
 Mis à jour le 30 nov. 2026 (après le chapitre 8 ; les chapitres 7 et 8 sont plus bas). Les mots-clés et la description sont dans `docs/Sons-a-chercher.md`, section du chapitre.
 
@@ -50,7 +50,7 @@ Les candidats faits le 18 nov. pour l'ancien plan « Domov » (cloches, poules, 
 | Fichier visé | Type | Ce qu'on entend | Statut |
 |---|---|---|---|
 | `amb/village.ogg` | ambiance | village calme à midi : oiseaux, poules au loin, vent léger (sert aussi derrière la bergerie) | dans audio/ |
-| `amb/cuisine.ogg` | ambiance | casserole qui mijote, cuillère, horloge (tic-tac) | **à chercher** : Eric a choisi « autre » : sauce qui mijote + vieille horloge de cuisine (à mixer) |
+| `amb/cuisine.ogg` | ambiance | casserole qui mijote, cuillère, horloge (tic-tac) | dans audio/ (mélange : sauce qui mijote #560564 + vieille horloge #466308, horloge à -9 dB) |
 | `sfx/coq.ogg` | bruitage | un cocorico | dans audio/ |
 | `sfx/cloche_mouton.ogg` | bruitage | cloche de mouton qui tinte (avec ou sans bêlement) | dans audio/ |
 | `sfx/coucou.ogg` | bruitage | « coucou » d'une horloge (toutes les 16 s dans la cuisine : pas trop fort) | dans audio/ |
