@@ -243,3 +243,61 @@ Tous viennent de [Freesound](https://freesound.org) sous licence **CC0** (domain
 | `sfx/cailloux.ogg` | [Slow Pebble Tumble.wav](https://freesound.org/people/bbrocer/sounds/398698/) | bbrocer | CC0 |
 | `sfx/baton.ogg` | [wood drop](https://freesound.org/people/CosmoX45/sounds/723568/) | CosmoX45 | CC0 |
 | `amb/nuit_foret.ogg` | [night_forest_owl.WAV](https://freesound.org/people/thom_cookes/sounds/475376/) | thom_cookes | CC0 |
+| `amb/orage_dehors.ogg` | [Thunderstorm](https://freesound.org/people/regosss/sounds/238295/) | regosss | CC0 |
+| `amb/orage_dedans.ogg` | [Rain from inside.wav](https://freesound.org/people/allrealsound/sounds/161705/) | allrealsound | CC0 |
+| `amb/poele.ogg` | [Wood burning in the stove](https://freesound.org/people/smand/sounds/521118/) | smand | CC0 |
+| `sfx/tonnerre_proche.ogg` | [Huge Thunderclap](https://freesound.org/people/Fission9/sounds/576041/) | Fission9 | CC0 |
+| `sfx/tonnerre_loin.ogg` | [thunder](https://freesound.org/people/netaj/sounds/193170/) | netaj | CC0 |
+| `sfx/panne.ogg` | [MachinePowerOff.flac](https://freesound.org/people/Skylar1146/sounds/395378/) | Skylar1146 | CC0 |
+| `sfx/allumette.ogg` | [Match strike 03](https://freesound.org/people/scalywhale/sounds/423811/) | scalywhale | CC0 |
+| `sfx/allumette_rate.ogg` | [Failed Match Strike (1).wav](https://freesound.org/people/juggle4ben/sounds/385169/) | juggle4ben | CC0 |
+| `sfx/tiroir.ogg` | [drawer_close.wav](https://freesound.org/people/j1987/sounds/79387/) | j1987 | CC0 |
+| `sfx/boite_fer.ogg` | [Metal Lid Close](https://freesound.org/people/LordForklift/sounds/448392/) | LordForklift | CC0 |
+| `sfx/bouilloire.ogg` | [whistling teapot.wav](https://freesound.org/people/keweldog/sounds/181718/) | keweldog | CC0 |
+| `sfx/the.ogg` | [kettle pour into cup 001.WAV](https://freesound.org/people/uwesoundboiz/sounds/60394/) | uwesoundboiz | CC0 |
+| `sfx/sac.ogg` | [heavy duty canvas bag dragged across dirt.wav](https://freesound.org/people/vckhaze/sounds/380699/) | vckhaze | CC0 |
+| `sfx/coffre.ogg` | [Wooden Creak](https://freesound.org/people/Mafon2/sounds/377552/) | Mafon2 | CC0 |
+| `sfx/baskets.ogg` | [wet_rubber_footsteps.wav](https://freesound.org/people/j1987/sounds/335760/) | j1987 | CC0 |
+| `sfx/coups_porte.ogg` | [Knocking on Wood Door (1)](https://freesound.org/people/Flem0527/sounds/629987/) | Flem0527 | CC0 |
+| `sfx/porte.ogg` | [Opening a creaking door](https://freesound.org/people/Ryding/sounds/125957/) | Ryding | CC0 |
+| `sfx/pas_mouille.ogg` | [Walk Wet](https://freesound.org/people/alegemaate/sounds/231850/) | alegemaate | CC0 |
+| `sfx/pan_secoue.ogg` | [Slap.wav](https://freesound.org/people/AfonsoSantos00/sounds/570787/) | AfonsoSantos00 | CC0 |
+| `sfx/chien.ogg` | [Dog_Barking.wav](https://freesound.org/people/ken788/sounds/386766/) | ken788 | CC0 |
+| `sfx/plancher.ogg` | [Wood Creak Single V3](https://freesound.org/people/Rudmer_Rotteveel/sounds/502511/) | Rudmer_Rotteveel | CC0 |
+| `sfx/ronfle.ogg` | [B8_snoring.mp3](https://freesound.org/people/Iamgiorgio/sounds/371299/) | Iamgiorgio | CC0 |
+| `sfx/fusible.ogg` | [Relay and loud click](https://freesound.org/people/bassmosphere/sounds/384701/) | bassmosphere | CC0 |
+| `amb/matin_tatry.ogg` | [rain after drips on wood and birds.flac](https://freesound.org/people/kyles/sounds/452296/) | kyles | CC0 |
+| `amb/village.ogg` | [A Slightly Windy Afternoon in Rural Greece.wav](https://freesound.org/people/The_Frisbee_of_Peace/sounds/573682/) | The_Frisbee_of_Peace | CC0 |
+| `sfx/coq.ogg` | [Morning rooster crow](https://freesound.org/people/JoMungus/sounds/719773/) | JoMungus | CC0 |
+| `sfx/cloche_mouton.ogg` | [sheep bells.wav](https://freesound.org/people/runeble/sounds/402638/) | runeble | CC0 |
+| `sfx/coucou.ogg` | [G4_cuckoo in clock.mp3](https://freesound.org/people/Iamgiorgio/sounds/371784/) | Iamgiorgio | CC0 |
+| `sfx/eau_poklop.ogg` | [storm sewer_1.wav](https://freesound.org/people/xxamoney27xx/sounds/630621/) | xxamoney27xx | CC0 |
+| `sfx/tracteur.ogg` | [tractor drive slow speed pass.flac](https://freesound.org/people/kyles/sounds/637881/) | kyles | CC0 |
+| `sfx/photo.ogg` | [iPhone Camera Capture.wav](https://freesound.org/people/pooky1/sounds/431588/) | pooky1 | CC0 |
+| `amb/inondation.ogg` | [Rain on pond](https://freesound.org/people/Mjeno/sounds/399281/) | Mjeno | CC0 |
+| `amb/pluie_nuit.ogg` | [Soft Rain at night ambience plus water drainage](https://freesound.org/people/mihnelis/sounds/868296/) | mihnelis | CC0 |
+| `sfx/eau_tuyau.ogg` | [Water hitting gravel](https://freesound.org/people/AugustSandberg/sounds/677723/) | AugustSandberg | CC0 |
+| `sfx/kacatka.ogg` | [ducklings chirping.wav](https://freesound.org/people/LantC/sounds/678061/) | LantC | CC0 |
+| `sfx/eau_pas.ogg` | [Splashing Footsteps Shallow Water](https://freesound.org/people/ChristopherJngs/sounds/861369/) | ChristopherJngs | CC0 |
+| `sfx/eau_monte.ogg` | [Bubbling Water Sound](https://freesound.org/people/olehenriksen/sounds/771242/) | olehenriksen | CC0 |
+| `amb/chantier.ogg` | [Construction site with a tractor](https://freesound.org/people/antique98/sounds/160679/) | antique98 | CC0 |
+| `sfx/pic_vert.ogg` | [gray woodpecker](https://freesound.org/people/Garuda1982/sounds/338824/) | Garuda1982 | CC0 |
+| `amb/cabine_camion.ogg` | [INT. TOURIST BUS.m4a](https://freesound.org/people/sandralaughs/sounds/612959/) | sandralaughs | CC0 |
+| `amb/fete_jardin.ogg` | [Large Crowd at an Outdoor Reception](https://freesound.org/people/timothyd4y/sounds/472606/) | timothyd4y | CC0 |
+| `amb/datacentre.ogg` | [DATA_CENTER.WAV](https://freesound.org/people/gustavonishida/sounds/468355/) | gustavonishida | CC0 |
+| `amb/pompes.ogg` | [pumps industrial in large room and metal rattle.flac](https://freesound.org/people/kyles/sounds/453508/) | kyles | CC0 |
+| `sfx/gril.ogg` | [meat on the grill.wav](https://freesound.org/people/ToniTobe/sounds/233294/) | ToniTobe | CC0 |
+| `amb/ville_matin.ogg` | [small town or quiet city early morning skyline light machine hum birds sweeping and car pass slow short Saravena, Colombia 2016.flac](https://freesound.org/people/kyles/sounds/405077/) | kyles | CC0 |
+| `amb/lac.ogg` | [ducks by pond binaural.wav](https://freesound.org/people/tomhannen/sounds/689803/) | tomhannen | CC0 |
+| `amb/bureau.ogg` | [Kitchen wall clock ticking](https://freesound.org/people/giddster/sounds/414470/) | giddster | CC0 |
+| `sfx/rez.ogg` | [Valve squeaking noise](https://freesound.org/people/NightDrawr/sounds/865132/) | NightDrawr | CC0 |
+| `sfx/plesk.ogg` | [Splash-eau-goudron1.wav](https://freesound.org/people/rombart/sounds/186748/) | rombart | CC0 |
+| `sfx/chariot.ogg` | [Trolley.wav](https://freesound.org/people/LukeUPF/sounds/233059/) | LukeUPF | CC0 |
+| `sfx/ronflement.ogg` | [Snoring.wav](https://freesound.org/people/cmilo1269/sounds/491961/) | cmilo1269 | CC0 |
+| `sfx/noix.ogg` | [crack nut.wav](https://freesound.org/people/gusgus26/sounds/121193/) | gusgus26 | CC0 |
+| `sfx/sonnerie_auto.ogg` | [Phone Ringing Sound.wav](https://freesound.org/people/fspera/sounds/528111/) | fspera | CC0 |
+| `sfx/chrono.ogg` | [Setting Electronic Timer 1 Beep](https://freesound.org/people/Rudmer_Rotteveel/sounds/536422/) | Rudmer_Rotteveel | CC0 |
+| `amb/nuit.ogg` | [Ambiance_Nature_Night_Cricket_Calm_Loop_Stereo.wav](https://freesound.org/people/Nox_Sound/sounds/637083/) | Nox_Sound | CC0 |
+| `sfx/poudre.ogg` | [Soft explosion puff](https://freesound.org/people/ihitokage/sounds/656066/) | ihitokage | CC0 |
+| `amb/coulisses.ogg` | [In c (backstage)](https://freesound.org/people/lrogland/sounds/824856/) | lrogland | CC0 |
+| `amb/plateau.ogg` | [Large Crowd at an Outdoor Reception](https://freesound.org/people/timothyd4y/sounds/472606/) | timothyd4y | CC0 |

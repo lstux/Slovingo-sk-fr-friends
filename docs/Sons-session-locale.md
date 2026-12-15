@@ -17,7 +17,7 @@ Les sons marqués « **branché** » sont déjà appelés par le jeu : dès que 
 
 ## Sons à trouver
 
-**15 déc. (session locale)** : candidats prêts pour les chapitres 7 à 12 (2 à 4 par son, tous CC0 Freesound, dans `_candidats/amb|sfx/<nom>/`, page `index.html` régénérée), en attente du choix d'Eric. Pas de bon candidat trouvé pour un rouleau compresseur ni pour les poules/pigeons de `ville_matin` précis : le chantier utilise pelleteuse/tracteur. `fete_jardin` : pas de musique douce CC0 trouvée, seulement des foules en plein air. Le chapitre 12 `coulisses`/`plateau` n'a qu'un candidat chacun.
+**15 déc. (session locale)** : choix d'Eric reçus et convertis : chapitres 4 à 12 posés dans `audio/` (seul `amb/cuisine.ogg` reste, choix « autre »). Bruitages longs coupés à 4–8 s. Crédits ajoutés. Avant : candidats prêts pour les chapitres 7 à 12 (2 à 4 par son, tous CC0 Freesound, dans `_candidats/amb|sfx/<nom>/`, page `index.html` régénérée), en attente du choix d'Eric. Pas de bon candidat trouvé pour un rouleau compresseur ni pour les poules/pigeons de `ville_matin` précis : le chantier utilise pelleteuse/tracteur. `fete_jardin` : pas de musique douce CC0 trouvée, seulement des foules en plein air. Le chapitre 12 `coulisses`/`plateau` n'a qu'un candidat chacun.
 
 Mis à jour le 30 nov. 2026 (après le chapitre 8 ; les chapitres 7 et 8 sont plus bas). Les mots-clés et la description sont dans `docs/Sons-a-chercher.md`, section du chapitre.
 
@@ -29,19 +29,19 @@ Les candidats faits le 18 nov. pour l'ancien plan « Orage » peuvent servir : l
 
 | Fichier visé | Type | Statut |
 |---|---|---|
-| `amb/orage_dehors.ogg` | ambiance | candidats prêts |
-| `amb/orage_dedans.ogg`, `amb/poele.ogg` | ambiances | candidats prêts |
-| `sfx/tonnerre_proche.ogg`, `sfx/tonnerre_loin.ogg` | bruitages | candidats prêts |
-| `sfx/panne.ogg` | bruitage | candidats prêts |
-| `sfx/allumette.ogg`, `sfx/allumette_rate.ogg` | bruitages | candidats prêts |
-| `sfx/tiroir.ogg`, `sfx/boite_fer.ogg` | bruitages | candidats prêts |
-| `sfx/bouilloire.ogg`, `sfx/the.ogg` | bruitages | candidats prêts |
-| `sfx/sac.ogg`, `sfx/coffre.ogg`, `sfx/baskets.ogg` | bruitages | candidats prêts |
-| `sfx/coups_porte.ogg`, `sfx/porte.ogg`, `sfx/pas_mouille.ogg` | bruitages | candidats prêts |
-| `sfx/pan_secoue.ogg`, `sfx/chien.ogg` | bruitages | candidats prêts |
-| `sfx/plancher.ogg`, `sfx/ronfle.ogg`, `sfx/fusible.ogg` | bruitages | candidats prêts |
+| `amb/orage_dehors.ogg` | ambiance | dans audio/ |
+| `amb/orage_dedans.ogg`, `amb/poele.ogg` | ambiances | dans audio/ |
+| `sfx/tonnerre_proche.ogg`, `sfx/tonnerre_loin.ogg` | bruitages | dans audio/ |
+| `sfx/panne.ogg` | bruitage | dans audio/ |
+| `sfx/allumette.ogg`, `sfx/allumette_rate.ogg` | bruitages | dans audio/ |
+| `sfx/tiroir.ogg`, `sfx/boite_fer.ogg` | bruitages | dans audio/ |
+| `sfx/bouilloire.ogg`, `sfx/the.ogg` | bruitages | dans audio/ |
+| `sfx/sac.ogg`, `sfx/coffre.ogg`, `sfx/baskets.ogg` | bruitages | dans audio/ |
+| `sfx/coups_porte.ogg`, `sfx/porte.ogg`, `sfx/pas_mouille.ogg` | bruitages | dans audio/ |
+| `sfx/pan_secoue.ogg`, `sfx/chien.ogg` | bruitages | dans audio/ |
+| `sfx/plancher.ogg`, `sfx/ronfle.ogg`, `sfx/fusible.ogg` | bruitages | dans audio/ |
 | `amb/cuisine.ogg` | ambiance | voir chapitre 5 (le même fichier) |
-| `amb/matin_tatry.ogg` | ambiance | candidats prêts |
+| `amb/matin_tatry.ogg` | ambiance | dans audio/ |
 
 ### Chapitre 5 : 42 centimètres (le village) — branché
 
@@ -49,14 +49,14 @@ Les candidats faits le 18 nov. pour l'ancien plan « Domov » (cloches, poules, 
 
 | Fichier visé | Type | Ce qu'on entend | Statut |
 |---|---|---|---|
-| `amb/village.ogg` | ambiance | village calme à midi : oiseaux, poules au loin, vent léger (sert aussi derrière la bergerie) | candidats prêts |
-| `amb/cuisine.ogg` | ambiance | casserole qui mijote, cuillère, horloge (tic-tac) | candidats prêts |
-| `sfx/coq.ogg` | bruitage | un cocorico | candidats prêts |
-| `sfx/cloche_mouton.ogg` | bruitage | cloche de mouton qui tinte (avec ou sans bêlement) | candidats prêts |
-| `sfx/coucou.ogg` | bruitage | « coucou » d'une horloge (toutes les 16 s dans la cuisine : pas trop fort) | candidats prêts |
-| `sfx/eau_poklop.ogg` | bruitage (2 à 4 s) | eau qui coule vite dans un tuyau, étouffée, entendue à travers un verre | candidats prêts |
-| `sfx/tracteur.ogg` | bruitage (3 à 6 s) | vieux tracteur qui passe au loin (quand on clique dessus) | candidats prêts |
-| `sfx/photo.ogg` | bruitage | déclic d'appareil photo de téléphone | candidats prêts |
+| `amb/village.ogg` | ambiance | village calme à midi : oiseaux, poules au loin, vent léger (sert aussi derrière la bergerie) | dans audio/ |
+| `amb/cuisine.ogg` | ambiance | casserole qui mijote, cuillère, horloge (tic-tac) | **à chercher** : Eric a choisi « autre » : sauce qui mijote + vieille horloge de cuisine (à mixer) |
+| `sfx/coq.ogg` | bruitage | un cocorico | dans audio/ |
+| `sfx/cloche_mouton.ogg` | bruitage | cloche de mouton qui tinte (avec ou sans bêlement) | dans audio/ |
+| `sfx/coucou.ogg` | bruitage | « coucou » d'une horloge (toutes les 16 s dans la cuisine : pas trop fort) | dans audio/ |
+| `sfx/eau_poklop.ogg` | bruitage (2 à 4 s) | eau qui coule vite dans un tuyau, étouffée, entendue à travers un verre | dans audio/ |
+| `sfx/tracteur.ogg` | bruitage (3 à 6 s) | vieux tracteur qui passe au loin (quand on clique dessus) | dans audio/ |
+| `sfx/photo.ogg` | bruitage | déclic d'appareil photo de téléphone | dans audio/ |
 
 ### Chapitre 6 : Brána (l'inondation, le portail) — branché
 
@@ -64,30 +64,30 @@ Les candidats faits le 18 nov. pour l'ancien plan « Inondation » (pluie, eau q
 
 | Fichier visé | Type | Ce qu'on entend | Statut |
 |---|---|---|---|
-| `amb/inondation.ogg` | ambiance | pluie forte sur de l'eau, courant, sirène très lointaine | candidats prêts |
-| `amb/pluie_nuit.ogg` | ambiance | pluie de nuit sur l'asphalte, bourdonnement de machines au loin | candidats prêts |
-| `sfx/eau_tuyau.ogg` | bruitage (2 à 4 s) | gros jet d'eau qui tombe sur des pierres | candidats prêts |
-| `sfx/kacatka.ogg` | bruitage | piaillements de canetons | candidats prêts |
-| `sfx/eau_pas.ogg` | bruitage | pas qui pataugent dans l'eau | candidats prêts |
-| `sfx/eau_monte.ogg` | bruitage | glouglou de l'eau qui monte | candidats prêts |
+| `amb/inondation.ogg` | ambiance | pluie forte sur de l'eau, courant, sirène très lointaine | dans audio/ |
+| `amb/pluie_nuit.ogg` | ambiance | pluie de nuit sur l'asphalte, bourdonnement de machines au loin | dans audio/ |
+| `sfx/eau_tuyau.ogg` | bruitage (2 à 4 s) | gros jet d'eau qui tombe sur des pierres | dans audio/ |
+| `sfx/kacatka.ogg` | bruitage | piaillements de canetons | dans audio/ |
+| `sfx/eau_pas.ogg` | bruitage | pas qui pataugent dans l'eau | dans audio/ |
+| `sfx/eau_monte.ogg` | bruitage | glouglou de l'eau qui monte | dans audio/ |
 
 ### Chapitre 7 : Cesta (le chantier, la cabine) — branché
 
 | Fichier visé | Type | Ce qu'on entend | Statut |
 |---|---|---|---|
-| `amb/chantier.ogg` | ambiance | chantier au loin : moteur de pelleteuse, rouleau compresseur, gravier | candidats prêts |
-| `sfx/pic_vert.ogg` | bruitage | pic-vert : coups rapides sur du bois, de temps en temps (joué au hasard) | candidats prêts |
-| `amb/cabine_camion.ogg` | ambiance | intérieur de camion : moteur régulier, route, un peu de radio | candidats prêts |
+| `amb/chantier.ogg` | ambiance | chantier au loin : moteur de pelleteuse, rouleau compresseur, gravier | dans audio/ |
+| `sfx/pic_vert.ogg` | bruitage | pic-vert : coups rapides sur du bois, de temps en temps (joué au hasard) | dans audio/ |
+| `amb/cabine_camion.ogg` | ambiance | intérieur de camion : moteur régulier, route, un peu de radio | dans audio/ |
 | `sfx/eau_pas.ogg` | bruitage | pas qui pataugent (le même fichier que le chapitre 6) | voir chapitre 6 |
 
 ### Chapitre 8 : Deň otvorených dverí (le datacentre) — branché
 
 | Fichier visé | Type | Ce qu'on entend | Statut |
 |---|---|---|---|
-| `amb/fete_jardin.ogg` | ambiance | fête de jardin au loin : musique douce, voix et rires, oiseaux (l'entrée) | candidats prêts (sans musique : foules et oiseaux, à mixer) |
-| `amb/datacentre.ogg` | ambiance | hall de serveurs : bourdonnement grave de ventilateurs, climatisation, écho | candidats prêts |
-| `amb/pompes.ogg` | ambiance | salle des pompes : gros ronronnement, eau dans les tuyaux, sifflement de vapeur | candidats prêts |
-| `sfx/gril.ogg` | bruitage (2 à 4 s) | saucisses qui grillent | candidats prêts |
+| `amb/fete_jardin.ogg` | ambiance | fête de jardin au loin : musique douce, voix et rires, oiseaux (l'entrée) | dans audio/ (sans musique : foules et oiseaux, à mixer) |
+| `amb/datacentre.ogg` | ambiance | hall de serveurs : bourdonnement grave de ventilateurs, climatisation, écho | dans audio/ |
+| `amb/pompes.ogg` | ambiance | salle des pompes : gros ronronnement, eau dans les tuyaux, sifflement de vapeur | dans audio/ |
+| `sfx/gril.ogg` | bruitage (2 à 4 s) | saucisses qui grillent | dans audio/ |
 | `sfx/portillon.ogg` | bruitage | tourniquet qui bloque avec un clac métallique (déjà prévu au prologue ; sert aussi à l'arrivée de Marek) | voir prologue |
 | `sfx/photo.ogg` | bruitage | déclic de photo de téléphone (le même fichier que le chapitre 5) | voir chapitre 5 |
 | `amb/foret.ogg` | ambiance | derrière les arbres, fin du chapitre (le fichier du chapitre 3) | déjà livré |
@@ -96,36 +96,36 @@ Les candidats faits le 18 nov. pour l'ancien plan « Inondation » (pluie, eau q
 
 | Fichier visé | Type | Ce qu'on entend | Statut |
 |---|---|---|---|
-| `amb/ville_matin.ogg` | ambiance | matin de petite ville : cloche lointaine, pigeons, pas sur les pavés | candidats prêts |
-| `amb/lac.ogg` | ambiance | eau calme, roseaux, canards, oiseaux de forêt | candidats prêts |
-| `amb/bureau.ogg` | ambiance | bureau sous le toit : bois qui craque, horloge qui tictaque, papier | candidats prêts |
-| `sfx/rez.ogg` | bruitage (2 à 4 s) | roue de vanne rouillée qui grince | candidats prêts |
-| `sfx/plesk.ogg` | bruitage | plouf d'une règle ou d'un écureuil dans l'eau | candidats prêts |
+| `amb/ville_matin.ogg` | ambiance | matin de petite ville : cloche lointaine, pigeons, pas sur les pavés | dans audio/ |
+| `amb/lac.ogg` | ambiance | eau calme, roseaux, canards, oiseaux de forêt | dans audio/ |
+| `amb/bureau.ogg` | ambiance | bureau sous le toit : bois qui craque, horloge qui tictaque, papier | dans audio/ |
+| `sfx/rez.ogg` | bruitage (2 à 4 s) | roue de vanne rouillée qui grince | dans audio/ |
+| `sfx/plesk.ogg` | bruitage | plouf d'une règle ou d'un écureuil dans l'eau | dans audio/ |
 
 ### Chapitre 10 : L'offre (le train) — ambiance déjà là
 
 | Fichier visé | Type | Ce qu'on entend | Statut |
 |---|---|---|---|
 | `amb/train.ogg` | ambiance | (celle du prologue, réutilisée) | existe |
-| `sfx/chariot.ogg` | bruitage (2 à 4 s) | roulettes d'un chariot dans un couloir de train | candidats prêts |
-| `sfx/ronflement.ogg` | bruitage (4 s, en boucle) | ronflement doux, inspire et expire | candidats prêts |
-| `sfx/noix.ogg` | bruitage | craquement de coquille de noix | candidats prêts |
+| `sfx/chariot.ogg` | bruitage (2 à 4 s) | roulettes d'un chariot dans un couloir de train | dans audio/ |
+| `sfx/ronflement.ogg` | bruitage (4 s, en boucle) | ronflement doux, inspire et expire | dans audio/ |
+| `sfx/noix.ogg` | bruitage | craquement de coquille de noix | dans audio/ |
 
 ### Chapitre 11 : La voiture noire — ambiances déjà là
 
 | Fichier visé | Type | Ce qu'on entend | Statut |
 |---|---|---|---|
 | `amb/rue.ogg`, `amb/tram.ogg` | ambiances | (celles du ch. 1, réutilisées) | existent |
-| `sfx/sonnerie_auto.ogg` | bruitage (2 à 3 s) | sonnerie de téléphone étouffée, dans une voiture fermée | candidats prêts (à étouffer au filtre) |
-| `sfx/chrono.ogg` | bruitage | bip de chronomètre | candidats prêts |
+| `sfx/sonnerie_auto.ogg` | bruitage (2 à 3 s) | sonnerie de téléphone étouffée, dans une voiture fermée | dans audio/ (à étouffer au filtre) |
+| `sfx/chrono.ogg` | bruitage | bip de chronomètre | dans audio/ |
 
 ### Chapitre 12 : Cinq minutes (le château) — branché
 
 | Fichier visé | Type | Ce qu'on entend | Statut |
 |---|---|---|---|
-| `amb/nuit.ogg` | ambiance | ville la nuit vue de haut, grillons, vent léger (la terrasse) | candidats prêts |
-| `sfx/poudre.ogg` | bruitage | « pouf » doux d'une houppette de poudre | candidats prêts |
-| (plus tard) `amb/coulisses.ogg`, `amb/plateau.ogg` | ambiances | coulisses sous des voûtes ; public en plein air et quatuor au loin (en attendant : `datacentre`, `fete_jardin`) | 1 candidat (faible) |
+| `amb/nuit.ogg` | ambiance | ville la nuit vue de haut, grillons, vent léger (la terrasse) | dans audio/ |
+| `sfx/poudre.ogg` | bruitage | « pouf » doux d'une houppette de poudre | dans audio/ |
+| (plus tard) `amb/coulisses.ogg`, `amb/plateau.ogg` | ambiances | coulisses sous des voûtes ; public en plein air et quatuor au loin (en attendant : `datacentre`, `fete_jardin`) | dans audio/ |
 
 ## Déjà livrés (pour mémoire)
 
