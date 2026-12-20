@@ -50,6 +50,15 @@ constexpr float EXPRESS_V = 1.5f;
 // train : voitures de 120 px espacees de 136, toit a 48 px au-dessus du quai
 constexpr int TRAIN_CARS = 7, CAR_W = 120, CAR_STEP = 136, CAR_ROOF = 48;
 constexpr float TRAIN_V = 2.5f, TRAIN_V_HARD = 2.75f, TRAIN_ACC = 0.015625f;
+// monde 2 : grenouilles, rondins, chauves-souris, castors, tronc du torrent
+constexpr float FROG_V = 1.5f, FROG_JUMP = 5.5f, FROG_LEAP = 7.5f;
+constexpr int FROG_WAIT = 55, FROG_WAIT_HARD = 38;
+constexpr float LOG_V = 1.5f, LOG_V_HARD = 2.0f;
+constexpr int LOG_PERIOD = 170, LOG_PERIOD_HARD = 125, LOG_LIFE = 1100;
+constexpr int BEAVER_PERIOD = 130, BEAVER_UP = 80, BEAVER_HIT = 115;
+constexpr float BEAVER_V = 7.25f, BEAVER_V_HOLD = 8.5f;
+constexpr float RAFT_V = 2.0f, RAFT_V_HARD = 2.375f;
+constexpr int RAFT_W = 64;
 constexpr float RABBIT_RUN_MAX = 3.0f;   // Andrea court un peu moins vite que Gab
 
 // animations de la planche du renard / d'Andrea (une ligne par animation)
@@ -193,6 +202,14 @@ void Game::startLevel(int index, bool fresh) {
         ent_[k].w = 60;
         ent_[k].h = 40;
         break;
+      case 'f': k = spawn(E_FROG, tx - 2, ty - 4); ent_[k].w = 20; ent_[k].h = 20; ent_[k].dir = -1;
+        ent_[k].mode = lvl_.at(s.tx, s.ty + 1) == T_WATER || lvl_.at(s.tx, s.ty + 1) == T_WATER_TOP;
+        ent_[k].timer = (s.tx * 13) % FROG_WAIT;
+        break;
+      case 'L': k = spawn(E_LOGSPAWN, tx, ty); ent_[k].timer = (hard_ ? LOG_PERIOD_HARD : LOG_PERIOD) - 30; break;
+      case 'n': k = spawn(E_BAT, tx - 2, ty); ent_[k].w = 20; ent_[k].h = 16; break;
+      case 'c': k = spawn(E_BEAVER, tx, ty + TILE - 34); ent_[k].w = 26; ent_[k].h = 34; ent_[k].timer = (s.tx * 29) % BEAVER_PERIOD; break;
+      case 'U': k = spawn(E_RAFT, tx, ty + TILE - 2); ent_[k].w = RAFT_W; ent_[k].h = 14; break;
       case 'G': trainStart_ = tx; break;
       case 'i': k = spawn(E_TIP, tx, ty + TILE - 32); break;
       case 'D': k = spawn(E_PROOF, tx, ty); ent_[k].w = 16; ent_[k].h = 16; break;
@@ -269,8 +286,13 @@ void Game::switchChar(bool onDeath) {
   int hp = p_.hp;
   p_.hp = compHp_;
   compHp_ = hp;
-  p_.x = s.x;
-  p_.y = s.y;
+  // sur le train ou le tronc, le trace est deja loin derriere : il prend la place de l'autre
+  if (p_.carry == 0 && carrySpeed() == 0) {
+    p_.x = s.x;
+    p_.y = s.y;
+  } else if (p_.carry == 0) {
+    p_.carry = carrySpeed();
+  }
   p_.vx = p_.vy = 0;
   p_.onGround = false;
   p_.coyote = p_.jumpBuf = 0;
@@ -472,7 +494,7 @@ void Game::updatePlayer(const Input& in) {
     p.onGround = false;
     p.coyote = 0;
     p.jumpBuf = 0;
-    p.carry = p.riding >= 0 && ent_[p.riding].type == E_WAGON ? trainMove_ : 0;
+    p.carry = carrySpeed();
     p.riding = -1;
     audio_->play(SFX_JUMP);
   }
@@ -648,7 +670,7 @@ void Game::movePlayerY(float dy, float prevBottom) {
     // toit du tram, passerelles mobiles
     for (int i = 0; i < nent_; i++) {
       Entity& e = ent_[i];
-      if (e.type != E_TRAM && e.type != E_PLATFORM && e.type != E_WAGON) continue;
+      if (e.type != E_TRAM && e.type != E_PLATFORM && e.type != E_WAGON && e.type != E_RAFT) continue;
       float roof = platformTop(e);
       float tol = e.type == E_PLATFORM ? 2.0f : 0.5f;
       int inset = e.type == E_TRAM ? 4 : 0;
@@ -808,7 +830,20 @@ void Game::updateWeather() {
 }
 
 // ---------------------------------------------------------------- le train a attraper
+float Game::carrySpeed() const {   // vitesse du train ou du tronc qui nous porte
+  if (p_.riding < 0) return 0;
+  const Entity& e = ent_[p_.riding];
+  return e.type == E_WAGON ? trainMove_ : (e.type == E_RAFT ? e.vx : 0);
+}
+
 void Game::resetTrain() {
+  for (int i = 0; i < nent_; i++)
+    if (ent_[i].type == E_RAFT) {
+      ent_[i].x = ent_[i].baseX;
+      ent_[i].y = ent_[i].baseY;
+      ent_[i].vx = ent_[i].vy = 0;
+      ent_[i].mode = 0;
+    }
   if (!train_) return;
   trainGo_ = false;
   trainV_ = trainMove_ = 0;
@@ -1082,6 +1117,189 @@ void Game::updateEntities() {
         }
         break;
       }
+      case E_FROG: {
+        if (e.state) {
+          if (--e.timer <= 0) {
+            fx(E_SPARK, e.x, e.y - 4);
+            e.type = E_NONE;
+          }
+          break;
+        }
+        if (e.mode) {   // dans l'eau : elle attend, puis jaillit
+          if (e.vy == 0 && e.y >= e.baseY + 14) {
+            if (fabsf(p_.x - e.x) < 220 && ++e.timer > (hard_ ? FROG_WAIT_HARD : FROG_WAIT) + 20) {
+              e.timer = 0;
+              e.vy = -FROG_LEAP;
+              fx(E_DUST, e.x, e.baseY);
+            }
+          } else {
+            e.vy += GRAVITY_HOLD;
+            e.y += e.vy;
+            if (e.vy > 0 && e.y >= e.baseY + 14) {
+              e.y = e.baseY + 14;
+              e.vy = 0;
+              fx(E_DUST, e.x, e.baseY);
+            }
+          }
+          if (e.vy == 0 && e.y < e.baseY + 14) e.vy = 0.5f;   // au depart elle glisse sous l'eau
+          break;
+        }
+        e.vy += GRAVITY_HOLD;
+        if (e.vy > MAX_FALL) e.vy = MAX_FALL;
+        float nx = e.x + e.vx;
+        int frontX = e.vx < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1;
+        int ftx = frontX >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
+        if (e.vx != 0 && (lvl_.kindAt(ftx, fty) == K_SOLID || lvl_.mark(ftx, fty))) e.vx = -e.vx;
+        else e.x = nx;
+        float prevB = e.y + e.h;
+        e.y += e.vy;
+        int bty = (ifloor(e.y) + e.h) >> 4;
+        int bl = ifloor(e.x) >> 4, br = (ifloor(e.x) + e.w - 1) >> 4;
+        bool landed = false;
+        for (int tx = bl; tx <= br && !landed; tx++) {
+          TileKind k = lvl_.kindAt(tx, bty);
+          bool top = k == K_ONEWAY || (k == K_LADDER && lvl_.ladderTop(tx, bty));
+          if (e.vy >= 0 && (k == K_SOLID || (top && prevB <= bty * TILE + 0.01f))) landed = true;
+        }
+        if (landed) {
+          e.y = bty * TILE - e.h;
+          e.vy = 0;
+          e.vx = 0;
+          e.dir = p_.x < e.x ? -1 : 1;
+          if (++e.timer > (hard_ ? FROG_WAIT_HARD : FROG_WAIT) && fabsf(p_.x - e.x) < 190 && fabsf(p_.y - e.y) < 100) {
+            e.vx = FROG_V * e.dir;
+            e.vy = -FROG_JUMP;
+            e.timer = 0;
+          }
+        }
+        if (e.y > lvl_.pixelH() || lvl_.kindAt((ifloor(e.x) + 10) >> 4, (ifloor(e.y) + e.h - 2) >> 4) == K_WATER) {
+          fx(E_DUST, e.x, e.y);
+          e.type = E_NONE;
+        }
+        break;
+      }
+      case E_LOGSPAWN: {
+        if (fabsf(p_.x - e.x) > 340) break;
+        if (++e.timer < (hard_ ? LOG_PERIOD_HARD : LOG_PERIOD)) break;
+        e.timer = 0;
+        bool wallLeft = lvl_.kindAt(((int)e.x >> 4) - 1, (int)e.y >> 4) == K_SOLID;
+        int k = spawn(E_LOG, e.x - 1, e.y - 2);
+        if (k >= 0) {
+          ent_[k].w = 18;
+          ent_[k].h = 18;
+          ent_[k].vx = (hard_ ? LOG_V_HARD : LOG_V) * (wallLeft ? 1 : -1);
+        }
+        break;
+      }
+      case E_LOG: {
+        e.vy += GRAVITY;
+        if (e.vy > MAX_FALL) e.vy = MAX_FALL;
+        float nx = e.x + e.vx;
+        int frontX = e.vx < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1;
+        int ftx = frontX >> 4, fty = (ifloor(e.y) + 9) >> 4;
+        if (lvl_.kindAt(ftx, fty) == K_SOLID || lvl_.mark(ftx, fty)) e.vx = -e.vx;   // contre un mur, il repart
+        else e.x = nx;
+        float prevB = e.y + e.h;
+        e.y += e.vy;
+        int bty = (ifloor(e.y) + e.h) >> 4;
+        int mid = (ifloor(e.x) + 9) >> 4;   // il tombe des que son milieu depasse le bord
+        TileKind k = lvl_.kindAt(mid, bty);
+        bool top = k == K_ONEWAY || (k == K_LADDER && lvl_.ladderTop(mid, bty));
+        if (k == K_SOLID || (top && prevB <= bty * TILE + 0.01f)) {
+          e.y = bty * TILE - e.h;
+          e.vy = 0;
+        }
+        e.timer++;
+        if (e.timer > LOG_LIFE || e.y > lvl_.pixelH() || k == K_WATER || k == K_HAZARD || fabsf(e.x - p_.x) > 700) {
+          fx(E_DUST, e.x, e.y);
+          e.type = E_NONE;
+        }
+        break;
+      }
+      case E_BAT:
+        if (e.state) {
+          e.vy += GRAVITY;
+          e.y += e.vy;
+          if (e.y > lvl_.pixelH() + 20) e.type = E_NONE;
+          break;
+        }
+        if (e.mode == 0) {
+          if (e.timer > 0) e.timer--;
+          else if (e.x - p_.x < (hard_ ? 190 : 150) && e.x > p_.x - 20) {
+            e.mode = 1;
+            e.timer = 0;
+          }
+        } else {
+          e.timer++;
+          e.x -= hard_ ? 2.0f : 1.5f;
+          e.y = e.baseY + 30 - cosf(e.timer * 0.05f) * 30;   // elle plonge, puis remonte, en douceur
+          if (e.x < camX_ - 50) {   // loin derriere : elle retourne se pendre
+            e.x = e.baseX;
+            e.y = e.baseY;
+            e.mode = 0;
+            e.timer = 240;
+          }
+        }
+        break;
+      case E_BEAVER: {
+        e.timer = (e.timer + 1) % BEAVER_PERIOD;
+        if (e.timer == BEAVER_UP && fabsf(p_.x - e.x) < 180) audio_->play(SFX_BUMP);
+        if (e.timer == BEAVER_HIT) {
+          shake_ = fabsf(p_.x - e.x) < 180 ? 3 : shake_;
+          // la queue : 26 px a gauche du castor
+          if (p_.onGround && p_.x + PW > e.x - 24 && p_.x < e.x + 2 && fabsf(p_.y + PH - (e.y + e.h)) < 3) {
+            p_.vy = holdA_ ? -BEAVER_V_HOLD : -BEAVER_V;
+            p_.onGround = false;
+            p_.coyote = 0;
+            p_.jumpBuf = 0;
+            p_.riding = -1;
+            audio_->play(SFX_SPRING);
+          }
+        }
+        break;
+      }
+      case E_RAFT: {
+        bool on = p_.riding == i;
+        if (e.mode == 0) {   // a la rive : part quand on monte
+          e.vx = 0;
+          if (on) {
+            e.mode = 1;
+            audio_->play(SFX_CHECK);
+          }
+          break;
+        }
+        float dx = hard_ ? RAFT_V_HARD : RAFT_V;
+        int ltx = ifloor(e.x + e.w + dx) >> 4, lty = (ifloor(e.y) + 8) >> 4;
+        if (e.mode == 2 || lvl_.mark(ltx, lty) || lvl_.kindAt(ltx, lty) == K_SOLID) {
+          e.mode = 2;        // l'autre rive
+          dx = 0;
+        }
+        e.vx = dx;
+        e.x += dx;
+        // une cascade : il tombe quand son arriere a passe le bord
+        int bx = (ifloor(e.x) - 6) >> 4;
+        float floor_ = e.y;
+        int row = (ifloor(e.y) + 4) >> 4;
+        while (row < lvl_.h && lvl_.kindAt(bx, row) != K_WATER) row++;
+        floor_ = (float)(row * TILE - 2);
+        if (e.y < floor_) {
+          e.vy += GRAVITY;
+          e.y += e.vy;
+          if (e.y >= floor_) {
+            e.y = floor_;
+            e.vy = 0;
+            shake_ = 6;
+            fx(E_DUST, e.x + 4, e.y - 8);
+            fx(E_DUST, e.x + 44, e.y - 8);
+            audio_->play(SFX_CRUMBLE);
+          }
+        }
+        if (on) {
+          if (dx != 0) movePlayerX(dx);
+          p_.y = e.y - PH;
+        }
+        break;
+      }
       case E_SCOOTSPAWN: {
         if (p_.x < e.x || p_.x > e.x + SCOOT_ZONE) break;
         int period = hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD;
@@ -1274,18 +1492,32 @@ void Game::interact() {
           e.type = E_NONE;
         }
         break;
+      case E_LOG:   // on peut rebondir dessus, il continue de rouler
+        if (overlap(px + 1, py + 2, PW - 2, PH - 2, e.x, e.y, e.w, e.h)) {
+          if (p.vy > 0 && py + PH - p.vy <= e.y + 8) {
+            p.vy = holdA_ ? -STOMP_V_HOLD : -STOMP_V;
+            p.coyote = 0;
+            audio_->play(SFX_STOMP);
+          } else {
+            hurtPlayer(e.x + 9);
+          }
+        }
+        break;
       case E_PIGEON:
       case E_WASP:
       case E_SQUIRREL:
       case E_DIVER:
       case E_SCOOTER:
+      case E_FROG:
+      case E_BAT:
         if (e.state != 0) break;
+        if (e.type == E_FROG && e.mode && e.vy == 0) break;   // sous l'eau
         if (overlap(px + 1, py + 2, PW - 2, PH - 2, e.x, e.y, e.w, e.h)) {
           if (p.vy > 0 && py + PH - p.vy <= e.y + 8) {
             // on lui saute dessus
             e.state = 1;
             e.timer = 30;
-            if (e.type == E_WASP) e.vy = -2;
+            if (e.type == E_WASP || e.type == E_BAT) e.vy = -2;
             p.vy = holdA_ ? -STOMP_V_HOLD : -STOMP_V;
             p.coyote = 0;
             audio_->play(SFX_STOMP);
@@ -1412,6 +1644,10 @@ void Game::renderBand(Band& b) {
 
 // pluie, nuit qui tombe et eclairs (niveau des Tatras), sur le decor mais sous le HUD
 void Game::postProcess(Band& b) {
+  if (lvl_.def->light == 1) {   // le soir : un quart de vert et de bleu en moins
+    int n = SCREEN_W * b.h;
+    for (int i = 0; i < n; i++) b.buf[i] -= (b.buf[i] >> 2) & 0x01E7;
+  }
   if (!lvl_.def->weather || state_ == S_TITLE) return;
   int n = SCREEN_W * b.h;
   if (flash_ > 0) {
@@ -1456,7 +1692,7 @@ void Game::drawWorld(Band& b) {
   for (int i = 0; i < nent_; i++) {
     const Entity& e = ent_[i];
     if (e.type == E_BENCH || e.type == E_FLOWERS || e.type == E_CHECK || e.type == E_GOAL || e.type == E_TRAM ||
-        e.type == E_HUT || e.type == E_TIP)
+        e.type == E_HUT || e.type == E_TIP || (e.type == E_FROG && e.mode))
       drawEntity(b, e);
   }
 
@@ -1498,7 +1734,7 @@ void Game::drawWorld(Band& b) {
     const Entity& e = ent_[i];
     if (e.type == E_NONE || e.type == E_BENCH || e.type == E_FLOWERS || e.type == E_CHECK ||
         e.type == E_GOAL || e.type == E_TRAM || e.type == E_DUST || e.type == E_SPARK || e.type == E_TEXT ||
-        e.type == E_HUT || e.type == E_WAGON || e.type == E_TIP || hiddenBySecret(e))
+        e.type == E_HUT || e.type == E_WAGON || e.type == E_TIP || (e.type == E_FROG && e.mode) || hiddenBySecret(e))
       continue;
     drawEntity(b, e);
   }
@@ -1557,6 +1793,21 @@ void Game::drawEntity(Band& b, const Entity& e) {
       break;
     case E_SCOOTER:
       b.frame(spr_kolobezka, e.state ? 2 : (e.timer / 6) % 2, sx - 11, sy - 18, false);
+      break;
+    case E_FROG:
+      b.frame(spr_zaba, e.state ? 2 : (e.vy != 0 ? 1 : 0), sx - 6, sy - 12, e.dir < 0);
+      break;
+    case E_LOG:
+      b.frame(spr_klada, (e.timer / 5) % 4, sx - 3, sy - 3, e.vx > 0);
+      break;
+    case E_BAT:
+      b.frame(spr_netopier, e.state ? 1 : (e.mode ? 1 + (frame_ / 6) % 2 : 0), sx - 6, sy - 4);
+      break;
+    case E_BEAVER:
+      b.frame(spr_chvost, e.timer >= BEAVER_HIT ? 2 : (e.timer >= BEAVER_UP ? 1 : 0), sx - 28, sy - 13);
+      break;
+    case E_RAFT:
+      b.frame(spr_plt, 0, sx, sy - 6);
       break;
     case E_WAGON:
       b.frame(spr_vagon, e.state, sx - 4, sy - 10);
@@ -1748,7 +1999,7 @@ void Game::drawTitle(Band& b) {
   if (save_.unlocked > 1) {
     // choix du niveau : < SVET 1-2 · Slovensky raj >
     char s[64];
-    snprintf(s, sizeof s, "%s  SVET 1-%d · %s  %s", sel_ > 0 ? "‹" : " ", sel_ + 1, ALL_LEVELS[sel_]->name,
+    snprintf(s, sizeof s, "%s  SVET %d-%d · %s  %s", sel_ > 0 ? "‹" : " ", sel_ / 2 + 1, sel_ % 2 + 1, ALL_LEVELS[sel_]->name,
              sel_ + 1 < save_.unlocked ? "›" : " ");
     b.fillRect(0, 88, SCREEN_W, 16, 0x18E6);
     centerText(b, font_small, 89, s, YELLOW, BLACK);
@@ -1782,7 +2033,7 @@ void Game::drawOverlay(Band& b) {
       b.fillRect(0, 70, SCREEN_W, rec ? 112 : 96, DARKBLUE);
       b.fillRect(0, 70, SCREEN_W, 2, ORANGE);
       b.fillRect(0, rec ? 180 : 164, SCREEN_W, 2, ORANGE);
-      snprintf(s, sizeof s, hard_ ? "SVET 1-%d · ŤAŽKÉ" : "SVET 1-%d", levelIndex_ + 1);
+      snprintf(s, sizeof s, hard_ ? "SVET %d-%d · ŤAŽKÉ" : "SVET %d-%d", levelIndex_ / 2 + 1, levelIndex_ % 2 + 1);
       centerText(b, font_small, 78, s, YELLOW, BLACK);
       centerText(b, font_title, 92, lvl_.def->name, WHITE, BLACK);
       centerText(b, font_small, 128, lvl_.def->subtitle, 0xBDF7, BLACK);

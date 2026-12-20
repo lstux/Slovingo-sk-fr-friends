@@ -6,7 +6,9 @@
   const KEY = 'zajkorun.rapport.v1';
   // passages des nouveaux niveaux, par case
   const ZONES = { 0: [[0, 'entrée'], [54, 'trottinettes'], [98, 'toits'], [152, 'tram'], [228, 'tour'], [274, 'trous'], [342, 'dernier saut']],
-    1: [[0, 'parc'], [58, 'étang de boue'], [104, 'fontaine'], [176, 'vers la gare'], [236, 'quai (train à attraper)'], [290, 'toits du train']] };
+    1: [[0, 'parc'], [58, 'étang de boue'], [104, 'fontaine'], [176, 'vers la gare'], [236, 'quai (train à attraper)'], [290, 'toits du train']],
+    2: [[0, 'forêt'], [44, 'torrent'], [94, 'tour aux rondins'], [136, 'les deux chemins'], [198, 'ascenseur'], [236, 'descente']],
+    3: [[0, 'lac'], [66, 'chauves-souris'], [118, 'barrage'], [190, 'torrent (sur le tronc)'], [374, 'arrivée']] };
   const zone = (lv, x) => {
     const tx = Math.floor(x / 16), z = ZONES[lv];
     if (!z) return 'case ' + tx;
@@ -59,7 +61,7 @@
       if (!keys.length) return 'Rien à raconter pour l\'instant : il faut jouer d\'abord !';
       return 'Rapport Zajko Run\n' + keys.map((k) => {
         const r = this.d[k];
-        return `\nNiveau 1-${parseInt(k, 10) + 1} (${k.endsWith('t') ? 'Ťažké' : 'normal'})\n`
+        return `\nNiveau ${(parseInt(k, 10) >> 1) + 1}-${parseInt(k, 10) % 2 + 1} (${k.endsWith('t') ? 'Ťažké' : 'normal'})\n`
           + `Parties : ${r.games}, perdues : ${r.over}, réussies : ${r.wins}\n`
           + (r.wins ? `Temps de jeu avant la première réussite : ${clock(r.first)}\nMeilleur temps : ${clock(r.best)}\n`
             : `Temps de jeu : ${clock(Math.round(r.played / 60))}\n`)

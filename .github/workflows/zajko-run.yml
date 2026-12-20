@@ -36,11 +36,11 @@ jobs:
         run: |
           make -C sim
           # chaque nouveau niveau a un parcours complet, dans les deux modes
-          for f in ../../web-games/tests/parcours_1-*.txt; do
-            n=$(basename "$f" .txt); lv=${n#parcours_1-}; opt=""
+          for f in ../../web-games/tests/parcours_?-?_*.txt; do
+            n=$(basename "$f" .txt); w=${n#parcours_}; w=${w%%_*}; opt=""
             case "$n" in *_tazke) opt="--tazke";; esac
             echo "== $n"
-            ./build/sim --level "${lv%%_*}" $opt --script "$f" --out /tmp | tee /tmp/sim.log
+            ./build/sim --level $(( (${w%-*} - 1) * 2 + ${w#*-} )) $opt --script "$f" --out /tmp | tee /tmp/sim.log
             grep -q "etat 2 -> 5" /tmp/sim.log
           done
 

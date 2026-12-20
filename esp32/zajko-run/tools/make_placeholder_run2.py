@@ -147,3 +147,170 @@ def dokazy():
 
 vagon()
 dokazy()
+
+
+# ---------------------------------------------------------------- monde 2 : Slovensky raj
+GREEN, GREEN2, BELLY = (92, 150, 62, 255), (62, 112, 48, 255), (214, 222, 150, 255)
+WOOD, WOOD2, WOOD3 = (150, 104, 62, 255), (112, 74, 44, 255), (206, 164, 108, 255)
+AVENTURE = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "web-games", "aventure", "art")
+
+
+def zaba():
+    """Grenouille (vers la droite) : 0 assise, 1 en l'air, 2 assommee."""
+    out = Image.new("RGBA", (96, 32), (0, 0, 0, 0))
+    for f in range(3):
+        c = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+        d = ImageDraw.Draw(c)
+        if f == 0:
+            d.ellipse((3, 18, 15, 31), fill=GREEN2, outline=INK)
+            d.ellipse((6, 14, 27, 30), fill=GREEN, outline=INK)
+            d.ellipse((15, 20, 27, 30), fill=BELLY)
+            d.rectangle((20, 28, 29, 31), fill=GREEN2, outline=INK)
+        elif f == 1:
+            d.line([(8, 22), (1, 30)], fill=INK, width=5)
+            d.line([(8, 22), (1, 30)], fill=GREEN2, width=3)
+            d.ellipse((6, 9, 28, 23), fill=GREEN, outline=INK)
+            d.ellipse((15, 14, 27, 23), fill=BELLY)
+            d.line([(24, 20), (30, 26)], fill=INK, width=3)
+        else:
+            d.ellipse((4, 20, 28, 31), fill=BELLY, outline=INK)
+            for x in (7, 22):
+                d.line([(x, 20), (x - 2, 12)], fill=GREEN2, width=3)
+        if f < 2:
+            y = 8 if f == 0 else 4
+            d.ellipse((18, y, 26, y + 8), fill=(250, 246, 220, 255), outline=INK)
+            d.rectangle((22, y + 3, 24, y + 5), fill=INK)
+        out.paste(c, (32 * f, 0))
+    save("zaba_32x32", out)
+
+
+def netopier():
+    """Chauve-souris : 0 suspendue, 1 ailes hautes, 2 ailes basses."""
+    out = Image.new("RGBA", (96, 32), (0, 0, 0, 0))
+    fur, wing = (94, 72, 110, 255), (64, 50, 82, 255)
+    for f in range(3):
+        c = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+        d = ImageDraw.Draw(c)
+        if f == 0:
+            d.polygon([(10, 2), (22, 2), (24, 20), (16, 26), (8, 20)], fill=wing, outline=INK)
+            d.ellipse((11, 16, 21, 27), fill=fur, outline=INK)
+            eyes = [(13, 21), (18, 21)]
+        else:
+            tip = 3 if f == 1 else 27
+            d.polygon([(13, 14), (1, tip), (4, 18), (9, 20)], fill=wing, outline=INK)
+            d.polygon([(19, 14), (31, tip), (28, 18), (23, 20)], fill=wing, outline=INK)
+            d.polygon([(11, 11), (12, 5), (15, 10)], fill=fur, outline=INK)
+            d.polygon([(21, 11), (20, 5), (17, 10)], fill=fur, outline=INK)
+            d.ellipse((10, 9, 22, 22), fill=fur, outline=INK)
+            eyes = [(13, 13), (18, 13)]
+            d.line([(14, 18), (14, 20)], fill=(255, 255, 255, 255))
+            d.line([(18, 18), (18, 20)], fill=(255, 255, 255, 255))
+        for x, y in eyes:
+            d.rectangle((x, y, x + 1, y + 2), fill=(255, 220, 90, 255))
+        out.paste(c, (32 * f, 0))
+    save("netopier_32x32", out)
+
+
+def klada():
+    """Rondin vu par le bout, 4 images de roulement."""
+    out = Image.new("RGBA", (96, 24), (0, 0, 0, 0))
+    base = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(base)
+    d.ellipse((2, 2, 21, 21), fill=WOOD2, outline=INK)
+    d.ellipse((5, 5, 18, 18), fill=WOOD3)
+    d.ellipse((8, 8, 15, 15), outline=WOOD)
+    d.line([(12, 3), (12, 8)], fill=INK)
+    d.rectangle((5, 15, 7, 17), fill=WOOD2)
+    for f in range(4):
+        out.paste(base.rotate(90 * f), (24 * f, 0))
+    save("klada_24x24", out)
+
+
+def plt():
+    """Le tronc qui descend le torrent (64x24, dessus plat a y = 6)."""
+    c = Image.new("RGBA", (64, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    d.rounded_rectangle((1, 6, 62, 20), 6, fill=WOOD, outline=INK)
+    d.line([(6, 8), (56, 8)], fill=WOOD3)
+    for x in (14, 30, 44):
+        d.line([(x, 13), (x + 9, 13)], fill=WOOD2)
+    d.ellipse((52, 7, 61, 19), fill=WOOD3, outline=INK)
+    d.ellipse((55, 10, 58, 16), outline=WOOD)
+    d.line([(22, 6), (19, 1)], fill=INK, width=2)
+    d.rectangle((16, 0, 20, 2), fill=GREEN)
+    save("plt_64x24", c)
+
+
+def bobor():
+    """Le castor : chvost = de profil, la queue a gauche (0 repos, 1 queue levee, 2 coup) ; bobor = l'arrivee."""
+    def fit(n, h, flip):
+        i = Image.open(os.path.join(AVENTURE, n + ".png")).convert("RGBA")
+        i = i.crop(i.getbbox())
+        i = i.resize((round(i.width * h / i.height), h), Image.LANCZOS)
+        i.putalpha(i.getchannel("A").point(lambda v: 255 if v > 110 else 0))
+        return i.transpose(Image.FLIP_LEFT_RIGHT) if flip else i
+    src = fit("bobor2_hammer", 34, True)
+    out = Image.new("RGBA", (64 * 3, 48), (0, 0, 0, 0))
+    for f in range(3):
+        c = Image.new("RGBA", (64, 48), (0, 0, 0, 0))
+        body = src.copy()
+        cut = round(src.width * 0.26)                     # la queue, redessinee a part pour la faire bouger
+        body.paste((0, 0, 0, 0), (0, 0, cut, 34))
+        c.alpha_composite(body, (63 - src.width, 14))
+        d = ImageDraw.Draw(c)
+        x = 63 - src.width + cut + 3
+        if f == 1:
+            d.polygon([(x, 42), (x - 8, 38), (x - 17, 22), (x - 11, 18), (x - 2, 34)], fill=WOOD2, outline=INK)
+        else:
+            y = 43 if f == 0 else 45
+            d.ellipse((x - 25, y - 4, x, y + 2), fill=WOOD2, outline=INK)
+            for k in range(x - 20, x - 3, 5):
+                d.line([(k, y - 2), (k + 2, y)], fill=WOOD)
+        out.paste(c, (64 * f, 0))
+    save("chvost_64x48", out)
+    out = Image.new("RGBA", (96, 48), (0, 0, 0, 0))
+    for f, n in enumerate(("bobor2_talk", "bobor2_point")):
+        i = fit(n, 40, True)
+        out.alpha_composite(i, (48 * f + (48 - i.width) // 2, 8))
+    save("bobor_48x48", out)
+
+
+def raj_tiles():
+    """Tuiles 18 et 19 du Raj : la dalle fendue qui cede."""
+    p = os.path.join(ROOT, "art", "raj", "tiles.png")
+    im = Image.open(p).convert("RGBA")
+    block = im.crop((7 * 16, 0, 8 * 16, 16))
+    for t, n in ((2, 5), (3, 9)):
+        b = block.copy()
+        d = ImageDraw.Draw(b)
+        for pts in ([(2, 0), (5, 6), (3, 11), (6, 15)], [(5, 6), (11, 8), (15, 5)], [(11, 8), (10, 15)])[:3 if n > 5 else 2]:
+            d.line(pts, fill=INK)
+        im.paste(b, (t * 16, 32))
+    im.save(p)
+
+
+def dokazy2():
+    """Ajoute les pieces du monde 2 : la page du registre (vert), l'empreinte de chenille."""
+    p = os.path.join(OBJ, "dokaz_16x16.png")
+    src = Image.open(p).convert("RGBA")
+    out = Image.new("RGBA", (64, 16), (0, 0, 0, 0))
+    out.paste(src.crop((0, 0, 32, 16)), (0, 0))
+    d = ImageDraw.Draw(out)
+    d.rectangle((33, 1, 46, 14), fill=(58, 120, 72, 255), outline=INK)
+    d.rectangle((36, 3, 45, 12), fill=(250, 244, 222, 255))
+    for y in (5, 7, 9):
+        d.line([(37, y), (43, y)], fill=(130, 120, 104, 255))
+    d.rectangle((49, 2, 62, 13), fill=(146, 108, 72, 255), outline=INK)
+    for x in range(51, 62, 3):
+        d.line([(x, 4), (x, 6)], fill=INK)
+        d.line([(x, 9), (x, 11)], fill=INK)
+    out.save(p)
+
+
+zaba()
+netopier()
+klada()
+plt()
+bobor()
+raj_tiles()
+dokazy2()

@@ -21,6 +21,7 @@ struct LevelDef {
   int w, h;
   const char* const* rows;
   const char* const* hardRows;   // couche du mode Tazke (nullptr : pas de mode difficile) ; ' ' = inchange, '.' = efface
+  int light;              // 0 jour, 1 soir
   const char* tip;        // conseil affiche par les panneaux 'i'
   int gold;               // chrono en or, en secondes (0 : aucun)
 };

@@ -14,7 +14,8 @@ Les niveaux suivent l'ordre du cours :
 
 - **Košice, rue Hlavná** : les toits, le tram à prendre en marche, la tour de la cathédrale… et des pigeons qui plongent. Une fois le niveau fini, le mode {{Ťažké}} (difficile) s'ouvre : haut ou bas sur l'écran titre.
 - **Nula litrov** : Košice à sec, en pleine canicule. Un étang de boue que seule Andrea peut franchir en planant, la fontaine… et un train à attraper en marche.
-- **Slovenský raj** : la gorge de Suchá Belá, avec ses échelles.
+- **Suchá Belá** : la gorge du Slovenský raj, ses échelles, ses grenouilles et ses rondins qui dévalent.
+- **Bobria hrádza** : le soir, chez les castors. Un coup de queue, et on s'envole… puis la descente du torrent sur un tronc.
 - **Vysoké Tatry** : la montée vers le refuge, sous l'orage.
 
 En route, on ramasse des {{medovníky}}, les cœurs en pain d'épices : 50 medovníky, et c'est une vie de plus.

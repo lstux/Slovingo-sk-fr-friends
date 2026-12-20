@@ -7,7 +7,7 @@
   const C = root.ZajkoCommon, R = root.ZajkoRun;
   const { SCREEN_W, SCREEN_H, textWidth,
     BTN_UP, BTN_DOWN, BTN_LEFT, BTN_RIGHT, BTN_A, BTN_B, BTN_START, BTN_SELECT, BTN_VOLUME } = C;
-  const { TILE, T_EMPTY, T_BLOCK, T_BONUS, T_BONUS_USED, T_LADDER, T_WATER_TOP, T_WATER_TOP2, T_CRUMBLE,
+  const { TILE, T_EMPTY, T_BLOCK, T_BONUS, T_BONUS_USED, T_LADDER, T_WATER_TOP, T_WATER, T_WATER_TOP2, T_CRUMBLE,
     T_CRUMBLE_HIT, T_SECRET, T_HIDDEN, K_AIR, K_SOLID, K_ONEWAY, K_HAZARD, K_LADDER, K_WATER, Level, kind } = R;
 
   // Les nombres a virgule du firmware sont des float 32 bits : on arrondit chaque operation avec
@@ -44,6 +44,11 @@
   // train : voitures de 120 px espacees de 136, toit a 48 px au-dessus du quai
   const TRAIN_CARS = 7, CAR_W = 120, CAR_STEP = 136, CAR_ROOF = 48;
   const TRAIN_V = 2.5, TRAIN_V_HARD = 2.75, TRAIN_ACC = 0.015625;
+  // monde 2 : grenouilles, rondins, chauves-souris, castors, tronc du torrent
+  const FROG_V = 1.5, FROG_JUMP = 5.5, FROG_LEAP = 7.5, FROG_WAIT = 55, FROG_WAIT_HARD = 38;
+  const LOG_V = 1.5, LOG_V_HARD = 2.0, LOG_PERIOD = 170, LOG_PERIOD_HARD = 125, LOG_LIFE = 1100;
+  const BEAVER_PERIOD = 130, BEAVER_UP = 80, BEAVER_HIT = 115, BEAVER_V = 7.25, BEAVER_V_HOLD = 8.5;
+  const RAFT_V = 2.0, RAFT_V_HARD = 2.375, RAFT_W = 64, F005 = f(0.05);
   const RABBIT_RUN_MAX = 3.0;   // Andrea court un peu moins vite que Gab
 
   // animations de la planche du renard / d'Andrea (une ligne par animation)
@@ -78,6 +83,12 @@
     E_SCOOTER = 24,     // trottinette qui traverse l'ecran vers la gauche
     E_PROOF = 25,       // piece a conviction du niveau
     E_WAGON = 26,       // voiture du train a attraper (state : 0 voiture, 1 derniere voiture, 2 locomotive)
+    E_FROG = 28,        // grenouille : bondit vers nous ; posee dans l'eau, elle en jaillit a la verticale
+    E_LOGSPAWN = 29,    // d'ou partent les rondins
+    E_LOG = 30,         // rondin qui roule, tombe d'etage en etage et repart dans l'autre sens contre un mur
+    E_BAT = 31,         // chauve-souris (mode : 0 suspendue, 1 en vol, sur une courbe)
+    E_BEAVER = 32,      // castor : leve la queue, puis le coup propulse qui se tient dessus
+    E_RAFT = 33,        // tronc qui descend le torrent avec nous
     E_TIP = 27;         // panneau : montre le conseil du niveau quand on s'approche
 
   const S_TITLE = 0, S_INTRO = 1, S_PLAY = 2, S_PAUSE = 3, S_DYING = 4, S_CLEAR = 5, S_GAMEOVER = 6, S_END = 7;
@@ -354,6 +365,17 @@
             ent[k].w = 60;
             ent[k].h = 40;
             break;
+          case 'f': {
+            k = this.spawn(E_FROG, tx - 2, ty - 4); ent[k].w = 20; ent[k].h = 20; ent[k].dir = -1;
+            const under = lvl.at(s.tx, s.ty + 1);
+            ent[k].mode = under === T_WATER || under === T_WATER_TOP ? 1 : 0;
+            ent[k].timer = (s.tx * 13) % FROG_WAIT;
+            break;
+          }
+          case 'L': k = this.spawn(E_LOGSPAWN, tx, ty); ent[k].timer = (this.hard_ ? LOG_PERIOD_HARD : LOG_PERIOD) - 30; break;
+          case 'n': k = this.spawn(E_BAT, tx - 2, ty); ent[k].w = 20; ent[k].h = 16; break;
+          case 'c': k = this.spawn(E_BEAVER, tx, ty + TILE - 34); ent[k].w = 26; ent[k].h = 34; ent[k].timer = (s.tx * 29) % BEAVER_PERIOD; break;
+          case 'U': k = this.spawn(E_RAFT, tx, ty + TILE - 2); ent[k].w = RAFT_W; ent[k].h = 14; break;
           case 'G': this.trainStart_ = tx; break;
           case 'i': k = this.spawn(E_TIP, tx, ty + TILE - 32); break;
           case 'D': k = this.spawn(E_PROOF, tx, ty); ent[k].w = 16; ent[k].h = 16; break;
@@ -429,8 +451,13 @@
       const hp = p.hp;
       p.hp = this.compHp_;
       this.compHp_ = hp;
-      p.x = sx;
-      p.y = sy;
+      // sur le train ou le tronc, le trace est deja loin derriere : il prend la place de l'autre
+      if (p.carry === 0 && this.carrySpeed() === 0) {
+        p.x = sx;
+        p.y = sy;
+      } else if (p.carry === 0) {
+        p.carry = this.carrySpeed();
+      }
       p.vx = p.vy = 0;
       p.onGround = false;
       p.coyote = p.jumpBuf = 0;
@@ -633,7 +660,7 @@
         p.onGround = false;
         p.coyote = 0;
         p.jumpBuf = 0;
-        p.carry = p.riding >= 0 && this.ent_[p.riding].type === E_WAGON ? this.trainMove_ : 0;
+        p.carry = this.carrySpeed();
         p.riding = -1;
         this.audio_.play(SFX_JUMP);
       }
@@ -811,7 +838,7 @@
         // toit du tram, passerelles mobiles
         for (let i = 0; i < this.nent_; i++) {
           const e = this.ent_[i];
-          if (e.type !== E_TRAM && e.type !== E_PLATFORM && e.type !== E_WAGON) continue;
+          if (e.type !== E_TRAM && e.type !== E_PLATFORM && e.type !== E_WAGON && e.type !== E_RAFT) continue;
           const roof = this.platformTop(e);
           const tol = e.type === E_PLATFORM ? 2.0 : 0.5;
           const inset = e.type === E_TRAM ? 4 : 0;
@@ -974,7 +1001,22 @@
     }
 
     // ---------------------------------------------------------------- le train a attraper
-    resetTrain() {
+    carrySpeed() {   // vitesse du train ou du tronc qui nous porte
+      if (this.p_.riding < 0) return 0;
+      const e = this.ent_[this.p_.riding];
+      return e.type === E_WAGON ? this.trainMove_ : (e.type === E_RAFT ? e.vx : 0);
+    }
+
+    resetTrain() {   // et les troncs du torrent
+      for (let i = 0; i < this.nent_; i++) {
+        const e = this.ent_[i];
+        if (e.type === E_RAFT) {
+          e.x = e.baseX;
+          e.y = e.baseY;
+          e.vx = e.vy = 0;
+          e.mode = 0;
+        }
+      }
       if (!this.train_) return;
       this.trainGo_ = false;
       this.trainV_ = this.trainMove_ = 0;
@@ -1252,6 +1294,192 @@
             }
             break;
           }
+          case E_FROG: {
+            const wait = this.hard_ ? FROG_WAIT_HARD : FROG_WAIT;
+            if (e.state) {
+              if (--e.timer <= 0) {
+                this.fx(E_SPARK, e.x, f(e.y - 4));
+                e.type = E_NONE;
+              }
+              break;
+            }
+            const low = f(e.baseY + 14);
+            if (e.mode) {   // dans l'eau : elle attend, puis jaillit
+              if (e.vy === 0 && e.y >= low) {
+                if (Math.abs(f(p.x - e.x)) < 220 && ++e.timer > wait + 20) {
+                  e.timer = 0;
+                  e.vy = -FROG_LEAP;
+                  this.fx(E_DUST, e.x, e.baseY);
+                }
+              } else {
+                e.vy = f(e.vy + GRAVITY_HOLD);
+                e.y = f(e.y + e.vy);
+                if (e.vy > 0 && e.y >= low) {
+                  e.y = low;
+                  e.vy = 0;
+                  this.fx(E_DUST, e.x, e.baseY);
+                }
+              }
+              if (e.vy === 0 && e.y < low) e.vy = 0.5;   // au depart elle glisse sous l'eau
+              break;
+            }
+            e.vy = f(e.vy + GRAVITY_HOLD);
+            if (e.vy > MAX_FALL) e.vy = MAX_FALL;
+            const nx = f(e.x + e.vx);
+            const frontX = e.vx < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1;
+            const ftx = frontX >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
+            if (e.vx !== 0 && (lvl.kindAt(ftx, fty) === K_SOLID || lvl.mark(ftx, fty))) e.vx = -e.vx;
+            else e.x = nx;
+            const prevB = f(e.y + e.h);
+            e.y = f(e.y + e.vy);
+            const bty = (ifloor(e.y) + e.h) >> 4;
+            const bl = ifloor(e.x) >> 4, br = (ifloor(e.x) + e.w - 1) >> 4;
+            let landed = false;
+            for (let tx = bl; tx <= br && !landed; tx++) {
+              const k = lvl.kindAt(tx, bty);
+              const top = k === K_ONEWAY || (k === K_LADDER && lvl.ladderTop(tx, bty));
+              if (e.vy >= 0 && (k === K_SOLID || (top && prevB <= f(bty * TILE + F01)))) landed = true;
+            }
+            if (landed) {
+              e.y = bty * TILE - e.h;
+              e.vy = 0;
+              e.vx = 0;
+              e.dir = p.x < e.x ? -1 : 1;
+              if (++e.timer > wait && Math.abs(f(p.x - e.x)) < 190 && Math.abs(f(p.y - e.y)) < 100) {
+                e.vx = FROG_V * e.dir;
+                e.vy = -FROG_JUMP;
+                e.timer = 0;
+              }
+            }
+            if (e.y > lvl.pixelH() || lvl.kindAt((ifloor(e.x) + 10) >> 4, (ifloor(e.y) + e.h - 2) >> 4) === K_WATER) {
+              this.fx(E_DUST, e.x, e.y);
+              e.type = E_NONE;
+            }
+            break;
+          }
+          case E_LOGSPAWN: {
+            if (Math.abs(f(p.x - e.x)) > 340) break;
+            if (++e.timer < (this.hard_ ? LOG_PERIOD_HARD : LOG_PERIOD)) break;
+            e.timer = 0;
+            const wallLeft = lvl.kindAt((Math.trunc(e.x) >> 4) - 1, Math.trunc(e.y) >> 4) === K_SOLID;
+            const k = this.spawn(E_LOG, e.x - 1, e.y - 2);
+            if (k >= 0) {
+              ent[k].w = 18;
+              ent[k].h = 18;
+              ent[k].vx = (this.hard_ ? LOG_V_HARD : LOG_V) * (wallLeft ? 1 : -1);
+            }
+            break;
+          }
+          case E_LOG: {
+            e.vy = f(e.vy + GRAVITY);
+            if (e.vy > MAX_FALL) e.vy = MAX_FALL;
+            const nx = f(e.x + e.vx);
+            const frontX = e.vx < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1;
+            const ftx = frontX >> 4, fty = (ifloor(e.y) + 9) >> 4;
+            if (lvl.kindAt(ftx, fty) === K_SOLID || lvl.mark(ftx, fty)) e.vx = -e.vx;   // contre un mur, il repart
+            else e.x = nx;
+            const prevB = f(e.y + e.h);
+            e.y = f(e.y + e.vy);
+            const bty = (ifloor(e.y) + e.h) >> 4;
+            const mid = (ifloor(e.x) + 9) >> 4;   // il tombe des que son milieu depasse le bord
+            const k = lvl.kindAt(mid, bty);
+            const top = k === K_ONEWAY || (k === K_LADDER && lvl.ladderTop(mid, bty));
+            if (k === K_SOLID || (top && prevB <= f(bty * TILE + F01))) {
+              e.y = bty * TILE - e.h;
+              e.vy = 0;
+            }
+            e.timer++;
+            if (e.timer > LOG_LIFE || e.y > lvl.pixelH() || k === K_WATER || k === K_HAZARD || Math.abs(f(e.x - p.x)) > 700) {
+              this.fx(E_DUST, e.x, e.y);
+              e.type = E_NONE;
+            }
+            break;
+          }
+          case E_BAT:
+            if (e.state) {
+              e.vy = f(e.vy + GRAVITY);
+              e.y = f(e.y + e.vy);
+              if (e.y > lvl.pixelH() + 20) e.type = E_NONE;
+              break;
+            }
+            if (e.mode === 0) {
+              if (e.timer > 0) e.timer--;
+              else if (f(e.x - p.x) < (this.hard_ ? 190 : 150) && e.x > f(p.x - 20)) {
+                e.mode = 1;
+                e.timer = 0;
+              }
+            } else {
+              e.timer++;
+              e.x = f(e.x - (this.hard_ ? 2.0 : 1.5));
+              e.y = f(f(e.baseY + 30) - f(f(Math.cos(f(e.timer * F005))) * 30));   // elle plonge, puis remonte, en douceur
+              if (e.x < f(this.camX_ - 50)) {   // loin derriere : elle retourne se pendre
+                e.x = e.baseX;
+                e.y = e.baseY;
+                e.mode = 0;
+                e.timer = 240;
+              }
+            }
+            break;
+          case E_BEAVER: {
+            e.timer = (e.timer + 1) % BEAVER_PERIOD;
+            const near = Math.abs(f(p.x - e.x)) < 180;
+            if (e.timer === BEAVER_UP && near) this.audio_.play(SFX_BUMP);
+            if (e.timer === BEAVER_HIT) {
+              if (near) this.shake_ = 3;
+              // la queue : 26 px a gauche du castor
+              if (p.onGround && f(p.x + Game.PW) > f(e.x - 24) && p.x < f(e.x + 2) &&
+                  Math.abs(f(f(p.y + Game.PH) - f(e.y + e.h))) < 3) {
+                p.vy = this.holdA_ ? -BEAVER_V_HOLD : -BEAVER_V;
+                p.onGround = false;
+                p.coyote = 0;
+                p.jumpBuf = 0;
+                p.riding = -1;
+                this.audio_.play(SFX_SPRING);
+              }
+            }
+            break;
+          }
+          case E_RAFT: {
+            const on = p.riding === i;
+            if (e.mode === 0) {   // a la rive : part quand on monte
+              e.vx = 0;
+              if (on) {
+                e.mode = 1;
+                this.audio_.play(SFX_CHECK);
+              }
+              break;
+            }
+            let dx = this.hard_ ? RAFT_V_HARD : RAFT_V;
+            const ltx = ifloor(f(f(e.x + e.w) + dx)) >> 4, lty = (ifloor(e.y) + 8) >> 4;
+            if (e.mode === 2 || lvl.mark(ltx, lty) || lvl.kindAt(ltx, lty) === K_SOLID) {
+              e.mode = 2;        // l'autre rive
+              dx = 0;
+            }
+            e.vx = dx;
+            e.x = f(e.x + dx);
+            // une cascade : il tombe quand son arriere a passe le bord
+            const bx = (ifloor(e.x) - 6) >> 4;
+            let row = (ifloor(e.y) + 4) >> 4;
+            while (row < lvl.h && lvl.kindAt(bx, row) !== K_WATER) row++;
+            const bottom = row * TILE - 2;
+            if (e.y < bottom) {
+              e.vy = f(e.vy + GRAVITY);
+              e.y = f(e.y + e.vy);
+              if (e.y >= bottom) {
+                e.y = bottom;
+                e.vy = 0;
+                this.shake_ = 6;
+                this.fx(E_DUST, f(e.x + 4), f(e.y - 8));
+                this.fx(E_DUST, f(e.x + 44), f(e.y - 8));
+                this.audio_.play(SFX_CRUMBLE);
+              }
+            }
+            if (on) {
+              if (dx !== 0) this.movePlayerX(dx);
+              p.y = f(e.y - Game.PH);
+            }
+            break;
+          }
           case E_SCOOTSPAWN: {
             if (p.x < e.x || p.x > e.x + SCOOT_ZONE) break;
             const period = this.hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD;
@@ -1444,18 +1672,32 @@
               e.type = E_NONE;
             }
             break;
+          case E_LOG:   // on peut rebondir dessus, il continue de rouler
+            if (overlap(f(px + 1), f(py + 2), PW - 2, PH - 2, e.x, e.y, e.w, e.h)) {
+              if (p.vy > 0 && f(f(py + PH) - p.vy) <= f(e.y + 8)) {
+                p.vy = this.holdA_ ? -STOMP_V_HOLD : -STOMP_V;
+                p.coyote = 0;
+                this.audio_.play(SFX_STOMP);
+              } else {
+                this.hurtPlayer(f(e.x + 9));
+              }
+            }
+            break;
           case E_PIGEON:
           case E_WASP:
           case E_SQUIRREL:
           case E_DIVER:
           case E_SCOOTER:
+          case E_FROG:
+          case E_BAT:
             if (e.state !== 0) break;
+            if (e.type === E_FROG && e.mode && e.vy === 0) break;   // sous l'eau
             if (overlap(f(px + 1), f(py + 2), PW - 2, PH - 2, e.x, e.y, e.w, e.h)) {
               if (p.vy > 0 && f(f(py + PH) - p.vy) <= f(e.y + 8)) {
                 // on lui saute dessus
                 e.state = 1;
                 e.timer = 30;
-                if (e.type === E_WASP) e.vy = -2;
+                if (e.type === E_WASP || e.type === E_BAT) e.vy = -2;
                 p.vy = this.holdA_ ? -STOMP_V_HOLD : -STOMP_V;
                 p.coyote = 0;
                 this.audio_.play(SFX_STOMP);
@@ -1583,6 +1825,10 @@
 
     // pluie, nuit qui tombe et eclairs (niveau des Tatras), sur le decor mais sous le HUD
     postProcess(b) {
+      if (this.lvl_.def.light === 1) {   // le soir : un quart de vert et de bleu en moins
+        const n = SCREEN_W * b.h;
+        for (let i = 0; i < n; i++) b.buf[i] -= (b.buf[i] >> 2) & 0x01E7;
+      }
       if (!this.lvl_.def.weather || this.state_ === S_TITLE) return;
       const n = SCREEN_W * b.h, buf = b.buf, frame_ = this.frame_;
       if (this.flash_ > 0) {
@@ -1627,7 +1873,7 @@
       for (let i = 0; i < this.nent_; i++) {
         const e = this.ent_[i];
         if (e.type === E_BENCH || e.type === E_FLOWERS || e.type === E_CHECK || e.type === E_GOAL ||
-            e.type === E_TRAM || e.type === E_HUT || e.type === E_TIP)
+            e.type === E_TRAM || e.type === E_HUT || e.type === E_TIP || (e.type === E_FROG && e.mode))
           this.drawEntity(b, e);
       }
 
@@ -1671,7 +1917,8 @@
         const e = this.ent_[i];
         if (e.type === E_NONE || e.type === E_BENCH || e.type === E_FLOWERS || e.type === E_CHECK ||
             e.type === E_GOAL || e.type === E_TRAM || e.type === E_DUST || e.type === E_SPARK || e.type === E_TEXT ||
-            e.type === E_HUT || e.type === E_WAGON || e.type === E_TIP || this.hiddenBySecret(e))
+            e.type === E_HUT || e.type === E_WAGON || e.type === E_TIP ||
+            (e.type === E_FROG && e.mode) || this.hiddenBySecret(e))
           continue;
         this.drawEntity(b, e);
       }
@@ -1731,6 +1978,21 @@
           break;
         case E_SCOOTER:
           b.frame(A.spr_kolobezka, e.state ? 2 : ((e.timer / 6) | 0) % 2, sx - 11, sy - 18, false);
+          break;
+        case E_FROG:
+          b.frame(A.spr_zaba, e.state ? 2 : (e.vy !== 0 ? 1 : 0), sx - 6, sy - 12, e.dir < 0);
+          break;
+        case E_LOG:
+          b.frame(A.spr_klada, ((e.timer / 5) | 0) % 4, sx - 3, sy - 3, e.vx > 0);
+          break;
+        case E_BAT:
+          b.frame(A.spr_netopier, e.state ? 1 : (e.mode ? 1 + ((frame_ / 6) | 0) % 2 : 0), sx - 6, sy - 4);
+          break;
+        case E_BEAVER:
+          b.frame(A.spr_chvost, e.timer >= BEAVER_HIT ? 2 : (e.timer >= BEAVER_UP ? 1 : 0), sx - 28, sy - 13);
+          break;
+        case E_RAFT:
+          b.frame(A.spr_plt, 0, sx, sy - 6);
           break;
         case E_WAGON:
           b.frame(A.spr_vagon, e.state, sx - 4, sy - 10);
@@ -1922,7 +2184,7 @@
       if (this.save_.unlocked > 1) {
         // choix du niveau : < SVET 1-2 · Slovensky raj >
         const sel = this.sel_;
-        const s = `${sel > 0 ? '‹' : ' '}  SVET 1-${sel + 1} · ${this.ALL_LEVELS[sel].name}  ${sel + 1 < this.save_.unlocked ? '›' : ' '}`;
+        const s = `${sel > 0 ? '‹' : ' '}  SVET ${(sel >> 1) + 1}-${sel % 2 + 1} · ${this.ALL_LEVELS[sel].name}  ${sel + 1 < this.save_.unlocked ? '›' : ' '}`;
         b.fillRect(0, 88, SCREEN_W, 16, 0x18E6);
         this.centerText(b, F.font_small, 89, s, YELLOW, BLACK);
       }
@@ -1955,7 +2217,7 @@
           b.fillRect(0, 70, SCREEN_W, rec ? 112 : 96, DARKBLUE);
           b.fillRect(0, 70, SCREEN_W, 2, ORANGE);
           b.fillRect(0, rec ? 180 : 164, SCREEN_W, 2, ORANGE);
-          this.centerText(b, F.font_small, 78, `SVET 1-${this.levelIndex_ + 1}${this.hard_ ? ' · ŤAŽKÉ' : ''}`, YELLOW, BLACK);
+          this.centerText(b, F.font_small, 78, `SVET ${(this.levelIndex_ >> 1) + 1}-${this.levelIndex_ % 2 + 1}${this.hard_ ? ' · ŤAŽKÉ' : ''}`, YELLOW, BLACK);
           this.centerText(b, F.font_title, 92, lvl.def.name, WHITE, BLACK);
           this.centerText(b, F.font_small, 128, lvl.def.subtitle, 0xBDF7, BLACK);
           b.frame(A.spr_hud, 3, 140, 148);

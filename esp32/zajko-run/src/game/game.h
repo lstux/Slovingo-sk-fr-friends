@@ -23,6 +23,12 @@ enum EType : uint8_t {
   E_SCOOTER,    // trottinette qui traverse l'ecran vers la gauche
   E_PROOF,      // piece a conviction du niveau
   E_WAGON,      // voiture du train a attraper (state : 0 voiture, 1 derniere voiture, 2 locomotive)
+  E_FROG,       // grenouille : bondit vers nous ; posee dans l'eau, elle en jaillit a la verticale
+  E_LOGSPAWN,   // d'ou partent les rondins
+  E_LOG,        // rondin qui roule, tombe d'etage en etage et repart dans l'autre sens contre un mur
+  E_BAT,        // chauve-souris (mode : 0 suspendue, 1 en vol, sur une courbe)
+  E_BEAVER,     // castor : leve la queue, puis le coup propulse qui se tient dessus
+  E_RAFT,       // tronc qui descend le torrent avec nous
   E_TIP,        // panneau : montre le conseil du niveau quand on s'approche
 };
 
@@ -125,7 +131,8 @@ class Game {
   bool hardOpen(int i) const;   // ... et il est debloque (niveau termine en normal)
   void updateCrumbles();
   void updateWeather();
-  void resetTrain();
+  void resetTrain();      // et les troncs du torrent
+  float carrySpeed() const;
   void updateTrain();
   void drawTrack(Band& b, int cx, int cy);
   void postProcess(Band& b);

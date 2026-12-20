@@ -28,20 +28,19 @@ run() {   # nom, options...
   echo "$name : trace $d lignes differentes, captures $bad/$n differentes, son $wav"
   [ "$d" = 0 ] && [ "$bad" = 0 ] && [ "$wav" != DIFFERENT ] || status=1
 }
-for L in 1 2 3 4; do
+for L in 1 2 3 4 5; do
   run "bot_niveau$L" --bot --level $L --frames 7000 --every 250 --wav
 done
 # nouveaux niveaux : parcours complets sans faute (sim/solve.cpp), dans les deux modes
-for L in 1 2; do
-  for m in normal tazke; do
-    P="$HERE/parcours_1-${L}_$m.txt"; N=$(sed -n 's/^# fin //p' "$P")
-    opt=""; [ $m = tazke ] && opt="--tazke"
-    run "parcours_1-${L}_$m" --level $L $opt --script "$P" --frames $((N + 220)) --every 60 --wav
-    grep -q "etat 2 -> 5" "$W/parcours_1-${L}_$m/c.txt" || { echo "   1-$L $m : l'arrivee n'est plus atteinte, relancer sim/solve"; status=1; }
-  done
+for P in "$HERE"/parcours_?-?_*.txt; do
+  n=$(basename "$P" .txt); w=${n#parcours_}; m=${w#*_}; w=${w%%_*}
+  L=$(( (${w%-*} - 1) * 2 + ${w#*-} )); N=$(sed -n 's/^# fin //p' "$P")
+  opt=""; [ $m = tazke ] && opt="--tazke"
+  run "$n" --level $L $opt --script "$P" --frames $((N + 220)) --every 60 --wav
+  grep -q "etat 2 -> 5" "$W/$n/c.txt" || { echo "   $n : l'arrivee n'est plus atteinte, relancer sim/solve"; status=1; }
 done
 run "train_rate" --level 2 --script "$HERE/train_rate.txt" --start-x 3830 --start-y 288 --frames 1500 --every 60 --wav
 run "bot_tazke" --bot --level 1 --tazke --frames 6000 --every 250
 run "bot_andrea2" --bot --level 2 --andrea --frames 5000 --every 250
-run "bot_andrea4" --bot --level 4 --andrea --frames 5000 --every 250
+run "bot_andrea5" --bot --level 5 --andrea --frames 5000 --every 250
 exit $status

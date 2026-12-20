@@ -66,7 +66,7 @@ int main(int c, char** v) {
         int n; const Entity* e = h->entities(n); int tram = 0;
         if (p.riding >= 0) tram = 1 + (int)(p.x - e[p.riding].x) / 12;
         uint64_t key = ((uint64_t)(int)(p.x / 10) << 40) | ((uint64_t)(int)((p.y + 200) / 10) << 28) | ((uint64_t)(int)(p.vx * 1.5 + 10) << 20) | ((uint64_t)(p.vy > 0) << 16) | ((uint64_t)h->rabbit() << 3) | (tram << 4) | p.onGround;
-        key = key * 1000003 + layer / 6;
+        key = key * 1000003 + layer / 8;
         if (seen[key]++ >= 2) continue;
         float sc = piece ? -hypotf(p.x - px, (p.y - py) * 1.5f) : p.x;
         nx.push_back({std::move(h), i, nd, sc});

@@ -5,8 +5,8 @@ le renard traverse la Slovaquie de Košice à Bratislava, et Andrea peut prendre
 d'action à la Mario / Sonic, avec le slovaque juste en décor (panneaux, « Stlač START »,
 « Ahoj! To si ty? » d'Andrea à l'arrivée).
 
-**Le jeu est en cours de réécriture** sur l'histoire « Circuit fermé » : voir `docs/Run-conception.md`. Les niveaux 1
-et 2 sont nouveaux, les niveaux 3 et 4 sont encore les anciens.
+**Le jeu est en cours de réécriture** sur l'histoire « Circuit fermé » : voir `docs/Run-conception.md`. Les mondes 1
+et 2 sont nouveaux, le niveau 3-1 est encore l'ancien.
 
 Niveau 1 : **Košice, rue Hlavná**. Les trottinettes, les toits, le **tram express** au-dessus du chantier, la tour de
 la cathédrale, des **pigeons qui plongent**, des guêpes, une **pièce à conviction** bien cachée et des
@@ -19,12 +19,13 @@ Niveau 2 : **Nula litrov**. Le parc de Košice à sec : le **sol** s'effondre, l
 planant avec Andrea, les **buses** de la fontaine propulsent (A maintenu pour monter plus haut). Puis la gare : le
 **train** démarre, il faut le rattraper, sauter sur son toit et remonter jusqu'à la locomotive.
 
-Niveau 3 : **Slovenský raj, la gorge de Suchá Belá** (série Raj du cours). Forêt sèche,
-ruisseau, puis la gorge : **échelles** (croix haut/bas, A pour sauter), passerelles
-au-dessus du torrent (l'eau fait perdre une vie), passerelles mobiles et ascenseur,
-écureuils, **bouteilles d'eau** qui rendent un cœur, et pán Orol, le garde du parc, à l'arrivée.
+Niveau 2-1 : **Suchá Belá**. Échelles, **grenouilles**, et la tour où les **rondins** dévalent d'étage en étage.
+Deux chemins : en haut pour qui sait planer, en bas pour les prudents. Pán Orol à l'arrivée.
 
-Niveau 4 : **Vysoké Tatry, l'orage**. Montée vers le refuge : le ciel s'assombrit, la pluie
+Niveau 2-2 : **Bobria hrádza**, le soir. Les **castors** propulsent d'un coup de queue, les **chauves-souris** plongent,
+et le torrent se descend sur un **tronc**.
+
+Niveau 3-1 : **Vysoké Tatry, l'orage**. Montée vers le refuge : le ciel s'assombrit, la pluie
 puis l'orage arrivent (éclairs et tonnerre), **chaînes** à grimper, **éboulis** qui cèdent,
 **rafales de vent** qui repoussent le renard, pierres qui tombent, lac glacé, et le chatár
 du refuge à l'arrivée.
@@ -102,7 +103,7 @@ tourne à 60 Hz fixes, l'affichage autour de 30 images/s.
 ## Modifier
 
 - **Un niveau** : éditer `levels/1-1_kosice.txt` (caractères expliqués en tête), puis
-  `python3 tools/build_assets.py`. Les fichiers sont joués dans l'ordre de leur nom (`1-5_xxx.txt` serait le suivant).
+  `python3 tools/build_assets.py`. Les fichiers sont joués dans l'ordre de leur nom (`3-2_xxx.txt` serait le suivant).
 - **Les graphismes** : voir `art/PROMPTS.md` (prompts Gemini / ChatGPT, état de chaque
   image, puis `tools/import_ai.py` pour les importer ; les images IA d'origine sont gardées
   dans `art/sources/`). Tous les graphismes viennent maintenant de Gemini (sauf les icônes du HUD).

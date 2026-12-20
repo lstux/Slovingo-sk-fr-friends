@@ -1,6 +1,6 @@
 # Zajko Run : conception v2, « Circuit fermé »
 
-*20 décembre 2026. Validée par Eric. Le moteur reste, le contenu est réécrit. Les niveaux 1-1 et 1-2 sont codés, avec des images provisoires. Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
+*20 décembre 2026. Validée par Eric. Le moteur reste, le contenu est réécrit. Les mondes 1 et 2 sont codés, avec des images provisoires. Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
 
 ## 1. En bref
 
@@ -261,7 +261,7 @@ La version web d'essai note, dans le navigateur seulement, **où on meurt**, le 
 5. **Les mondes un par un**, niveaux d'abord, images ensuite.
 6. Niveau bonus, annexe du cours et finitions.
 
-Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les anciens Raj et Tatry restent à la suite en attendant leur réécriture.
+Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les nouveaux 2-1 et 2-2 remplacent l'ancien Raj. L'ancien Tatry reste à la suite (3-1) en attendant sa réécriture.
 
 ## 11. Décisions d'Eric (20 déc. 2026)
 
@@ -293,4 +293,25 @@ Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les an
 - **Vérifié** : un parcours sans aucun coup existe dans les deux modes (27 s pour la machine), la pièce s'atteint, un train raté revient. Chrono en or : 85 s, à régler.
 - **Pas encore fait** : changer de décor en cours de niveau. Le décor du quai (image 13) en aura besoin.
 
-*À faire relire par une locutrice : les titres de niveaux et les deux répliques raccourcies (2-2 et 3-1), « Neskoro! » et le panneau « SELECT : Andrea · A : plachtiť ».*
+## 14. Le monde 2, tel qu'il est codé
+
+**2-1, Suchá Belá** (330 cases) : forêt, torrent, tour aux rondins, deux chemins, ascenseur, descente.
+
+- **La tour aux rondins** est obligatoire : trois étages, une échelle à chaque bout, et des rondins qui dévalent d'étage en étage. On saute par-dessus, ou on rebondit dessus.
+- **Les grenouilles** bondissent vers nous. Posées dans l'eau, elles en jaillissent à la verticale.
+- **Deux chemins** ensuite : en haut, Andrea plane et trouve la page du registre ; en bas, des passerelles lentes et une bouteille d'eau.
+- **Arrivée** : pán Orol.
+
+**2-2, Bobria hrádza** (400 cases) : lac, chauves-souris, barrage, torrent.
+
+- **Les castors** : on se place sur la queue, elle se lève (c'est le signal), puis le coup nous propulse. Tenir A pour monter assez haut : un panneau le dit.
+- **Les chauves-souris** pendent sous les planches et plongent en courbe.
+- **La descente** : le tronc part quand on monte et passe trois cascades. Il n'attend pas, il faut sauter les rochers.
+- **Le soir** : même décor que 2-1, teinte changée par le jeu (`light: 1`). Aucune image en plus.
+- **Arrivée** : le castor.
+
+**Vérifié** : un parcours sans aucun coup dans les deux modes pour chaque niveau (51 s et 30 s pour la machine), et les deux pièces s'atteignent. Chronos en or : 100 s chacun, à régler.
+
+**Corrigé au passage** : sur le train et le tronc, changer de personnage le place là où est l'autre. Avant, il apparaissait derrière, dans le vide.
+
+*À faire relire par une locutrice : les titres de niveaux et les deux répliques raccourcies (2-2 et 3-1), « Neskoro! », « Postav sa na chvost a drž A », « Hore / dole : rebrík » et le panneau « SELECT : Andrea · A : plachtiť ».*
