@@ -8,7 +8,7 @@
   const { SCREEN_W, SCREEN_H, textWidth,
     BTN_UP, BTN_DOWN, BTN_LEFT, BTN_RIGHT, BTN_A, BTN_B, BTN_START, BTN_SELECT, BTN_VOLUME } = C;
   const { TILE, T_EMPTY, T_BLOCK, T_BONUS, T_BONUS_USED, T_LADDER, T_WATER_TOP, T_WATER, T_WATER_TOP2, T_CRUMBLE,
-    T_CRUMBLE_HIT, T_SECRET, T_HIDDEN, K_AIR, K_SOLID, K_ONEWAY, K_HAZARD, K_LADDER, K_WATER, Level, kind } = R;
+    T_CRUMBLE_HIT, T_SECRET, T_HIDDEN, T_PLATE, T_GATE, K_AIR, K_SOLID, K_ONEWAY, K_HAZARD, K_LADDER, K_WATER, Level, kind } = R;
 
   // Les nombres a virgule du firmware sont des float 32 bits : on arrondit chaque operation avec
   // f() = Math.fround, pour que la physique donne exactement les memes valeurs que sur la console.
@@ -54,6 +54,11 @@
   const RAVEN_ACC = 0.0625, RAVEN_V = 1.875, UPDRAFT_W = 80, UPDRAFT_H = 208;
   const TORCH_HALF = 24, TORCH_GRACE = 12, TORCH_RANGE = 120, TORCH_W = f(0.0161107);
   const MUD_V = 2.5, MUD_V_HARD = 2.75, MUD_V_FAR = 3.25, HALO = 76, F10w = f(0.1);
+  // monde 4 : moutons, coqs, tuyaux, vannes, canetons, Mato, crue
+  const SHEEP_V = 6.0, SHEEP_V_HOLD = 7.75, MATO_V = 7.0, MATO_V_HOLD = 8.0;
+  const ROOSTER_V = 1.75, ROOSTER_V_HARD = 2.25, FLOW_V = 1.0;
+  const GATE_OPEN = 280, GATE_OPEN_HARD = 220, MATO_WAIT = 26;
+  const GATE_REACH = 640, FLOOD_V = 0.4375, FLOOD_V_HARD = 0.625, FLOOD_V_FAR = 1.5, FLOOD_GAP = 200;
   const RABBIT_RUN_MAX = 3.0;   // Andrea court un peu moins vite que Gab
 
   // animations de la planche du renard / d'Andrea (une ligne par animation)
@@ -99,6 +104,14 @@
     E_UPDRAFT = 36,     // colonne d'air : souleve Andrea quand elle plane
     E_TORCH = 37,       // le monsieur au sourire et sa lampe, qui balaie la rue
     E_BOULDER = 38,     // rocher devant lequel on passe : on est cache derriere
+    E_SHEEP = 39,       // mouton : ne blesse pas, pousse, et on rebondit tres haut sur son dos
+    E_ROOSTER = 40,     // coq (mode : 0 picore, 1 chante, 2 nous court apres)
+    E_PLATE = 41,       // plaque OPTIKA : s'ouvre sous nos pieds avec BAS
+    E_VALVE = 42,       // vanne : ouvre les grilles voisines pour quelques secondes
+    E_GATE = 43,        // grille
+    E_FLOW = 44,        // courant au fond du tuyau (dir : son sens)
+    E_DUCK = 45,        // caneton (mode : 0 attend, 1 nous suit ; state : sa place dans la file)
+    E_MATO = 46,        // Mato et sa planche : il nous lance vers le haut
     E_TIP = 27;         // panneau : montre le conseil du niveau quand on s'approche
 
   const S_TITLE = 0, S_INTRO = 1, S_PLAY = 2, S_PAUSE = 3, S_DYING = 4, S_CLEAR = 5, S_GAMEOVER = 6, S_END = 7;
@@ -217,6 +230,11 @@
       this.mudStart_ = this.mudEnd_ = this.mudX_ = 0;
       this.mudOn_ = this.mudDone_ = this.dawn_ = false;
       this.caught_ = false;                  // pris dans la lampe
+      this.floodY_ = this.floodEnd_ = 0;     // surface de l'eau, niveau ou elle s'arrete
+      this.floodOn_ = this.holdDown_ = false;
+      this.ducks_ = 0;                       // canetons qui nous suivent
+      this.gateT_ = 0;                       // images avant la fermeture des grilles
+      this.gateX_ = 0;                       // la vanne qui les a ouvertes
       this.loot_ = 0; this.nextLife_ = 50;   // butin des corbeaux ; medovniky pour la prochaine vie
       // train : attend au quai, demarre quand on passe le repere 'G'
       this.train_ = this.trainGo_ = false;
@@ -367,6 +385,21 @@
           case 'y': k = this.spawn(E_UPDRAFT, tx, ty + TILE - UPDRAFT_H); ent[k].w = UPDRAFT_W; ent[k].h = UPDRAFT_H; break;
           case 'Z': k = this.spawn(E_TORCH, tx, ty + TILE - 48); ent[k].w = 16; ent[k].h = 48; ent[k].timer = (s.tx * 31) % 390; ent[k].vx = tx + 8; break;
           case 'Q': k = this.spawn(E_BOULDER, tx, ty + TILE - 32); ent[k].w = 32; ent[k].h = 32; break;
+          case 'm': k = this.spawn(E_SHEEP, tx - 6, ty - 8); ent[k].w = 28; ent[k].h = 24; ent[k].dir = -1; break;
+          case 'h': k = this.spawn(E_ROOSTER, tx - 2, ty - 8); ent[k].w = 20; ent[k].h = 24; ent[k].dir = -1; break;
+          case 't': k = this.spawn(E_MATO, tx - 16, ty + TILE - 48); ent[k].w = 48; ent[k].h = 48; break;
+          case 'd': k = this.spawn(E_DUCK, tx, ty); ent[k].w = 16; ent[k].h = 16; break;
+          case 'v': k = this.spawn(E_VALVE, tx, ty - TILE); ent[k].w = 16; ent[k].h = 32; break;
+          case 'N': k = this.spawn(E_GATE, tx, ty + TILE - 64); ent[k].w = 16; ent[k].h = 64; break;
+          case 'E':
+          case 'A': k = this.spawn(E_FLOW, tx, ty - 32); ent[k].w = 128; ent[k].h = 48; ent[k].dir = s.kind === 'E' ? 1 : -1; break;
+          case 'I':
+            k = this.spawn(E_PLATE, tx, ty);
+            ent[k].w = 32;
+            ent[k].h = 16;
+            lvl.set(s.tx, s.ty, T_PLATE);
+            lvl.set(s.tx + 1, s.ty, T_PLATE);
+            break;
           case 'g': this.mudStart_ = tx; break;
           case 'e': this.mudEnd_ = tx; break;
           case 'r': k = this.spawn(E_ROCKSPAWN, tx, ty); ent[k].timer = (s.tx * 23) % ROCK_PERIOD; break;
@@ -415,6 +448,13 @@
           default: break;
         }
       }
+      this.ducks_ = this.gateT_ = 0;
+      this.floodOn_ = this.holdDown_ = false;
+      this.floodY_ = this.floodEnd_ = 0;
+      for (let i = 0; i < this.nent_; i++)
+        if (ent[i].type === E_GOAL) this.floodEnd_ = ent[i].y + 48 + 44;
+      this.gateX_ = -1;
+      this.setGates(false);
       this.respawn_ = false;
       this.proof_ = false;
       for (const sr of this.secrets_) { sr.revealed = false; sr.t0 = 0; sr.ox = 0; sr.oy = 0; }
@@ -655,6 +695,7 @@
       this.updateEntities();
       this.interact();
       this.updateMud();
+      this.updateFlood();
       this.updateWeather();
       if (this.caught_) {   // pris dans la lampe : pas de blessure, mais on recommence du point de passage
         this.caught_ = false;
@@ -670,6 +711,7 @@
 
     updatePlayer(inp) {
       const p = this.p_;
+      this.holdDown_ = inp.down(BTN_DOWN);
       if (p.climbing || this.tryStartClimb(inp)) {
         if (p.invuln > 0) p.invuln--;
         this.updateClimb(inp);
@@ -1063,6 +1105,60 @@
       if (p.x < f(this.mudX_ + 2) && !this.switched_) this.loseBoth();
     }
 
+    // ---------------------------------------------------------------- l'eau qui monte
+    updateFlood() {
+      const p = this.p_, lvl = this.lvl_;
+      if (!lvl.def.flood) return;
+      const feet = f(p.y + Game.PH);
+      if (!this.floodOn_) {
+        if (feet > lvl.startY - 150) return;
+        this.floodOn_ = true;
+        this.floodY_ = lvl.pixelH();
+        this.shake_ = 20;
+        this.audio_.play(SFX_THUNDER);
+        this.fx(E_TEXT, f(p.x - 24), f(p.y - 20), 'Voda stúpa!');
+        return;
+      }
+      let v = this.hard_ ? FLOOD_V_HARD : FLOOD_V;
+      if (f(this.floodY_ - feet) > FLOOD_GAP) v = FLOOD_V_FAR;   // jamais tres loin dessous
+      this.floodY_ = f(this.floodY_ - v);
+      if (this.floodY_ < this.floodEnd_) this.floodY_ = this.floodEnd_;
+      if (f(feet - 12) > this.floodY_ && !this.switched_) {
+        this.fx(E_DUST, f(p.x + (Game.PW >> 1) - 8), f(this.floodY_ - 12));
+        this.loseBoth();
+      }
+    }
+
+    // ---------------------------------------------------------------- les grilles des tuyaux
+    setGates(open) {
+      for (let i = 0; i < this.nent_; i++) {
+        const e = this.ent_[i];
+        if (e.type !== E_GATE) continue;
+        const up = open && Math.abs(f(e.x - this.gateX_)) < GATE_REACH;
+        e.state = up ? 1 : 0;
+        for (let k = 0; k < 4; k++) this.lvl_.set(Math.trunc(e.x) >> 4, (Math.trunc(e.y) >> 4) + k, up ? T_EMPTY : T_GATE);
+      }
+    }
+
+    updateGates() {
+      if (this.gateT_ <= 0) return;
+      this.gateT_--;
+      if (this.gateT_ > 0) {
+        if (this.gateT_ <= 80 && this.gateT_ % 20 === 0) this.audio_.play(SFX_BUMP);   // ca va se refermer
+        return;
+      }
+      const p = this.p_;
+      for (let i = 0; i < this.nent_; i++) {
+        const e = this.ent_[i];
+        if (e.type === E_GATE && overlap(p.x, p.y, Game.PW, Game.PH, e.x, e.y, e.w, e.h)) {
+          this.gateT_ = 1;   // jamais sur nous
+          return;
+        }
+      }
+      this.setGates(false);
+      this.audio_.play(SFX_CRUMBLE);
+    }
+
     // ---------------------------------------------------------------- orage (niveau des Tatras)
     updateWeather() {
       const lvl = this.lvl_;
@@ -1092,6 +1188,14 @@
     }
 
     resetTrain() {   // et les troncs du torrent
+      if (this.gateT_ > 0) {
+        this.gateT_ = 0;
+        this.setGates(false);
+      }
+      if (this.floodOn_) {
+        this.floodY_ = f(this.checkY_ + 190);
+        if (this.checkY_ >= this.lvl_.startY) this.floodOn_ = false;
+      }
       this.mudOn_ = false;
       this.mudX_ = 0;
       for (let i = 0; i < this.nent_; i++) {
@@ -1137,6 +1241,8 @@
 
     updateEntities() {
       this.updateTrain();
+      this.updateGates();
+      let flowed = false;   // un seul courant a la fois
       const lvl = this.lvl_, p = this.p_, ent = this.ent_;
       for (let i = 0; i < this.nent_; i++) {
         const e = ent[i];
@@ -1441,6 +1547,96 @@
             }
             break;
           }
+          case E_SHEEP: {
+            if (e.mode > 0) e.mode--;   // le dos qui s'enfonce
+            if (e.timer > 0) {
+              e.timer--;
+              break;
+            }
+            const gap = f(p.x - e.x);
+            const near = Math.abs(gap) < 110 && Math.abs(gap) > 6 && Math.abs(f(f(p.y + Game.PH) - f(e.y + e.h))) < 40;
+            if (near) e.dir = gap < 0 ? -1 : 1;
+            const nx = f(e.x + (near ? (this.hard_ ? 1.75 : 1.25) : 0.5) * e.dir);
+            const ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
+            const under = lvl.kindAt(ftx, fty + 1), front = lvl.kindAt(ftx, fty);
+            if (front === K_SOLID || front === K_HAZARD || lvl.mark(ftx, fty) || (under !== K_SOLID && under !== K_ONEWAY)) {
+              if (!near) e.dir = -e.dir;
+            } else {
+              e.x = nx;
+              e.state = (e.state + 1) % 24;   // le pas
+            }
+            break;
+          }
+          case E_ROOSTER: {
+            if (e.state) {
+              if (--e.timer <= 0) {
+                this.fx(E_SPARK, e.x, e.y);
+                e.type = E_NONE;
+              }
+              break;
+            }
+            const gap = f(p.x - e.x), dy = f(f(p.y + Game.PH) - f(e.y + e.h));
+            if (e.mode === 0) {
+              if (++e.timer > 40 && Math.abs(gap) < 150 && Math.abs(dy) < 70) {
+                e.mode = 1;
+                e.timer = this.hard_ ? 16 : 26;
+                e.dir = gap < 0 ? -1 : 1;
+                this.fx(E_TEXT, f(e.x - 12), f(e.y - 14), 'Kikirikí!');
+              }
+            } else if (e.mode === 1) {
+              if (--e.timer <= 0) {
+                e.mode = 2;
+                e.timer = 150;
+              }
+            } else {
+              if (e.vy === 0 && e.timer % 40 === 0) e.dir = gap < 0 ? -1 : 1;
+              if (e.vy === 0 && dy < -24 && Math.abs(gap) < 64) e.vy = -4.75;   // il saute quand on saute
+              const nx = f(e.x + (this.hard_ ? ROOSTER_V_HARD : ROOSTER_V) * e.dir);
+              const ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
+              const under = lvl.kindAt(ftx, fty + 1), front = lvl.kindAt(ftx, fty);
+              const wall = front === K_SOLID || front === K_HAZARD || lvl.mark(ftx, fty);
+              const hole = e.vy === 0 && under !== K_SOLID && under !== K_ONEWAY;
+              if (wall || hole) e.dir = -e.dir;
+              else e.x = nx;
+              if (--e.timer <= 0) {
+                e.mode = 0;
+                e.timer = 0;
+              }
+            }
+            const prevB = f(e.y + e.h);
+            e.vy = f(e.vy + GRAVITY_HOLD);
+            e.y = f(e.y + e.vy);
+            if (e.vy > 0) {
+              const bty = (ifloor(e.y) + e.h) >> 4;
+              for (let tx = ifloor(e.x) >> 4; tx <= (ifloor(e.x) + e.w - 1) >> 4; tx++) {
+                const k = lvl.kindAt(tx, bty);
+                if (k === K_SOLID || (k === K_ONEWAY && prevB <= f(bty * TILE + F01))) {
+                  e.y = bty * TILE - e.h;
+                  e.vy = 0;
+                  break;
+                }
+              }
+              if (e.y > lvl.pixelH() + 20) e.type = E_NONE;
+            }
+            break;
+          }
+          case E_FLOW:
+            if (!flowed && this.state_ === S_PLAY && !p.climbing && overlap(p.x, p.y, Game.PW, Game.PH, e.x, e.y, e.w, e.h)) {
+              this.movePlayerX(FLOW_V * e.dir);
+              flowed = true;
+            }
+            break;
+          case E_DUCK:
+            e.timer++;
+            if (e.mode === 0) {
+              if (this.floodOn_ && f(e.y + 12) > this.floodY_) e.y = f(this.floodY_ - 12);   // il flotte
+            } else {
+              const s = this.trailAt(Game.TRAIL_DELAY + 8 * e.state);
+              e.x = f(s.x - 1);
+              e.y = f(f(s.y + Game.PH) - 16);
+              e.dir = s.left ? -1 : 1;
+            }
+            break;
           case E_GOAT: {
             if (e.state) {
               if (--e.timer <= 0) {
@@ -1860,6 +2056,72 @@
               e.type = E_NONE;
             }
             break;
+          case E_SHEEP:
+            if (overlap(f(px + 1), f(py + 2), PW - 2, PH - 2, e.x, e.y, e.w, e.h)) {
+              if (p.vy > 0 && f(f(py + PH) - p.vy) <= f(e.y + 8)) {   // un trampoline en laine
+                p.vy = this.holdA_ ? -SHEEP_V_HOLD : -SHEEP_V;
+                p.onGround = false;
+                p.coyote = 0;
+                e.timer = 30;
+                e.mode = 14;
+                this.audio_.play(SFX_SPRING);
+                this.fx(E_TEXT, f(e.x + 2), f(e.y - 14), 'Béé!');
+              } else if (e.timer === 0) {                       // un coup de tete, sans mal
+                p.vx = f(px + (PW >> 1)) < f(e.x + (e.w >> 1)) ? -3.0 : 3.0;
+                p.vy = -2;
+                p.onGround = false;
+                p.climbing = false;
+                e.timer = 45;
+                this.audio_.play(SFX_BUMP);
+              }
+            }
+            break;
+          case E_PLATE:
+            if (e.state === 0 && this.holdDown_ && p.onGround && Math.abs(f(f(py + PH) - e.y)) < 1 &&
+                f(px + (PW >> 1)) > e.x && f(px + (PW >> 1)) < f(e.x + e.w)) {
+              e.state = 1;
+              lvl.set(Math.trunc(e.x) >> 4, Math.trunc(e.y) >> 4, T_EMPTY);
+              lvl.set((Math.trunc(e.x) >> 4) + 1, Math.trunc(e.y) >> 4, T_EMPTY);
+              this.audio_.play(SFX_CRUMBLE);
+              this.fx(E_DUST, f(e.x + 8), f(e.y - 8));
+              this.fx(E_TEXT, e.x, f(e.y - 50), 'Cvak!');
+            }
+            break;
+          case E_VALVE:
+            if (this.gateT_ === 0 && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
+              this.gateT_ = this.hard_ ? GATE_OPEN_HARD : GATE_OPEN;
+              this.gateX_ = e.x;
+              this.setGates(true);
+              this.audio_.play(SFX_CHECK);
+              this.fx(E_TEXT, f(e.x - 18), f(e.y - 14), 'Otvorené!');
+            }
+            break;
+          case E_DUCK:
+            if (e.mode === 0 && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
+              e.mode = 1;
+              e.state = ++this.ducks_;
+              for (let k = 0; k < 3; k++) this.collectHeart(e.x, e.y, true);
+              this.audio_.play(SFX_CHECK);
+              this.fx(E_TEXT, f(e.x - 4), f(e.y - 14), 'Píp!');
+            }
+            break;
+          case E_MATO:
+            if (e.timer < 0) {
+              e.timer++;
+            } else if (p.onGround && Math.abs(f(f(py + PH) - e.y)) < 1 && f(px + PW) > e.x && px < f(e.x + e.w)) {
+              if (++e.timer === 1) this.fx(E_TEXT, f(e.x + 2), f(e.y - 56), 'Drž sa!');
+              if (e.timer >= MATO_WAIT) {
+                p.vy = this.holdA_ ? -MATO_V_HOLD : -MATO_V;
+                p.onGround = false;
+                p.riding = -1;
+                p.coyote = 0;
+                e.timer = -30;
+                this.audio_.play(SFX_SPRING);
+              }
+            } else {
+              e.timer = 0;
+            }
+            break;
           case E_UPDRAFT:   // Andrea, oreilles ouvertes (A tenu) : l'air la porte
             if (this.rabbit_ && this.holdA_ && !p.onGround && !p.climbing && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
               p.vy = f(p.vy - 0.5);
@@ -1915,6 +2177,7 @@
           case E_FROG:
           case E_BAT:
           case E_GOAT:
+          case E_ROOSTER:
             if (e.state !== 0) break;
             if (e.type === E_FROG && e.mode && e.vy === 0) break;   // sous l'eau
             if (overlap(f(px + 1), f(py + 2), PW - 2, PH - 2, e.x, e.y, e.w, e.h)) {
@@ -2059,12 +2322,24 @@
         for (let i = 0; i < n; i++) b.buf[i] |= 0x1020;
       }
       if (this.mudOn_ || this.mudDone_) this.drawMud(b);
+      if (this.floodOn_) {   // l'eau : tout ce qui est dessous devient bleu
+        const top = Math.trunc(this.floodY_) - Math.trunc(this.camY_), off = Math.trunc(this.camX_) + ((this.frame_ / 3) | 0);
+        for (let r = 0; r < b.h; r++) {
+          const y = b.y0 + r, o = r * SCREEN_W;
+          if (y < top - 1) continue;
+          for (let x = 0; x < SCREEN_W; x++) {
+            const wave = (((x + off) / 12) | 0) % 2;
+            if (y < top + wave) continue;
+            b.buf[o + x] = y < top + wave + 2 ? 0xAEBC : ((b.buf[o + x] >> 1) & 0x7BEF) + 0x1250;
+          }
+        }
+      }
       if (!this.lvl_.def.weather || this.state_ === S_TITLE) return;
       const n = SCREEN_W * b.h, buf = b.buf, frame_ = this.frame_;
       if (this.night()) {
         this.darkness(b);
       } else if (this.flash_ > 0) {
-        for (let i = 0; i < n; i++) buf[i] |= 0x39E7;   // tout s'eclaire
+        for (let i = 0; i < n; i++) buf[i] = buf[i] - ((buf[i] >> 2) & 0x39E7) + 0x39E7;   // tout s'eclaire : un quart de blanc
       } else if (this.weatherLevel_ === 2) {
         for (let i = 0; i < n; i++) buf[i] = (buf[i] >> 1) & 0x7BEF;   // moitie moins de lumiere
       } else if (this.weatherLevel_ === 1) {
@@ -2148,18 +2423,30 @@
       const lvl = this.lvl_, th = lvl.def.theme, frame_ = this.frame_;
       const cx = Math.trunc(this.camX_) + (this.shake_ ? ((frame_ & 2) ? 2 : -2) : 0);
       const cy = Math.trunc(this.camY_);
-      b.wrapRow(th.far, (cx / 5) | 0, -((cy / 10) | 0));
       const ground = lvl.pixelH() - 2 * TILE - cy;
-      b.wrapRow(th.mid, (cx / 2) | 0, ground - th.mid.h);
+      if (lvl.h > 20) {   // niveau vertical : le decor descend doucement pendant qu'on monte
+        b.wrapRow(th.far, (cx / 5) | 0, 0);
+        b.wrapRow(th.mid, (cx / 2) | 0, SCREEN_H - 2 * TILE - th.mid.h + (((lvl.pixelH() - SCREEN_H - cy) / 14) | 0));
+      } else {
+        b.wrapRow(th.far, (cx / 5) | 0, -((cy / 10) | 0));
+        b.wrapRow(th.mid, (cx / 2) | 0, ground - th.mid.h);
+      }
       // sous le niveau de la rue : terre sombre (les trous ne montrent pas le ciel)
       b.fillRect(0, ground, SCREEN_W, SCREEN_H - ground, th.under);
       b.fillRect(0, ground + 20, SCREEN_W, SCREEN_H - ground - 20, th.under2);
+
+      if (lvl.def.cave > 0) {   // sous terre : la paroi du tuyau
+        const y0 = lvl.def.cave * TILE - cy;
+        b.fillRect(0, y0, SCREEN_W, SCREEN_H - y0, 0x31A8);
+        for (let i = 0; i < 5; i++) b.fillRect(0, y0 + 6 + i * 16, SCREEN_W, 1, 0x2966);
+        for (let x = -(cx % 64); x < SCREEN_W; x += 64) b.fillRect(x, y0, 3, 5 * TILE, 0x4A8B);
+      }
 
       // decor et objets derriere le joueur
       for (let i = 0; i < this.nent_; i++) {
         const e = this.ent_[i];
         if (e.type === E_BENCH || e.type === E_FLOWERS || e.type === E_CHECK || e.type === E_GOAL ||
-            e.type === E_TRAM || e.type === E_HUT || e.type === E_TIP || (e.type === E_FROG && e.mode))
+            e.type === E_TRAM || e.type === E_HUT || e.type === E_TIP || e.type === E_MATO || e.type === E_VALVE || (e.type === E_FROG && e.mode))
           this.drawEntity(b, e);
       }
 
@@ -2171,7 +2458,7 @@
       for (let ty = ty0; ty <= ty1; ty++) {
         for (let tx = tx0; tx <= tx1; tx++) {
           let t = lvl.at(tx, ty);
-          if (t === T_EMPTY || t === T_HIDDEN || tx < 0 || tx >= lvl.w) continue;
+          if (t === T_EMPTY || t === T_HIDDEN || t >= T_PLATE || tx < 0 || tx >= lvl.w) continue;
           if (t === T_SECRET) {
             const sr = this.secrets_[lvl.regionAt(tx, ty)];
             if (sr.revealed) {
@@ -2203,7 +2490,7 @@
         const e = this.ent_[i];
         if (e.type === E_NONE || e.type === E_BENCH || e.type === E_FLOWERS || e.type === E_CHECK ||
             e.type === E_GOAL || e.type === E_TRAM || e.type === E_DUST || e.type === E_SPARK || e.type === E_TEXT ||
-            e.type === E_HUT || e.type === E_WAGON || e.type === E_TIP ||
+            e.type === E_HUT || e.type === E_WAGON || e.type === E_TIP || e.type === E_MATO || e.type === E_VALVE || e.type === E_FLOW ||
             (e.type === E_FROG && e.mode) || e.type === E_BOULDER || this.hiddenBySecret(e))
           continue;
         this.drawEntity(b, e);
@@ -2214,7 +2501,7 @@
       }
       for (let i = 0; i < this.nent_; i++) {
         const e = this.ent_[i];
-        if (e.type === E_DUST || e.type === E_SPARK || e.type === E_TEXT || e.type === E_BOULDER) this.drawEntity(b, e);
+        if (e.type === E_DUST || e.type === E_SPARK || e.type === E_TEXT || e.type === E_BOULDER || e.type === E_FLOW) this.drawEntity(b, e);
       }
     }
 
@@ -2267,6 +2554,55 @@
           break;
         case E_FROG:
           b.frame(A.spr_zaba, e.state ? 2 : (e.vy !== 0 ? 1 : 0), sx - 6, sy - 12, e.dir < 0);
+          break;
+        case E_SHEEP:
+          b.frame(A.spr_ovca, e.mode ? 2 : ((e.state / 12) | 0) % 2, sx - 10, sy - 8, e.dir < 0);
+          break;
+        case E_ROOSTER:
+          b.frame(A.spr_kohut, e.state ? 3 : (e.mode === 1 ? 2 : (e.mode === 2 ? ((e.timer / 5) | 0) % 2 : 0)), sx - 6, sy - 8, e.dir < 0);
+          break;
+        case E_PLATE: {
+          const deep = lvl.def.cave * TILE - Math.trunc(e.y);
+          b.fillRect(sx, sy + (e.state ? 0 : 16), 32, deep - (e.state ? 0 : 16), 0x31A8);
+          if (!e.state) {
+            b.frame(A.spr_poklop, 0, sx, sy);
+            if (Math.abs(f(this.p_.x - e.x)) < 90) {   // une fleche qui danse
+              const by = sy - 60 + ((frame_ / 8) | 0) % 4;
+              b.fillRect(sx + 14, by, 4, 6, YELLOW);
+              for (let r = 0; r < 5; r++) b.fillRect(sx + 11 + r, by + 6 + r, 10 - 2 * r, 1, YELLOW);
+            }
+          } else {
+            b.fillRect(sx, sy, 2, deep, 0x4A8B);
+            b.fillRect(sx + 30, sy, 2, deep, 0x4A8B);
+          }
+          break;
+        }
+        case E_VALVE:
+          b.frame(A.spr_ventil, this.gateT_ > 0 && (this.gateT_ > 80 || ((this.gateT_ / 10) | 0) % 2) ? 1 : 0, sx, sy);
+          break;
+        case E_GATE:
+          if (e.state) {
+            b.fillRect(sx + 1, sy, 14, 5, 0x6B4D);
+            if (this.gateT_ <= 80) b.fillRect(sx + 1, sy + 5, 14, 2, YELLOW);
+          } else {
+            b.frame(A.spr_mreza, 0, sx, sy);
+          }
+          break;
+        case E_FLOW:
+          for (let i = 0; i < e.w; i += 4) {   // une lame d'eau, des traits qui filent
+            const wy = ((((i + Math.trunc(e.x)) / 8) | 0) + ((frame_ / 8) | 0)) % 2;
+            b.fillRect(sx + i, sy + e.h - 7 + wy, 4, 7 - wy, 0x3CB5);
+          }
+          for (let i = 0; i < 6; i++) {
+            const d = ((frame_ * 3 + i * 43) >>> 0) % (e.w - 12);
+            b.fillRect(sx + (e.dir > 0 ? d : e.w - 12 - d), sy + e.h - 6 + (i * 5) % 5, 12, 1, 0xCF1C);
+          }
+          break;
+        case E_DUCK:
+          b.frame(A.spr_kaca, ((e.timer / 10) | 0) % 2, sx, sy, e.dir < 0);
+          break;
+        case E_MATO:
+          b.frame(A.spr_mato, e.timer < 0 ? 1 : 0, sx, sy + (e.timer > 0 ? (e.timer / 8) | 0 : 0));
           break;
         case E_GOAT: {
           const n = e.state ? 3 : (e.mode === 2 ? 1 + ((e.timer / 5) | 0) % 2 : 0);
@@ -2592,7 +2928,8 @@
           if (this.stateTime_ > 90) {
             const total = lvl.nsecrets + lvl.nhidden;
             const hasProof = lvl.spawns.some((q) => q.kind === 'D');   // ce niveau a-t-il une piece a conviction ?
-            const y = 90 + (total > 0 ? 14 : 0) + (hasProof ? 14 : 0);
+            const flock = lvl.spawns.filter((q) => q.kind === 'd').length;   // des canetons a ramener ?
+            const y = 90 + (total > 0 ? 14 : 0) + (flock ? 14 : 0) + (hasProof ? 14 : 0);
             b.fillRect(60, 30, 200, y - 13, DARKBLUE);
             b.fillRect(60, 30, 200, 2, ORANGE);
             this.centerText(b, F.font_big, 36, 'Výborne!', YELLOW, BLACK);
@@ -2604,6 +2941,8 @@
               this.centerText(b, F.font_small, 90, `Tajomstvá : ${this.secretsFound_}/${total}`,
                 this.secretsFound_ === total ? YELLOW : WHITE, -1);
             }
+            if (flock)
+              this.centerText(b, F.font_small, y - (hasProof ? 28 : 14), `Káčatká : ${this.ducks_}/${flock}`, this.ducks_ === flock ? YELLOW : WHITE, -1);
             if (hasProof)
               this.centerText(b, F.font_small, y - 14, this.proof_ ? 'Dôkaz : áno' : 'Dôkaz : nie', this.proof_ ? YELLOW : WHITE, -1);
             if (this.stateTime_ > 150 && ((frame_ / 30) | 0) % 2 === 0)
@@ -2631,7 +2970,7 @@
 
   Game.PW = 14; Game.PH = 38;      // boite de collision du renard
   Game.MAX_ENT = 280;
-  Game.TRAIL_LEN = 32; Game.TRAIL_DELAY = 10;
+  Game.TRAIL_LEN = 64; Game.TRAIL_DELAY = 10;
   Game.REVIVE_FRAMES = 360;        // 6 s avant le retour du personnage tombe
 
   Object.assign(R, {

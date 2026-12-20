@@ -1,0 +1,356 @@
+# Zajko Run, niveau 4-2 : la riviere monte, on grimpe de toit en toit (version « Circuit ferme », dec. 2026). Niveau vertical.
+# Legende des niveaux precedents, plus : m mouton (pousse, et rebond tres haut)  h coq  I plaque OPTIKA (2 cases, BAS pour l'ouvrir)
+#   E / A courant vers la droite / la gauche (8 cases)  v vanne  N grille (4 cases de haut)  H echelle
+#   t Mato (une planche '===' deux lignes au-dessus : il nous lance)  d caneton   cave: premiere ligne du sous-sol   flood: 1 l'eau monte
+name: Povodeň
+subtitle: Údolie · Noc
+hint: Brána bola pokazená.
+tip: Voda stúpa. Nahor!
+theme: udolie
+music: 3
+npc: marek
+weather: 3
+light: 1
+flood: 1
+gold: 80
+next: Deň otvorených dverí
+---
+
+
+
+
+
+
+
+
+
+                                   F
+                              BBBBBBBBBB
+
+
+                        XXXX
+
+
+                 XXXX
+
+
+          XXXX
+
+
+   ====
+
+
+         XXX
+
+
+                 h
+                BBBB
+
+
+                        XXX
+
+
+                               d
+                              BBBB
+
+
+                        XXX
+
+                                     D
+                 XXXX               ===
+
+           w
+          ====
+                              ===
+
+
+   XXXX
+                         ===
+
+          XXXX
+BB
+BB
+BB                 C
+BB               BBBBB
+BB
+BB
+BB                       ===
+BB
+BB                    r
+BB                                 d
+BB                              =====
+BB
+BB
+BB                         ^
+BB                       BBBBB
+BB
+BB
+BB                  XXX
+BB
+BB
+BB             XXX
+BB
+BB
+BB      b
+BB   H======
+BB   H
+BB   H
+BB   H
+BB   H
+BB   H
+BB   H
+BB   H   d
+BB      =====
+BB       n
+BB
+BB
+BB               o
+BB
+BB
+BB
+BB
+BB              ===
+BB
+BB           C   t
+BB          BBBBBBB
+BB
+BB
+BB                    ===
+BB
+BB
+BB                            h
+BB                          BBBBBB
+BB
+BB
+BB                   w
+BB                  ====
+BB
+BB
+BB            XXX
+BB
+BB
+  o
+ ===     ====
+
+
+       o
+      BBBB
+
+
+
+             |  M        |
+
+
+                           d
+                          =====
+
+
+                                  o
+
+                                  o
+
+
+
+                                 ===
+
+                              C   t
+                            BBBBBBBB
+
+
+                     XXXX
+
+
+              XXXX
+
+
+        h
+      BBBBBB
+
+
+                 w
+              =====
+
+
+                       oo
+                      ====
+
+
+                                  m
+                                BBBBB
+
+
+                         =====
+
+                   d
+                  BBBB
+
+
+            ====
+
+
+    S    i          h            k
+########################################
+########################################
+--- tazke
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                          ^
+
+
+
+
+
+
+
+
+
+        .
+
+         n
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                              .
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                 .

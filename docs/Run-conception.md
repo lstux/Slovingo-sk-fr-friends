@@ -1,6 +1,6 @@
 # Zajko Run : conception v2, « Circuit fermé »
 
-*20 décembre 2026. Validée par Eric. Le moteur reste, le contenu est réécrit. Les mondes 1 à 3 sont codés, avec des images provisoires. Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
+*20 décembre 2026. Validée par Eric. Le moteur reste, le contenu est réécrit. Les mondes 1 à 4 sont codés, avec des images provisoires. Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
 
 ## 1. En bref
 
@@ -336,4 +336,27 @@ Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les no
 
 **Même décor pour les deux** : la nuit et l'orage sont calculés par le jeu. Aucune image en plus pour le fond.
 
-*À faire relire par une locutrice : les titres de niveaux et les deux répliques raccourcies (2-2 et 3-1), « Neskoro! », « Postav sa na chvost a drž A », « Hore / dole : rebrík », « Zlodej! », « Bahno! », « Andrea vo vetre: drž A », « Blesk ukáže cestu. Schovaj sa za skalu! » et le panneau « SELECT : Andrea · A : plachtiť ».*
+## 16. Le monde 4, tel qu'il est codé
+
+**4-1, Suchý potok** (372 cases) : le village, un tuyau, le lit du ruisseau, un deuxième tuyau, la bergerie.
+
+- **Les moutons** ne blessent pas. Ils poussent (parfois vers les pointes), et leur dos est un trampoline : c'est la seule façon de passer les hauts murs.
+- **Les coqs** : « Kikirikí! », puis ils nous courent après, et sautent quand on saute.
+- **Les plaques OPTIKA** : BAS pour les ouvrir. Dessous, un tuyau où le courant pousse, dans le bon sens d'abord, puis à contre-courant.
+- **La vanne** ouvre deux grilles pour 4,7 s (3,7 s en Ťažké). Il faut courir.
+- **La pièce** (les captures de Katka) est au-dessus du deuxième tuyau, pour qui revient en arrière.
+- **Arrivée** : Katka, « Optika takto neznie. »
+
+**4-2, Povodeň** (40 cases de large, 176 de haut) : le premier niveau vertical.
+
+- **L'eau monte** dès qu'on quitte la cour. Elle n'est jamais à plus de 200 pixels sous nos pattes. Rattrapé, on perd une vie.
+- **Maťo** tient une planche : on monte dessus, « Drž sa! », et il nous lance. Tenir A pour aller plus haut.
+- **Cinq canetons** suivent en file et donnent 3 medovníky chacun. L'eau les fait flotter, donc un caneton oublié remonte avec elle. Le bilan les compte, aucun n'est obligatoire.
+- **La pièce** (la vidéo du tuyau) demande un détour avant les derniers toits.
+- **Arrivée** : Marek, « Brána bola pokazená. »
+
+**Vérifié** : un parcours sans aucun coup dans les deux modes (31 s et 27 s pour la machine), et les deux pièces s'atteignent. Chronos en or : 100 s et 80 s, à régler.
+
+**Corrigé au passage** : dans 3-1, on pouvait sauter la paroi sans toucher la chaîne. Plus maintenant.
+
+*À faire relire par une locutrice : les titres de niveaux et les deux répliques raccourcies (2-2 et 3-1), « Neskoro! », « Postav sa na chvost a drž A », « Hore / dole : rebrík », « Zlodej! », « Bahno! », « Otvorené! », « Drž sa! », « Voda stúpa! », « Káčatká », « Poklop OPTIKA: stlač DOLE », « Andrea vo vetre: drž A », « Blesk ukáže cestu. Schovaj sa za skalu! » et le panneau « SELECT : Andrea · A : plachtiť ».*

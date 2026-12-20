@@ -6,7 +6,7 @@ d'action à la Mario / Sonic, avec le slovaque juste en décor (panneaux, « Stl
 « Ahoj! To si ty? » d'Andrea à l'arrivée).
 
 **Le jeu est en cours de réécriture** sur l'histoire « Circuit fermé » : voir `docs/Run-conception.md`. Les mondes 1
-à 3 sont faits, avec des images provisoires.
+à 4 sont faits, avec des images provisoires.
 
 Niveau 1 : **Košice, rue Hlavná**. Les trottinettes, les toits, le **tram express** au-dessus du chantier, la tour de
 la cathédrale, des **pigeons qui plongent**, des guêpes, une **pièce à conviction** bien cachée et des
@@ -30,6 +30,12 @@ grimper, puis un grand vol d'Andrea dans les **courants d'air**. Le gardien du r
 
 Niveau 3-2 : **Búrka**, la nuit d'orage. Les éclairs montrent le chemin, la **lampe** du monsieur au sourire balaie le
 sol (on se cache derrière les rochers), puis la **coulée de boue** nous poursuit jusqu'au matin.
+
+Niveau 4-1 : **Suchý potok**. Des **moutons** trampolines, des **coqs** qui nous courent après, des plaques OPTIKA à ouvrir,
+et dessous des tuyaux, leur **courant**, une **vanne** et ses grilles. Katka à l'arrivée.
+
+Niveau 4-2 : **Povodeň**, tout en hauteur (40 x 176 cases). L'**eau monte**, **Maťo** nous lance de toit en toit, et cinq
+**canetons** à ramener. Marek à l'arrivée.
 
 **Andrea** (la lapine) rejoint la partie à l'arrivée du niveau 1 (« Ahoj! To si ty? »). À partir du
 niveau 2, les deux avancent ensemble : le personnage non contrôlé suit le trace du premier, avec un
@@ -104,7 +110,7 @@ tourne à 60 Hz fixes, l'affichage autour de 30 images/s.
 ## Modifier
 
 - **Un niveau** : éditer `levels/1-1_kosice.txt` (caractères expliqués en tête), puis
-  `python3 tools/build_assets.py`. Les fichiers sont joués dans l'ordre de leur nom (`4-1_xxx.txt` serait le suivant).
+  `python3 tools/build_assets.py`. Les fichiers sont joués dans l'ordre de leur nom (`5-1_xxx.txt` serait le suivant).
 - **Les graphismes** : voir `art/PROMPTS.md` (prompts Gemini / ChatGPT, état de chaque
   image, puis `tools/import_ai.py` pour les importer ; les images IA d'origine sont gardées
   dans `art/sources/`). Tous les graphismes viennent maintenant de Gemini (sauf les icônes du HUD).

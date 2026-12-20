@@ -26,6 +26,7 @@ void Level::load(const LevelDef* d, bool hard) {
   def = d;
   w = d->w > MAX_LEVEL_W ? MAX_LEVEL_W : d->w;
   h = d->h > MAX_LEVEL_H ? MAX_LEVEL_H : d->h;
+  if (w * h > MAX_CELLS) h = MAX_CELLS / w;
   memset(tiles, 0, sizeof(tiles));
   memset(marks, 0, sizeof(marks));
   memset(look, 0, sizeof(look));
@@ -87,7 +88,7 @@ void Level::load(const LevelDef* d, bool hard) {
     }
   }
   // les faux murs voisins forment un seul passage secret (parcours en largeur)
-  static int16_t queue[MAX_LEVEL_W * MAX_LEVEL_H];
+  static int16_t queue[MAX_CELLS];
   for (int y = 0; y < h; y++) {
     for (int x = 0; x < w; x++) {
       if (tiles[y * w + x] != T_SECRET || region[y * w + x]) continue;

@@ -10,9 +10,12 @@
     2: [[0, 'forêt'], [44, 'torrent'], [94, 'tour aux rondins'], [136, 'les deux chemins'], [198, 'ascenseur'], [236, 'descente']],
     3: [[0, 'lac'], [66, 'chauves-souris'], [118, 'barrage'], [190, 'torrent (sur le tronc)'], [374, 'arrivée']],
     4: [[0, 'pente'], [60, 'vallée'], [90, 'paroi'], [120, 'grand vol'], [210, 'crête aux chamois'], [250, 'descente'], [306, 'dernière montée']],
-    5: [[0, 'nuit'], [66, 'lampe'], [150, 'rocher'], [189, 'coulée de boue'], [374, 'matin']] };
-  const zone = (lv, x) => {
-    const tx = Math.floor(x / 16), z = ZONES[lv];
+    5: [[0, 'nuit'], [66, 'lampe'], [150, 'rocher'], [189, 'coulée de boue'], [374, 'matin']],
+    6: [[0, 'moutons'], [56, 'premier coq'], [71, 'premier tuyau'], [140, 'lit du ruisseau'], [212, 'tuyau à contre-courant'], [247, 'grilles'], [304, 'bergerie']] };
+  // niveau vertical : les passages par hauteur (cases au-dessus du sol)
+  const FLOORS = { 7: [[0, 'cours'], [35, 'Maťo et les passerelles'], [77, 'échelle et chauves-souris'], [118, 'derniers toits']] };
+  const zone = (lv, x, y) => {
+    const tall = FLOORS[lv], tx = tall ? 171 - Math.floor(y / 16) : Math.floor(x / 16), z = tall || ZONES[lv];
     if (!z) return 'case ' + tx;
     let n = z[0][1];
     for (const [a, t] of z) if (tx >= a) n = t;
@@ -39,13 +42,13 @@
       if (st === R.S_PLAY) {
         const r = this.row();
         r.played++;
-        if (p.hp < this.hp) { const z = zone(g.levelIndex_, p.x); r.hits[z] = (r.hits[z] || 0) + 1; }
+        if (p.hp < this.hp) { const z = zone(g.levelIndex_, p.x, p.y); r.hits[z] = (r.hits[z] || 0) + 1; }
       }
       this.hp = p.hp;
       if (st === this.last) return;
       const r = this.row();
       if (st === R.S_INTRO && !g.respawn_) r.games++;
-      if (st === R.S_DYING) { const z = zone(g.levelIndex_, p.x); r.deaths[z] = (r.deaths[z] || 0) + 1; }
+      if (st === R.S_DYING) { const z = zone(g.levelIndex_, p.x, p.y); r.deaths[z] = (r.deaths[z] || 0) + 1; }
       if (st === R.S_GAMEOVER) r.over++;
       if (st === R.S_CLEAR) {
         const s = Math.floor(g.levelTime_ / 60);

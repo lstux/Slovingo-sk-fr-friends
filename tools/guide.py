@@ -224,10 +224,10 @@ RUN = dict(
 )
 
 RUN["parts"] = [
-    ("Firmware ODROID-GO", "ok", "6 niveaux, renard et Andrea, sauvegarde, sons"),
+    ("Firmware ODROID-GO", "ok", "8 niveaux, renard et Andrea, sauvegarde, sons"),
     ("Version web", "ok", "portage identique au firmware, comparé par les tests"),
     ("Conception v2 « Circuit fermé »", "ok", "docs/Run-conception.md : 6 mondes de 2 niveaux, validée le 20 déc."),
-    ("Réécriture des niveaux et des images", "wip", "mondes 1 à 3 codés, prompts du monde 1 prêts ; même moteur, nouveau contenu, rendu console et rendu web fin"),
+    ("Réécriture des niveaux et des images", "wip", "mondes 1 à 4 codés, prompts du monde 1 prêts ; même moteur, nouveau contenu, rendu console et rendu web fin"),
     ("Finitions", "todo", "tactile, sons de la version web, équilibrage"),
 ]
 
@@ -238,7 +238,9 @@ RUN["chapters"] = [
     ("Niveau 2-2 · Bobria hrádza", "ok", "nouveau, le soir : castors qui propulsent, chauves-souris, descente du torrent sur un tronc ; le castor à l'arrivée", "compare_run.sh"),
     ("Niveau 3-1 · Nad oblakmi", "ok", "nouveau : chamois, corbeaux voleurs, grand vol d'Andrea dans les courants d'air ; le gardien du refuge à l'arrivée", "compare_run.sh"),
     ("Niveau 3-2 · Búrka", "ok", "nouveau, la nuit : éclairs, lampe du monsieur au sourire, coulée de boue ; arrivée « Uvidíme. »", "compare_run.sh"),
-    ("Mondes 4 à 6", "todo", "voir docs/Run-conception.md", ""),
+    ("Niveau 4-1 · Suchý potok", "ok", "nouveau : moutons, coqs, plaques OPTIKA, courant dans les tuyaux, vanne et grilles ; Katka à l'arrivée", "compare_run.sh"),
+    ("Niveau 4-2 · Povodeň", "ok", "nouveau, tout en hauteur : l'eau monte, Maťo nous lance, cinq canetons ; Marek à l'arrivée", "compare_run.sh"),
+    ("Mondes 5 et 6", "todo", "voir docs/Run-conception.md", ""),
 ]
 
 RUN["now"] = [
@@ -247,7 +249,7 @@ RUN["now"] = [
         ("R.2 Niveau 1-1, images actuelles", "ok", "Claude : tram, trottinette, pigeons plongeurs, mode Ťažké, rapport de difficulté."),
     ]),
     ("Ensuite", [
-        ("R.3 Faire jouer les mondes 1 à 3", "todo", "Bouton « Rapport » de la page d'essai. Cible : 3 à 5 minutes à la première réussite, et quelques morts."),
+        ("R.3 Faire jouer les mondes 1 à 4", "todo", "Bouton « Rapport » de la page d'essai. Cible : 3 à 5 minutes à la première réussite, et quelques morts."),
         ("R.4 Essai graphique", "todo", "Le 1-1 en peint, sur le web et sur la vraie console, puis décider de la suite."),
     ]),
 ]
@@ -276,6 +278,11 @@ RUN["sections"] = [
         test("n5b", "Niveau 3-1 · le grand vol", "Andrea, A tenu : les colonnes d'air montent, les rafales repoussent. Comprend-on qu'il faut Andrea ? La photo est tout en haut."),
         test("n5c", "Niveau 3-2 · la nuit et la lampe", "Assez lisible sur un téléphone ? Derrière un rocher, la lampe ne voit rien. Pris : « Baguette! », retour au point de passage, pas de vie perdue."),
         test("n5d", "Niveau 3-2 · la coulée de boue", "Elle part au point de passage et s'arrête au matin. Vérifier qu'elle presse sans être injuste."),
+        test("n8", "Niveau 4-1 · les moutons", "Comprend-on qu'il faut rebondir dessus pour passer le haut mur ? Le coup de tête amuse, ou agace ?"),
+        test("n8b", "Niveau 4-1 · les tuyaux", "BAS sur la plaque. La vanne ouvre deux grilles : a-t-on le temps ? Elles clignotent avant de se refermer."),
+        test("n8c", "Niveau 4-1 · la pièce", "Les captures de Katka : sortir du deuxième tuyau et revenir vers la gauche, par-dessus les murs."),
+        test("n9", "Niveau 4-2 · l'eau monte", "Presse-t-elle sans décourager ? Elle repart plus bas au point de passage."),
+        test("n9b", "Niveau 4-2 · Maťo et les canetons", "Maťo lance plus haut si on tient A. Les canetons suivent en file, le bilan affiche « Káčatká : n/5 »."),
         test("n6", "Passages secrets", "Faux murs (on les traverse) et blocs cachés (invisibles, révélés par en dessous) : au moins un par niveau doit être trouvable."),
         test("n7", "Mort et vies", "Les vies et medovníky sont communs aux deux personnages ; si les deux tombent, une vie est perdue."),
     ]),
@@ -284,7 +291,7 @@ RUN["sections"] = [
         do("e2", "Niveau 2 : fontaine et jardinier", "Réglé dans le nouveau niveau 1-2 : plus de jardinier, « Ideme na vlak. »."),
         do("e3", "Pán Orol et les castors", "Réglé dans le nouveau monde 2."),
         do("e4", "Le gardien du refuge et l'orage", "Réglé dans le nouveau monde 3 : il annonce l'orage pour le soir, et l'orage est le niveau suivant."),
-        do("e5", "Enchaînement des niveaux", "Réglé : le dernier niveau codé annonce « Suchý potok », le 4-1."),
+        do("e5", "Enchaînement des niveaux", "Réglé : le dernier niveau codé annonce « Deň otvorených dverí », le 5-1."),
         test("e6", "Personnages absents", "Katka, Maťo et Babka n'existent pas dans le jeu de plateforme : les ajouter, ou assumer un jeu parallèle ?"),
     ]),
     ("tech", "4 · Version web et firmware identiques", "Pour qui modifie le code ou les niveaux.", [
@@ -307,7 +314,7 @@ RUN["limits"] = [
     "Le firmware n'a pas été revu depuis l'arrivée de la v2 du point & click.",
 ]
 RUN["pending"] = [
-    "Mondes 1 à 3 : chronos en or (75, 85, 100, 100, 100 et 95 s) et difficulté à régler après les premiers rapports.",
+    "Mondes 1 à 4 : chronos en or (75, 85, 100, 100, 100, 95, 100 et 80 s) et difficulté à régler après les premiers rapports.",
     "Niveau 1-1 : jamais essayé sur la vraie console.",
     "Tableau d'enquête (Tabuľa) à faire avec le monde 1.",
     "Zajko Quest (esp32/zajko-quest, chapitres 1 à 3) : même question, hors de ce guide pour l'instant.",

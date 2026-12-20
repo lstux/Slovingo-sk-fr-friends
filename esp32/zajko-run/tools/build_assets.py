@@ -24,6 +24,7 @@ THEMES = {
     "kosice": {"check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x28, 0x2C, 0x28), (0x18, 0x18, 0x18))},
     "raj": {"check": "spr_rozcestnik", "decor": "spr_les", "under": ((0x20, 0x3a, 0x30), (0x10, 0x20, 0x20))},
     "sucho": {"check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x4a, 0x36, 0x24), (0x2a, 0x1e, 0x16))},
+    "udolie": {"check": "spr_rozcestnik", "decor": "spr_lavicka", "under": ((0x3c, 0x30, 0x22), (0x22, 0x1c, 0x16))},
     "tatry": {"check": "spr_rozcestnik", "decor": "spr_hory", "under": ((0x30, 0x34, 0x3a), (0x18, 0x1a, 0x20))},
 }
 FONTS = [
@@ -146,7 +147,7 @@ class Out:
         self.decl.append(f"extern const Font {name};")
 
 
-MAX_W, MAX_H, MAX_SPAWNS = 400, 20, 240   # comme src/game/level.h
+MAX_W, MAX_H, MAX_CELLS, MAX_SPAWNS = 400, 200, 8000, 240   # comme src/game/level.h
 
 
 def parse_level(path):
@@ -172,7 +173,7 @@ def parse_level(path):
     w = max(len(r) for r in rows)
     rows = [r.ljust(w) for r in rows]
     name = os.path.basename(path)
-    assert w <= MAX_W and len(rows) <= MAX_H, f"{name} : {w} x {len(rows)}, maximum {MAX_W} x {MAX_H}"
+    assert w <= MAX_W and len(rows) <= MAX_H and w * len(rows) <= MAX_CELLS, f"{name} : {w} x {len(rows)}, maximum 400 x 20 ou 40 x 200"
     if hard is not None:
         assert len(hard) <= len(rows) and max(map(len, hard)) <= w, f"{name} : la couche Tazke depasse la carte"
         hard = [r.ljust(w) for r in hard] + [" " * w] * (len(rows) - len(hard))
@@ -220,7 +221,7 @@ def main():
             f"{('&spr_' + meta['npc']) if meta.get('npc') else 'nullptr'}, {int(meta.get('weather', 0))}, "
             f"{c_str(meta.get('next', ''))}, "
             f"{len(rows[0])}, {len(rows)}, {lid}_rows, "
-            f"{lid + '_hard' if hard is not None else 'nullptr'}, {int(meta.get('light', 0))}, {c_str(meta.get('tip', ''))}, {int(meta.get('gold', 0))} }};\n")
+            f"{lid + '_hard' if hard is not None else 'nullptr'}, {int(meta.get('light', 0))}, {c_str(meta.get('tip', ''))}, {int(meta.get('gold', 0))}, {int(meta.get('cave', 0))}, {int(meta.get('flood', 0))} }};\n")
         levels.append(lid)
     o.data.append("const LevelDef* const ALL_LEVELS[] = { " + ", ".join(f"&level_{l}" for l in levels) + " };\n")
     o.data.append(f"const int NUM_LEVELS = {len(levels)};\n")

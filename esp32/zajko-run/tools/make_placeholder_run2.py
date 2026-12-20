@@ -425,3 +425,209 @@ krkavec()
 tatry_ludia()
 balvan()
 dokazy3()
+
+
+# ---------------------------------------------------------------- monde 4 : Udolie
+def dvojica(out_name, a, b, h=46, flip=True, w=48):
+    """Deux poses d'un personnage, cote a cote."""
+    out = Image.new("RGBA", (w * 2, 48), (0, 0, 0, 0))
+    for f, n in enumerate((a, b)):
+        i = small(n, h, flip)
+        out.alpha_composite(i, (w * f + max(0, (w - i.width) // 2), 48 - h))
+    save(out_name, out)
+
+
+def ovca():
+    """Mouton (vers la droite) : 0-1 la marche, 2 ecrase par notre poids."""
+    out = Image.new("RGBA", (48 * 3, 32), (0, 0, 0, 0))
+    wool, shade, skin = (244, 238, 224, 255), (206, 198, 186, 255), (70, 60, 66, 255)
+    for f in range(3):
+        c = Image.new("RGBA", (48, 32), (0, 0, 0, 0))
+        d = ImageDraw.Draw(c)
+        top = 14 if f == 2 else 7
+        for x in ((14, 20, 29, 34), (12, 22, 27, 36), (12, 18, 30, 36))[f]:
+            d.rectangle((x, 24, x + 2, 31), fill=skin, outline=INK)
+        for x, y, r in ((8, top + 3, 8), (14, top - 1, 9), (22, top - 1, 9), (12, top + 7, 8), (22, top + 7, 8)):
+            d.ellipse((x - 1, y - 1, x + 2 * r + 1, min(28, y + 2 * r + 1)), fill=INK)
+        for x, y, r in ((8, top + 3, 8), (14, top - 1, 9), (22, top - 1, 9), (12, top + 7, 8), (22, top + 7, 8)):
+            d.ellipse((x, y, x + 2 * r, min(27, y + 2 * r)), fill=wool)
+        for x in (14, 22, 30):
+            d.arc((x, top + 6, x + 7, top + 13), 20, 160, fill=shade)
+        d.ellipse((34, top + 1, 45, top + 13), fill=skin, outline=INK)
+        d.ellipse((33, top - 2, 41, top + 4), fill=wool, outline=INK)
+        d.rectangle((40, top + 5, 41, top + 6), fill=(255, 255, 255, 255))
+        out.paste(c, (48 * f, 0))
+    save("ovca_48x32", out)
+
+
+def kohut():
+    """Coq (vers la droite) : 0-1 la course, 2 le chant, 3 assomme."""
+    out = Image.new("RGBA", (32 * 4, 32), (0, 0, 0, 0))
+    red, body, tail, beak = (212, 48, 44, 255), (196, 104, 48, 255), (44, 70, 74, 255), (240, 178, 60, 255)
+    for f in range(4):
+        c = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+        d = ImageDraw.Draw(c)
+        for x in ((13, 18), (10, 21), (14, 18), ())[f]:
+            d.line([(15, 24), (x, 31)], fill=beak, width=2)
+        d.polygon([(10, 20), (1, 7), (6, 6), (9, 9), (14, 15)], fill=tail, outline=INK)
+        d.ellipse((6, 13, 22, 26), fill=body, outline=INK)
+        hy = 2 if f == 2 else 5
+        d.polygon([(14, 18), (18, hy + 5), (25, hy + 6), (22, 21)], fill=(232, 148, 60, 255), outline=INK)
+        d.ellipse((17, hy, 26, hy + 9), fill=(232, 148, 60, 255), outline=INK)
+        d.polygon([(17, hy + 2), (18, hy - 2), (21, hy), (23, hy - 2), (25, hy + 2)], fill=red, outline=INK)
+        if f == 2:
+            d.polygon([(25, hy + 2), (31, hy), (26, hy + 5)], fill=beak, outline=INK)
+            d.polygon([(25, hy + 5), (30, hy + 7), (25, hy + 8)], fill=beak, outline=INK)
+        else:
+            d.polygon([(25, hy + 3), (30, hy + 5), (25, hy + 7)], fill=beak, outline=INK)
+        d.ellipse((22, hy + 8, 25, hy + 12), fill=red)
+        d.rectangle((21, hy + 3, 22, hy + 4), fill=INK)
+        out.paste(c if f < 3 else c.rotate(80, center=(15, 20)), (32 * f, 0))
+    save("kohut_32x32", out)
+
+
+def rurky():
+    """La plaque, la vanne (0 fermee, 1 ouverte), la grille."""
+    rust, rust2 = (158, 88, 58, 255), (112, 60, 44, 255)
+    c = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    d.rectangle((0, 0, 31, 15), fill=(96, 98, 104, 255), outline=INK)
+    d.rectangle((1, 0, 30, 6), fill=rust, outline=INK)
+    for x in (4, 27):
+        d.point((x, 3), fill=(230, 190, 150, 255))
+    d.line([(10, 3), (21, 3)], fill=rust2)
+    save("poklop_32x16", c)
+    out = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    for f in range(2):
+        d = ImageDraw.Draw(out)
+        x = 16 * f
+        d.rectangle((x + 6, 14, x + 9, 31), fill=(110, 116, 126, 255), outline=INK)
+        col = (214, 54, 46, 255) if f == 0 else (70, 176, 84, 255)
+        d.ellipse((x + 1, 3, x + 14, 16), fill=INK)
+        d.ellipse((x + 2, 4, x + 13, 15), fill=col)
+        d.ellipse((x + 5, 7, x + 10, 12), fill=INK)
+        if f == 0:
+            d.line([(x + 7, 4), (x + 7, 15)], fill=INK)
+            d.line([(x + 2, 9), (x + 13, 9)], fill=INK)
+        else:
+            d.line([(x + 4, 6), (x + 11, 13)], fill=INK)
+            d.line([(x + 11, 6), (x + 4, 13)], fill=INK)
+    save("ventil_16x32", out)
+    c = Image.new("RGBA", (16, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    for x in (1, 6, 11):
+        d.rectangle((x, 0, x + 3, 63), fill=(150, 156, 168, 255), outline=INK)
+    for y in (6, 30, 54):
+        d.rectangle((0, y, 15, y + 3), fill=(104, 110, 122, 255), outline=INK)
+    save("mreza_16x64", c)
+
+
+def kaca():
+    out = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
+    for f in range(2):
+        x, y = 16 * f, f
+        d.polygon([(x + 1, 6 + y), (x + 4, 9 + y), (x + 4, 12 + y)], fill=(250, 208, 70, 255), outline=INK)
+        d.ellipse((x + 2, 6 + y, x + 12, 13 + y), fill=(250, 208, 70, 255), outline=INK)
+        d.ellipse((x + 7, 1 + y, x + 13, 8 + y), fill=(250, 208, 70, 255), outline=INK)
+        d.rectangle((x + 13, 4 + y, x + 15, 5 + y), fill=(240, 130, 40, 255))
+        d.point((x + 11, 3 + y), fill=INK)
+        for k in (5, 9):
+            d.line([(x + k, 14), (x + k, 15)], fill=(240, 130, 40, 255))
+    save("kaca_16x16", out)
+
+
+def macko():
+    """Mato tient une planche au-dessus de sa tete (la planche est une tuile du niveau) ; 1 : bras tendus."""
+    out = Image.new("RGBA", (96, 48), (0, 0, 0, 0))
+    for f, h in enumerate((42, 47)):
+        i = small("mato_cheer", h)
+        out.alpha_composite(i, (48 * f + (48 - i.width) // 2, 48 - h))
+    save("mato_48x48", out)
+
+
+def udolie():
+    """Decor provisoire de la vallee : ciel et collines, puis une bande de maisons."""
+    import random
+    rnd = random.Random(4)
+    base = os.path.join(ROOT, "art", "udolie")
+    os.makedirs(base, exist_ok=True)
+    far = Image.new("RGB", (640, 240))
+    d = ImageDraw.Draw(far)
+    for y in range(240):
+        k = min(1, y / 170)
+        d.line([(0, y), (639, y)], fill=(int(120 + 110 * k), int(176 + 46 * k), int(222 - 14 * k)))
+    import math
+    for base_y, amp, col in ((128, 16, (150, 178, 188)), (146, 12, (138, 168, 134)), (166, 9, (190, 180, 104))):
+        for x in range(640):
+            a = 2 * math.pi * x / 640
+            y = base_y + amp * (math.sin(a * 2 + base_y) + 0.5 * math.sin(a * 5 + base_y * 2))
+            d.line([(x, int(y)), (x, 239)], fill=col)
+    for _ in range(26):
+        x, y = rnd.randrange(8, 632), rnd.randrange(168, 200)
+        d.ellipse((x - 5, y - 8, x + 5, y + 2), fill=(112, 140, 78))
+    far.save(os.path.join(base, "far.png"))
+    mid = Image.new("RGBA", (800, 148), (0, 0, 0, 0))
+    d = ImageDraw.Draw(mid)
+    edge = (96, 78, 70, 255)
+
+    def tree(x, r):
+        d.rectangle((x - 3, 148 - r, x + 3, 147), fill=(124, 92, 64, 255))
+        for dx, dy, q in ((0, -r * 1.7, r), (-r * 0.7, -r * 1.1, r * 0.8), (r * 0.7, -r * 1.1, r * 0.8)):
+            d.ellipse((x + dx - q, 148 + dy - q, x + dx + q, 148 + dy + q), fill=(128, 148, 72, 255))
+        d.ellipse((x - r * 0.6, 148 - r * 2.4, x + r * 0.2, 148 - r * 1.6), fill=(156, 172, 92, 255))
+
+    def house(x, w, h, wall, roof):
+        d.rectangle((x, 148 - h, x + w, 147), fill=wall, outline=edge)
+        d.polygon([(x - 8, 148 - h), (x + 12, 148 - h - 34), (x + w - 12, 148 - h - 34), (x + w + 8, 148 - h)], fill=roof, outline=edge)
+        for k in range(1, 4):
+            d.line([(x - 8 + 5 * (4 - k), 148 - h - 8 * (4 - k)), (x + w + 8 - 5 * (4 - k), 148 - h - 8 * (4 - k))], fill=edge)
+        for wx in range(x + 10, x + w - 16, 30):
+            d.rectangle((wx, 148 - h + 14, wx + 14, 148 - h + 30), fill=(120, 146, 160, 255), outline=edge)
+            d.rectangle((wx - 4, 148 - h + 14, wx - 1, 148 - h + 30), fill=(112, 130, 92, 255))
+            d.rectangle((wx, 148 - h + 31, wx + 14, 148 - h + 34), fill=(190, 92, 80, 255))
+        d.rectangle((x, 140, x + w, 147), fill=(168, 158, 146, 255), outline=edge)
+
+    tree(36, 26)
+    house(80, 104, 52, (226, 214, 192, 255), (184, 96, 72, 255))
+    tree(226, 20)
+    for x in range(250, 340, 14):
+        d.rectangle((x, 122, x + 3, 147), fill=(150, 118, 84, 255), outline=edge)
+    for y in (127, 137):
+        d.rectangle((250, y, 340, y + 3), fill=(162, 130, 94, 255), outline=edge)
+    house(356, 78, 60, (206, 190, 160, 255), (150, 110, 84, 255))
+    tree(474, 30)
+    house(530, 120, 46, (232, 222, 204, 255), (172, 84, 66, 255))
+    tree(690, 22)
+    for x in range(716, 790, 14):
+        d.rectangle((x, 122, x + 3, 147), fill=(150, 118, 84, 255), outline=edge)
+    d.rectangle((716, 127, 790, 130), fill=(162, 130, 94, 255), outline=edge)
+    mid.save(os.path.join(base, "mid.png"))
+    Image.open(os.path.join(ROOT, "art", "raj", "tiles.png")).save(os.path.join(base, "tiles.png"))
+
+
+def dokazy4():
+    """Pieces du monde 4 : les captures d'ecran de Katka, la video du tuyau."""
+    p = os.path.join(OBJ, "dokaz_16x16.png")
+    src = Image.open(p).convert("RGBA")
+    out = Image.new("RGBA", (128, 16), (0, 0, 0, 0))
+    out.paste(src.crop((0, 0, 96, 16)), (0, 0))
+    d = ImageDraw.Draw(out)
+    for x, col in ((96, (236, 238, 246, 255)), (112, (52, 70, 110, 255))):
+        d.rounded_rectangle((x + 3, 0, x + 12, 15), 2, fill=(40, 40, 52, 255), outline=INK)
+        d.rectangle((x + 5, 2, x + 10, 12), fill=col)
+    for y in (4, 7, 10):
+        d.line([(101, y), (105, y)], fill=(90, 120, 200, 255))
+    d.polygon([(118, 4), (122, 7), (118, 10)], fill=(255, 255, 255, 255))
+    out.save(p)
+
+
+dvojica("katka_48x48", "katka_show", "katka_point", 44)
+dvojica("marek_48x48", "marek_key", "marek_guilty", 46)
+ovca()
+kohut()
+rurky()
+kaca()
+macko()
+udolie()
+dokazy4()

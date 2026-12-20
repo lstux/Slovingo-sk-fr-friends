@@ -35,6 +35,11 @@ int main(int c, char** v) {
   for (int i = 0; i < g->level().nspawns; i++)
     if (g->level().spawns[i].kind == 'D') px = g->level().spawns[i].tx * 16, py = g->level().spawns[i].ty * 16;
   if (level > 1) acts.push_back(BTN_SELECT);   // a partir du niveau 2, on peut changer de personnage
+  bool ladders = false;                        // echelles, plaques : il faut HAUT et BAS
+  for (int i = 0; i < g->level().nspawns; i++) ladders |= g->level().spawns[i].kind == 'I';
+  for (int i = 0; i < g->level().w * g->level().h; i++) ladders |= g->level().tiles[i] == T_LADDER;
+  if (ladders) acts.push_back(BTN_UP), acts.push_back(BTN_DOWN);
+  bool tall = g->level().h > 20;               // niveau vertical : on avance vers le haut
   std::vector<Node> nodes; nodes.push_back({-1, 0});
   std::vector<St> cur; int hp = g->player().hp;
   cur.push_back({std::move(g), in, 0, 0});
@@ -58,26 +63,27 @@ int main(int c, char** v) {
           std::reverse(seq.begin(), seq.end());
           printf("# trouve : %.1f s, x=%.0f y=%.0f medovniky=%d\n", (layer + 1) * K / 60.0, p.x, p.y, h->hearts());
           int f = 1; for (auto b : pre) { if (b) printf("%d %d S\n", f, f); f++; }
-          for (auto b : seq) { char t[9] = "", *q = t; if (b & BTN_LEFT) *q++ = 'L'; if (b & BTN_RIGHT) *q++ = 'R'; if (b & BTN_A) *q++ = 'A'; if (b & BTN_B) *q++ = 'B'; if (b & BTN_SELECT) *q++ = 'E'; *q = 0;
+          for (auto b : seq) { char t[9] = "", *q = t; if (b & BTN_LEFT) *q++ = 'L'; if (b & BTN_RIGHT) *q++ = 'R'; if (b & BTN_A) *q++ = 'A'; if (b & BTN_B) *q++ = 'B'; if (b & BTN_SELECT) *q++ = 'E'; if (b & BTN_UP) *q++ = 'U'; if (b & BTN_DOWN) *q++ = 'D'; *q = 0;
             if (*t) printf("%d %d %s\n", f, f + K - 1, t); f += K; }
           printf("# fin %d\n", f); return 0;
         }
         // une case d'etat n'est gardee que quelques fois, a des moments differents (trams, ennemis)
         int n; const Entity* e = h->entities(n); int tram = 0;
         if (p.riding >= 0) tram = 1 + (int)(p.x - e[p.riding].x) / 12;
-        uint64_t key = ((uint64_t)(int)(p.x / 10) << 40) | ((uint64_t)(int)((p.y + 200) / 10) << 28) | ((uint64_t)(int)(p.vx * 1.5 + 10) << 20) | ((uint64_t)(p.vy > 0) << 16) | ((uint64_t)h->rabbit() << 3) | (tram << 4) | p.onGround;
+        for (int j = 0; j < n; j++) if (e[j].type == E_MATO && e[j].timer > 0) tram = 32 + e[j].timer / 6 + ((acts[a] & BTN_A) ? 8 : 0);   // il attend d'etre lance, A tenu ou non
+        uint64_t key = ((uint64_t)(int)(p.x / 10) << 42) | ((uint64_t)(int)((p.y + 200) / 10) << 28) | ((uint64_t)(int)(p.vx * 1.5 + 10) << 20) | ((uint64_t)(p.vy > 0) << 16) | ((uint64_t)h->rabbit() << 3) | ((uint64_t)tram << 4) | p.onGround;
         key = key * 1000003 + layer / 8;
         if (seen[key]++ >= 2) continue;
-        float sc = piece ? -hypotf(p.x - px, (p.y - py) * 1.5f) : p.x;
+        float sc = piece ? -hypotf(p.x - px, (p.y - py) * 1.5f) : tall ? -p.y : p.x;
         nx.push_back({std::move(h), i, nd, sc});
       }
     if (nx.empty()) { printf("# bloque : plus loin %.0f (case %.0f)\n", best, best / 16); return 1; }
     // faisceau varie : au plus N etats par tranche de 48 px
     std::sort(nx.begin(), nx.end(), [](const St& a, const St& b) { return a.score > b.score; });
     cur.clear(); std::unordered_map<int, int> per;
-    for (auto& s : nx) { int k = (int)(s.g->player().x / 48) * 40 + (int)((s.g->player().y + 200) / 32);
+    for (auto& s : nx) { int k = (int)(s.g->player().x / 48) * 400 + (int)((s.g->player().y + 200) / 32);
       if (per[k]++ < std::max(6, beam / 12)) cur.push_back(std::move(s)); if ((int)cur.size() >= beam) break; }
-    for (auto& s : cur) best = std::max(best, s.g->player().x);
+    for (auto& s : cur) best = std::max(best, tall ? s.g->level().pixelH() - s.g->player().y : s.g->player().x);
     if (layer % 60 == 0) fprintf(stderr, "couche %d, %zu etats, x max %.0f (case %.0f)\n", layer, cur.size(), best, best / 16);
   }
   printf("# non trouve, plus loin case %.0f\n", best / 16); return 1;

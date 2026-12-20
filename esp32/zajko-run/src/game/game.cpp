@@ -67,6 +67,11 @@ constexpr int UPDRAFT_W = 80, UPDRAFT_H = 208;
 constexpr int TORCH_HALF = 24, TORCH_GRACE = 12;
 constexpr float TORCH_RANGE = 120, MUD_V = 2.5f, MUD_V_HARD = 2.75f, MUD_V_FAR = 3.25f;
 constexpr int HALO = 76;
+// monde 4 : moutons, coqs, tuyaux, vannes, canetons, Mato, crue
+constexpr float SHEEP_V = 6.0f, SHEEP_V_HOLD = 7.75f, MATO_V = 7.0f, MATO_V_HOLD = 8.0f;
+constexpr float ROOSTER_V = 1.75f, ROOSTER_V_HARD = 2.25f, FLOW_V = 1.0f;
+constexpr int GATE_OPEN = 280, GATE_OPEN_HARD = 220, MATO_WAIT = 26;
+constexpr float GATE_REACH = 640, FLOOD_V = 0.4375f, FLOOD_V_HARD = 0.625f, FLOOD_V_FAR = 1.5f, FLOOD_GAP = 200;
 constexpr float RABBIT_RUN_MAX = 3.0f;   // Andrea court un peu moins vite que Gab
 
 // animations de la planche du renard / d'Andrea (une ligne par animation)
@@ -197,6 +202,21 @@ void Game::startLevel(int index, bool fresh) {
       case 'y': k = spawn(E_UPDRAFT, tx, ty + TILE - UPDRAFT_H); ent_[k].w = UPDRAFT_W; ent_[k].h = UPDRAFT_H; break;
       case 'Z': k = spawn(E_TORCH, tx, ty + TILE - 48); ent_[k].w = 16; ent_[k].h = 48; ent_[k].timer = (s.tx * 31) % 390; ent_[k].vx = tx + 8; break;
       case 'Q': k = spawn(E_BOULDER, tx, ty + TILE - 32); ent_[k].w = 32; ent_[k].h = 32; break;
+      case 'm': k = spawn(E_SHEEP, tx - 6, ty - 8); ent_[k].w = 28; ent_[k].h = 24; ent_[k].dir = -1; break;
+      case 'h': k = spawn(E_ROOSTER, tx - 2, ty - 8); ent_[k].w = 20; ent_[k].h = 24; ent_[k].dir = -1; break;
+      case 't': k = spawn(E_MATO, tx - 16, ty + TILE - 48); ent_[k].w = 48; ent_[k].h = 48; break;
+      case 'd': k = spawn(E_DUCK, tx, ty); ent_[k].w = 16; ent_[k].h = 16; break;
+      case 'v': k = spawn(E_VALVE, tx, ty - TILE); ent_[k].w = 16; ent_[k].h = 32; break;
+      case 'N': k = spawn(E_GATE, tx, ty + TILE - 64); ent_[k].w = 16; ent_[k].h = 64; break;
+      case 'E':
+      case 'A': k = spawn(E_FLOW, tx, ty - 32); ent_[k].w = 128; ent_[k].h = 48; ent_[k].dir = s.kind == 'E' ? 1 : -1; break;
+      case 'I':
+        k = spawn(E_PLATE, tx, ty);
+        ent_[k].w = 32;
+        ent_[k].h = 16;
+        lvl_.set(s.tx, s.ty, T_PLATE);
+        lvl_.set(s.tx + 1, s.ty, T_PLATE);
+        break;
       case 'g': mudStart_ = tx; break;
       case 'e': mudEnd_ = tx; break;
       case 'r': k = spawn(E_ROCKSPAWN, tx, ty); ent_[k].timer = (s.tx * 23) % ROCK_PERIOD; break;
@@ -242,6 +262,13 @@ void Game::startLevel(int index, bool fresh) {
       default: break;
     }
   }
+  ducks_ = gateT_ = 0;
+  floodOn_ = holdDown_ = false;
+  floodY_ = floodEnd_ = 0;
+  for (int i = 0; i < nent_; i++)
+    if (ent_[i].type == E_GOAL) floodEnd_ = ent_[i].y + 48 + 44;
+  gateX_ = -1;
+  setGates(false);
   respawn_ = false;
   proof_ = false;
   memset(secrets_, 0, sizeof(secrets_));
@@ -480,6 +507,7 @@ void Game::updatePlay(const Input& in) {
   updateEntities();
   interact();
   updateMud();
+  updateFlood();
   updateWeather();
   if (caught_) {   // pris dans la lampe : pas de blessure, mais on recommence du point de passage
     caught_ = false;
@@ -495,6 +523,7 @@ void Game::updatePlay(const Input& in) {
 
 void Game::updatePlayer(const Input& in) {
   Player& p = p_;
+  holdDown_ = in.down(BTN_DOWN);
   if (p.climbing || tryStartClimb(in)) {
     if (p.invuln > 0) p.invuln--;
     updateClimb(in);
@@ -883,6 +912,56 @@ void Game::updateMud() {
   if (p_.x < mudX_ + 2 && !switched_) loseBoth();
 }
 
+// ---------------------------------------------------------------- l'eau qui monte
+void Game::updateFlood() {
+  if (!lvl_.def->flood) return;
+  float feet = p_.y + PH;
+  if (!floodOn_) {
+    if (feet > lvl_.startY - 150) return;
+    floodOn_ = true;
+    floodY_ = lvl_.pixelH();
+    shake_ = 20;
+    audio_->play(SFX_THUNDER);
+    fx(E_TEXT, p_.x - 24, p_.y - 20, "Voda stúpa!");
+    return;
+  }
+  float v = hard_ ? FLOOD_V_HARD : FLOOD_V;
+  if (floodY_ - feet > FLOOD_GAP) v = FLOOD_V_FAR;   // jamais tres loin dessous
+  floodY_ -= v;
+  if (floodY_ < floodEnd_) floodY_ = floodEnd_;
+  if (feet - 12 > floodY_ && !switched_) {
+    fx(E_DUST, p_.x + PW / 2 - 8, floodY_ - 12);
+    loseBoth();
+  }
+}
+
+// ---------------------------------------------------------------- les grilles des tuyaux
+void Game::setGates(bool open) {
+  for (int i = 0; i < nent_; i++) {
+    Entity& e = ent_[i];
+    if (e.type != E_GATE) continue;
+    bool up = open && fabsf(e.x - gateX_) < GATE_REACH;
+    e.state = up;
+    for (int k = 0; k < 4; k++) lvl_.set((int)e.x >> 4, ((int)e.y >> 4) + k, up ? T_EMPTY : T_GATE);
+  }
+}
+
+void Game::updateGates() {
+  if (gateT_ <= 0) return;
+  gateT_--;
+  if (gateT_ > 0) {
+    if (gateT_ <= 80 && gateT_ % 20 == 0) audio_->play(SFX_BUMP);   // ca va se refermer
+    return;
+  }
+  for (int i = 0; i < nent_; i++)
+    if (ent_[i].type == E_GATE && overlap(p_.x, p_.y, PW, PH, ent_[i].x, ent_[i].y, ent_[i].w, ent_[i].h)) {
+      gateT_ = 1;   // jamais sur nous
+      return;
+    }
+  setGates(false);
+  audio_->play(SFX_CRUMBLE);
+}
+
 // ---------------------------------------------------------------- orage (niveau des Tatras)
 void Game::updateWeather() {
   if (!lvl_.def->weather) return;
@@ -911,6 +990,14 @@ float Game::carrySpeed() const {   // vitesse du train ou du tronc qui nous port
 }
 
 void Game::resetTrain() {
+  if (gateT_ > 0) {
+    gateT_ = 0;
+    setGates(false);
+  }
+  if (floodOn_) {
+    floodY_ = checkY_ + 190;
+    if (checkY_ >= lvl_.startY) floodOn_ = false;
+  }
   mudOn_ = false;
   mudX_ = 0;
   for (int i = 0; i < nent_; i++)
@@ -951,6 +1038,8 @@ void Game::updateTrain() {
 
 void Game::updateEntities() {
   updateTrain();
+  updateGates();
+  bool flowed = false;   // un seul courant a la fois
   for (int i = 0; i < nent_; i++) {
     Entity& e = ent_[i];
     switch (e.type) {
@@ -1252,6 +1341,97 @@ void Game::updateEntities() {
         }
         break;
       }
+      case E_SHEEP: {
+        if (e.mode > 0) e.mode--;   // le dos qui s'enfonce
+        if (e.timer > 0) {
+          e.timer--;
+          break;
+        }
+        float gap = p_.x - e.x;
+        bool near = fabsf(gap) < 110 && fabsf(gap) > 6 && fabsf(p_.y + PH - (e.y + e.h)) < 40;
+        if (near) e.dir = gap < 0 ? -1 : 1;
+        float nx = e.x + (near ? (hard_ ? 1.75f : 1.25f) : 0.5f) * e.dir;
+        int ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
+        TileKind under = lvl_.kindAt(ftx, fty + 1);
+        if (lvl_.kindAt(ftx, fty) == K_SOLID || lvl_.kindAt(ftx, fty) == K_HAZARD || lvl_.mark(ftx, fty) ||
+            (under != K_SOLID && under != K_ONEWAY)) {
+          if (!near) e.dir = -e.dir;
+        } else {
+          e.x = nx;
+          e.state = (e.state + 1) % 24;   // le pas
+        }
+        break;
+      }
+      case E_ROOSTER: {
+        if (e.state) {
+          if (--e.timer <= 0) {
+            fx(E_SPARK, e.x, e.y);
+            e.type = E_NONE;
+          }
+          break;
+        }
+        float gap = p_.x - e.x, dy = p_.y + PH - (e.y + e.h);
+        if (e.mode == 0) {
+          if (++e.timer > 40 && fabsf(gap) < 150 && fabsf(dy) < 70) {
+            e.mode = 1;
+            e.timer = hard_ ? 16 : 26;
+            e.dir = gap < 0 ? -1 : 1;
+            fx(E_TEXT, e.x - 12, e.y - 14, "Kikirikí!");
+          }
+        } else if (e.mode == 1) {
+          if (--e.timer <= 0) {
+            e.mode = 2;
+            e.timer = 150;
+          }
+        } else {
+          if (e.vy == 0 && e.timer % 40 == 0) e.dir = gap < 0 ? -1 : 1;
+          if (e.vy == 0 && dy < -24 && fabsf(gap) < 64) e.vy = -4.75f;   // il saute quand on saute
+          float nx = e.x + (hard_ ? ROOSTER_V_HARD : ROOSTER_V) * e.dir;
+          int ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
+          TileKind under = lvl_.kindAt(ftx, fty + 1);
+          bool wall = lvl_.kindAt(ftx, fty) == K_SOLID || lvl_.kindAt(ftx, fty) == K_HAZARD || lvl_.mark(ftx, fty);
+          bool hole = e.vy == 0 && under != K_SOLID && under != K_ONEWAY;
+          if (wall || hole) e.dir = -e.dir;
+          else e.x = nx;
+          if (--e.timer <= 0) {
+            e.mode = 0;
+            e.timer = 0;
+          }
+        }
+        float prevB = e.y + e.h;
+        e.vy += GRAVITY_HOLD;
+        e.y += e.vy;
+        if (e.vy > 0) {
+          int bty = (ifloor(e.y) + e.h) >> 4;
+          for (int tx = ifloor(e.x) >> 4; tx <= (ifloor(e.x) + e.w - 1) >> 4; tx++) {
+            TileKind k = lvl_.kindAt(tx, bty);
+            if (k == K_SOLID || (k == K_ONEWAY && prevB <= bty * TILE + 0.01f)) {
+              e.y = bty * TILE - e.h;
+              e.vy = 0;
+              break;
+            }
+          }
+          if (e.y > lvl_.pixelH() + 20) e.type = E_NONE;
+        }
+        break;
+      }
+      case E_FLOW:
+        if (!flowed && state_ == S_PLAY && !p_.climbing && overlap(p_.x, p_.y, PW, PH, e.x, e.y, e.w, e.h)) {
+          movePlayerX(FLOW_V * e.dir);
+          flowed = true;
+        }
+        break;
+      case E_DUCK:
+        e.timer++;
+        if (e.mode == 0) {
+          if (floodOn_ && e.y + 12 > floodY_) e.y = floodY_ - 12;   // il flotte
+        } else {
+          Snap s = trailAt(TRAIL_DELAY + 8 * e.state);
+          e.x = s.x - 1;
+          e.y = s.y + PH - 16;
+          e.dir = s.left ? -1 : 1;
+        }
+        break;
       case E_GOAT: {
         if (e.state) {
           if (--e.timer <= 0) {
@@ -1667,6 +1847,71 @@ void Game::interact() {
           e.type = E_NONE;
         }
         break;
+      case E_SHEEP:
+        if (overlap(px + 1, py + 2, PW - 2, PH - 2, e.x, e.y, e.w, e.h)) {
+          if (p.vy > 0 && py + PH - p.vy <= e.y + 8) {   // un trampoline en laine
+            p.vy = holdA_ ? -SHEEP_V_HOLD : -SHEEP_V;
+            p.onGround = false;
+            p.coyote = 0;
+            e.timer = 30;
+            e.mode = 14;
+            audio_->play(SFX_SPRING);
+            fx(E_TEXT, e.x + 2, e.y - 14, "Béé!");
+          } else if (e.timer == 0) {                       // un coup de tete, sans mal
+            p.vx = px + PW / 2 < e.x + e.w / 2 ? -3.0f : 3.0f;
+            p.vy = -2;
+            p.onGround = false;
+            p.climbing = false;
+            e.timer = 45;
+            audio_->play(SFX_BUMP);
+          }
+        }
+        break;
+      case E_PLATE:
+        if (e.state == 0 && holdDown_ && p.onGround && fabsf(py + PH - e.y) < 1 && px + PW / 2 > e.x && px + PW / 2 < e.x + e.w) {
+          e.state = 1;
+          lvl_.set((int)e.x >> 4, (int)e.y >> 4, T_EMPTY);
+          lvl_.set(((int)e.x >> 4) + 1, (int)e.y >> 4, T_EMPTY);
+          audio_->play(SFX_CRUMBLE);
+          fx(E_DUST, e.x + 8, e.y - 8);
+          fx(E_TEXT, e.x, e.y - 50, "Cvak!");
+        }
+        break;
+      case E_VALVE:
+        if (gateT_ == 0 && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
+          gateT_ = hard_ ? GATE_OPEN_HARD : GATE_OPEN;
+          gateX_ = e.x;
+          setGates(true);
+          audio_->play(SFX_CHECK);
+          fx(E_TEXT, e.x - 18, e.y - 14, "Otvorené!");
+        }
+        break;
+      case E_DUCK:
+        if (e.mode == 0 && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
+          e.mode = 1;
+          e.state = (uint8_t)++ducks_;
+          for (int k = 0; k < 3; k++) collectHeart(e.x, e.y, true);
+          audio_->play(SFX_CHECK);
+          fx(E_TEXT, e.x - 4, e.y - 14, "Píp!");
+        }
+        break;
+      case E_MATO:
+        if (e.timer < 0) {
+          e.timer++;
+        } else if (p.onGround && fabsf(py + PH - e.y) < 1 && px + PW > e.x && px < e.x + e.w) {
+          if (++e.timer == 1) fx(E_TEXT, e.x + 2, e.y - 56, "Drž sa!");
+          if (e.timer >= MATO_WAIT) {
+            p.vy = holdA_ ? -MATO_V_HOLD : -MATO_V;
+            p.onGround = false;
+            p.riding = -1;
+            p.coyote = 0;
+            e.timer = -30;
+            audio_->play(SFX_SPRING);
+          }
+        } else {
+          e.timer = 0;
+        }
+        break;
       case E_UPDRAFT:   // Andrea, oreilles ouvertes (A tenu) : l'air la porte
         if (rabbit_ && holdA_ && !p.onGround && !p.climbing && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
           p.vy -= 0.5f;
@@ -1724,6 +1969,7 @@ void Game::interact() {
       case E_FROG:
       case E_BAT:
       case E_GOAT:
+      case E_ROOSTER:
         if (e.state != 0) break;
         if (e.type == E_FROG && e.mode && e.vy == 0) break;   // sous l'eau
         if (overlap(px + 1, py + 2, PW - 2, PH - 2, e.x, e.y, e.w, e.h)) {
@@ -1867,12 +2113,25 @@ void Game::postProcess(Band& b) {
     for (int i = 0; i < n; i++) b.buf[i] |= 0x1020;
   }
   if (mudOn_ || mudDone_) drawMud(b);
+  if (floodOn_) {   // l'eau : tout ce qui est dessous devient bleu
+    int top = (int)floodY_ - (int)camY_;
+    for (int r = 0; r < b.h; r++) {
+      int y = b.y0 + r;
+      if (y < top - 1) continue;
+      uint16_t* row = b.buf + r * SCREEN_W;
+      for (int x = 0; x < SCREEN_W; x++) {
+        int wave = ((x + (int)camX_ + (int)(frame_ / 3)) / 12) % 2;
+        if (y < top + wave) continue;
+        row[x] = y < top + wave + 2 ? 0xAEBC : ((row[x] >> 1) & 0x7BEF) + 0x1250;
+      }
+    }
+  }
   if (!lvl_.def->weather || state_ == S_TITLE) return;
   int n = SCREEN_W * b.h;
   if (night()) {
     darkness(b);
   } else if (flash_ > 0) {
-    for (int i = 0; i < n; i++) b.buf[i] |= 0x39E7;   // tout s'eclaire
+    for (int i = 0; i < n; i++) b.buf[i] = b.buf[i] - ((b.buf[i] >> 2) & 0x39E7) + 0x39E7;   // tout s'eclaire : un quart de blanc
   } else if (weatherLevel_ == 2) {
     for (int i = 0; i < n; i++) b.buf[i] = (b.buf[i] >> 1) & 0x7BEF;   // moitie moins de lumiere
   } else if (weatherLevel_ == 1) {
@@ -1956,18 +2215,30 @@ void Game::drawWorld(Band& b) {
   const Theme& th = *lvl_.def->theme;
   int cx = (int)camX_ + (shake_ ? ((frame_ & 2) ? 2 : -2) : 0);
   int cy = (int)camY_;
-  b.wrapRow(*th.far, cx / 5, -(cy / 10));
   int ground = lvl_.pixelH() - 2 * TILE - cy;
-  b.wrapRow(*th.mid, cx / 2, ground - th.mid->h);
+  if (lvl_.h > 20) {   // niveau vertical : le decor descend doucement pendant qu'on monte
+    b.wrapRow(*th.far, cx / 5, 0);
+    b.wrapRow(*th.mid, cx / 2, SCREEN_H - 2 * TILE - th.mid->h + (lvl_.pixelH() - SCREEN_H - cy) / 14);
+  } else {
+    b.wrapRow(*th.far, cx / 5, -(cy / 10));
+    b.wrapRow(*th.mid, cx / 2, ground - th.mid->h);
+  }
   // sous le niveau de la rue : terre sombre (les trous ne montrent pas le ciel)
   b.fillRect(0, ground, SCREEN_W, SCREEN_H - ground, th.under);
   b.fillRect(0, ground + 20, SCREEN_W, SCREEN_H - ground - 20, th.under2);
+
+  if (lvl_.def->cave > 0) {   // sous terre : la paroi du tuyau
+    int y0 = lvl_.def->cave * TILE - cy;
+    b.fillRect(0, y0, SCREEN_W, SCREEN_H - y0, 0x31A8);
+    for (int i = 0; i < 5; i++) b.fillRect(0, y0 + 6 + i * 16, SCREEN_W, 1, 0x2966);
+    for (int x = -(cx % 64); x < SCREEN_W; x += 64) b.fillRect(x, y0, 3, 5 * TILE, 0x4A8B);
+  }
 
   // decor et objets derriere le joueur
   for (int i = 0; i < nent_; i++) {
     const Entity& e = ent_[i];
     if (e.type == E_BENCH || e.type == E_FLOWERS || e.type == E_CHECK || e.type == E_GOAL || e.type == E_TRAM ||
-        e.type == E_HUT || e.type == E_TIP || (e.type == E_FROG && e.mode))
+        e.type == E_HUT || e.type == E_TIP || e.type == E_MATO || e.type == E_VALVE || (e.type == E_FROG && e.mode))
       drawEntity(b, e);
   }
 
@@ -1979,7 +2250,7 @@ void Game::drawWorld(Band& b) {
   for (int ty = ty0; ty <= ty1; ty++) {
     for (int tx = tx0; tx <= tx1; tx++) {
       uint8_t t = lvl_.at(tx, ty);
-      if (t == T_EMPTY || t == T_HIDDEN || tx < 0 || tx >= lvl_.w) continue;
+      if (t == T_EMPTY || t == T_HIDDEN || t >= T_PLATE || tx < 0 || tx >= lvl_.w) continue;
       if (t == T_SECRET) {
         const SecretRegion& sr = secrets_[lvl_.regionAt(tx, ty)];
         if (sr.revealed) {
@@ -2009,7 +2280,7 @@ void Game::drawWorld(Band& b) {
     const Entity& e = ent_[i];
     if (e.type == E_NONE || e.type == E_BENCH || e.type == E_FLOWERS || e.type == E_CHECK ||
         e.type == E_GOAL || e.type == E_TRAM || e.type == E_DUST || e.type == E_SPARK || e.type == E_TEXT ||
-        e.type == E_HUT || e.type == E_WAGON || e.type == E_TIP || (e.type == E_FROG && e.mode) || e.type == E_BOULDER || hiddenBySecret(e))
+        e.type == E_HUT || e.type == E_WAGON || e.type == E_TIP || e.type == E_MATO || e.type == E_VALVE || e.type == E_FLOW || (e.type == E_FROG && e.mode) || e.type == E_BOULDER || hiddenBySecret(e))
       continue;
     drawEntity(b, e);
   }
@@ -2019,7 +2290,7 @@ void Game::drawWorld(Band& b) {
   }
   for (int i = 0; i < nent_; i++) {
     const Entity& e = ent_[i];
-    if (e.type == E_DUST || e.type == E_SPARK || e.type == E_TEXT || e.type == E_BOULDER) drawEntity(b, e);
+    if (e.type == E_DUST || e.type == E_SPARK || e.type == E_TEXT || e.type == E_BOULDER || e.type == E_FLOW) drawEntity(b, e);
   }
 }
 
@@ -2071,6 +2342,53 @@ void Game::drawEntity(Band& b, const Entity& e) {
       break;
     case E_FROG:
       b.frame(spr_zaba, e.state ? 2 : (e.vy != 0 ? 1 : 0), sx - 6, sy - 12, e.dir < 0);
+      break;
+    case E_SHEEP:
+      b.frame(spr_ovca, e.mode ? 2 : (e.state / 12) % 2, sx - 10, sy - 8, e.dir < 0);
+      break;
+    case E_ROOSTER:
+      b.frame(spr_kohut, e.state ? 3 : (e.mode == 1 ? 2 : (e.mode == 2 ? (e.timer / 5) % 2 : 0)), sx - 6, sy - 8, e.dir < 0);
+      break;
+    case E_PLATE:
+      b.fillRect(sx, sy + (e.state ? 0 : 16), 32, lvl_.def->cave * TILE - (int)e.y - (e.state ? 0 : 16), 0x31A8);
+      if (!e.state) {
+        b.frame(spr_poklop, 0, sx, sy);
+        if (fabsf(p_.x - e.x) < 90) {   // une fleche qui danse
+          int by = sy - 60 + (int)(frame_ / 8) % 4;
+          b.fillRect(sx + 14, by, 4, 6, YELLOW);
+          for (int r = 0; r < 5; r++) b.fillRect(sx + 11 + r, by + 6 + r, 10 - 2 * r, 1, YELLOW);
+        }
+      } else {
+        b.fillRect(sx, sy, 2, lvl_.def->cave * TILE - (int)e.y, 0x4A8B);
+        b.fillRect(sx + 30, sy, 2, lvl_.def->cave * TILE - (int)e.y, 0x4A8B);
+      }
+      break;
+    case E_VALVE:
+      b.frame(spr_ventil, gateT_ > 0 && (gateT_ > 80 || (gateT_ / 10) % 2) ? 1 : 0, sx, sy);
+      break;
+    case E_GATE:
+      if (e.state) {
+        b.fillRect(sx + 1, sy, 14, 5, 0x6B4D);
+        if (gateT_ <= 80) b.fillRect(sx + 1, sy + 5, 14, 2, YELLOW);
+      } else {
+        b.frame(spr_mreza, 0, sx, sy);
+      }
+      break;
+    case E_FLOW:
+      for (int i = 0; i < e.w; i += 4) {   // une lame d'eau, des traits qui filent
+        int wy = ((i + (int)e.x) / 8 + (int)(frame_ / 8)) % 2;
+        b.fillRect(sx + i, sy + e.h - 7 + wy, 4, 7 - wy, 0x3CB5);
+      }
+      for (int i = 0; i < 6; i++) {
+        int d = (int)((frame_ * 3 + i * 43) % (e.w - 12));
+        b.fillRect(sx + (e.dir > 0 ? d : e.w - 12 - d), sy + e.h - 6 + (i * 5) % 5, 12, 1, 0xCF1C);
+      }
+      break;
+    case E_DUCK:
+      b.frame(spr_kaca, (e.timer / 10) % 2, sx, sy, e.dir < 0);
+      break;
+    case E_MATO:
+      b.frame(spr_mato, e.timer < 0 ? 1 : 0, sx, sy + (e.timer > 0 ? e.timer / 8 : 0));
       break;
     case E_GOAT: {
       int f = e.state ? 3 : (e.mode == 2 ? 1 + (e.timer / 5) % 2 : 0);
@@ -2398,7 +2716,9 @@ void Game::drawOverlay(Band& b) {
         int total = lvl_.nsecrets + lvl_.nhidden;
         bool hasProof = false;   // ce niveau a-t-il une piece a conviction ?
         for (int i = 0; i < lvl_.nspawns; i++) hasProof |= lvl_.spawns[i].kind == 'D';
-        int y = 90 + (total > 0 ? 14 : 0) + (hasProof ? 14 : 0);
+        int flock = 0;           // des canetons a ramener ?
+        for (int i = 0; i < lvl_.nspawns; i++) flock += lvl_.spawns[i].kind == 'd';
+        int y = 90 + (total > 0 ? 14 : 0) + (flock ? 14 : 0) + (hasProof ? 14 : 0);
         b.fillRect(60, 30, 200, y - 13, DARKBLUE);
         b.fillRect(60, 30, 200, 2, ORANGE);
         centerText(b, font_big, 36, "Výborne!", YELLOW, BLACK);
@@ -2411,6 +2731,10 @@ void Game::drawOverlay(Band& b) {
         if (total > 0) {
           snprintf(s, sizeof s, "Tajomstvá : %d/%d", secretsFound_, total);
           centerText(b, font_small, 90, s, secretsFound_ == total ? YELLOW : WHITE, -1);
+        }
+        if (flock) {
+          snprintf(s, sizeof s, "Káčatká : %d/%d", ducks_, flock);
+          centerText(b, font_small, y - (hasProof ? 28 : 14), s, ducks_ == flock ? YELLOW : WHITE, -1);
         }
         if (hasProof) centerText(b, font_small, y - 14, proof_ ? "Dôkaz : áno" : "Dôkaz : nie", proof_ ? YELLOW : WHITE, -1);
         if (stateTime_ > 150 && (frame_ / 30) % 2 == 0) centerText(b, font_small, y, "Stlač A", 0xBDF7, -1);

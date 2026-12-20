@@ -34,6 +34,14 @@ enum EType : uint8_t {
   E_UPDRAFT,    // colonne d'air : souleve Andrea quand elle plane
   E_TORCH,      // le monsieur au sourire et sa lampe, qui balaie la rue
   E_BOULDER,    // rocher devant lequel on passe : on est cache derriere
+  E_SHEEP,      // mouton : ne blesse pas, pousse, et on rebondit tres haut sur son dos
+  E_ROOSTER,    // coq (mode : 0 picore, 1 chante, 2 nous court apres)
+  E_PLATE,      // plaque OPTIKA : s'ouvre sous nos pieds avec BAS
+  E_VALVE,      // vanne : ouvre les grilles voisines pour quelques secondes
+  E_GATE,       // grille
+  E_FLOW,       // courant au fond du tuyau (dir : son sens)
+  E_DUCK,       // caneton (mode : 0 attend, 1 nous suit ; state : sa place dans la file)
+  E_MATO,       // Mato et sa planche : il nous lance vers le haut
   E_TIP,        // panneau : montre le conseil du niveau quand on s'approche
 };
 
@@ -141,6 +149,9 @@ class Game {
   void respawnAtCheck(int hp);   // retour au point de passage
   void loseBoth();        // les deux personnages sont pris : pas de relais
   void updateMud();
+  void updateFlood();     // l'eau qui monte
+  void updateGates();
+  void setGates(bool open);
   void drawMud(Band& b);
   void darkness(Band& b);
   bool night() const { return lvl_.def->light == 2 && !dawn_ && state_ != S_TITLE; }
@@ -199,7 +210,7 @@ class Game {
   int sel_ = 0;          // niveau choisi sur l'ecran titre
   bool rabbit_ = false;  // personnage actif : false = le renard, true = Andrea (rejointe a la fin du niveau 1)
   // compagnon : l'autre personnage suit le trace du personnage actif, avec un retard de TRAIL_DELAY images
-  static constexpr int TRAIL_LEN = 32, TRAIL_DELAY = 10;
+  static constexpr int TRAIL_LEN = 64, TRAIL_DELAY = 10;
   static constexpr int REVIVE_FRAMES = 360;   // 6 s avant le retour du personnage tombe
   Snap trail_[TRAIL_LEN];
   int trailHead_ = 0;
@@ -221,6 +232,11 @@ class Game {
   float mudStart_ = 0, mudEnd_ = 0, mudX_ = 0;
   bool mudOn_ = false, mudDone_ = false, dawn_ = false;
   bool caught_ = false;                 // pris dans la lampe
+  float floodY_ = 0, floodEnd_ = 0;     // surface de l'eau, niveau ou elle s'arrete
+  bool floodOn_ = false, holdDown_ = false;
+  int ducks_ = 0;                       // canetons qui nous suivent
+  int gateT_ = 0;                       // images avant la fermeture des grilles
+  float gateX_ = 0;                     // la vanne qui les a ouvertes
   int loot_ = 0, nextLife_ = 50;        // butin des corbeaux ; medovniky pour la prochaine vie
   // train : attend au quai, demarre quand on passe le repere 'G'
   bool train_ = false, trainGo_ = false;

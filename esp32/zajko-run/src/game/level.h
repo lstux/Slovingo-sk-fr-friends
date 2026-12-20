@@ -5,7 +5,8 @@
 
 constexpr int TILE = 16;
 constexpr int MAX_LEVEL_W = 400;
-constexpr int MAX_LEVEL_H = 20;
+constexpr int MAX_LEVEL_H = 200;       // un niveau est large (400 x 20) ou haut (40 x 200)...
+constexpr int MAX_CELLS = 400 * 20;    // ... mais jamais les deux
 constexpr int MAX_SPAWNS = 240;
 
 // Definition d'un niveau telle qu'ecrite dans levels/*.txt (voir la legende en tete du fichier).
@@ -24,6 +25,8 @@ struct LevelDef {
   int light;              // 0 jour, 1 soir, 2 nuit noire (halo autour du joueur, eclairs)
   const char* tip;        // conseil affiche par les panneaux 'i'
   int gold;               // chrono en or, en secondes (0 : aucun)
+  int cave;               // a partir de cette ligne, le fond est la paroi d'un tuyau (0 : pas de sous-sol)
+  int flood;              // 1 : l'eau monte
 };
 
 // Tuiles de la planche (tools/make_placeholder_art.py documente le dessin de chacune).
@@ -49,6 +52,8 @@ enum TileId : uint8_t {
   T_CRUMBLE = 18,     // sol craquele / eboulis : s'effondre quand on reste dessus
   T_CRUMBLE_HIT = 19, // le meme qui se fissure (affichage seulement)
   T_SECRET = 20,      // faux mur 'x' : dessine comme le sol voisin, mais on le traverse (passage secret)
+  T_PLATE = 22,       // plaque OPTIKA fermee (dessinee par son entite)
+  T_GATE = 23,        // grille fermee (idem)
   T_HIDDEN = 21,      // bloc cache 'u' : invisible, se revele quand on le cogne par en dessous
 };
 
@@ -63,10 +68,10 @@ struct Spawn {
 struct Level {
   const LevelDef* def = nullptr;
   int w = 0, h = 0;
-  uint8_t tiles[MAX_LEVEL_W * MAX_LEVEL_H];
-  uint8_t marks[MAX_LEVEL_W * MAX_LEVEL_H];  // butees invisibles '|'
-  uint8_t look[MAX_LEVEL_W * MAX_LEVEL_H];   // faux murs : la tuile de sol qu'ils imitent
-  uint8_t region[MAX_LEVEL_W * MAX_LEVEL_H]; // faux murs : numero du passage secret (1..15), 0 = aucun
+  uint8_t tiles[MAX_CELLS];
+  uint8_t marks[MAX_CELLS];  // butees invisibles '|'
+  uint8_t look[MAX_CELLS];   // faux murs : la tuile de sol qu'ils imitent
+  uint8_t region[MAX_CELLS]; // faux murs : numero du passage secret (1..15), 0 = aucun
   int nsecrets = 0, nhidden = 0;             // passages secrets et blocs caches du niveau
   Spawn spawns[MAX_SPAWNS];
   int nspawns = 0;

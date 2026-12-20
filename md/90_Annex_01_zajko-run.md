@@ -18,6 +18,8 @@ Les niveaux suivent l'ordre du cours :
 - **Bobria hrádza** : le soir, chez les castors. Un coup de queue, et on s'envole… puis la descente du torrent sur un tronc.
 - **Nad oblakmi** : les Tatras. Des chamois qui chargent, des corbeaux voleurs, et un grand vol dans les courants d'air.
 - **Búrka** : la nuit d'orage. Les éclairs montrent le chemin, une lampe nous cherche… et la montagne se met à glisser.
+- **Suchý potok** : un village sans eau, des moutons trampolines, des coqs mal réveillés, et ce qui se cache sous les plaques OPTIKA.
+- **Povodeň** : l'eau revient, et elle monte. De toit en toit, avec Maťo et cinq {{káčatká}} (canetons) à ramener.
 
 En route, on ramasse des {{medovníky}}, les cœurs en pain d'épices : 50 medovníky, et c'est une vie de plus.
 

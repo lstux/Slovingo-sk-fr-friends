@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
 
-  const TILE = 16, MAX_LEVEL_W = 400, MAX_LEVEL_H = 20, MAX_SPAWNS = 240;
+  const TILE = 16, MAX_LEVEL_W = 400, MAX_LEVEL_H = 200, MAX_CELLS = 400 * 20, MAX_SPAWNS = 240;
 
   // Tuiles de la planche
   const T_EMPTY = 0, T_GROUND_TOP = 1, T_GROUND = 2, T_GROUND_TOP_L = 3, T_GROUND_TOP_R = 4,
@@ -13,6 +13,8 @@
     T_CRUMBLE = 18,      // sol craquele / eboulis : s'effondre quand on reste dessus
     T_CRUMBLE_HIT = 19,  // le meme qui se fissure (affichage seulement)
     T_SECRET = 20,       // faux mur 'x' : dessine comme le sol voisin, mais on le traverse
+    T_PLATE = 22,        // plaque OPTIKA fermee (dessinee par son entite)
+    T_GATE = 23,         // grille fermee (idem)
     T_HIDDEN = 21;       // bloc cache 'u' : invisible, se revele quand on le cogne par en dessous
 
   const K_AIR = 0, K_SOLID = 1, K_ONEWAY = 2, K_HAZARD = 3, K_LADDER = 4, K_WATER = 5;
@@ -41,10 +43,10 @@
     constructor() {
       this.def = null;
       this.w = 0; this.h = 0;
-      this.tiles = new Uint8Array(MAX_LEVEL_W * MAX_LEVEL_H);
-      this.marks = new Uint8Array(MAX_LEVEL_W * MAX_LEVEL_H);    // butees invisibles '|'
-      this.look = new Uint8Array(MAX_LEVEL_W * MAX_LEVEL_H);     // faux murs : la tuile de sol qu'ils imitent
-      this.region = new Uint8Array(MAX_LEVEL_W * MAX_LEVEL_H);   // faux murs : numero du passage secret (1..15)
+      this.tiles = new Uint8Array(MAX_CELLS);
+      this.marks = new Uint8Array(MAX_CELLS);    // butees invisibles '|'
+      this.look = new Uint8Array(MAX_CELLS);     // faux murs : la tuile de sol qu'ils imitent
+      this.region = new Uint8Array(MAX_CELLS);   // faux murs : numero du passage secret (1..15)
       this.nsecrets = 0; this.nhidden = 0;
       this.spawns = [];      // { kind, tx, ty }
       this.nspawns = 0;
@@ -170,7 +172,7 @@
     TILE, MAX_LEVEL_W, MAX_LEVEL_H, Level, kind,
     T_EMPTY, T_GROUND_TOP, T_GROUND, T_GROUND_TOP_L, T_GROUND_TOP_R, T_GROUND_L, T_GROUND_R, T_BLOCK, T_BONUS,
     T_BONUS_USED, T_LEDGE_L, T_LEDGE, T_LEDGE_R, T_SPIKES, T_LADDER, T_WATER_TOP, T_WATER, T_WATER_TOP2,
-    T_CRUMBLE, T_CRUMBLE_HIT, T_SECRET, T_HIDDEN,
+    T_CRUMBLE, T_CRUMBLE_HIT, T_SECRET, T_HIDDEN, T_PLATE, T_GATE,
     K_AIR, K_SOLID, K_ONEWAY, K_HAZARD, K_LADDER, K_WATER,
   });
 })(globalThis);
