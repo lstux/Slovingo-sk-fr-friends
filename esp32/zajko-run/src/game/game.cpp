@@ -41,6 +41,12 @@ constexpr int JET_PERIOD = 200, JET_SPUTTER = 110, JET_FULL = 140, JET_H = 64;
 constexpr float JET_V = 6.0f, JET_V_HOLD = 6.6f;   // tenir A pour passer le mur de la vasque
 constexpr int WIND_W = 8 * 16, WIND_H = 10 * 16, WIND_PERIOD = 240, WIND_ON = 150;
 constexpr int ROCK_PERIOD = 150;
+// pigeon plongeur, trottinette, tram express (valeurs : normal, puis Tazke)
+constexpr int DIVE_SEE = 92, DIVE_ALERT = 30, DIVE_ALERT_HARD = 18;
+constexpr float DIVE_V = 3.0f, DIVE_V_HARD = 3.75f;
+constexpr int SCOOT_ZONE = 24 * 16, SCOOT_PERIOD = 210, SCOOT_PERIOD_HARD = 160, SCOOT_BELL = 50;
+constexpr float SCOOT_V = 2.25f, SCOOT_V_HARD = 3.0f;
+constexpr float EXPRESS_V = 1.5f;
 
 // animations de la planche du renard / d'Andrea (une ligne par animation)
 // A_CLIMB : 7e ligne de la planche si elle existe, sinon l'image de saut retournee a chaque pas
@@ -79,14 +85,20 @@ void Game::begin(Audio* audio, Storage* storage) {
 void Game::levelCleared() {
   int i = levelIndex_;
   int secs = levelTime_ / 60;
-  if (i < 8) {
-    if (save_.bestTime[i] == 0 || secs < save_.bestTime[i]) save_.bestTime[i] = (uint16_t)secs;
-    if (levelHearts_ > save_.bestHearts[i]) save_.bestHearts[i] = (uint8_t)(levelHearts_ > 255 ? 255 : levelHearts_);
-    if (secretsFound_ > save_.bestSecrets[i]) save_.bestSecrets[i] = (uint8_t)secretsFound_;
+  int m = hard_ ? 1 : 0;
+  if (i < MAX_SAVED) {
+    if (save_.bestTime[m][i] == 0 || secs < save_.bestTime[m][i]) save_.bestTime[m][i] = (uint16_t)secs;
+    if (levelHearts_ > save_.bestHearts[m][i]) save_.bestHearts[m][i] = (uint8_t)(levelHearts_ > 255 ? 255 : levelHearts_);
+    if (secretsFound_ > save_.bestSecrets[m][i]) save_.bestSecrets[m][i] = (uint8_t)secretsFound_;
+    if (proof_) save_.proofs |= (uint16_t)(1 << i);
   }
   if (i + 2 > save_.unlocked) save_.unlocked = (uint8_t)(i + 2 > NUM_LEVELS ? NUM_LEVELS : i + 2);
   if (storage_) storage_->save(save_);
 }
+
+bool Game::hasHard(int i) const { return ALL_LEVELS[i]->hardRows != nullptr; }
+
+bool Game::hardOpen(int i) const { return hasHard(i) && i < MAX_SAVED && save_.bestTime[0][i] > 0; }
 
 int Game::spawn(EType t, float x, float y) {
   int slot = -1;
@@ -115,7 +127,8 @@ void Game::fx(EType t, float x, float y, const char* text) {
 
 void Game::startLevel(int index, bool fresh) {
   levelIndex_ = index;
-  lvl_.load(ALL_LEVELS[index]);
+  if (!hasHard(index)) hard_ = false;
+  lvl_.load(ALL_LEVELS[index], hard_);
   nent_ = 0;
   for (int i = 0; i < lvl_.nspawns; i++) {
     const Spawn& s = lvl_.spawns[i];
@@ -148,12 +161,25 @@ void Game::startLevel(int index, bool fresh) {
       case 'z': k = spawn(E_WIND, tx, ty + TILE - WIND_H); ent_[k].w = WIND_W; ent_[k].h = WIND_H; break;
       case 'r': k = spawn(E_ROCKSPAWN, tx, ty); ent_[k].timer = (s.tx * 23) % ROCK_PERIOD; break;
       case 'R': k = spawn(E_HUT, tx, ty + TILE - 64); break;
+      case 'Y':   // tram express : attend qu'on monte sur son toit
+        k = spawn(E_TRAM, tx, ty + TILE - 48);
+        ent_[k].w = 96;
+        ent_[k].h = 48;
+        ent_[k].state = 1;
+        break;
+      case 'q': k = spawn(E_DIVER, tx - 9, ty - 8); ent_[k].w = 34; ent_[k].h = 24; ent_[k].dir = -1; break;
+      case 'K':
+        k = spawn(E_SCOOTSPAWN, tx, ty);
+        ent_[k].timer = (hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD) - SCOOT_BELL - 20;   // la premiere arrive vite
+        break;
+      case 'D': k = spawn(E_PROOF, tx, ty); ent_[k].w = 16; ent_[k].h = 16; break;
       case 'l': k = spawn(E_BENCH, tx, ty); break;
       case 'k': k = spawn(E_FLOWERS, tx, ty); break;
       default: break;
     }
   }
   respawn_ = false;
+  proof_ = false;
   memset(secrets_, 0, sizeof(secrets_));
   secretsFound_ = 0;
   ncrumbles_ = 0;
@@ -166,9 +192,10 @@ void Game::startLevel(int index, bool fresh) {
     levelTime_ = 0;
   }
   p_ = Player();
+  p_.hp = maxHp();
   p_.x = checkX_ + 1;
   p_.y = checkY_ - PH;
-  compHp_ = 3;
+  compHp_ = maxHp();
   compDown_ = 0;
   switched_ = false;
   resetTrail();
@@ -254,11 +281,16 @@ void Game::step(const Input& in) {
         int n = sel_ + (in.hit(BTN_RIGHT) ? 1 : -1);
         if (n >= 0 && n < save_.unlocked && n < NUM_LEVELS) {
           sel_ = n;
+          hard_ = false;
           startLevel(sel_, true);
           camX_ = 0;
           audio_->music(lvl_.def->music);
           audio_->play(SFX_BUMP);
         }
+      }
+      if ((in.hit(BTN_UP) || in.hit(BTN_DOWN)) && hardOpen(sel_)) {
+        hard_ = !hard_;
+        audio_->play(SFX_BUMP);
       }
       if (in.hit(BTN_START) || in.hit(BTN_A)) {
         if (sel_ == 0) rabbit_ = false;   // au niveau 1 le renard joue seul : Andrea arrive a la fin
@@ -309,10 +341,11 @@ void Game::step(const Input& in) {
           audio_->play(SFX_GAMEOVER);
         } else {
           p_ = Player();
+          p_.hp = maxHp();
           p_.x = checkX_ + 1;
           p_.y = checkY_ - PH;
           p_.invuln = INVULN;
-          compHp_ = 3;
+          compHp_ = maxHp();
           compDown_ = 0;
           resetTrail();
           updateCamera(true);
@@ -351,7 +384,7 @@ void Game::updatePlay(const Input& in) {
   updatePlayer(in);
   recordTrail();
   if (compDown_ > 0 && --compDown_ == 0) {   // le personnage tombe revient, a cote de l'autre
-    compHp_ = 3;
+    compHp_ = maxHp();
     Snap s = trailAt(TRAIL_DELAY);
     fx(E_SPARK, s.x + PW / 2 - 6, s.y + PH - 20);
     audio_->play(SFX_CHECK);
@@ -773,6 +806,37 @@ void Game::updateEntities() {
         if (e.timer > 0) e.timer--;
         break;
       case E_TRAM: {
+        if (e.state == 1) {
+          // express : part quand on monte, reste au bout tant qu'on est dessus, puis revient tout seul
+          if (e.dir > 0 && e.x <= e.baseX && e.timer == 0) {
+            if (p_.riding != i) break;
+            e.timer = 12;
+          }
+          if (e.timer > 0) {
+            if (e.dir < 0 && p_.riding == i) break;
+            if (--e.timer == 0) audio_->play(SFX_BELL);
+            if (e.timer > 0) break;
+          }
+          float dx = EXPRESS_V * e.dir;
+          if (e.dir < 0 && e.x + dx <= e.baseX) {
+            e.x = e.baseX;
+            e.dir = 1;
+            break;
+          }
+          float lead = e.dir > 0 ? e.x + e.w + dx : e.x + dx;
+          int ltx = ifloor(lead) >> 4, lty = (ifloor(e.y) + e.h - 1) >> 4;
+          if (e.dir > 0 && (lvl_.mark(ltx, lty) || lvl_.kindAt(ltx, lty) == K_SOLID)) {
+            e.dir = -1;
+            e.timer = 90;
+            break;
+          }
+          e.x += dx;
+          if (p_.riding == i) {
+            movePlayerX(dx);
+            p_.y = e.y + TRAM_ROOF - PH;
+          }
+          break;
+        }
         if (e.timer > 0) {   // arret aux butees
           if (--e.timer == 0) audio_->play(SFX_BELL);
           break;
@@ -883,7 +947,115 @@ void Game::updateEntities() {
         }
         break;
       case E_BOTTLE:
+      case E_PROOF:
         e.timer++;
+        break;
+      case E_DIVER: {
+        if (e.state) {
+          if (--e.timer <= 0) {
+            fx(E_SPARK, e.x + 2, e.y - 4);
+            e.type = E_NONE;
+          }
+          break;
+        }
+        float dv = hard_ ? DIVE_V_HARD : DIVE_V;
+        float gap = p_.x - (e.x + 10);
+        if (e.mode == 0) {          // perche : guette le renard qui approche par dessous
+          if (e.timer > 0) e.timer--;
+          else if (fabsf(gap) < DIVE_SEE && p_.y + PH > e.y + e.h + 8 && p_.y - e.y < 200) {
+            e.mode = 1;
+            e.timer = hard_ ? DIVE_ALERT_HARD : DIVE_ALERT;
+            e.dir = gap < 0 ? -1 : 1;
+            fx(E_TEXT, e.x + 14, e.y - 16, "!");
+          }
+        } else if (e.mode == 1) {   // alerte, puis il vise l'endroit ou l'on sera
+          if (--e.timer <= 0) {
+            float dy = p_.y + PH - e.h - e.y;
+            if (dy < 16) dy = 16;
+            int n = (int)(dy / dv);
+            float aim = gap + p_.vx * (float)(n / 2);
+            if (aim > 130) aim = 130;
+            if (aim < -130) aim = -130;
+            e.vx = aim / (float)n;
+            e.vy = dv;
+            e.dir = aim < 0 ? -1 : 1;
+            e.timer = (int16_t)n;
+            e.mode = 2;
+          }
+        } else if (e.mode == 2) {   // plongeon
+          e.x += e.vx;
+          e.y += e.vy;
+          if (--e.timer <= 0) {
+            e.mode = 3;
+            e.vx = 0.75f * e.dir;
+            e.vy = -1.5f;
+          }
+        } else if (e.mode == 3) {   // remontee
+          e.x += e.vx;
+          e.y += e.vy;
+          if (e.y <= e.baseY) {
+            e.y = e.baseY;
+            e.mode = 4;
+          }
+        } else {                    // retour au perchoir
+          e.dir = e.x < e.baseX ? 1 : -1;
+          if (fabsf(e.x - e.baseX) <= 1.5f) {
+            e.x = e.baseX;
+            e.mode = 0;
+            e.timer = 50;
+          } else {
+            e.x += 1.5f * e.dir;
+          }
+        }
+        break;
+      }
+      case E_SCOOTSPAWN: {
+        if (p_.x < e.x || p_.x > e.x + SCOOT_ZONE) break;
+        int period = hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD;
+        e.timer++;
+        if (e.timer == period - SCOOT_BELL) {   // la sonnette previent
+          audio_->play(SFX_BELL);
+          e.mode = 1;
+        }
+        if (e.timer >= period) {
+          e.timer = 0;
+          e.mode = 0;
+          float sx = (float)((int)camX_ + SCREEN_W + 12);
+          if (lvl_.kindAt(((int)sx + 16) >> 4, (int)e.y >> 4) == K_SOLID) break;
+          int k = spawn(E_SCOOTER, sx, e.y + TILE - 30);
+          if (k >= 0) {
+            ent_[k].w = 26;
+            ent_[k].h = 30;
+            ent_[k].vx = hard_ ? -SCOOT_V_HARD : -SCOOT_V;
+            ent_[k].dir = -1;
+          }
+        }
+        break;
+      }
+      case E_SCOOTER:
+        if (e.state) {              // renversee : elle glisse un peu
+          if (--e.timer <= 0) {
+            fx(E_SPARK, e.x + 4, e.y + 6);
+            e.type = E_NONE;
+          }
+          break;
+        }
+        e.timer++;
+        e.x += e.vx;
+        {
+          int feet = ifloor(e.y) + e.h;
+          int mid = (ifloor(e.x) + 13) >> 4;
+          TileKind under = lvl_.kindAt(mid, feet >> 4);
+          if (under != K_SOLID && under != K_ONEWAY) {   // plus de rue : elle tombe
+            e.vy += GRAVITY;
+            e.y += e.vy;
+          }
+          if (lvl_.kindAt(ifloor(e.x) >> 4, (feet - 2) >> 4) == K_SOLID) {
+            fx(E_DUST, e.x, e.y + 14);
+            e.type = E_NONE;
+          }
+        }
+        if (e.x < camX_ - 60 || e.y > lvl_.pixelH() + 20) e.type = E_NONE;
         break;
       case E_JET:
         e.timer = (e.timer + 1) % JET_PERIOD;
@@ -1003,16 +1175,27 @@ void Game::interact() {
         break;
       case E_BOTTLE:
         if (overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
-          if (p.hp < 3) p.hp++;
+          if (p.hp < maxHp()) p.hp++;
           audio_->play(SFX_CHECK);
           fx(E_SPARK, e.x - 3, e.y - 2);
           fx(E_TEXT, e.x - 14, e.y - 14, "Voda!");
           e.type = E_NONE;
         }
         break;
+      case E_PROOF:
+        if (overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
+          proof_ = true;
+          audio_->play(SFX_LIFE);
+          fx(E_SPARK, e.x, e.y);
+          fx(E_TEXT, e.x - 14, e.y - 14, "Dôkaz!");
+          e.type = E_NONE;
+        }
+        break;
       case E_PIGEON:
       case E_WASP:
       case E_SQUIRREL:
+      case E_DIVER:
+      case E_SCOOTER:
         if (e.state != 0) break;
         if (overlap(px + 1, py + 2, PW - 2, PH - 2, e.x, e.y, e.w, e.h)) {
           if (p.vy > 0 && py + PH - p.vy <= e.y + 8) {
@@ -1049,6 +1232,7 @@ void Game::interact() {
         }
         break;
       case E_TRAM:
+        if (e.state == 1 && e.dir > 0 && e.x <= e.baseX) break;   // express a l'arret : sans danger
         if (p.riding != i && p.invuln == 0 &&
             overlap(px + 2, py + 4, PW - 4, PH - 6, e.x + 4, e.y + TRAM_ROOF + 6, e.w - 8, e.h - TRAM_ROOF - 8))
           hurtPlayer(e.x + e.w / 2);
@@ -1247,7 +1431,7 @@ void Game::drawEntity(Band& b, const Entity& e) {
   int cx = (int)camX_, cy = (int)camY_;
   int sx = (int)lroundf(e.x) - cx, sy = (int)lroundf(e.y) - cy;
   if (sx < -110 || sx > SCREEN_W + 10) return;
-  if (sy > b.y0 + b.h || sy + (e.h > 64 ? e.h : 64) < b.y0) return;
+  if (sy - 20 > b.y0 + b.h || sy + (e.h > 64 ? e.h : 64) < b.y0) return;
   switch (e.type) {
     case E_HEART: {
       int bob = ((frame_ + (int)e.baseX) / 20) % 2;
@@ -1260,6 +1444,24 @@ void Game::drawEntity(Band& b, const Entity& e) {
     case E_PIGEON:
       if (e.state == 0) b.frame(spr_holub, (e.timer / 10) % 2, sx - 7, sy - 8, e.vx < 0);
       else b.frame(spr_holub, 2, sx - 7, sy - 8, e.vx < 0);
+      break;
+    case E_DIVER: {
+      // 0 perche, 1-2 vol, 3 plongeon, 4 assomme
+      int f = e.state ? 4 : (e.mode == 0 ? 0 : (e.mode == 2 ? 3 : 1 + (frame_ / 5) % 2));
+      if (e.mode == 1 && !e.state) sx += (e.timer / 2) % 2 ? 1 : -1;
+      b.frame(spr_letec, f, sx - 7, sy - 8, e.dir < 0);
+      break;
+    }
+    case E_SCOOTSPAWN:
+      // la sonnette : un signe au bord droit de l'ecran, a la hauteur de la rue
+      if (e.mode && (frame_ / 6) % 2) b.text(font_big, SCREEN_W - 36, sy - 22, "‹‹!", YELLOW, BLACK);
+      break;
+    case E_SCOOTER:
+      b.frame(spr_kolobezka, e.state ? 2 : (e.timer / 6) % 2, sx - 11, sy - 18, false);
+      break;
+    case E_PROOF:
+      b.frame(spr_dokaz, 0, sx, sy - ((e.timer / 20) % 2));
+      if ((e.timer / 10) % 4 == 0) b.fillRect(sx + 13, sy - 2, 2, 2, WHITE);
       break;
     case E_WASP:
       b.frame(spr_osa, (frame_ / 3) % 2, sx - 5, sy - 8, e.dir < 0);
@@ -1276,7 +1478,8 @@ void Game::drawEntity(Band& b, const Entity& e) {
       int f = cleared ? (stateTime_ / 14) % 2 : (e.timer / 14) % 4;
       if (lvl_.def->npc) {
         // le personnage du niveau (pan Orol, le jardinier, le chatar), Andrea a cote
-        b.frame(spr_rabbit, row * spr_rabbit.cols + f, sx, sy, true);
+        // (en duo, elle est deja la, avec le joueur : on ne la dessine pas deux fois)
+        if (!duo()) b.frame(spr_rabbit, row * spr_rabbit.cols + f, sx, sy, true);
         b.frame(*lvl_.def->npc, cleared && stateTime_ > 40 ? (stateTime_ / 20) % 2 : 0, sx + 26, sy);
       } else {
         // Andrea attend a l'arret de tram
@@ -1386,12 +1589,13 @@ void Game::drawChar(Band& b, bool rabbit, int row, int f, bool flip, float x, fl
 void Game::drawHud(Band& b) {
   if (b.y0 > 20) return;
   // fond discret
-  for (int i = 0; i < 3; i++) b.frame(spr_hud, i < p_.hp ? 0 : 1, 6 + i * 10, 6);
+  for (int i = 0; i < maxHp(); i++) b.frame(spr_hud, i < p_.hp ? 0 : 1, 6 + i * 10, 6);
   b.frame(spr_hud, 2, 44, 6);
   char s[24];
   snprintf(s, sizeof s, "%d", hearts_);
   b.text(font_small, 55, 3, s, WHITE, SHADOW);
   b.frame(spr_hud, 3, 88, 6);
+  if (proof_) b.frame(spr_dokaz, 0, 122, 2);
   snprintf(s, sizeof s, "×%d", lives_);
   b.text(font_small, 98, 3, s, WHITE, SHADOW);
   int secs = levelTime_ / 60;
@@ -1426,6 +1630,12 @@ void Game::drawTitle(Band& b) {
     centerText(b, font_small, 89, s, YELLOW, BLACK);
   }
   if ((frame_ / 30) % 2 == 0) centerText(b, font_big, 108, "Stlač START", WHITE, BLACK);
+  if (hardOpen(sel_)) {   // haut / bas : le mode difficile
+    b.fillRect(90, 134, 140, 16, 0x18E6);
+    b.text(font_small, 98, 135, "Normálne", hard_ ? 0x8410 : YELLOW, BLACK);
+    b.text(font_small, 178, 135, "Ťažké", hard_ ? YELLOW : 0x8410, BLACK);
+  }
+  if (sel_ < MAX_SAVED && (save_.proofs >> sel_ & 1)) b.frame(spr_dokaz, 0, 8, 88);
   b.fillRect(0, SCREEN_H - 14, SCREEN_W, 14, 0x18E6);
   centerText(b, font_small, SCREEN_H - 13, "Slovingo · Zajko Friends", 0xBDF7, -1);
   if (volumeShow_) drawOverlay(b);
@@ -1443,11 +1653,12 @@ void Game::drawOverlay(Band& b) {
         b.text(font_big, 154, 106, s, WHITE, BLACK);
         break;
       }
-      bool rec = levelIndex_ < 8 && save_.bestTime[levelIndex_];
+      int m = hard_ ? 1 : 0;
+      bool rec = levelIndex_ < MAX_SAVED && save_.bestTime[m][levelIndex_];
       b.fillRect(0, 70, SCREEN_W, rec ? 112 : 96, DARKBLUE);
       b.fillRect(0, 70, SCREEN_W, 2, ORANGE);
       b.fillRect(0, rec ? 180 : 164, SCREEN_W, 2, ORANGE);
-      snprintf(s, sizeof s, "SVET 1-%d", levelIndex_ + 1);
+      snprintf(s, sizeof s, hard_ ? "SVET 1-%d · ŤAŽKÉ" : "SVET 1-%d", levelIndex_ + 1);
       centerText(b, font_small, 78, s, YELLOW, BLACK);
       centerText(b, font_title, 92, lvl_.def->name, WHITE, BLACK);
       centerText(b, font_small, 128, lvl_.def->subtitle, 0xBDF7, BLACK);
@@ -1455,8 +1666,8 @@ void Game::drawOverlay(Band& b) {
       snprintf(s, sizeof s, "×%d", lives_);
       b.text(font_small, 152, 145, s, WHITE, BLACK);
       if (rec) {
-        int bt = save_.bestTime[levelIndex_];
-        snprintf(s, sizeof s, "Rekord  %d:%02d  ·  medovníky : %d", bt / 60, bt % 60, save_.bestHearts[levelIndex_]);
+        int bt = save_.bestTime[m][levelIndex_];
+        snprintf(s, sizeof s, "Rekord  %d:%02d  ·  medovníky : %d", bt / 60, bt % 60, save_.bestHearts[m][levelIndex_]);
         centerText(b, font_small, 163, s, YELLOW, BLACK);
       }
       break;
@@ -1494,20 +1705,25 @@ void Game::drawOverlay(Band& b) {
         }
       }
       if (stateTime_ > 90) {
-        b.fillRect(60, 30, 200, (lvl_.nsecrets + lvl_.nhidden) > 0 ? 90 : 74, DARKBLUE);
+        int total = lvl_.nsecrets + lvl_.nhidden;
+        bool hasProof = false;   // ce niveau a-t-il une piece a conviction ?
+        for (int i = 0; i < lvl_.nspawns; i++) hasProof |= lvl_.spawns[i].kind == 'D';
+        int y = 90 + (total > 0 ? 14 : 0) + (hasProof ? 14 : 0);
+        b.fillRect(60, 30, 200, y - 13, DARKBLUE);
         b.fillRect(60, 30, 200, 2, ORANGE);
         centerText(b, font_big, 36, "Výborne!", YELLOW, BLACK);
         snprintf(s, sizeof s, "Medovníky : %d", levelHearts_);
         centerText(b, font_small, 62, s, WHITE, -1);
         int secs = levelTime_ / 60;
-        snprintf(s, sizeof s, "Čas : %d:%02d", secs / 60, secs % 60);
-        centerText(b, font_small, 76, s, WHITE, -1);
-        int total = lvl_.nsecrets + lvl_.nhidden;
+        bool gold = lvl_.def->gold > 0 && secs <= lvl_.def->gold;
+        snprintf(s, sizeof s, gold ? "Čas : %d:%02d · zlatý čas!" : "Čas : %d:%02d", secs / 60, secs % 60);
+        centerText(b, font_small, 76, s, gold ? YELLOW : WHITE, -1);
         if (total > 0) {
           snprintf(s, sizeof s, "Tajomstvá : %d/%d", secretsFound_, total);
           centerText(b, font_small, 90, s, secretsFound_ == total ? YELLOW : WHITE, -1);
         }
-        if (stateTime_ > 150 && (frame_ / 30) % 2 == 0) centerText(b, font_small, total > 0 ? 104 : 90, "Stlač A", 0xBDF7, -1);
+        if (hasProof) centerText(b, font_small, y - 14, proof_ ? "Dôkaz : áno" : "Dôkaz : nie", proof_ ? YELLOW : WHITE, -1);
+        if (stateTime_ > 150 && (frame_ / 30) % 2 == 0) centerText(b, font_small, y, "Stlač A", 0xBDF7, -1);
       }
       break;
     }

@@ -8,3 +8,11 @@ $(OUT): $(SRC) $(wildcard ../src/game/*.h) ../src/game/gen/assets_data.inc
 
 clean:
 	rm -f $(OUT)
+
+# cherche un parcours sans faute (voir solve.cpp)
+.PHONY: solve clean
+solve: ../build/solve
+
+../build/solve: solve.cpp $(wildcard ../src/game/*.cpp ../src/game/*.h ../src/game/gen/*)
+	mkdir -p ../build
+	$(CXX) -std=c++17 -O3 -march=native -ffp-contract=off -o $@ solve.cpp ../src/game/*.cpp

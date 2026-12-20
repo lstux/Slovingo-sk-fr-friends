@@ -1,6 +1,6 @@
 # Zajko Run : conception v2, « Circuit fermé »
 
-*20 décembre 2026. Première version, à relire par Eric. Le moteur reste, le contenu est réécrit. Rien n'est encore codé. Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
+*20 décembre 2026. Validée par Eric. Le moteur reste, le contenu est réécrit. Le niveau 1-1 est codé, avec des images provisoires. Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
 
 ## 1. En bref
 
@@ -60,7 +60,7 @@ Un trou facile fait donc 4 à 6 cases, un trou normal 8 à 9, un trou difficile 
 | Ennemis et pièges | la carte de base | la carte de base, plus une couche de pièges |
 | Poursuites et eau | vitesse normale | plus rapides |
 
-*Ťažké* s'ouvre monde par monde, quand on a fini ses deux niveaux. Il ne demande pas de redessiner les niveaux : le fichier du niveau gagne une deuxième grille avec les ajouts.
+*Ťažké* s'ouvre niveau par niveau, quand on l'a fini en normal (haut ou bas sur l'écran titre). Il ne demande pas de redessiner les niveaux : le fichier du niveau gagne une deuxième grille avec les ajouts.
 
 **Trois récompenses par niveau**, gardées dans la sauvegarde :
 
@@ -195,21 +195,11 @@ Les décors du point & click font 2160 × 720, soit **exactement trois fois** la
 
 ![Essai : deux décors et Gab réduits pour la console, agrandis ici](screenshots/run-essai-reduction.jpg)
 
-**Conséquence : on ne régénère pas tout.** Beaucoup de décors existent déjà.
+**Choix d'Eric (20 déc.) : les décors sont neufs.** On s'inspire du point & click et des illustrations du cours, sans reprendre leurs images. L'essai ci-dessus prouve seulement que le style peint se réduit bien.
 
-| Monde | Décors du point & click à reprendre (`web-games/aventure/art/`) | À générer |
-|---|---|---|
-| 1 Košice | `rue_wide`, `fontana_wide`, `gare_wide`, `stanica_wide` | la rue Hlavná et la cathédrale, peintes |
-| 2 Raj | `raj_foret_wide`, `raj_rokle_wide`, `raj_jazero_wide` | rien de sûr |
-| 3 Tatry | `tatry_chata_vecer`, `tatry_chata_rano` | la montée, la tranchée |
-| 4 Údolie | `dedina_potok`, `dedina_zadok`, `povoden_ulica`, `brana_parkovisko` | l'intérieur des tuyaux |
-| 5 Datacentrum | `dc_vstup`, `dc_hala`, `dc_cerpadla`, `za_budovou` | rien de sûr |
-| 6 Bratislava | `tv_parvis`, `plateau`, `terasa_noc` | la ville vue du tram, la montée au château |
-
-Deux points à régler sur ces décors :
-
-- **Le contraste.** Un décor aussi détaillé mange les personnages. Il faudra l'éclaircir ou le voiler, et garder un premier plan franc.
-- **La boucle.** Un décor fait un peu plus de deux écrans. Il faut le répéter en miroir ou en enchaîner deux.
+- **Deux couches par décor** : un fond lointain pâle, et une bande de bâtiments ou de paysage qui défile plus vite. Les deux se répètent en boucle.
+- **Le contraste** : des décors un peu fanés, pour que les personnages ressortent.
+- **Les prompts** : `esp32/zajko-run/art/PROMPTS_v2.md` (produit par `tools/prompts_v2.py`, avec la page de suivi « Zajko Run · prompts des images »). Monde 1 d'abord, dont 6 images pour l'essai graphique.
 
 ### À créer pour les deux rendus
 
@@ -235,11 +225,11 @@ La partition du jeu fait 3 Mo. Les images actuelles en prennent environ 1,6 (un 
 
 | Poste | Estimation |
 |---|---|
-| 8 décors de 720 × 240 | 1,4 Mo |
+| 8 décors (deux couches chacun) | 1,4 à 2 Mo |
 | Personnages, ennemis, objets, sols | 0,6 Mo |
 | Code, polices, sons, niveaux | à mesurer au premier build |
 
-**Budget de départ : 8 décors.** Pour varier sans nouvelle image, la console change la palette : le même décor passe au soir, à la nuit ou à l'orage. Le web, lui, peut utiliser tous les décors.
+**Budget de départ : 8 décors.** Pour varier sans nouvelle image, la console change la palette : le même décor passe au soir, à la nuit ou à l'orage.
 
 ## 9. Ce qu'il faut ajouter au moteur
 
@@ -271,13 +261,24 @@ La version web d'essai note, dans le navigateur seulement, **où on meurt**, le 
 5. **Les mondes un par un**, niveaux d'abord, images ensuite.
 6. Niveau bonus, annexe du cours et finitions.
 
-Les quatre anciens niveaux restent en ligne tant que le nouveau monde 1 n'est pas prêt.
+Le nouveau 1-1 remplace l'ancien. Les trois autres anciens niveaux restent à la suite tant que le nouveau monde 1 n'est pas prêt.
 
-## 11. Questions pour Eric
+## 11. Décisions d'Eric (20 déc. 2026)
 
-1. **Les pièces à conviction** : une par niveau, et le bonus pour qui les a toutes. Ça te va ?
-2. **Le monsieur au sourire** poursuit mais ne blesse pas. D'accord, ou tu veux un vrai « méchant de fin de monde » ?
-3. **Les canetons** de 4-2 : facultatifs, comme proposé, ou obligatoires ?
-4. **Le format web** : 4:3 comme la console (proposé), ou écran large, quitte à ne plus comparer les chronos ?
+1. **Une pièce à conviction par niveau**, et le niveau bonus pour qui les a toutes.
+2. **Le monsieur au sourire** poursuit mais ne blesse pas. Pas de boss.
+3. **Les canetons** de 4-2 sont facultatifs.
+4. **Le web garde le format 4:3**, pour comparer les chronos.
+5. **Les décors sont refaits**, inspirés du point & click et du cours, sans réutiliser leurs images.
+
+## 12. Le niveau 1-1, tel qu'il est codé
+
+384 cases, sept passages : entrée, trottinettes, toits, tram express, tour de la cathédrale, trous, dernier saut.
+
+- **Nouveautés du moteur** : pigeon plongeur (`q`), zone de trottinettes (`K`), tram express qui part quand on monte (`Y`), pièce à conviction (`D`), couche *Ťažké* (`--- tazke` dans le fichier du niveau), chrono en or (`gold`), sauvegarde v4.
+- **Vérifié** : un parcours sans aucun coup existe dans les deux modes (`sim/solve.cpp`), et la pièce s'atteint. Web et console identiques (`compare_run.sh`).
+- **Repères** : 33 s pour la machine qui court parfaitement, 68 s en marchant, toujours sans faute. Le chrono en or est à 75 s, à régler après les tests.
+- **Trois points de passage** en normal, un seul en *Ťažké*.
+- **Pas encore fait** : le tableau d'enquête (*Tabuľa*) ; une icône sur l'écran titre le remplace.
 
 *À faire relire par une locutrice : les titres de niveaux et les deux répliques raccourcies (2-2 et 3-1).*

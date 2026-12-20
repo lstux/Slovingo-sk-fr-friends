@@ -36,6 +36,11 @@
   const JET_V = 6.0, JET_V_HOLD = f(6.6);
   const WIND_W = 8 * 16, WIND_H = 10 * 16, WIND_PERIOD = 240, WIND_ON = 150;
   const ROCK_PERIOD = 150;
+  // pigeon plongeur, trottinette, tram express (valeurs : normal, puis Tazke)
+  const DIVE_SEE = 92, DIVE_ALERT = 30, DIVE_ALERT_HARD = 18, DIVE_V = 3.0, DIVE_V_HARD = 3.75;
+  const SCOOT_ZONE = 24 * 16, SCOOT_PERIOD = 210, SCOOT_PERIOD_HARD = 160, SCOOT_BELL = 50;
+  const SCOOT_V = 2.25, SCOOT_V_HARD = 3.0;
+  const EXPRESS_V = 1.5;
 
   // animations de la planche du renard / d'Andrea (une ligne par animation)
   const A_IDLE = 0, A_RUN = 1, A_JUMP = 2, A_FALL = 3, A_HURT = 4, A_WIN = 5, A_CLIMB = 6, A_GLIDE = 7;
@@ -63,7 +68,11 @@
     E_WIND = 18,        // zone de vent (rafales vers la gauche)
     E_ROCKSPAWN = 19,   // en haut d'une paroi : laisse tomber des pierres
     E_ROCK = 20,        // pierre qui tombe
-    E_HUT = 21;         // decor : la chata (refuge) des Tatras
+    E_HUT = 21,         // decor : la chata (refuge) des Tatras
+    E_DIVER = 22,       // pigeon perche qui plonge (mode : 0 perche, 1 alerte, 2 plongeon, 3 remontee, 4 retour)
+    E_SCOOTSPAWN = 23,  // zone ou passent des trottinettes
+    E_SCOOTER = 24,     // trottinette qui traverse l'ecran vers la gauche
+    E_PROOF = 25;       // piece a conviction du niveau
 
   const S_TITLE = 0, S_INTRO = 1, S_PLAY = 2, S_PAUSE = 3, S_DYING = 4, S_CLEAR = 5, S_GAMEOVER = 6, S_END = 7;
 
@@ -74,25 +83,27 @@
   const clock = (secs) => `${(secs / 60) | 0}:${String(secs % 60).padStart(2, '0')}`;
 
   // Sauvegarde : niveaux debloques, meilleurs temps et medovniky par niveau.
-  const SAVE_MAGIC = 0x5A52554E, SAVE_VERSION = 3;
+  const SAVE_MAGIC = 0x5A52554E, SAVE_VERSION = 4, MAX_SAVED = 16;
+  const zeros = () => new Array(MAX_SAVED).fill(0);
   class SaveData {
     constructor() {
       this.magic = SAVE_MAGIC;
       this.version = SAVE_VERSION;
       this.unlocked = 1;
-      this.bestTime = [0, 0, 0, 0, 0, 0, 0, 0];     // en secondes, 0 = jamais termine
-      this.bestHearts = [0, 0, 0, 0, 0, 0, 0, 0];
-      this.bestSecrets = [0, 0, 0, 0, 0, 0, 0, 0];  // passages secrets trouves par niveau
+      // premier indice : 0 normal, 1 Tazke
+      this.bestTime = [zeros(), zeros()];     // en secondes, 0 = jamais termine
+      this.bestHearts = [zeros(), zeros()];
+      this.bestSecrets = [zeros(), zeros()];  // passages secrets trouves par niveau
+      this.proofs = 0;                        // pieces a conviction trouvees (un bit par niveau)
     }
     static from(o) {
       const d = new SaveData();
       if (o && typeof o === 'object') {
         d.magic = o.magic; d.version = o.version; d.unlocked = o.unlocked | 0;
-        for (let i = 0; i < 8; i++) {
-          d.bestTime[i] = (o.bestTime && o.bestTime[i]) | 0;
-          d.bestHearts[i] = (o.bestHearts && o.bestHearts[i]) | 0;
-          d.bestSecrets[i] = (o.bestSecrets && o.bestSecrets[i]) | 0;
-        }
+        d.proofs = o.proofs | 0;
+        for (const k of ['bestTime', 'bestHearts', 'bestSecrets'])
+          for (let m = 0; m < 2; m++)
+            for (let i = 0; i < MAX_SAVED; i++) d[k][m][i] = (o[k] && o[k][m] && o[k][m][i]) | 0;
       }
       return d;
     }
@@ -106,6 +117,7 @@
       this.w = 0; this.h = 0;
       this.timer = 0;
       this.state = 0;
+      this.mode = 0;
       this.dir = 1;
       this.baseX = 0; this.baseY = 0;
       this.text = null;
@@ -173,6 +185,8 @@
       this.secrets_ = [];
       for (let i = 0; i < 16; i++) this.secrets_.push({ revealed: false, t0: 0, ox: 0, oy: 0 });
       this.secretsFound_ = 0;
+      this.hard_ = false;     // mode Tazke
+      this.proof_ = false;    // piece a conviction ramassee dans ce niveau
       this.crumbles_ = [];    // { tx, ty, t }
       this.ncrumbles_ = 0;
       this.weatherLevel_ = 0; // 0 rien, 1 pluie, 2 pluie et nuit
@@ -207,6 +221,12 @@
 
     selectCharacter(rabbit) { this.rabbit_ = rabbit; }   // simulateur : Andrea (true) ou le renard (avant le debut)
     selectLevel(i) { this.sel_ = i; }                    // simulateur : niveau choisi sur l'ecran titre
+    selectHard(h) { this.hard_ = h; }                    // simulateur : mode Tazke (apres begin)
+    hard() { return this.hard_; }
+    proof() { return this.proof_; }
+    maxHp() { return this.hard_ ? 2 : 3; }
+    hasHard(i) { return !!this.ALL_LEVELS[i].hardRows; }   // le mode Tazke existe pour ce niveau
+    hardOpen(i) { return this.hasHard(i) && i < MAX_SAVED && this.save_.bestTime[0][i] > 0; }   // ... et il est debloque
     frameCount() { return this.frame_; }
     state() { return this.state_; }
     player() { return this.p_; }
@@ -220,10 +240,12 @@
     levelCleared() {
       const i = this.levelIndex_, s = this.save_;
       const secs = (this.levelTime_ / 60) | 0;
-      if (i < 8) {
-        if (s.bestTime[i] === 0 || secs < s.bestTime[i]) s.bestTime[i] = secs;
-        if (this.levelHearts_ > s.bestHearts[i]) s.bestHearts[i] = this.levelHearts_ > 255 ? 255 : this.levelHearts_;
-        if (this.secretsFound_ > s.bestSecrets[i]) s.bestSecrets[i] = this.secretsFound_;
+      const m = this.hard_ ? 1 : 0;
+      if (i < MAX_SAVED) {
+        if (s.bestTime[m][i] === 0 || secs < s.bestTime[m][i]) s.bestTime[m][i] = secs;
+        if (this.levelHearts_ > s.bestHearts[m][i]) s.bestHearts[m][i] = this.levelHearts_ > 255 ? 255 : this.levelHearts_;
+        if (this.secretsFound_ > s.bestSecrets[m][i]) s.bestSecrets[m][i] = this.secretsFound_;
+        if (this.proof_) s.proofs |= 1 << i;
       }
       if (i + 2 > s.unlocked) s.unlocked = i + 2 > this.NUM_LEVELS ? this.NUM_LEVELS : i + 2;
       if (this.storage_) this.storage_.save(s);
@@ -258,7 +280,8 @@
     startLevel(index, fresh) {
       this.levelIndex_ = index;
       const lvl = this.lvl_;
-      lvl.load(this.ALL_LEVELS[index]);
+      if (!this.hasHard(index)) this.hard_ = false;
+      lvl.load(this.ALL_LEVELS[index], this.hard_);
       this.nent_ = 0;
       const ent = this.ent_;
       for (let i = 0; i < lvl.nspawns; i++) {
@@ -292,12 +315,25 @@
           case 'z': k = this.spawn(E_WIND, tx, ty + TILE - WIND_H); ent[k].w = WIND_W; ent[k].h = WIND_H; break;
           case 'r': k = this.spawn(E_ROCKSPAWN, tx, ty); ent[k].timer = (s.tx * 23) % ROCK_PERIOD; break;
           case 'R': k = this.spawn(E_HUT, tx, ty + TILE - 64); break;
+          case 'Y':   // tram express : attend qu'on monte sur son toit
+            k = this.spawn(E_TRAM, tx, ty + TILE - 48);
+            ent[k].w = 96;
+            ent[k].h = 48;
+            ent[k].state = 1;
+            break;
+          case 'q': k = this.spawn(E_DIVER, tx - 9, ty - 8); ent[k].w = 34; ent[k].h = 24; ent[k].dir = -1; break;
+          case 'K':
+            k = this.spawn(E_SCOOTSPAWN, tx, ty);
+            ent[k].timer = (this.hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD) - SCOOT_BELL - 20;   // la premiere arrive vite
+            break;
+          case 'D': k = this.spawn(E_PROOF, tx, ty); ent[k].w = 16; ent[k].h = 16; break;
           case 'l': k = this.spawn(E_BENCH, tx, ty); break;
           case 'k': k = this.spawn(E_FLOWERS, tx, ty); break;
           default: break;
         }
       }
       this.respawn_ = false;
+      this.proof_ = false;
       for (const sr of this.secrets_) { sr.revealed = false; sr.t0 = 0; sr.ox = 0; sr.oy = 0; }
       this.secretsFound_ = 0;
       this.ncrumbles_ = 0;
@@ -311,9 +347,10 @@
         this.levelTime_ = 0;
       }
       this.p_ = new Player();
+      this.p_.hp = this.maxHp();
       this.p_.x = f(this.checkX_ + 1);
       this.p_.y = f(this.checkY_ - Game.PH);
-      this.compHp_ = 3;
+      this.compHp_ = this.maxHp();
       this.compDown_ = 0;
       this.switched_ = false;
       this.resetTrail();
@@ -398,11 +435,16 @@
             const n = this.sel_ + (inp.hit(BTN_RIGHT) ? 1 : -1);
             if (n >= 0 && n < this.save_.unlocked && n < this.NUM_LEVELS) {
               this.sel_ = n;
+              this.hard_ = false;
               this.startLevel(this.sel_, true);
               this.camX_ = 0;
               this.audio_.music(this.lvl_.def.music);
               this.audio_.play(SFX_BUMP);
             }
+          }
+          if ((inp.hit(BTN_UP) || inp.hit(BTN_DOWN)) && this.hardOpen(this.sel_)) {
+            this.hard_ = !this.hard_;
+            this.audio_.play(SFX_BUMP);
           }
           if (inp.hit(BTN_START) || inp.hit(BTN_A)) {
             if (this.sel_ === 0) this.rabbit_ = false;   // au niveau 1 le renard joue seul : Andrea arrive a la fin
@@ -453,10 +495,11 @@
               this.audio_.play(SFX_GAMEOVER);
             } else {
               this.p_ = new Player();
+              this.p_.hp = this.maxHp();
               this.p_.x = f(this.checkX_ + 1);
               this.p_.y = f(this.checkY_ - Game.PH);
               this.p_.invuln = INVULN;
-              this.compHp_ = 3;
+              this.compHp_ = this.maxHp();
               this.compDown_ = 0;
               this.resetTrail();
               this.updateCamera(true);
@@ -495,7 +538,7 @@
       this.updatePlayer(inp);
       this.recordTrail();
       if (this.compDown_ > 0 && --this.compDown_ === 0) {   // le personnage tombe revient, a cote de l'autre
-        this.compHp_ = 3;
+        this.compHp_ = this.maxHp();
         const s = this.trailAt(Game.TRAIL_DELAY);
         this.fx(E_SPARK, f(f(s.x + Game.PW / 2) - 6), f(f(s.y + Game.PH) - 20));
         this.audio_.play(SFX_CHECK);
@@ -923,6 +966,37 @@
             if (e.timer > 0) e.timer--;
             break;
           case E_TRAM: {
+            if (e.state === 1) {
+              // express : part quand on monte, reste au bout tant qu'on est dessus, puis revient tout seul
+              if (e.dir > 0 && e.x <= e.baseX && e.timer === 0) {
+                if (p.riding !== i) break;
+                e.timer = 12;
+              }
+              if (e.timer > 0) {
+                if (e.dir < 0 && p.riding === i) break;
+                if (--e.timer === 0) this.audio_.play(SFX_BELL);
+                if (e.timer > 0) break;
+              }
+              const dx = EXPRESS_V * e.dir;
+              if (e.dir < 0 && f(e.x + dx) <= e.baseX) {
+                e.x = e.baseX;
+                e.dir = 1;
+                break;
+              }
+              const lead = e.dir > 0 ? f(f(e.x + e.w) + dx) : f(e.x + dx);
+              const ltx = ifloor(lead) >> 4, lty = (ifloor(e.y) + e.h - 1) >> 4;
+              if (e.dir > 0 && (lvl.mark(ltx, lty) || lvl.kindAt(ltx, lty) === K_SOLID)) {
+                e.dir = -1;
+                e.timer = 90;
+                break;
+              }
+              e.x = f(e.x + dx);
+              if (p.riding === i) {
+                this.movePlayerX(dx);
+                p.y = f(f(e.y + TRAM_ROOF) - Game.PH);
+              }
+              break;
+            }
             if (e.timer > 0) {   // arret aux butees
               if (--e.timer === 0) this.audio_.play(SFX_BELL);
               break;
@@ -1033,7 +1107,115 @@
             }
             break;
           case E_BOTTLE:
+          case E_PROOF:
             e.timer++;
+            break;
+          case E_DIVER: {
+            if (e.state) {
+              if (--e.timer <= 0) {
+                this.fx(E_SPARK, f(e.x + 2), f(e.y - 4));
+                e.type = E_NONE;
+              }
+              break;
+            }
+            const dv = this.hard_ ? DIVE_V_HARD : DIVE_V;
+            const gap = f(p.x - f(e.x + 10));
+            if (e.mode === 0) {          // perche : guette le renard qui approche par dessous
+              if (e.timer > 0) e.timer--;
+              else if (Math.abs(gap) < DIVE_SEE && f(p.y + Game.PH) > f(f(e.y + e.h) + 8) && f(p.y - e.y) < 200) {
+                e.mode = 1;
+                e.timer = this.hard_ ? DIVE_ALERT_HARD : DIVE_ALERT;
+                e.dir = gap < 0 ? -1 : 1;
+                this.fx(E_TEXT, f(e.x + 14), f(e.y - 16), '!');
+              }
+            } else if (e.mode === 1) {   // alerte, puis il vise l'endroit ou l'on sera
+              if (--e.timer <= 0) {
+                let dy = f(f(f(p.y + Game.PH) - e.h) - e.y);
+                if (dy < 16) dy = 16;
+                const n = Math.trunc(f(dy / dv));
+                let aim = f(gap + f(p.vx * ((n / 2) | 0)));
+                if (aim > 130) aim = 130;
+                if (aim < -130) aim = -130;
+                e.vx = f(aim / n);
+                e.vy = dv;
+                e.dir = aim < 0 ? -1 : 1;
+                e.timer = n;
+                e.mode = 2;
+              }
+            } else if (e.mode === 2) {   // plongeon
+              e.x = f(e.x + e.vx);
+              e.y = f(e.y + e.vy);
+              if (--e.timer <= 0) {
+                e.mode = 3;
+                e.vx = 0.75 * e.dir;
+                e.vy = -1.5;
+              }
+            } else if (e.mode === 3) {   // remontee
+              e.x = f(e.x + e.vx);
+              e.y = f(e.y + e.vy);
+              if (e.y <= e.baseY) {
+                e.y = e.baseY;
+                e.mode = 4;
+              }
+            } else {                     // retour au perchoir
+              e.dir = e.x < e.baseX ? 1 : -1;
+              if (Math.abs(f(e.x - e.baseX)) <= 1.5) {
+                e.x = e.baseX;
+                e.mode = 0;
+                e.timer = 50;
+              } else {
+                e.x = f(e.x + 1.5 * e.dir);
+              }
+            }
+            break;
+          }
+          case E_SCOOTSPAWN: {
+            if (p.x < e.x || p.x > e.x + SCOOT_ZONE) break;
+            const period = this.hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD;
+            e.timer++;
+            if (e.timer === period - SCOOT_BELL) {   // la sonnette previent
+              this.audio_.play(SFX_BELL);
+              e.mode = 1;
+            }
+            if (e.timer >= period) {
+              e.timer = 0;
+              e.mode = 0;
+              const sx = Math.trunc(this.camX_) + SCREEN_W + 12;
+              if (lvl.kindAt((sx + 16) >> 4, Math.trunc(e.y) >> 4) === K_SOLID) break;
+              const k = this.spawn(E_SCOOTER, sx, e.y + TILE - 30);
+              if (k >= 0) {
+                ent[k].w = 26;
+                ent[k].h = 30;
+                ent[k].vx = this.hard_ ? -SCOOT_V_HARD : -SCOOT_V;
+                ent[k].dir = -1;
+              }
+            }
+            break;
+          }
+          case E_SCOOTER:
+            if (e.state) {               // renversee : elle glisse un peu
+              if (--e.timer <= 0) {
+                this.fx(E_SPARK, f(e.x + 4), f(e.y + 6));
+                e.type = E_NONE;
+              }
+              break;
+            }
+            e.timer++;
+            e.x = f(e.x + e.vx);
+            {
+              const feet = ifloor(e.y) + e.h;
+              const mid = (ifloor(e.x) + 13) >> 4;
+              const under = lvl.kindAt(mid, feet >> 4);
+              if (under !== K_SOLID && under !== K_ONEWAY) {   // plus de rue : elle tombe
+                e.vy = f(e.vy + GRAVITY);
+                e.y = f(e.y + e.vy);
+              }
+              if (lvl.kindAt(ifloor(e.x) >> 4, (feet - 2) >> 4) === K_SOLID) {
+                this.fx(E_DUST, e.x, f(e.y + 14));
+                e.type = E_NONE;
+              }
+            }
+            if (e.x < f(this.camX_ - 60) || e.y > lvl.pixelH() + 20) e.type = E_NONE;
             break;
           case E_JET:
             e.timer = (e.timer + 1) % JET_PERIOD;
@@ -1153,16 +1335,27 @@
             break;
           case E_BOTTLE:
             if (overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
-              if (p.hp < 3) p.hp++;
+              if (p.hp < this.maxHp()) p.hp++;
               this.audio_.play(SFX_CHECK);
               this.fx(E_SPARK, f(e.x - 3), f(e.y - 2));
               this.fx(E_TEXT, f(e.x - 14), f(e.y - 14), 'Voda!');
               e.type = E_NONE;
             }
             break;
+          case E_PROOF:
+            if (overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
+              this.proof_ = true;
+              this.audio_.play(SFX_LIFE);
+              this.fx(E_SPARK, e.x, e.y);
+              this.fx(E_TEXT, f(e.x - 14), f(e.y - 14), 'Dôkaz!');
+              e.type = E_NONE;
+            }
+            break;
           case E_PIGEON:
           case E_WASP:
           case E_SQUIRREL:
+          case E_DIVER:
+          case E_SCOOTER:
             if (e.state !== 0) break;
             if (overlap(f(px + 1), f(py + 2), PW - 2, PH - 2, e.x, e.y, e.w, e.h)) {
               if (p.vy > 0 && f(f(py + PH) - p.vy) <= f(e.y + 8)) {
@@ -1199,6 +1392,7 @@
             }
             break;
           case E_TRAM:
+            if (e.state === 1 && e.dir > 0 && e.x <= e.baseX) break;   // express a l'arret : sans danger
             if (p.riding !== i && p.invuln === 0 &&
                 overlap(f(px + 2), f(py + 4), PW - 4, PH - 6, f(e.x + 4), f(f(e.y + TRAM_ROOF) + 6), e.w - 8, e.h - TRAM_ROOF - 8))
               this.hurtPlayer(f(e.x + (e.w >> 1)));
@@ -1401,7 +1595,7 @@
       const cx = Math.trunc(this.camX_), cy = Math.trunc(this.camY_);
       const sx = lroundf(e.x) - cx, sy = lroundf(e.y) - cy;
       if (sx < -110 || sx > SCREEN_W + 10) return;
-      if (sy > b.y0 + b.h || sy + (e.h > 64 ? e.h : 64) < b.y0) return;
+      if (sy - 20 > b.y0 + b.h || sy + (e.h > 64 ? e.h : 64) < b.y0) return;
       switch (e.type) {
         case E_HEART: {
           const bob = (((frame_ + Math.trunc(e.baseX)) / 20) | 0) % 2;
@@ -1414,6 +1608,24 @@
         case E_PIGEON:
           if (e.state === 0) b.frame(A.spr_holub, ((e.timer / 10) | 0) % 2, sx - 7, sy - 8, e.vx < 0);
           else b.frame(A.spr_holub, 2, sx - 7, sy - 8, e.vx < 0);
+          break;
+        case E_DIVER: {
+          // 0 perche, 1-2 vol, 3 plongeon, 4 assomme
+          const n = e.state ? 4 : (e.mode === 0 ? 0 : (e.mode === 2 ? 3 : 1 + ((frame_ / 5) | 0) % 2));
+          const shake = e.mode === 1 && !e.state ? (((e.timer / 2) | 0) % 2 ? 1 : -1) : 0;
+          b.frame(A.spr_letec, n, sx + shake - 7, sy - 8, e.dir < 0);
+          break;
+        }
+        case E_SCOOTSPAWN:
+          // la sonnette : un signe au bord droit de l'ecran, a la hauteur de la rue
+          if (e.mode && ((frame_ / 6) | 0) % 2) b.text(A.fonts.font_big, SCREEN_W - 36, sy - 22, '‹‹!', YELLOW, BLACK);
+          break;
+        case E_SCOOTER:
+          b.frame(A.spr_kolobezka, e.state ? 2 : ((e.timer / 6) | 0) % 2, sx - 11, sy - 18, false);
+          break;
+        case E_PROOF:
+          b.frame(A.spr_dokaz, 0, sx, sy - (((e.timer / 20) | 0) % 2));
+          if (((e.timer / 10) | 0) % 4 === 0) b.fillRect(sx + 13, sy - 2, 2, 2, WHITE);
           break;
         case E_WASP:
           b.frame(A.spr_osa, ((frame_ / 3) | 0) % 2, sx - 5, sy - 8, e.dir < 0);
@@ -1431,7 +1643,8 @@
           const rabbit = A.spr_rabbit;
           if (lvl.def.npc) {
             // le personnage du niveau (pan Orol, le jardinier, le chatar), Andrea a cote
-            b.frame(rabbit, row * rabbit.cols + f, sx, sy, true);
+            // (en duo, elle est deja la, avec le joueur : on ne la dessine pas deux fois)
+            if (!this.duo()) b.frame(rabbit, row * rabbit.cols + f, sx, sy, true);
             b.frame(lvl.def.npc, cleared && this.stateTime_ > 40 ? ((this.stateTime_ / 20) | 0) % 2 : 0, sx + 26, sy);
           } else {
             // Andrea attend a l'arret de tram
@@ -1541,10 +1754,11 @@
     drawHud(b) {
       if (b.y0 > 20) return;
       const A = this.A, small = A.fonts.font_small;
-      for (let i = 0; i < 3; i++) b.frame(A.spr_hud, i < this.p_.hp ? 0 : 1, 6 + i * 10, 6);
+      for (let i = 0; i < this.maxHp(); i++) b.frame(A.spr_hud, i < this.p_.hp ? 0 : 1, 6 + i * 10, 6);
       b.frame(A.spr_hud, 2, 44, 6);
       b.text(small, 55, 3, `${this.hearts_}`, WHITE, SHADOW);
       b.frame(A.spr_hud, 3, 88, 6);
+      if (this.proof_) b.frame(A.spr_dokaz, 0, 122, 2);
       b.text(small, 98, 3, `×${this.lives_}`, WHITE, SHADOW);
       const secs = (this.levelTime_ / 60) | 0;
       const s = clock(secs);
@@ -1578,6 +1792,12 @@
         this.centerText(b, F.font_small, 89, s, YELLOW, BLACK);
       }
       if (((frame_ / 30) | 0) % 2 === 0) this.centerText(b, F.font_big, 108, 'Stlač START', WHITE, BLACK);
+      if (this.hardOpen(this.sel_)) {   // haut / bas : le mode difficile
+        b.fillRect(90, 134, 140, 16, 0x18E6);
+        b.text(F.font_small, 98, 135, 'Normálne', this.hard_ ? 0x8410 : YELLOW, BLACK);
+        b.text(F.font_small, 178, 135, 'Ťažké', this.hard_ ? YELLOW : 0x8410, BLACK);
+      }
+      if (this.sel_ < MAX_SAVED && (this.save_.proofs >> this.sel_ & 1)) b.frame(A.spr_dokaz, 0, 8, 88);
       b.fillRect(0, SCREEN_H - 14, SCREEN_W, 14, 0x18E6);
       this.centerText(b, F.font_small, SCREEN_H - 13, 'Slovingo · Zajko Friends', 0xBDF7, -1);
       if (this.volumeShow_) this.drawOverlay(b);
@@ -1595,18 +1815,19 @@
             b.text(F.font_big, 154, 106, `×${this.lives_}`, WHITE, BLACK);
             break;
           }
-          const rec = this.levelIndex_ < 8 && save.bestTime[this.levelIndex_];
+          const m = this.hard_ ? 1 : 0;
+          const rec = this.levelIndex_ < MAX_SAVED && save.bestTime[m][this.levelIndex_];
           b.fillRect(0, 70, SCREEN_W, rec ? 112 : 96, DARKBLUE);
           b.fillRect(0, 70, SCREEN_W, 2, ORANGE);
           b.fillRect(0, rec ? 180 : 164, SCREEN_W, 2, ORANGE);
-          this.centerText(b, F.font_small, 78, `SVET 1-${this.levelIndex_ + 1}`, YELLOW, BLACK);
+          this.centerText(b, F.font_small, 78, `SVET 1-${this.levelIndex_ + 1}${this.hard_ ? ' · ŤAŽKÉ' : ''}`, YELLOW, BLACK);
           this.centerText(b, F.font_title, 92, lvl.def.name, WHITE, BLACK);
           this.centerText(b, F.font_small, 128, lvl.def.subtitle, 0xBDF7, BLACK);
           b.frame(A.spr_hud, 3, 140, 148);
           b.text(F.font_small, 152, 145, `×${this.lives_}`, WHITE, BLACK);
           if (rec) {
-            const bt = save.bestTime[this.levelIndex_];
-            s = `Rekord  ${(bt / 60) | 0}:${String(bt % 60).padStart(2, '0')}  ·  medovníky : ${save.bestHearts[this.levelIndex_]}`;
+            const bt = save.bestTime[m][this.levelIndex_];
+            s = `Rekord  ${(bt / 60) | 0}:${String(bt % 60).padStart(2, '0')}  ·  medovníky : ${save.bestHearts[m][this.levelIndex_]}`;
             this.centerText(b, F.font_small, 163, s, YELLOW, BLACK);
           }
           break;
@@ -1646,18 +1867,23 @@
           }
           if (this.stateTime_ > 90) {
             const total = lvl.nsecrets + lvl.nhidden;
-            b.fillRect(60, 30, 200, total > 0 ? 90 : 74, DARKBLUE);
+            const hasProof = lvl.spawns.some((q) => q.kind === 'D');   // ce niveau a-t-il une piece a conviction ?
+            const y = 90 + (total > 0 ? 14 : 0) + (hasProof ? 14 : 0);
+            b.fillRect(60, 30, 200, y - 13, DARKBLUE);
             b.fillRect(60, 30, 200, 2, ORANGE);
             this.centerText(b, F.font_big, 36, 'Výborne!', YELLOW, BLACK);
             this.centerText(b, F.font_small, 62, `Medovníky : ${this.levelHearts_}`, WHITE, -1);
             const secs = (this.levelTime_ / 60) | 0;
-            this.centerText(b, F.font_small, 76, `Čas : ${clock(secs)}`, WHITE, -1);
+            const gold = lvl.def.gold > 0 && secs <= lvl.def.gold;
+            this.centerText(b, F.font_small, 76, `Čas : ${clock(secs)}${gold ? ' · zlatý čas!' : ''}`, gold ? YELLOW : WHITE, -1);
             if (total > 0) {
               this.centerText(b, F.font_small, 90, `Tajomstvá : ${this.secretsFound_}/${total}`,
                 this.secretsFound_ === total ? YELLOW : WHITE, -1);
             }
+            if (hasProof)
+              this.centerText(b, F.font_small, y - 14, this.proof_ ? 'Dôkaz : áno' : 'Dôkaz : nie', this.proof_ ? YELLOW : WHITE, -1);
             if (this.stateTime_ > 150 && ((frame_ / 30) | 0) % 2 === 0)
-              this.centerText(b, F.font_small, total > 0 ? 104 : 90, 'Stlač A', 0xBDF7, -1);
+              this.centerText(b, F.font_small, y, 'Stlač A', 0xBDF7, -1);
           }
           break;
         }
@@ -1680,12 +1906,12 @@
   }
 
   Game.PW = 14; Game.PH = 38;      // boite de collision du renard
-  Game.MAX_ENT = 200;
+  Game.MAX_ENT = 280;
   Game.TRAIL_LEN = 32; Game.TRAIL_DELAY = 10;
   Game.REVIVE_FRAMES = 150;        // 2,5 s avant le retour du personnage tombe
 
   Object.assign(R, {
     Game, SaveData, S_TITLE, S_INTRO, S_PLAY, S_PAUSE, S_DYING, S_CLEAR, S_GAMEOVER, S_END,
-    E_NONE, E_HEART, E_PIGEON, E_WASP, E_TRAM, E_PLATFORM,
+    E_NONE, E_HEART, E_PIGEON, E_WASP, E_TRAM, E_PLATFORM, E_DIVER, E_SCOOTER,
   });
 })(globalThis);

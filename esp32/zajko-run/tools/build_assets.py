@@ -146,8 +146,12 @@ class Out:
         self.decl.append(f"extern const Font {name};")
 
 
+MAX_W, MAX_H, MAX_SPAWNS = 400, 20, 240   # comme src/game/level.h
+
+
 def parse_level(path):
-    meta, rows, in_map = {}, [], False
+    """Renvoie (meta, lignes, lignes du mode Tazke ou None)."""
+    meta, rows, hard, in_map = {}, [], None, False
     for line in open(path, encoding="utf-8").read().split("\n"):
         if not in_map:
             if line.strip() == "---":
@@ -158,12 +162,25 @@ def parse_level(path):
         else:
             if line.startswith(";"):
                 continue
-            rows.append(line.rstrip("\n"))
-    while rows and rows[-1] == "":
-        rows.pop()
+            if line.strip() == "--- tazke":
+                hard = []
+                continue
+            (rows if hard is None else hard).append(line.rstrip("\n"))
+    for part in (rows, hard or []):
+        while part and part[-1] == "":
+            part.pop()
     w = max(len(r) for r in rows)
     rows = [r.ljust(w) for r in rows]
-    return meta, rows
+    name = os.path.basename(path)
+    assert w <= MAX_W and len(rows) <= MAX_H, f"{name} : {w} x {len(rows)}, maximum {MAX_W} x {MAX_H}"
+    if hard is not None:
+        assert len(hard) <= len(rows) and max(map(len, hard)) <= w, f"{name} : la couche Tazke depasse la carte"
+        hard = [r.ljust(w) for r in hard] + [" " * w] * (len(rows) - len(hard))
+    for layer in ([rows] if hard is None else [rows, [''.join(b if a == " " else a for a, b in zip(h, r))
+                                                     for h, r in zip(hard, rows)]]):
+        n = sum(c not in " .#x=B?^XHu~|S" for r in layer for c in r)
+        assert n <= MAX_SPAWNS, f"{name} : {n} objets, maximum {MAX_SPAWNS}"
+    return meta, rows, hard
 
 
 def c_str(s):
@@ -190,16 +207,20 @@ def main():
     # niveaux
     levels = []
     for p in sorted(glob.glob(os.path.join(ROOT, "levels", "*.txt"))):
-        meta, rows = parse_level(p)
+        meta, rows, hard = parse_level(p)
         lid = "lv_" + c_ident(os.path.splitext(os.path.basename(p))[0])
         body = ",\n".join("  " + c_str(r) for r in rows)
         o.data.append(f"static const char* const {lid}_rows[{len(rows)}] = {{\n{body}\n}};\n")
+        if hard is not None:
+            hbody = ",\n".join("  " + c_str(r) for r in hard)
+            o.data.append(f"static const char* const {lid}_hard[{len(hard)}] = {{\n{hbody}\n}};\n")
         o.data.append(
             f"const LevelDef level_{lid} = {{ {c_str(meta.get('name', lid))}, {c_str(meta.get('subtitle', ''))}, "
             f"{c_str(meta.get('hint', ''))}, &theme_{meta.get('theme', 'kosice')}, {int(meta.get('music', 0))}, "
             f"{('&spr_' + meta['npc']) if meta.get('npc') else 'nullptr'}, {int(meta.get('weather', 0))}, "
             f"{c_str(meta.get('next', ''))}, "
-            f"{len(rows[0])}, {len(rows)}, {lid}_rows }};\n")
+            f"{len(rows[0])}, {len(rows)}, {lid}_rows, "
+            f"{lid + '_hard' if hard is not None else 'nullptr'}, {int(meta.get('gold', 0))} }};\n")
         levels.append(lid)
     o.data.append("const LevelDef* const ALL_LEVELS[] = { " + ", ".join(f"&level_{l}" for l in levels) + " };\n")
     o.data.append(f"const int NUM_LEVELS = {len(levels)};\n")

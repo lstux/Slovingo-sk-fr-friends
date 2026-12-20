@@ -12,7 +12,7 @@
 
 Les niveaux suivent l'ordre du cours :
 
-- **Košice, rue Hlavná** : les pavés, le théâtre à coupole verte, la cathédrale Sainte-Élisabeth, le tram à prendre comme ascenseur… et des pigeons à éviter.
+- **Košice, rue Hlavná** : les toits, le tram à prendre en marche, la tour de la cathédrale… et des pigeons qui plongent. Une fois le niveau fini, le mode {{Ťažké}} (difficile) s'ouvre : haut ou bas sur l'écran titre.
 - **Sucho** : la sécheresse à Košice, en pleine canicule.
 - **Slovenský raj** : la gorge de Suchá Belá, avec ses échelles.
 - **Vysoké Tatry** : la montée vers le refuge, sous l'orage.
@@ -41,6 +41,6 @@ Une manette marche aussi.
 
 ## En chantier
 
-@@ hare:content | Le jeu est encore en construction : les décors des niveaux après Košice sont provisoires, et de nouveaux niveaux arriveront au fil du cours. Si quelque chose coince, c'est normal !
+@@ hare:content | Le jeu est encore en construction : on est en train de le réécrire pour suivre l'histoire, en commençant par Košice, et de nouvelles images arriveront. Si quelque chose coince, c'est normal !
 
 Zajko Run existe aussi pour la console de poche ODROID-GO. Le code est dans le dossier [esp32](https://github.com/lstux/Slovingo-sk-fr-friends/tree/main/esp32) du dépôt du cours. Tous les jeux sont sur la [page des jeux](https://lstux.github.io/Slovingo-sk-fr-friends/games/).

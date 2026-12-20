@@ -6,6 +6,7 @@
 constexpr int TILE = 16;
 constexpr int MAX_LEVEL_W = 400;
 constexpr int MAX_LEVEL_H = 20;
+constexpr int MAX_SPAWNS = 240;
 
 // Definition d'un niveau telle qu'ecrite dans levels/*.txt (voir la legende en tete du fichier).
 struct LevelDef {
@@ -19,6 +20,8 @@ struct LevelDef {
   const char* next;       // prochaine etape annoncee a la fin du dernier niveau
   int w, h;
   const char* const* rows;
+  const char* const* hardRows;   // couche du mode Tazke (nullptr : pas de mode difficile) ; ' ' = inchange, '.' = efface
+  int gold;               // chrono en or, en secondes (0 : aucun)
 };
 
 // Tuiles de la planche (tools/make_placeholder_art.py documente le dessin de chacune).
@@ -63,11 +66,11 @@ struct Level {
   uint8_t look[MAX_LEVEL_W * MAX_LEVEL_H];   // faux murs : la tuile de sol qu'ils imitent
   uint8_t region[MAX_LEVEL_W * MAX_LEVEL_H]; // faux murs : numero du passage secret (1..15), 0 = aucun
   int nsecrets = 0, nhidden = 0;             // passages secrets et blocs caches du niveau
-  Spawn spawns[160];
+  Spawn spawns[MAX_SPAWNS];
   int nspawns = 0;
   int startX = 32, startY = 160;
 
-  void load(const LevelDef* d);
+  void load(const LevelDef* d, bool hard = false);
   uint8_t at(int tx, int ty) const {
     if (tx < 0 || tx >= w) return T_BLOCK;      // murs invisibles sur les bords
     if (ty < 0) return T_EMPTY;

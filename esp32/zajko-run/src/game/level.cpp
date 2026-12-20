@@ -22,7 +22,7 @@ TileKind Level::kind(uint8_t t) {
 static bool isGround(char c) { return c == '#' || c == 'x' || c == 'O'; }   // 'x', 'O' : faux murs, dessines comme du sol
 static bool isLedge(char c) { return c == '='; }
 
-void Level::load(const LevelDef* d) {
+void Level::load(const LevelDef* d, bool hard) {
   def = d;
   w = d->w > MAX_LEVEL_W ? MAX_LEVEL_W : d->w;
   h = d->h > MAX_LEVEL_H ? MAX_LEVEL_H : d->h;
@@ -35,6 +35,10 @@ void Level::load(const LevelDef* d) {
   auto ch = [&](int x, int y) -> char {
     if (y < 0 || y >= h) return ' ';
     if (x < 0 || x >= w) return '#';
+    if (hard && d->hardRows) {   // mode Tazke : la deuxieme grille remplace ou efface des cases
+      char c = d->hardRows[y][x];
+      if (c != ' ') return c == '.' ? ' ' : c;
+    }
     const char* r = d->rows[y];
     // les lignes sont completees par des espaces a la generation
     return r[x];

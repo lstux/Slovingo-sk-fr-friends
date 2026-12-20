@@ -226,13 +226,13 @@ RUN = dict(
 RUN["parts"] = [
     ("Firmware ODROID-GO", "ok", "4 niveaux, renard et Andrea, sauvegarde, sons"),
     ("Version web", "ok", "portage identique au firmware, comparé par les tests"),
-    ("Conception v2 « Circuit fermé »", "wip", "docs/Run-conception.md : 6 mondes de 2 niveaux, à relire"),
-    ("Réécriture des niveaux et des images", "todo", "même moteur, nouveau contenu, rendu console et rendu web fin"),
+    ("Conception v2 « Circuit fermé »", "ok", "docs/Run-conception.md : 6 mondes de 2 niveaux, validée le 20 déc."),
+    ("Réécriture des niveaux et des images", "wip", "niveau 1-1 codé, prompts du monde 1 prêts ; même moteur, nouveau contenu, rendu console et rendu web fin"),
     ("Finitions", "todo", "tactile, sons de la version web, équilibrage"),
 ]
 
 RUN["chapters"] = [
-    ("Niveau 1 · Košice, rue Hlavná", "ok", "pavés, tram-ascenseur, pigeons, guêpes, medovníky ; Andrea arrive (« Ahoj! To si ty? »)", "compare_run.sh"),
+    ("Niveau 1 · Košice, rue Hlavná", "ok", "nouveau : trottinettes, toits, tram express, tour, pigeons plongeurs, pièce à conviction, mode Ťažké ; arrivée « Vystupuješ tu. »", "compare_run.sh"),
     ("Niveau 2 · Sucho", "ok", "buses de la fontaine, sol qui s'effondre, boue, jardinier à l'arrivée", "compare_run.sh"),
     ("Niveau 3 · Slovenský raj", "ok", "échelles, passerelles, torrent, écureuils, pán Orol à l'arrivée", "compare_run.sh"),
     ("Niveau 4 · Vysoké Tatry", "ok", "orage, chaînes, éboulis, rafales, chatár à l'arrivée", "compare_run.sh"),
@@ -241,8 +241,8 @@ RUN["chapters"] = [
 
 RUN["now"] = [
     ("Tâche en cours : réécrire le jeu sur « Circuit fermé »", [
-        ("R.1 Relire la conception", "todo", "Eric : docs/Run-conception.md, et les quatre questions de la section 11."),
-        ("R.2 Niveau 1-1, images actuelles", "todo", "Claude : tram, trottinette, pigeons plongeurs, mode Ťažké, rapport de difficulté."),
+        ("R.1 Relire la conception", "ok", "Décisions en section 11 de docs/Run-conception.md."),
+        ("R.2 Niveau 1-1, images actuelles", "ok", "Claude : tram, trottinette, pigeons plongeurs, mode Ťažké, rapport de difficulté."),
     ]),
     ("Ensuite", [
         ("R.3 Faire jouer le 1-1", "todo", "Cible : 3 à 5 minutes à la première réussite, et quelques morts."),
@@ -258,7 +258,10 @@ RUN["sections"] = [
         test("r3", "Sauvegarde", "Finir un niveau, recharger la page : le niveau suivant est débloqué."),
     ]),
     ("niveaux", "2 · Les quatre niveaux", "Un niveau doit pouvoir se finir sans aide en quelques minutes.", [
-        test("n1", "Niveau 1 · Košice", "Tram qui sert d'ascenseur, pigeons et guêpes, 50 medovníky = une vie, Andrea arrive : « Ahoj! To si ty? »."),
+        test("n1", "Niveau 1 · Košice", "Sept passages : entrée, trottinettes (une sonnette et « ‹‹! » préviennent), toits, tram express (il part quand on monte), tour, trous, dernier saut. 50 medovníky = une vie. Andrea à l'arrêt : « Vystupuješ tu. »."),
+        test("n1b", "Niveau 1 en Ťažké", "Finir le niveau 1, revenir à l'écran titre, haut ou bas : deux cœurs, un seul point de passage, plus de plongeurs."),
+        test("n1c", "La pièce à conviction", "Le ticket de tram, en haut à gauche de la tour : message « Dôkaz! », icône en haut de l'écran, puis sur l'écran titre."),
+        do("n1d", "Rapport de difficulté", "Version d'essai (page d'essai, ou ?essai dans l'adresse) : bouton « Rapport », puis « Copier »."),
         test("n2", "Niveau 2 · Sucho", "Les jets de la fontaine propulsent (A maintenu = plus haut) ; le sol fendu s'effondre ; la boue est à éviter. Deux personnages à partir d'ici : Tab/SELECT change."),
         test("n3", "Andrea et le renard", "Andrea plane en tombant (A tenu). Un coup qui tue le personnage contrôlé bascule sur l'autre sans perdre de vie."),
         test("n4", "Niveau 3 · Slovenský raj", "Échelles (haut/bas), passerelles mobiles et ascenseur, eau = une vie en moins, bouteilles = un cœur, pán Orol à l'arrivée."),
@@ -267,11 +270,11 @@ RUN["sections"] = [
         test("n7", "Mort et vies", "Les vies et medovníky sont communs aux deux personnages ; si les deux tombent, une vie est perdue."),
     ]),
     ("ecarts", "3 · Écarts avec le scénario v2 « Circuit fermé »", "À vérifier en jouant : le jeu suit l'ancienne histoire. Noter ce qui doit changer.", [
-        test("e1", "Andrea au niveau 1", "Dans le scénario v2, Gab retrouve Andrea dans le tram, par hasard (apparemment) : la rencontre « à l'arrivée » du niveau 1 est-elle encore juste ? Son âge et son ton (elle ne veut pas parler du passé) ?"),
+        do("e1", "Andrea au niveau 1", "Réglé dans le nouveau niveau 1-1 : « Vystupuješ tu. »."),
         test("e2", "Niveau 2 : fontaine et jardinier", "Hint « Dobrý deň. Hľadáte vodu? » et jardinier : dans la v2, la fontaine est vide (Zéro litre), il n'y a plus de jardinier ; la tante, le bureau de l'environnement et le monsieur au sourire existent."),
         test("e3", "Niveau 3 : pán Orol", "Dans la v2, Orol est dans sa cabane avec le registre ; les castors sont une fausse piste. La gorge dans le noir est un défi du ch. 3 du jeu."),
         test("e4", "Niveau 4 : le chatár", "La v2 parle d'un gardien de refuge, d'un orage et d'une panne ; le « Zajtra bude búrka » colle-t-il ?"),
-        test("e5", "Enchaînement des niveaux", "Les niveaux 1 et 2 annoncent tous deux « Slovenský raj » comme suite ; le 4 annonce « Ždiar » (ancienne histoire). Dans la v2 le chapitre 5 se passe dans le village (Babka, ruisseau)."),
+        test("e5", "Enchaînement des niveaux", "Seul le dernier niveau affiche la suite : le 4 annonce « Ždiar » (ancienne histoire). Dans la v2 le chapitre 5 se passe dans le village (Babka, ruisseau)."),
         test("e6", "Personnages absents", "Katka, Maťo et Babka n'existent pas dans le jeu de plateforme : les ajouter, ou assumer un jeu parallèle ?"),
     ]),
     ("tech", "4 · Version web et firmware identiques", "Pour qui modifie le code ou les niveaux.", [
@@ -294,8 +297,9 @@ RUN["limits"] = [
     "Le firmware n'a pas été revu depuis l'arrivée de la v2 du point & click.",
 ]
 RUN["pending"] = [
-    "Conception v2 : les quatre questions de la section 11 de docs/Run-conception.md.",
-    "Bug : Andrea apparaît deux fois à l'arrivée des niveaux 2 à 4.",
+    "Niveau 1-1 : chrono en or (75 s) et difficulté à régler après les premiers rapports.",
+    "Niveau 1-1 : jamais essayé sur la vraie console.",
+    "Tableau d'enquête (Tabuľa) à faire avec le monde 1.",
     "Zajko Quest (esp32/zajko-quest, chapitres 1 à 3) : même question, hors de ce guide pour l'instant.",
     "Textes slovaques du jeu à faire relire.",
 ]

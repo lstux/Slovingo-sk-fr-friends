@@ -5,9 +5,13 @@ le renard traverse la Slovaquie de Košice à Bratislava, et Andrea peut prendre
 d'action à la Mario / Sonic, avec le slovaque juste en décor (panneaux, « Stlač START »,
 « Ahoj! To si ty? » d'Andrea à l'arrivée).
 
-Niveau 1 : **Košice, rue Hlavná**. Pavés, maisons bourgeoises, théâtre à coupole verte,
-Dóm svätej Alžbety, tram Tatra à prendre comme ascenseur, pigeons, guêpes et
-**medovníky** (cœurs en pain d'épices) à ramasser. 50 medovníky = une vie.
+**Le jeu est en cours de réécriture** sur l'histoire « Circuit fermé » : voir `docs/Run-conception.md`. Le niveau 1
+est nouveau, les niveaux 2 à 4 sont encore les anciens.
+
+Niveau 1 : **Košice, rue Hlavná**. Les trottinettes, les toits, le **tram express** au-dessus du chantier, la tour de
+la cathédrale, des **pigeons qui plongent**, des guêpes, une **pièce à conviction** bien cachée et des
+**medovníky** (cœurs en pain d'épices) à ramasser. 50 medovníky = une vie. Fini en normal, il s'ouvre en mode
+***Ťažké*** (haut / bas sur l'écran titre).
 
 Les niveaux suivent l'ordre du cours.
 
@@ -112,7 +116,7 @@ tourne à 60 Hz fixes, l'affichage autour de 30 images/s.
 - **Les secrets** : `x` = faux mur (dessiné comme le sol, on le traverse ; les cases voisines forment un
   seul passage, révélé en y entrant), `O` = medovník dans un faux mur, `u` = bloc caché (invisible,
   se révèle en le cognant par en dessous : 5 medovníky). Le compteur « Tajomstvá n/total » s'affiche
-  à la fin du niveau et le meilleur score est sauvegardé avec la progression (sauvegarde v3 :
+  à la fin du niveau et le meilleur score est sauvegardé avec la progression (sauvegarde v4 :
   les anciennes sauvegardes sont ignorées). Le simulateur accepte `--after N` (continue N images après l'arrivée).
 - **La physique** : constantes en tête de `src/game/game.cpp` (vitesse, gravité, saut...).
 
@@ -123,6 +127,8 @@ make -C sim
 build/sim --bot --every 120 --out /tmp/zr          # le robot joue, une capture toutes les 2 s
 build/sim --level 2 --andrea --bot --out /tmp/zr   # niveau 2 : Andrea est le personnage actif, le renard la suit
 build/sim --bot --start-x 2950 --out /tmp/zr       # démarre près de l'arrivée
+build/sim --level 1 --tazke --bot --out /tmp/zr    # mode difficile
+make -C sim solve && build/solve 1 0 300 -1 0      # prouve qu'un niveau se termine sans un coup (voir sim/solve.cpp)
 build/sim --level 2 --start-x 1300 --start-y 272 --script s.txt --out /tmp/zr   # niveau 2, position donnée
 build/sim --save /tmp/zr.sav ...                    # sauvegarde dans un fichier
 build/sim --script mon_script.txt --wav --out /tmp/zr

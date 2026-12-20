@@ -18,15 +18,23 @@ enum EType : uint8_t {
   E_ROCKSPAWN,  // en haut d'une paroi : laisse tomber des pierres
   E_ROCK,       // pierre qui tombe
   E_HUT,        // decor : la chata (refuge) des Tatras
+  E_DIVER,      // pigeon perche qui plonge (mode : 0 perche, 1 alerte, 2 plongeon, 3 remontee, 4 retour)
+  E_SCOOTSPAWN, // zone ou passent des trottinettes
+  E_SCOOTER,    // trottinette qui traverse l'ecran vers la gauche
+  E_PROOF,      // piece a conviction du niveau
 };
 
 // Sauvegarde : niveaux debloques, meilleurs temps et medovniky par niveau.
+constexpr int MAX_SAVED = 16;   // niveaux dans la sauvegarde
 struct SaveData {
   uint32_t magic = 0x5A52554E;  // "ZRUN"
-  uint8_t version = 3, unlocked = 1, pad[2] = {0, 0};
-  uint16_t bestTime[8] = {0};   // en secondes, 0 = jamais termine
-  uint8_t bestHearts[8] = {0};
-  uint8_t bestSecrets[8] = {0};   // passages secrets trouves par niveau
+  uint8_t version = 4, unlocked = 1, pad[2] = {0, 0};
+  // premier indice : 0 normal, 1 Tazke
+  uint16_t bestTime[2][MAX_SAVED] = {{0}};   // en secondes, 0 = jamais termine
+  uint8_t bestHearts[2][MAX_SAVED] = {{0}};
+  uint8_t bestSecrets[2][MAX_SAVED] = {{0}};   // passages secrets trouves par niveau
+  uint16_t proofs = 0;   // pieces a conviction trouvees (un bit par niveau)
+  uint16_t pad2 = 0;
 };
 
 // Stockage de la sauvegarde, fourni par la plateforme (NVS sur la console, fichier sur PC).
@@ -43,6 +51,7 @@ struct Entity {
   int16_t w = 0, h = 0;
   int16_t timer = 0;
   uint8_t state = 0;
+  uint8_t mode = 0;
   int8_t dir = 1;
   float baseX = 0, baseY = 0;
   const char* text = nullptr;
@@ -74,11 +83,14 @@ struct Player {
 class Game {
  public:
   static constexpr int PW = 14, PH = 38;    // boite de collision du renard
-  static constexpr int MAX_ENT = 200;
+  static constexpr int MAX_ENT = 280;
 
   void begin(Audio* audio, Storage* storage = nullptr);
   void selectCharacter(bool rabbit) { rabbit_ = rabbit; }  // simulateur : Andrea (true) ou le renard (avant le debut)
   void selectLevel(int i) { sel_ = i; }  // simulateur : niveau choisi sur l'ecran titre
+  void selectHard(bool h) { hard_ = h; }  // simulateur : mode Tazke (apres begin)
+  bool hard() const { return hard_; }
+  bool proof() const { return proof_; }
   void step(const Input& in);               // 1/60 s
   void renderBand(Band& b);
   uint32_t frameCount() const { return frame_; }
@@ -104,6 +116,9 @@ class Game {
   void updateClimb(const Input& in);
   float platformTop(const Entity& e) const;
   void levelCleared();
+  int maxHp() const { return hard_ ? 2 : 3; }
+  bool hasHard(int i) const;    // le mode Tazke existe pour ce niveau
+  bool hardOpen(int i) const;   // ... et il est debloque (niveau termine en normal)
   void updateCrumbles();
   void updateWeather();
   void postProcess(Band& b);
@@ -177,6 +192,8 @@ class Game {
   };
   SecretRegion secrets_[16];
   int secretsFound_ = 0;
+  bool hard_ = false;    // mode Tazke
+  bool proof_ = false;   // piece a conviction ramassee dans ce niveau
   Crumble crumbles_[24];
   int ncrumbles_ = 0;
   int weatherLevel_ = 0;  // 0 rien, 1 pluie, 2 pluie et nuit

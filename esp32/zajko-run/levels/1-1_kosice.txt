@@ -1,29 +1,56 @@
-# Zajko Run, niveau 1 : Kosice, rue Hlavna.
-# Legende : # sol  B bloc  ? bonus  = corniche (traversable par dessous)  ^ pointes
+# Zajko Run, niveau 1-1 : Kosice, rue Hlavna (version « Circuit ferme », dec. 2026).
+# Legende : # sol  B bloc  ? bonus  = corniche (traversable par dessous)  ^ barres du chantier
 #           o medovnik  S depart  C lampadaire (point de passage)  F arret de tram (fin)
-#           p pigeon  w guepe  P ressort  T tram  | butee invisible (tram, ennemis)
-#           l banc  k bac a fleurs (decor)
-#   x : faux mur (passage secret, on le traverse)   O : medovník dans un faux mur
-#   u : bloc caché (invisible, se révèle quand on le cogne par en dessous)
+#           p pigeon  q pigeon plongeur  w guepe  K zone de trottinettes (24 cases vers la droite)
+#           P ressort  T tram (va-et-vient)  Y tram express (part quand on monte)  M passerelle mobile
+#           | butee invisible  D piece a conviction  b bouteille (un coeur)  l banc  k bac a fleurs
+#   x : faux mur (passage secret, on le traverse)   O : medovnik dans un faux mur
+#   u : bloc cache (invisible, se revele quand on le cogne par en dessous)
+# Apres « --- tazke » : la couche du mode difficile, posee sur la carte (espace = inchange, point = efface).
 name: Košice
 subtitle: Hlavná ulica
-hint: Ahoj! To si ty?
+hint: Vystupuješ tu.
 theme: kosice
 music: 0
-next: Slovenský raj
+gold: 75
+next: Nula litrov
 ---
-                                                                                                                                                                                                                    
-                                                                                                                                                                                                                    
-                                                                                                                                                                                                                    
-                                                              oooooo                                                                                                                                                
-                                                            =========                                                    w                                                                                          
-                                                                                                                                 w       ooo                                                                        
-               ooo                                                                            oooo      oo                                                                       oooooo                             
-                                                                                             ======    ====                                             ooo                                                         
-                              oo             ooo                                                                                                       o   o           w                                            
-              B?B?B                   oo    =====  oo                  u                                              B?B   oooo         ???          o     o   u                  BB                               
-         oooo                  B     o  o                                                                                                                                         BBBB                              
-                              BB                                                                                                  B                                              BBBBBB                             
-   S  l                p     BBB          k       ^^^^   p   P    k   p     C   l   |  T                        |  k              B   p         l             C     p      p    BBBBBBBB    k       F               
-#####################################    ###################################################################################    ######################       #######################################################
-#####################################    ###################################################################################    ######################       #######################################################
+
+                                                                                                                                                                                                                                            D  q
+                                                                                                                                                   oooo                                                                                     ====
+                                                                                                                                                  ======
+                                                                                                                                                                                                                                                            w
+                                                                                                                      w                                                                                                                                   BBBBBBBB
+                                                                                                                             q           w                                                                                                                BBBBBBBB
+                                                                                                                             =               P                                                q                        q                              oo  BBBBBBBB
+                                                                                                                               oo          =====                                              ==                       ==                 u          =====BBBBBBBB  o
+                                                                                                               ooo       ====                                                                                                           BB       w        BBBBBBBB ===
+             o                                                                                     u          =====                                                                                  oo         oo                      BB   oo           BBBBBBBB                                                                                          w
+                                             q                                                          l                          ====                                         o       oo                 w                            BB  ====          BBBBBBBB                               q          w                                     q
+                                           =====                                       q               BBBB                                         BBBB                                                                                BB                BBBBBBBB     o               o        ===                                      q       ===         oo                   q
+            B?B                    o                          oooo       oo           ===         ===  BBBB                           b             BBBB                                             ^^         ^                                     oo  BBBBBBBB    ===            o                    ooo                           ====                              B?B?B  ===
+                                 o   o                        ====      ====                           BBBB                          ===            BBBB                        ^       ^^           BB         B^                                  ===== BBBBBBBB                                                                                     | M          |
+                                                                                                       BBBB                                         BBBB                        B       BB           BB         BB                                        xxxxxxBB
+                                                     B                                                 BBBB                                         BBBB                                                                                                  xxOOOOBB                                                                BB
+   S   l         p    p k                           BB  K         ^^         p  BB             l       BBBB^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^BBBB   C    Y       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|      C                    xxxxxxBB        p   p             p      ^^              C    K   ^^^   BB         ^^                          p    k         F
+#################################     ############################################################################################################################################################################################################################################        ##############         #####################################                ##########################
+#################################     ############################################################################################################################################################################################################################################        ##############         #####################################                ##########################
+--- tazke
+
+
+
+
+
+                                                                                                                 w
+
+                                                                                                                                                                                                                                                      q
+                                                                                                                                                                                     q
+                                                                                                                o          ..                                                       ===                    w
+                                                                                                                                     q
+                                                                                                                                                                                                                                                                                                     w                                                           w
+                          q                                                                                                                                                                                                                                           q
+                         ===                                                                                                          .
+                                                                                                                                                                                B
+
+
+                                                                  ^^^ ^                                                                                                                                                              .                                                                             .

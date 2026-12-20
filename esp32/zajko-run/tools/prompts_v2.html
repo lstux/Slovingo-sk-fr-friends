@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zajko Run · prompts des images</title>
+<meta name="claude:search" content="Page de suivi des prompts d'images du jeu de plateforme Zajko Run : une carte par image, avec la référence à joindre, le prompt à copier, les points à vérifier, une case « générée » et une note. Liste à cocher, tracker de prompts ChatGPT.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6e6,#17202b);--card:light-dark(#fff,#202c3a);--ink:light-dark(#25303b,#f2ece0);--mute:light-dark(#5d6670,#a9b4bf);--line:light-dark(#ead9bb,#34435450);--ok:light-dark(#22784b,#74d39b);--acc:light-dark(#c8321f,#ff8466);--on:light-dark(#fff,#1b1210);--code:light-dark(#fbefd9,#17202b);--top:light-dark(#c8321f,#8f2417)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:0 14px 60px}
+.hero{background:var(--top);color:#fff;border-bottom:10px solid #f7e6c0}
+.hero>div{max-width:860px;margin:0 auto;padding:22px 14px 18px}
+h1{font-size:1.75rem;line-height:1.1;margin:0 0 .5em}h2{font-size:1.05rem;margin:0}h3{font-size:1.2rem;margin:26px 0 10px}
+.bar{height:14px;background:#0003;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#f7e6c0}
+.hero p{margin:.5em 0 0}
+.top{padding:16px 0 4px}
+label{display:block;font-weight:600;font-size:.9rem;margin:.4em 0 .2em}
+input[type=url],input[type=text]{width:100%;min-height:44px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.mute{color:var(--mute);font-size:.9rem}
+details.intro{margin:.8em 0 0}details.intro summary{cursor:pointer;color:var(--acc);font-weight:600;padding:8px 0}details.intro div{white-space:pre-wrap;font-size:.93rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.card.done h2{text-decoration:line-through;color:var(--mute)}
+.head{display:flex;gap:10px;align-items:center;padding:4px 12px}
+.head>button{all:unset;flex:1;display:flex;gap:10px;align-items:center;cursor:pointer;padding:12px 0}
+.head>button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.num{background:var(--acc);color:var(--on);border-radius:8px;padding:2px 9px;font-weight:700;font-size:.9rem}
+.chk{display:flex;gap:6px;align-items:center;font-size:.88rem;white-space:nowrap;min-height:44px;margin:0}
+.chk input{width:24px;height:24px;accent-color:var(--ok)}
+.body{padding:0 14px 16px}
+.tag{display:inline-block;font-size:.82rem;background:var(--code);border-radius:6px;padding:1px 7px;margin:0 6px 4px 0;color:var(--mute);overflow-wrap:anywhere}
+a.btn,.body button{display:inline-block;background:var(--acc);color:var(--on);border:0;border-radius:8px;min-height:44px;padding:10px 16px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;margin:6px 6px 4px 0}
+.ref{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);margin:.4em 0}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:.84rem/1.45 ui-monospace,monospace;max-height:300px;overflow:auto;margin:.5em 0}
+.step{margin:1em 0 .2em;font-weight:600}
+</style></head><body>
+<div id="hero" class="hero"></div><main id="root"></main>
+<script type="application/json" id="data">__DATA__</script>
+<script id="app">
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const S = DATA.state;           // { chat, done:{n:true}, notes:{n:''}, open:n }
+let artifact = null, timer = null;
+const $ = (s, r = document) => r.querySelector(s);
+const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v); } for (const c of kids.flat()) if (c !== '') e.append(c && c.nodeType ? c : document.createTextNode(c == null ? '' : c)); return e; };
+// **gras** dans nos propres textes, sans passer par du HTML
+const rich = (s) => s.split('**').map((p, i) => (i % 2 ? el('b', {}, p) : document.createTextNode(p)));
+
+function makeDoc() {
+  const close = '<' + '/script>';
+  return '<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>' + document.title + '</title>\n' + $('meta[name="claude:search"]').outerHTML + '\n<style>' + $('style').textContent + '</style></head><body>\n<div id="hero" class="hero"></div><main id="root"></main>\n<script type="application/json" id="data">' + JSON.stringify({ ...DATA, state: S }).replace(/</g, '\\u003c') + close + '\n<script id="app">' + $('#app').textContent + close + '\n</body></html>';
+}
+function save() {            // groupé : un seul enregistrement après une rafale de clics
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    if (!artifact) { setMsg('Sauvegarde indisponible ici : les cases ne seront pas gardées.'); return; }
+    try { sessionStorage.setItem('scroll', String(scrollY)); } catch (e) {}
+    try { await artifact.publish(makeDoc()); } catch (e) { setMsg('Sauvegarde refusée : ' + (e && e.message || e)); }
+  }, 900);
+}
+function setMsg(t) { const m = $('#msg'); if (m) m.textContent = t; }
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copié'; setTimeout(() => { btn.textContent = 'Copier le prompt'; }, 1800); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(btn.closest('.body').querySelector('pre')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Sélectionné : copie à la main'; }
+}
+
+function render() {
+  const cards = DATA.cards, done = cards.filter((c) => S.done[c.n]).length;
+  const essai = cards.filter((c) => c.g === cards[0].g), ed = essai.filter((c) => S.done[c.n]).length;
+  $('#hero').replaceChildren(el('div', {}, el('h1', {}, DATA.title),
+    el('div', { class: 'bar' }, el('i', { style: 'width:' + Math.round(100 * done / cards.length) + '%' })),
+    el('p', {}, ed < essai.length ? 'Essai graphique : ' + ed + ' sur ' + essai.length + ' images générées.' : 'Essai complet : envoie-moi les images, on regarde dans le jeu avant la suite. (' + done + ' sur ' + cards.length + ')')));
+  const root = $('#root'); root.textContent = '';
+  const chat = el('input', { type: 'url', id: 'chat', placeholder: 'https://chatgpt.com/c/…', value: S.chat || '' });
+  chat.addEventListener('change', () => { S.chat = chat.value.trim(); save(); render(); });
+  root.append(el('div', { class: 'top' }, el('label', { for: 'chat' }, 'Conversation ChatGPT'), chat,
+    S.chat && /^https:\/\//.test(S.chat) ? el('a', { class: 'btn', href: S.chat, target: '_blank', rel: 'noopener' }, 'Ouvrir la conversation') : '',
+    el('div', { class: 'mute', id: 'msg' }),
+    el('details', { class: 'intro' }, el('summary', {}, 'Les règles, à lire une fois'), el('div', {}, DATA.intro))));
+  let g = null;
+  for (const c of cards) {
+    if (c.g !== g) { g = c.g; root.append(el('h3', {}, g)); }
+    const isDone = !!S.done[c.n], isOpen = S.open === c.n;
+    const box = el('input', { type: 'checkbox', id: 'c' + c.n }); box.checked = isDone;
+    box.addEventListener('change', () => { S.done[c.n] = box.checked; if (box.checked && isOpen) { const i = cards.indexOf(c); S.open = cards[i + 1] ? cards[i + 1].n : null; } save(); render(); });
+    const card = el('div', { class: 'card' + (isDone ? ' done' : '') },
+      el('div', { class: 'head' }, el('button', { 'aria-expanded': String(isOpen), onclick: () => { S.open = isOpen ? null : c.n; render(); } }, el('span', { class: 'num' }, c.n), el('h2', {}, c.title)),
+        el('label', { class: 'chk' }, box, 'générée')));
+    if (isOpen) {
+      const cb = el('button', {}, 'Copier le prompt'); cb.addEventListener('click', () => copy(c.prompt, cb));
+      const nt = el('input', { type: 'text', id: 'n' + c.n, 'aria-label': 'Note', placeholder: 'Une remarque pour Claude…', value: S.notes[c.n] || '' });
+      nt.addEventListener('change', () => { S.notes[c.n] = nt.value; save(); });
+      card.append(el('div', { class: 'body' },
+        el('span', { class: 'tag' }, c.file), el('span', { class: 'tag' }, c.kind),
+        el('div', { class: 'step' }, c.ref ? 'Image à joindre (appui long pour l\'enregistrer)' : 'Image à joindre'),
+        c.ref ? el('img', { class: 'ref', src: DATA.refs[c.ref], alt: 'Référence à joindre pour « ' + c.title + ' »' }) : '',
+        el('div', { class: 'mute' }, rich(c.attach)),
+        el('div', { class: 'step' }, 'Prompt'), cb, el('pre', {}, c.prompt),
+        el('div', { class: 'step' }, 'À vérifier sur l\'image'), el('div', {}, rich(c.check)),
+        el('div', { class: 'step' }, 'Note'), nt));
+    }
+    root.append(card);
+  }
+}
+render();
+try { const y = sessionStorage.getItem('scroll'); if (y) { scrollTo(0, +y); sessionStorage.removeItem('scroll'); } } catch (e) {}
+(async () => { try { artifact = await claude.use('artifact'); } catch (e) {} if (!artifact) setMsg('Mode lecture : les cases ne sont pas sauvegardées dans cette vue.'); })();
+</script>
+</body></html>

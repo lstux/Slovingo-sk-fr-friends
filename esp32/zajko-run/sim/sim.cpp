@@ -109,7 +109,7 @@ static uint16_t bot(const Game& g, int& jumpHold) {
   const Entity* e = g.entities(n);
   bool enemy = false, tram = false;
   for (int i = 0; i < n; i++) {
-    if ((e[i].type == E_PIGEON || e[i].type == E_WASP) && e[i].state == 0) {
+    if ((e[i].type == E_PIGEON || e[i].type == E_WASP || e[i].type == E_DIVER || e[i].type == E_SCOOTER) && e[i].state == 0) {
       float dx = e[i].x - (p.x + Game::PW);
       if (dx > 0 && dx < 34 && fabsf(e[i].y - p.y) < 60) enemy = true;
     }
@@ -135,7 +135,7 @@ int main(int argc, char** argv) {
   bool useBot = false, wav = false;
   float startX = -1, startY = -1;
   int level = 0, afterEnd = 0;
-  bool rabbit = false;
+  bool rabbit = false, hard = false;
   std::string savePath;
   for (int i = 1; i < argc; i++) {
     std::string a = argv[i];
@@ -149,6 +149,7 @@ int main(int argc, char** argv) {
     else if (a == "--start-y") startY = atof(argv[++i]);
     else if (a == "--level") level = atoi(argv[++i]) - 1;
     else if (a == "--andrea") rabbit = true;
+    else if (a == "--tazke") hard = true;
     else if (a == "--after") afterEnd = atoi(argv[++i]);
     else if (a == "--save") savePath = argv[++i];
     else if (a == "--shots") {
@@ -181,6 +182,7 @@ int main(int argc, char** argv) {
   game.selectCharacter(rabbit);
   game.begin(&audio, storage);
   game.selectLevel(level);  // meme si la sauvegarde ne l'a pas encore debloque
+  game.selectHard(hard);
   Input in;
   std::vector<int16_t> pcm;
   int16_t abuf[AUDIO_RATE / 60 + 1];

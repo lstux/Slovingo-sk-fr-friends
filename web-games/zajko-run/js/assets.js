@@ -16,7 +16,8 @@
     for (const k in data.fonts) A.fonts[k] = C.makeFont(data.fonts[k]);
     for (const l of data.levels) {
       A.levels.push({ name: l.name, subtitle: l.subtitle, hint: l.hint, theme: A.themes[l.theme], music: l.music,
-        npc: l.npc ? A[l.npc] : null, weather: l.weather, next: l.next, w: l.w, h: l.h, rows: l.rows });
+        npc: l.npc ? A[l.npc] : null, weather: l.weather, next: l.next, w: l.w, h: l.h, rows: l.rows,
+        hardRows: l.hardRows || null, gold: l.gold | 0 });
     }
     return A;
   }

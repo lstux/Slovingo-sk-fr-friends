@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
 
-  const TILE = 16, MAX_LEVEL_W = 400, MAX_LEVEL_H = 20;
+  const TILE = 16, MAX_LEVEL_W = 400, MAX_LEVEL_H = 20, MAX_SPAWNS = 240;
 
   // Tuiles de la planche
   const T_EMPTY = 0, T_GROUND_TOP = 1, T_GROUND = 2, T_GROUND_TOP_L = 3, T_GROUND_TOP_R = 4,
@@ -51,7 +51,7 @@
       this.startX = 32; this.startY = 160;
     }
 
-    load(d) {
+    load(d, hard) {
       this.def = d;
       const w = this.w = d.w > MAX_LEVEL_W ? MAX_LEVEL_W : d.w;
       const h = this.h = d.h > MAX_LEVEL_H ? MAX_LEVEL_H : d.h;
@@ -63,10 +63,14 @@
       const ch = (x, y) => {
         if (y < 0 || y >= h) return ' ';
         if (x < 0 || x >= w) return '#';
+        if (hard && d.hardRows) {   // mode Tazke : la deuxieme grille remplace ou efface des cases
+          const c = d.hardRows[y].charAt(x);
+          if (c !== ' ') return c === '.' ? ' ' : c;
+        }
         return d.rows[y].charAt(x);   // les lignes sont completees par des espaces a l'export
       };
       const addSpawn = (kind, x, y) => {
-        if (this.nspawns < 160) { this.spawns.push({ kind, tx: x, ty: y }); this.nspawns++; }
+        if (this.nspawns < MAX_SPAWNS) { this.spawns.push({ kind, tx: x, ty: y }); this.nspawns++; }
       };
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {

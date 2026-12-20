@@ -16,6 +16,11 @@ main { flex: 1; min-height: 0; min-width: 0; display: flex; align-items: center;
 #help td:first-child { color: var(--accent); white-space: nowrap; }
 kbd { background: var(--btn); border-radius: 4px; padding: 0 5px; }
 
+#report { position: absolute; inset: 8px; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; z-index: 6; }
+#report.hidden { display: none; }
+#report pre { white-space: pre-wrap; font: 14px/1.5 system-ui, sans-serif; margin: 0 0 10px; user-select: text; -webkit-user-select: text; }
+#report button { color: var(--ink); background: var(--btn); border: 1px solid var(--line); border-radius: 6px; min-height: 40px; padding: 6px 14px; margin-right: 8px; font: inherit; cursor: pointer; }
+
 /* ---- boutons tactiles : visibles seulement sur ecrans tactiles ---- */
 #pad { display: none; justify-content: space-between; align-items: center; padding: 8px 18px 14px; user-select: none; -webkit-user-select: none; touch-action: none; }
 @media (pointer: coarse) { #pad { display: flex; } header .hide-touch { display: none; } }
