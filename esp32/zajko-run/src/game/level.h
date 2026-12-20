@@ -16,12 +16,12 @@ struct LevelDef {
   const Theme* theme;
   int music;
   const Sheet* npc;       // personnage a l'arrivee avec Andrea (nullptr : arret de tram seul)
-  int weather;            // 0 beau temps, 1 orage qui monte au fil du niveau (pluie, nuit, eclairs)
+  int weather;            // 0 beau temps, 1 orage qui monte (pluie, nuit, eclairs), 2 pluie vers la fin, 3 orage constant
   const char* next;       // prochaine etape annoncee a la fin du dernier niveau
   int w, h;
   const char* const* rows;
   const char* const* hardRows;   // couche du mode Tazke (nullptr : pas de mode difficile) ; ' ' = inchange, '.' = efface
-  int light;              // 0 jour, 1 soir
+  int light;              // 0 jour, 1 soir, 2 nuit noire (halo autour du joueur, eclairs)
   const char* tip;        // conseil affiche par les panneaux 'i'
   int gold;               // chrono en or, en secondes (0 : aucun)
 };

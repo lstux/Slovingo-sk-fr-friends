@@ -29,6 +29,11 @@ enum EType : uint8_t {
   E_BAT,        // chauve-souris (mode : 0 suspendue, 1 en vol, sur une courbe)
   E_BEAVER,     // castor : leve la queue, puis le coup propulse qui se tient dessus
   E_RAFT,       // tronc qui descend le torrent avec nous
+  E_GOAT,       // chamois (mode : 0 broute, 1 gratte le sol, 2 charge)
+  E_RAVEN,      // corbeau voleur de medovniky (mode : 0 perche, 1 en chasse, 2 s'enfuit)
+  E_UPDRAFT,    // colonne d'air : souleve Andrea quand elle plane
+  E_TORCH,      // le monsieur au sourire et sa lampe, qui balaie la rue
+  E_BOULDER,    // rocher devant lequel on passe : on est cache derriere
   E_TIP,        // panneau : montre le conseil du niveau quand on s'approche
 };
 
@@ -133,6 +138,12 @@ class Game {
   void updateWeather();
   void resetTrain();      // et les troncs du torrent
   float carrySpeed() const;
+  void respawnAtCheck(int hp);   // retour au point de passage
+  void loseBoth();        // les deux personnages sont pris : pas de relais
+  void updateMud();
+  void drawMud(Band& b);
+  void darkness(Band& b);
+  bool night() const { return lvl_.def->light == 2 && !dawn_ && state_ != S_TITLE; }
   void updateTrain();
   void drawTrack(Band& b, int cx, int cy);
   void postProcess(Band& b);
@@ -206,6 +217,11 @@ class Game {
   };
   SecretRegion secrets_[16];
   int secretsFound_ = 0;
+  // coulee de boue : part au repere 'g', s'arrete au repere 'e' (c'est le matin)
+  float mudStart_ = 0, mudEnd_ = 0, mudX_ = 0;
+  bool mudOn_ = false, mudDone_ = false, dawn_ = false;
+  bool caught_ = false;                 // pris dans la lampe
+  int loot_ = 0, nextLife_ = 50;        // butin des corbeaux ; medovniky pour la prochaine vie
   // train : attend au quai, demarre quand on passe le repere 'G'
   bool train_ = false, trainGo_ = false;
   float trainV_ = 0, trainMove_ = 0, trainStart_ = 0;

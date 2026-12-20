@@ -16,7 +16,8 @@ Les niveaux suivent l'ordre du cours :
 - **Nula litrov** : Košice à sec, en pleine canicule. Un étang de boue que seule Andrea peut franchir en planant, la fontaine… et un train à attraper en marche.
 - **Suchá Belá** : la gorge du Slovenský raj, ses échelles, ses grenouilles et ses rondins qui dévalent.
 - **Bobria hrádza** : le soir, chez les castors. Un coup de queue, et on s'envole… puis la descente du torrent sur un tronc.
-- **Vysoké Tatry** : la montée vers le refuge, sous l'orage.
+- **Nad oblakmi** : les Tatras. Des chamois qui chargent, des corbeaux voleurs, et un grand vol dans les courants d'air.
+- **Búrka** : la nuit d'orage. Les éclairs montrent le chemin, une lampe nous cherche… et la montagne se met à glisser.
 
 En route, on ramasse des {{medovníky}}, les cœurs en pain d'épices : 50 medovníky, et c'est une vie de plus.
 

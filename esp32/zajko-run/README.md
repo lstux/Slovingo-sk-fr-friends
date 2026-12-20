@@ -6,7 +6,7 @@ d'action à la Mario / Sonic, avec le slovaque juste en décor (panneaux, « Stl
 « Ahoj! To si ty? » d'Andrea à l'arrivée).
 
 **Le jeu est en cours de réécriture** sur l'histoire « Circuit fermé » : voir `docs/Run-conception.md`. Les mondes 1
-et 2 sont nouveaux, le niveau 3-1 est encore l'ancien.
+à 3 sont faits, avec des images provisoires.
 
 Niveau 1 : **Košice, rue Hlavná**. Les trottinettes, les toits, le **tram express** au-dessus du chantier, la tour de
 la cathédrale, des **pigeons qui plongent**, des guêpes, une **pièce à conviction** bien cachée et des
@@ -25,10 +25,11 @@ Deux chemins : en haut pour qui sait planer, en bas pour les prudents. Pán Orol
 Niveau 2-2 : **Bobria hrádza**, le soir. Les **castors** propulsent d'un coup de queue, les **chauves-souris** plongent,
 et le torrent se descend sur un **tronc**.
 
-Niveau 3-1 : **Vysoké Tatry, l'orage**. Montée vers le refuge : le ciel s'assombrit, la pluie
-puis l'orage arrivent (éclairs et tonnerre), **chaînes** à grimper, **éboulis** qui cèdent,
-**rafales de vent** qui repoussent le renard, pierres qui tombent, lac glacé, et le chatár
-du refuge à l'arrivée.
+Niveau 3-1 : **Nad oblakmi**. Des **chamois** qui chargent, des **corbeaux** qui volent les medovníky, une paroi à
+grimper, puis un grand vol d'Andrea dans les **courants d'air**. Le gardien du refuge à l'arrivée.
+
+Niveau 3-2 : **Búrka**, la nuit d'orage. Les éclairs montrent le chemin, la **lampe** du monsieur au sourire balaie le
+sol (on se cache derrière les rochers), puis la **coulée de boue** nous poursuit jusqu'au matin.
 
 **Andrea** (la lapine) rejoint la partie à l'arrivée du niveau 1 (« Ahoj! To si ty? »). À partir du
 niveau 2, les deux avancent ensemble : le personnage non contrôlé suit le trace du premier, avec un
@@ -103,7 +104,7 @@ tourne à 60 Hz fixes, l'affichage autour de 30 images/s.
 ## Modifier
 
 - **Un niveau** : éditer `levels/1-1_kosice.txt` (caractères expliqués en tête), puis
-  `python3 tools/build_assets.py`. Les fichiers sont joués dans l'ordre de leur nom (`3-2_xxx.txt` serait le suivant).
+  `python3 tools/build_assets.py`. Les fichiers sont joués dans l'ordre de leur nom (`4-1_xxx.txt` serait le suivant).
 - **Les graphismes** : voir `art/PROMPTS.md` (prompts Gemini / ChatGPT, état de chaque
   image, puis `tools/import_ai.py` pour les importer ; les images IA d'origine sont gardées
   dans `art/sources/`). Tous les graphismes viennent maintenant de Gemini (sauf les icônes du HUD).

@@ -314,3 +314,114 @@ plt()
 bobor()
 raj_tiles()
 dokazy2()
+
+
+# ---------------------------------------------------------------- monde 3 : Vysoke Tatry
+def small(n, h, flip=False):
+    """Reduit un personnage du point & click a h pixels de haut."""
+    i = Image.open(os.path.join(AVENTURE, n + ".png")).convert("RGBA")
+    i = i.crop(i.getbbox())
+    i = i.resize((round(i.width * h / i.height), h), Image.LANCZOS)
+    i.putalpha(i.getchannel("A").point(lambda v: 255 if v > 110 else 0))
+    return i.transpose(Image.FLIP_LEFT_RIGHT) if flip else i
+
+
+def kamzik():
+    """Chamois (vers la droite) : 0 debout, 1-2 galop tete basse, 3 assomme."""
+    out = Image.new("RGBA", (48 * 4, 48), (0, 0, 0, 0))
+    fur, dark, face = (146, 98, 62, 255), (84, 54, 40, 255), (236, 216, 184, 255)
+    for f in range(4):
+        c = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
+        d = ImageDraw.Draw(c)
+        legs = {0: [(14, 46), (19, 47), (31, 46), (35, 47)], 1: [(6, 44), (11, 46), (39, 43), (43, 45)],
+                2: [(18, 46), (21, 47), (27, 47), (30, 46)], 3: []}[f]
+        for k, (x, y) in enumerate(legs):
+            top = (14 if k < 2 else 32, 34)
+            d.line([top, (x, y)], fill=INK, width=4)
+            d.line([top, (x, y)], fill=dark, width=2)
+        d.ellipse((9, 22, 38, 38), fill=fur, outline=INK)
+        d.line([(12, 24), (35, 24)], fill=dark, width=2)
+        hx, hy = (36, 12) if f == 0 else (39, 22)
+        if f == 3:
+            d.line([(14, 23), (10, 12)], fill=dark, width=3)
+            d.line([(30, 23), (34, 12)], fill=dark, width=3)
+            hx, hy = 38, 30
+        d.polygon([(30, 25), (hx - 4, hy + 2), (hx + 2, hy + 8), (36, 32)], fill=fur, outline=INK)
+        d.ellipse((hx - 5, hy - 1, hx + 7, hy + 9), fill=face, outline=INK)
+        d.line([(hx - 3, hy + 1), (hx + 6, hy + 5)], fill=dark, width=2)
+        d.rectangle((hx + 1, hy + 2, hx + 2, hy + 3), fill=INK)
+        for x in (hx - 2, hx + 1):
+            d.line([(x, hy), (x, hy - 8), (x - 3, hy - 9)], fill=INK, width=2)
+        out.paste(c, (48 * f, 0))
+    save("kamzik_48x48", out)
+
+
+def krkavec():
+    """Corbeau (vers la droite) : 0 perche, 1 ailes hautes, 2 ailes basses."""
+    out = Image.new("RGBA", (96, 32), (0, 0, 0, 0))
+    blk, hi, beak = (46, 48, 66, 255), (88, 94, 124, 255), (230, 170, 60, 255)
+    for f in range(3):
+        c = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+        d = ImageDraw.Draw(c)
+        d.polygon([(8, 18), (0, 22), (2, 25), (11, 23)], fill=blk, outline=INK)
+        d.ellipse((6, 12, 23, 25), fill=blk, outline=INK)
+        d.ellipse((17, 7, 27, 17), fill=blk, outline=INK)
+        d.polygon([(26, 10), (31, 13), (26, 15)], fill=beak, outline=INK)
+        d.rectangle((22, 10, 23, 12), fill=(255, 255, 255, 255))
+        if f == 0:
+            d.line([(9, 16), (19, 20)], fill=hi, width=2)
+            d.line([(13, 25), (13, 29)], fill=beak)
+            d.line([(17, 25), (17, 29)], fill=beak)
+        else:
+            tip = [(10, 0), (17, 2)] if f == 1 else [(8, 31), (15, 31)]
+            d.polygon([(9, 16), tip[0], tip[1], (19, 17)], fill=blk, outline=INK)
+            d.line([(13, 16), tip[1]], fill=hi)
+        out.paste(c, (32 * f, 0))
+    save("krkavec_32x32", out)
+
+
+def tatry_ludia():
+    """Le monsieur et sa lampe, le gardien du refuge (humain)."""
+    c = Image.new("RGBA", (32, 48), (0, 0, 0, 0))
+    i = small("pan_ask", 46)
+    c.alpha_composite(i.crop((0, 0, min(32, i.width), 46)), (max(0, (32 - i.width) // 2), 2))
+    save("pan_32x48", c)
+    out = Image.new("RGBA", (96, 48), (0, 0, 0, 0))
+    for f, n in enumerate(("chatar_talk", "chatar_wink")):
+        i = small(n, 46, True)
+        out.alpha_composite(i, (48 * f + max(0, (48 - i.width) // 2), 2))
+    save("gazda_48x48", out)
+
+
+def balvan():
+    c = Image.new("RGBA", (40, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    d.polygon([(1, 31), (3, 14), (12, 3), (26, 1), (36, 12), (39, 31)], fill=(112, 116, 126, 255), outline=INK)
+    d.polygon([(6, 15), (13, 6), (25, 4), (22, 13)], fill=(160, 164, 172, 255))
+    d.line([(22, 13), (26, 22), (20, 30)], fill=(74, 78, 90, 255))
+    d.line([(30, 14), (33, 24)], fill=(74, 78, 90, 255))
+    save("balvan_40x32", c)
+
+
+def dokazy3():
+    """Pieces du monde 3 : la photo de la tranchee, la carte de visite."""
+    p = os.path.join(OBJ, "dokaz_16x16.png")
+    src = Image.open(p).convert("RGBA")
+    out = Image.new("RGBA", (96, 16), (0, 0, 0, 0))
+    out.paste(src.crop((0, 0, 64, 16)), (0, 0))
+    d = ImageDraw.Draw(out)
+    d.rectangle((65, 1, 78, 14), fill=(252, 250, 244, 255), outline=INK)
+    d.rectangle((67, 3, 76, 10), fill=(120, 170, 200, 255))
+    d.polygon([(67, 10), (71, 5), (76, 10)], fill=(96, 120, 90, 255))
+    d.line([(72, 6), (75, 10)], fill=(130, 84, 50, 255), width=2)
+    d.rectangle((81, 4, 94, 12), fill=(250, 250, 250, 255), outline=INK)
+    d.line([(83, 7), (86, 6), (89, 8), (92, 7)], fill=(60, 160, 90, 255))
+    d.line([(83, 10), (90, 10)], fill=(130, 134, 150, 255))
+    out.save(p)
+
+
+kamzik()
+krkavec()
+tatry_ludia()
+balvan()
+dokazy3()

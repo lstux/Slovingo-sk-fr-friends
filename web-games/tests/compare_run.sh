@@ -28,7 +28,7 @@ run() {   # nom, options...
   echo "$name : trace $d lignes differentes, captures $bad/$n differentes, son $wav"
   [ "$d" = 0 ] && [ "$bad" = 0 ] && [ "$wav" != DIFFERENT ] || status=1
 }
-for L in 1 2 3 4 5; do
+for L in 1 2 3 4 5 6; do
   run "bot_niveau$L" --bot --level $L --frames 7000 --every 250 --wav
 done
 # nouveaux niveaux : parcours complets sans faute (sim/solve.cpp), dans les deux modes
@@ -40,7 +40,9 @@ for P in "$HERE"/parcours_?-?_*.txt; do
   grep -q "etat 2 -> 5" "$W/$n/c.txt" || { echo "   $n : l'arrivee n'est plus atteinte, relancer sim/solve"; status=1; }
 done
 run "train_rate" --level 2 --script "$HERE/train_rate.txt" --start-x 3830 --start-y 288 --frames 1500 --every 60 --wav
+run "lampe" --level 6 --script "$HERE/lampe.txt" --start-x 1290 --start-y 288 --frames 1100 --every 50 --wav
+run "boue" --level 6 --script "$HERE/boue.txt" --start-x 3030 --start-y 288 --frames 700 --every 50 --wav
 run "bot_tazke" --bot --level 1 --tazke --frames 6000 --every 250
 run "bot_andrea2" --bot --level 2 --andrea --frames 5000 --every 250
-run "bot_andrea5" --bot --level 5 --andrea --frames 5000 --every 250
+run "bot_andrea6" --bot --level 6 --andrea --frames 5000 --every 250
 exit $status

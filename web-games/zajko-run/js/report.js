@@ -8,7 +8,9 @@
   const ZONES = { 0: [[0, 'entrée'], [54, 'trottinettes'], [98, 'toits'], [152, 'tram'], [228, 'tour'], [274, 'trous'], [342, 'dernier saut']],
     1: [[0, 'parc'], [58, 'étang de boue'], [104, 'fontaine'], [176, 'vers la gare'], [236, 'quai (train à attraper)'], [290, 'toits du train']],
     2: [[0, 'forêt'], [44, 'torrent'], [94, 'tour aux rondins'], [136, 'les deux chemins'], [198, 'ascenseur'], [236, 'descente']],
-    3: [[0, 'lac'], [66, 'chauves-souris'], [118, 'barrage'], [190, 'torrent (sur le tronc)'], [374, 'arrivée']] };
+    3: [[0, 'lac'], [66, 'chauves-souris'], [118, 'barrage'], [190, 'torrent (sur le tronc)'], [374, 'arrivée']],
+    4: [[0, 'pente'], [60, 'vallée'], [90, 'paroi'], [120, 'grand vol'], [210, 'crête aux chamois'], [250, 'descente'], [306, 'dernière montée']],
+    5: [[0, 'nuit'], [66, 'lampe'], [150, 'rocher'], [189, 'coulée de boue'], [374, 'matin']] };
   const zone = (lv, x) => {
     const tx = Math.floor(x / 16), z = ZONES[lv];
     if (!z) return 'case ' + tx;

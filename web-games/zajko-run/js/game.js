@@ -49,6 +49,11 @@
   const LOG_V = 1.5, LOG_V_HARD = 2.0, LOG_PERIOD = 170, LOG_PERIOD_HARD = 125, LOG_LIFE = 1100;
   const BEAVER_PERIOD = 130, BEAVER_UP = 80, BEAVER_HIT = 115, BEAVER_V = 7.25, BEAVER_V_HOLD = 8.5;
   const RAFT_V = 2.0, RAFT_V_HARD = 2.375, RAFT_W = 64, F005 = f(0.05);
+  // monde 3 : chamois, corbeaux, colonnes d'air, lampe, coulee de boue
+  const GOAT_V = 3.25, GOAT_V_HARD = 4.0, GOAT_PAW = 28, GOAT_PAW_HARD = 18;
+  const RAVEN_ACC = 0.0625, RAVEN_V = 1.875, UPDRAFT_W = 80, UPDRAFT_H = 208;
+  const TORCH_HALF = 24, TORCH_GRACE = 12, TORCH_RANGE = 120, TORCH_W = f(0.0161107);
+  const MUD_V = 2.5, MUD_V_HARD = 2.75, MUD_V_FAR = 3.25, HALO = 76, F10w = f(0.1);
   const RABBIT_RUN_MAX = 3.0;   // Andrea court un peu moins vite que Gab
 
   // animations de la planche du renard / d'Andrea (une ligne par animation)
@@ -89,6 +94,11 @@
     E_BAT = 31,         // chauve-souris (mode : 0 suspendue, 1 en vol, sur une courbe)
     E_BEAVER = 32,      // castor : leve la queue, puis le coup propulse qui se tient dessus
     E_RAFT = 33,        // tronc qui descend le torrent avec nous
+    E_GOAT = 34,        // chamois (mode : 0 broute, 1 gratte le sol, 2 charge)
+    E_RAVEN = 35,       // corbeau voleur de medovniky (mode : 0 perche, 1 en chasse, 2 s'enfuit)
+    E_UPDRAFT = 36,     // colonne d'air : souleve Andrea quand elle plane
+    E_TORCH = 37,       // le monsieur au sourire et sa lampe, qui balaie la rue
+    E_BOULDER = 38,     // rocher devant lequel on passe : on est cache derriere
     E_TIP = 27;         // panneau : montre le conseil du niveau quand on s'approche
 
   const S_TITLE = 0, S_INTRO = 1, S_PLAY = 2, S_PAUSE = 3, S_DYING = 4, S_CLEAR = 5, S_GAMEOVER = 6, S_END = 7;
@@ -203,6 +213,11 @@
       this.secrets_ = [];
       for (let i = 0; i < 16; i++) this.secrets_.push({ revealed: false, t0: 0, ox: 0, oy: 0 });
       this.secretsFound_ = 0;
+      // coulee de boue : part au repere 'g', s'arrete au repere 'e' (c'est le matin)
+      this.mudStart_ = this.mudEnd_ = this.mudX_ = 0;
+      this.mudOn_ = this.mudDone_ = this.dawn_ = false;
+      this.caught_ = false;                  // pris dans la lampe
+      this.loot_ = 0; this.nextLife_ = 50;   // butin des corbeaux ; medovniky pour la prochaine vie
       // train : attend au quai, demarre quand on passe le repere 'G'
       this.train_ = this.trainGo_ = false;
       this.trainV_ = this.trainMove_ = this.trainStart_ = 0;
@@ -307,6 +322,9 @@
       this.train_ = this.trainGo_ = false;
       this.trainV_ = this.trainMove_ = this.trainStart_ = 0;
       this.trainTail_ = this.trainHead_ = -1;
+      this.mudStart_ = this.mudEnd_ = this.mudX_ = 0;
+      this.mudOn_ = this.mudDone_ = this.dawn_ = this.caught_ = false;
+      this.loot_ = 0;
       this.nent_ = 0;
       const ent = this.ent_;
       for (let i = 0; i < lvl.nspawns; i++) {
@@ -337,7 +355,20 @@
             ent[k].h = JET_H;
             ent[k].timer = (s.tx * 37) % JET_PERIOD;   // jets decales les uns des autres
             break;
-          case 'z': k = this.spawn(E_WIND, tx, ty + TILE - WIND_H); ent[k].w = WIND_W; ent[k].h = WIND_H; break;
+          case 'z':
+          case '>':   // 'z' souffle par rafales vers la gauche, '>' sans arret vers la droite
+            k = this.spawn(E_WIND, tx, ty + TILE - WIND_H);
+            ent[k].w = WIND_W;
+            ent[k].h = WIND_H;
+            ent[k].dir = s.kind === 'z' ? -1 : 1;
+            break;
+          case 'a': k = this.spawn(E_GOAT, tx - 4, ty - 12); ent[k].w = 26; ent[k].h = 28; ent[k].dir = -1; break;
+          case 'j': k = this.spawn(E_RAVEN, tx - 3, ty); ent[k].w = 22; ent[k].h = 16; ent[k].dir = -1; break;
+          case 'y': k = this.spawn(E_UPDRAFT, tx, ty + TILE - UPDRAFT_H); ent[k].w = UPDRAFT_W; ent[k].h = UPDRAFT_H; break;
+          case 'Z': k = this.spawn(E_TORCH, tx, ty + TILE - 48); ent[k].w = 16; ent[k].h = 48; ent[k].timer = (s.tx * 31) % 390; ent[k].vx = tx + 8; break;
+          case 'Q': k = this.spawn(E_BOULDER, tx, ty + TILE - 32); ent[k].w = 32; ent[k].h = 32; break;
+          case 'g': this.mudStart_ = tx; break;
+          case 'e': this.mudEnd_ = tx; break;
           case 'r': k = this.spawn(E_ROCKSPAWN, tx, ty); ent[k].timer = (s.tx * 23) % ROCK_PERIOD; break;
           case 'R': k = this.spawn(E_HUT, tx, ty + TILE - 64); break;
           case 'Y':   // tram express : attend qu'on monte sur son toit
@@ -507,6 +538,7 @@
             if (this.sel_ === 0) this.rabbit_ = false;   // au niveau 1 le renard joue seul : Andrea arrive a la fin
             this.lives_ = 3;
             this.hearts_ = 0;
+            this.nextLife_ = HEARTS_PER_LIFE;
             this.startLevel(this.sel_, true);
             this.state_ = S_INTRO;
             this.stateTime_ = 0;
@@ -551,19 +583,8 @@
               this.stateTime_ = 0;
               this.audio_.play(SFX_GAMEOVER);
             } else {
-              this.p_ = new Player();
-              this.p_.hp = this.maxHp();
-              this.p_.x = f(this.checkX_ + 1);
-              this.p_.y = f(this.checkY_ - Game.PH);
-              this.p_.invuln = INVULN;
               this.compHp_ = this.maxHp();
-              this.compDown_ = 0;
-              this.resetTrain();
-              this.resetTrail();
-              this.updateCamera(true);
-              this.state_ = S_INTRO;
-              this.stateTime_ = 0;
-              this.respawn_ = true;
+              this.respawnAtCheck(this.maxHp());
             }
           }
           break;
@@ -596,6 +617,29 @@
       if (this.bumpT_ > 0) this.bumpT_--;
     }
 
+    night() { return this.lvl_.def.light === 2 && !this.dawn_ && this.state_ !== S_TITLE; }
+
+    respawnAtCheck(hp) {
+      this.p_ = new Player();
+      this.p_.hp = hp;
+      this.p_.x = f(this.checkX_ + 1);
+      this.p_.y = f(this.checkY_ - Game.PH);
+      this.p_.invuln = INVULN;
+      this.compDown_ = 0;
+      this.resetTrain();
+      this.resetTrail();
+      this.updateCamera(true);
+      this.state_ = S_INTRO;
+      this.stateTime_ = 0;
+      this.respawn_ = true;
+    }
+
+    loseBoth() {   // les deux personnages sont pris : pas de relais
+      this.compDown_ = 1;
+      this.killPlayer();
+      this.switched_ = true;
+    }
+
     updatePlay(inp) {
       this.levelTime_++;
       this.switched_ = false;
@@ -610,7 +654,16 @@
       this.updateCrumbles();
       this.updateEntities();
       this.interact();
+      this.updateMud();
       this.updateWeather();
+      if (this.caught_) {   // pris dans la lampe : pas de blessure, mais on recommence du point de passage
+        this.caught_ = false;
+        if (this.state_ === S_PLAY) {
+          this.audio_.play(SFX_HURT);
+          this.respawnAtCheck(this.p_.hp);
+          return;
+        }
+      }
       if (this.p_.y > this.lvl_.pixelH() + 8 && !this.switched_) this.killPlayer();
       this.updateCamera(false);
     }
@@ -938,7 +991,8 @@
       this.levelHearts_++;
       this.audio_.play(SFX_COIN);
       if (!popped) this.fx(E_SPARK, x, y);
-      if (this.hearts_ % HEARTS_PER_LIFE === 0) {
+      if (this.hearts_ >= this.nextLife_) {
+        this.nextLife_ += HEARTS_PER_LIFE;
         this.lives_++;
         this.audio_.play(SFX_LIFE);
         this.fx(E_TEXT, f(this.p_.x - 10), f(this.p_.y - 14), '+1 život');
@@ -983,20 +1037,50 @@
       this.crumbles_.length = this.ncrumbles_;
     }
 
+    // ---------------------------------------------------------------- la coulee de boue
+    updateMud() {
+      const p = this.p_;
+      if (this.mudEnd_ > 0 && p.x > this.mudEnd_) this.dawn_ = true;
+      if (this.mudStart_ <= 0 || this.mudDone_) return;
+      if (!this.mudOn_) {
+        if (p.x < this.mudStart_) return;
+        this.mudOn_ = true;
+        this.mudX_ = f(this.camX_ - 60);
+        this.shake_ = 20;
+        this.audio_.play(SFX_THUNDER);
+        this.fx(E_TEXT, f(p.x - 16), f(p.y - 20), 'Bahno!');
+        return;
+      }
+      let v = this.hard_ ? MUD_V_HARD : MUD_V;
+      if (f(p.x - this.mudX_) > 220) v = MUD_V_FAR;   // jamais tres loin derriere
+      this.mudX_ = f(this.mudX_ + v);
+      if (this.frame_ % 40 === 0) this.shake_ = 3;
+      if (this.mudX_ >= this.mudEnd_ - 60) {
+        this.mudDone_ = true;
+        this.mudOn_ = false;
+        return;
+      }
+      if (p.x < f(this.mudX_ + 2) && !this.switched_) this.loseBoth();
+    }
+
     // ---------------------------------------------------------------- orage (niveau des Tatras)
     updateWeather() {
       const lvl = this.lvl_;
       if (!lvl.def.weather) return;
       const k = f(this.p_.x / lvl.pixelW());
+      const kind = lvl.def.weather;
       this.weatherLevel_ = k < 0.25 ? 0 : (k < F055 ? 1 : 2);
+      if (kind === 2) this.weatherLevel_ = k < F055 ? 0 : 1;
+      if (kind === 3) this.weatherLevel_ = this.dawn_ ? 0 : 1;
       if (this.flash_ > 0) this.flash_--;
       if (this.thunderIn_ > 0 && --this.thunderIn_ === 0) this.audio_.play(SFX_THUNDER);
-      if (this.weatherLevel_ >= 1 && --this.nextBolt_ <= 0) {
+      if (kind !== 2 && this.weatherLevel_ >= 1 && --this.nextBolt_ <= 0) {
         // d'abord l'eclair, ensuite le tonnerre (najprv blesk, potom hrom)
-        this.flash_ = 5;
+        this.flash_ = kind === 3 ? 26 : 5;
         this.thunderIn_ = 18 + this.rnd() % 30;
         this.shake_ = 4;
         this.nextBolt_ = (this.weatherLevel_ === 2 ? 170 : 330) + this.rnd() % 200;
+        if (kind === 3) this.nextBolt_ = (this.hard_ ? 190 : 130) + this.rnd() % 60;   // la nuit, ils montrent le chemin
       }
     }
 
@@ -1008,6 +1092,8 @@
     }
 
     resetTrain() {   // et les troncs du torrent
+      this.mudOn_ = false;
+      this.mudX_ = 0;
       for (let i = 0; i < this.nent_; i++) {
         const e = this.ent_[i];
         if (e.type === E_RAFT) {
@@ -1045,9 +1131,7 @@
       const aboard = p.riding >= 0 && ent[p.riding].type === E_WAGON;
       if (!aboard && ent[this.trainTail_].x > f(p.x + 230)) {
         this.fx(E_TEXT, f(p.x - 24), f(p.y - 20), 'Neskoro!');
-        this.compDown_ = 1;   // les deux l'ont rate : pas de relais
-        this.killPlayer();
-        this.switched_ = true;
+        this.loseBoth();   // les deux l'ont rate : pas de relais
       }
     }
 
@@ -1357,6 +1441,115 @@
             }
             break;
           }
+          case E_GOAT: {
+            if (e.state) {
+              if (--e.timer <= 0) {
+                this.fx(E_SPARK, f(e.x + 4), e.y);
+                e.type = E_NONE;
+              }
+              break;
+            }
+            const gap = f(p.x - e.x);
+            if (e.mode === 0) {
+              e.timer++;
+              if (Math.abs(gap) < 175 && Math.abs(f(f(p.y + Game.PH) - f(e.y + e.h))) < 44 && e.timer > 45) {
+                e.mode = 1;
+                e.timer = this.hard_ ? GOAT_PAW_HARD : GOAT_PAW;
+                e.dir = gap < 0 ? -1 : 1;
+                this.fx(E_TEXT, f(e.x + 10), f(e.y - 14), '!');
+              }
+            } else if (e.mode === 1) {
+              if (--e.timer <= 0) {
+                e.mode = 2;
+                e.timer = 90;
+              }
+            } else {
+              const nx = f(e.x + (this.hard_ ? GOAT_V_HARD : GOAT_V) * e.dir);
+              const ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
+              const under = lvl.kindAt(ftx, fty + 1), front = lvl.kindAt(ftx, fty);
+              const stop = front === K_SOLID || front === K_HAZARD || lvl.mark(ftx, fty) ||
+                (under !== K_SOLID && under !== K_ONEWAY && under !== K_LADDER);
+              if (stop || --e.timer <= 0) {   // un mur, un trou, ou essouffle
+                e.mode = 0;
+                e.timer = 0;
+                this.fx(E_DUST, f(e.x + (e.dir < 0 ? 0 : 12)), f(e.y + 14));
+              } else {
+                e.x = nx;
+                if (e.timer % 10 === 0) this.fx(E_DUST, f(e.x + 6), f(e.y + 16));
+              }
+            }
+            break;
+          }
+          case E_RAVEN: {
+            if (e.state) {
+              e.vy = f(e.vy + GRAVITY);
+              e.y = f(e.y + e.vy);
+              if (e.y > lvl.pixelH() + 20) e.type = E_NONE;
+              break;
+            }
+            const gap = f(p.x - e.x);
+            e.timer++;
+            if (e.mode === 0) {
+              if (Math.abs(gap) < 155 && e.timer > 60) {
+                e.mode = 1;
+                e.timer = 0;
+                e.vx = e.vy = 0;
+              }
+            } else if (e.mode === 1) {   // il vise la tete, avec de l'inertie
+              e.vx = f(e.vx + (gap > 0 ? RAVEN_ACC : -RAVEN_ACC));
+              e.vy = f(e.vy + (f(p.y + 6) > e.y ? RAVEN_ACC : -RAVEN_ACC));
+              if (e.vx > RAVEN_V) e.vx = RAVEN_V;
+              if (e.vx < -RAVEN_V) e.vx = -RAVEN_V;
+              if (e.vy > RAVEN_V) e.vy = RAVEN_V;
+              if (e.vy < -RAVEN_V) e.vy = -RAVEN_V;
+              e.dir = e.vx < 0 ? -1 : 1;
+              e.x = f(e.x + e.vx);
+              e.y = f(e.y + e.vy);
+              if (e.timer > 420) {
+                e.mode = 2;
+                e.timer = 0;
+              }
+            } else {                     // il file avec le butin
+              e.x = f(e.x + 1.5 * e.dir);
+              e.y = f(e.y - 1.75);
+              if (e.y < -60) {
+                e.x = e.baseX;
+                e.y = e.baseY;
+                e.mode = 0;
+                e.timer = -240;
+                this.loot_ = 0;
+              }
+            }
+            break;
+          }
+          case E_UPDRAFT:
+            e.timer = (e.timer + 1) % 240;
+            break;
+          case E_TORCH: {
+            e.timer = (e.timer + 1) % 390;
+            const aim = f(f(e.x + 8) + f(f(Math.sin(f(e.timer * TORCH_W))) * TORCH_RANGE));   // un aller-retour en 390 images
+            e.vx = aim;
+            e.dir = aim < f(e.x + 8) ? -1 : 1;
+            const px = f(p.x + (Game.PW >> 1)), ground = lvl.pixelH() - 2 * TILE;
+            let lit = this.state_ === S_PLAY && Math.abs(f(px - aim)) < TORCH_HALF && f(p.y + Game.PH) > ground - 56;
+            if (lit && p.onGround) {
+              for (let k = 0; k < this.nent_; k++) {
+                const q = ent[k];
+                if (q.type === E_BOULDER && Math.abs(f(px - f(q.x + 16))) < 17 && Math.abs(f(f(p.y + Game.PH) - f(q.y + 32))) < 4) lit = false;
+              }
+            }
+            if (!lit) {
+              e.mode = 0;
+            } else {
+              if (e.mode === 0) this.fx(E_TEXT, f(p.x + 2), f(p.y - 18), '!');
+              if (++e.mode >= (this.hard_ ? TORCH_GRACE - 4 : TORCH_GRACE)) {
+                e.mode = 0;
+                this.caught_ = true;
+                this.fx(E_TEXT, f(e.x - 24), f(e.y - 14), 'Baguette!');
+              }
+            }
+            break;
+          }
           case E_LOGSPAWN: {
             if (Math.abs(f(p.x - e.x)) > 340) break;
             if (++e.timer < (this.hard_ ? LOG_PERIOD_HARD : LOG_PERIOD)) break;
@@ -1640,6 +1833,10 @@
             break;
           }
           case E_WIND:
+            if (e.dir > 0) {   // vent arriere, sans arret
+              if (!p.onGround && !p.climbing && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h) && p.vx < 4.0) p.vx = f(p.vx + F10w);
+              break;
+            }
             if (e.timer > 30 && e.timer < WIND_ON && !p.climbing && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
               // rafale de face : on avance encore en marchant, mieux en courant (B)
               p.vx = f(p.vx - (p.onGround ? F07 : F10));
@@ -1661,6 +1858,33 @@
               this.fx(E_SPARK, f(e.x - 3), f(e.y - 2));
               this.fx(E_TEXT, f(e.x - 14), f(e.y - 14), 'Voda!');
               e.type = E_NONE;
+            }
+            break;
+          case E_UPDRAFT:   // Andrea, oreilles ouvertes (A tenu) : l'air la porte
+            if (this.rabbit_ && this.holdA_ && !p.onGround && !p.climbing && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
+              p.vy = f(p.vy - 0.5);
+              if (p.vy < -3.0) p.vy = -3.0;
+            }
+            break;
+          case E_RAVEN:
+            if (e.state !== 0 || e.mode === 0) break;
+            if (overlap(f(px + 1), f(py + 2), PW - 2, PH - 2, e.x, e.y, e.w, e.h)) {
+              if (p.vy > 0 && f(f(py + PH) - p.vy) <= f(e.y + 8)) {   // on lui saute dessus : il rend tout
+                e.state = 1;
+                e.vy = -2;
+                p.vy = this.holdA_ ? -STOMP_V_HOLD : -STOMP_V;
+                p.coyote = 0;
+                this.audio_.play(SFX_STOMP);
+                for (; this.loot_ > 0; this.loot_--) this.collectHeart(e.x, e.y, true);
+              } else if (e.mode === 1) {
+                const n = this.hearts_ < 5 ? this.hearts_ : 5;
+                this.hearts_ -= n;
+                this.loot_ += n;
+                e.mode = 2;
+                e.timer = 0;
+                this.audio_.play(SFX_BUMP);
+                this.fx(E_TEXT, f(e.x - 10), f(e.y - 14), 'Zlodej!');   // voleur
+              }
             }
             break;
           case E_PROOF:
@@ -1690,6 +1914,7 @@
           case E_SCOOTER:
           case E_FROG:
           case E_BAT:
+          case E_GOAT:
             if (e.state !== 0) break;
             if (e.type === E_FROG && e.mode && e.vy === 0) break;   // sous l'eau
             if (overlap(f(px + 1), f(py + 2), PW - 2, PH - 2, e.x, e.y, e.w, e.h)) {
@@ -1829,9 +2054,16 @@
         const n = SCREEN_W * b.h;
         for (let i = 0; i < n; i++) b.buf[i] -= (b.buf[i] >> 2) & 0x01E7;
       }
+      if (this.lvl_.def.light === 2 && this.dawn_) {   // le matin se leve
+        const n = SCREEN_W * b.h;
+        for (let i = 0; i < n; i++) b.buf[i] |= 0x1020;
+      }
+      if (this.mudOn_ || this.mudDone_) this.drawMud(b);
       if (!this.lvl_.def.weather || this.state_ === S_TITLE) return;
       const n = SCREEN_W * b.h, buf = b.buf, frame_ = this.frame_;
-      if (this.flash_ > 0) {
+      if (this.night()) {
+        this.darkness(b);
+      } else if (this.flash_ > 0) {
         for (let i = 0; i < n; i++) buf[i] |= 0x39E7;   // tout s'eclaire
       } else if (this.weatherLevel_ === 2) {
         for (let i = 0; i < n; i++) buf[i] = (buf[i] >> 1) & 0x7BEF;   // moitie moins de lumiere
@@ -1855,6 +2087,60 @@
             buf[(yy - b.y0) * SCREEN_W + xx] = col;
           }
         }
+      }
+    }
+
+    // la nuit : un halo autour du joueur, le faisceau des lampes, et tout le reste presque noir ; un eclair montre tout
+    darkness(b) {
+      const cx = Math.trunc(this.camX_), cy = Math.trunc(this.camY_), buf = b.buf, p = this.p_;
+      const px = Math.trunc(p.x) + (Game.PW >> 1) - cx, py = Math.trunc(p.y) + (Game.PH >> 1) - cy;
+      const lamp = [];
+      for (let i = 0; i < this.nent_ && lamp.length < 3; i++) {
+        const e = this.ent_[i];
+        if (e.type === E_TORCH && Math.abs(f(e.x - p.x)) < 420) lamp.push(e);
+      }
+      const ground = this.lvl_.pixelH() - 2 * TILE - cy;
+      for (let r = 0; r < b.h; r++) {
+        const y = b.y0 + r, o = r * SCREEN_W;
+        const dy = y - py;
+        let hw = -1;
+        if (dy > -HALO && dy < HALO) {
+          hw = HALO;
+          while (hw * hw > HALO * HALO - dy * dy) hw--;
+        }
+        if (this.flash_ > 20) {
+          for (let x = 0; x < SCREEN_W; x++) buf[o + x] = buf[o + x] - ((buf[o + x] >> 2) & 0x39E7) + 0x39E7;   // un quart de blanc
+        } else if (this.flash_ === 0) {
+          for (let x = 0; x < SCREEN_W; x++) {
+            const c = buf[o + x], dx = x - px;
+            if (dx >= -hw && dx <= hw) buf[o + x] = c - ((c >> 2) & 0x39E7);
+            else buf[o + x] = ((c >> 2) & 0x39E7) | 0x0002;
+          }
+        }
+        for (const q of lamp) {   // le faisceau : de la lampe au sol
+          const lx = Math.trunc(q.x) + 8 - cx, ly = Math.trunc(q.y) + 20 - cy, gx = Math.trunc(q.vx) - cx;
+          if (y < ly || y >= ground || ground <= ly) continue;
+          const t = y - ly, full = ground - ly;
+          const mid = lx + Math.trunc((gx - lx) * t / full), half = 2 + Math.trunc((TORCH_HALF + 2) * t / full);
+          const a = mid - half < 0 ? 0 : mid - half, z = mid + half >= SCREEN_W ? SCREEN_W - 1 : mid + half;
+          for (let x = a; x <= z; x++) buf[o + x] = ((buf[o + x] >> 1) & 0x7BEF) + 0x7B88;   // moitie decor, moitie lumiere jaune
+        }
+      }
+    }
+
+    // la boue : une masse brune qui avance, au front bombe, avec des pierres
+    drawMud(b) {
+      const cy = Math.trunc(this.camY_), mx = Math.trunc(this.mudX_) - Math.trunc(this.camX_), frame_ = this.frame_;
+      const ground = this.lvl_.pixelH() - 2 * TILE - cy;
+      for (let r = 0; r < b.h; r++) {
+        const y = b.y0 + r, d = y - (ground - 130);
+        if (d < 0 || y > ground + 6) continue;
+        const wave = (frame_ * 2 + y * 5) % 32;
+        let edge = mx - (d < 70 ? (70 - d) : 0) + (((wave < 16 ? wave : 31 - wave) / 2) | 0);
+        if (edge <= 0) continue;
+        if (edge > SCREEN_W) edge = SCREEN_W;
+        b.fillRect(0, y, edge, 1, d < 4 ? 0x9B68 : ((((d / 9) | 0) + ((frame_ / 10) | 0)) % 3 ? 0x6A25 : 0x59C4));
+        if (edge > 6) b.fillRect(edge - 4, y, 4, 1, 0x9B68);
       }
     }
 
@@ -1918,7 +2204,7 @@
         if (e.type === E_NONE || e.type === E_BENCH || e.type === E_FLOWERS || e.type === E_CHECK ||
             e.type === E_GOAL || e.type === E_TRAM || e.type === E_DUST || e.type === E_SPARK || e.type === E_TEXT ||
             e.type === E_HUT || e.type === E_WAGON || e.type === E_TIP ||
-            (e.type === E_FROG && e.mode) || this.hiddenBySecret(e))
+            (e.type === E_FROG && e.mode) || e.type === E_BOULDER || this.hiddenBySecret(e))
           continue;
         this.drawEntity(b, e);
       }
@@ -1928,7 +2214,7 @@
       }
       for (let i = 0; i < this.nent_; i++) {
         const e = this.ent_[i];
-        if (e.type === E_DUST || e.type === E_SPARK || e.type === E_TEXT) this.drawEntity(b, e);
+        if (e.type === E_DUST || e.type === E_SPARK || e.type === E_TEXT || e.type === E_BOULDER) this.drawEntity(b, e);
       }
     }
 
@@ -1951,7 +2237,7 @@
       const cx = Math.trunc(this.camX_), cy = Math.trunc(this.camY_);
       const sx = lroundf(e.x) - cx, sy = lroundf(e.y) - cy;
       if (sx < -136 || sx > SCREEN_W + 10) return;
-      if (sy - 26 > b.y0 + b.h || sy + (e.h > 64 ? e.h : 64) < b.y0) return;
+      if (sy - 26 > b.y0 + b.h || sy + (e.h > 64 ? e.h + 16 : 64) < b.y0) return;
       switch (e.type) {
         case E_HEART: {
           const bob = (((frame_ + Math.trunc(e.baseX)) / 20) | 0) % 2;
@@ -1982,6 +2268,28 @@
         case E_FROG:
           b.frame(A.spr_zaba, e.state ? 2 : (e.vy !== 0 ? 1 : 0), sx - 6, sy - 12, e.dir < 0);
           break;
+        case E_GOAT: {
+          const n = e.state ? 3 : (e.mode === 2 ? 1 + ((e.timer / 5) | 0) % 2 : 0);
+          const shake = e.mode === 1 && !e.state ? (((e.timer / 2) | 0) % 2 ? 1 : -1) : 0;
+          b.frame(A.spr_kamzik, n, sx + shake - 11, sy - 20, e.dir < 0);
+          break;
+        }
+        case E_RAVEN:
+          b.frame(A.spr_krkavec, e.state ? 1 : (e.mode ? 1 + ((frame_ / 6) | 0) % 2 : 0), sx - 5, sy - 8, e.dir < 0);
+          break;
+        case E_UPDRAFT:
+          for (let i = 0; i < 12; i++) {
+            const ly = sy + e.h - (((frame_ * 4 + i * 67) >>> 0) % (e.h + 16));
+            b.fillRect(sx + 4 + (i * 29) % (e.w - 8), ly, 1, 10 + (i % 3) * 4, 0xE73C);
+          }
+          break;
+        case E_TORCH:
+          b.frame(A.spr_pan, 0, sx - 8, sy, e.dir < 0);
+          b.fillRect(sx + 6, sy + 19, 4, 3, 0xFFF0);
+          break;
+        case E_BOULDER:
+          b.frame(A.spr_balvan, 0, sx - 4, sy);
+          break;
         case E_LOG:
           b.frame(A.spr_klada, ((e.timer / 5) | 0) % 4, sx - 3, sy - 3, e.vx > 0);
           break;
@@ -2006,8 +2314,12 @@
           b.text(small, sx + 6, sy, '!', WHITE, -1);
           if (Math.abs(f(this.p_.x - e.x)) < 90) {
             const w = textWidth(small, tip) + 12, half = (w / 2) | 0;
-            b.fillRect(sx + 8 - half, sy - 24, w, 18, WHITE);
-            b.text(small, sx + 14 - half, sy - 21, tip, DARKBLUE, -1);
+            let bx = sx + 8 - half;
+            const by = sy - 24 < 18 ? 18 : sy - 24;   // toujours lisible : dans l'ecran, sous le score
+            if (bx > SCREEN_W - w - 2) bx = SCREEN_W - w - 2;
+            if (bx < 2) bx = 2;
+            b.fillRect(bx, by, w, 18, WHITE);
+            b.text(small, bx + 6, by + 3, tip, DARKBLUE, -1);
           }
           break;
         }
@@ -2039,6 +2351,8 @@
             // (en duo, elle est deja la, avec le joueur : on ne la dessine pas deux fois)
             if (!this.duo()) b.frame(rabbit, row * rabbit.cols + f, sx, sy, true);
             b.frame(lvl.def.npc, cleared && this.stateTime_ > 40 ? ((this.stateTime_ / 20) | 0) % 2 : 0, sx + 26, sy);
+          } else if (this.duo()) {
+            b.frame(lvl.def.theme.check, 1, sx + 36, sy);   // un simple poteau : ils sont deja deux
           } else {
             // Andrea attend a l'arret de tram
             b.frame(A.spr_zastavka, 0, sx, sy);
@@ -2056,6 +2370,13 @@
           break;
         }
         case E_WIND:
+          if (e.dir > 0) {
+            for (let i = 0; i < 7; i++) {
+              const lx = sx - 20 + (((frame_ * 5 + i * 53) >>> 0) % (e.w + 20));
+              b.fillRect(lx, sy + 10 + (i * 41) % (e.h - 20), 12 + (i % 3) * 4, 1, 0xE73C);
+            }
+            break;
+          }
           if (e.timer > 30 && e.timer < WIND_ON) {
             // rafale : quelques traits blancs qui filent vers la gauche
             for (let i = 0; i < 9; i++) {

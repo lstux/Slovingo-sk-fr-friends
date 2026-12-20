@@ -1,0 +1,54 @@
+# Zajko Run, niveau 3-2 : la nuit d'orage, la lampe, puis la coulee de boue (version « Circuit ferme », dec. 2026).
+# Legende des niveaux precedents, plus : a chamois  j corbeau voleur  z rafales vers la gauche  > vent vers la droite
+#   y colonne d'air (5 cases x 13, souleve Andrea)  r pierres qui tombent  H chaine  R la chata
+#   Z le monsieur et sa lampe (eclaire la rue, ligne 18)  Q rocher ou se cacher  g / e debut et fin de la coulee de boue
+name: Búrka
+subtitle: Vysoké Tatry · Noc
+hint: Uvidíme.
+tip: Blesk ukáže cestu. Schovaj sa za skalu!
+theme: tatry
+music: 2
+weather: 3
+light: 2
+gold: 95
+next: Suchý potok
+---
+
+
+                                                  r          r                                                                                                                                                                                                r    r                                                                          r
+                                                                                                                                                D
+                                                                                                                                               ====
+                                                                                                                                                        oo
+
+                                                                                                                                                                     a      k
+                                                                                          Z                                 Z                                H##################
+                                                                                        ====                              ====                               H##################
+                                                                                                                                                      u      H##################
+                                                      oo                                                                                                     H##################   ===
+                                                                                                                                                             H##################                                                                                        oo                                                                          oo
+                                                                                                                                                             H##################                                                                                                           o
+                   ===                               XXX                                   o                                             ===           ===   H##################       ===                                       oo
+                                                                                                                                                             H##################
+                                               XXX         ====                                                                                              H##################                                          BB                                                     B                  BB                             BB                                      B
+   S     i    ^                    ^^   a                            C         Q       Q      Q     Q   ^^   a      Q    Q    ^  Q    Q     a      k          ##################             C       g       BB     ^^    BB                    ^^^   B   ^                     BB      ^^    ^^   BBB                  ^^^    B   BB     ^^                 BB    ^^^    BB          e     l         F
+########################     ###############                      ##################################################################################################################################################################XXXXXX############################       ###############################XXXXXXX###############################       #######################################################
+########################     ###############                      ##################################################################################################################################################################      ############################       ###############################       ###############################       #######################################################
+--- tazke
+
+
+
+
+
+
+
+                                                                                                                                                                              .
+
+
+
+
+
+
+
+
+                                                           .  .                                                                                                                                                                                       B                                                                        B
+                                                                         a                    .                                  .                                                                                                                                                                                                                                 ^^^^

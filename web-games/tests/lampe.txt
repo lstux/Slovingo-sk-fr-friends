@@ -1,0 +1,3 @@
+# niveau 3-2 : pris dans la lampe (retour sans perdre de vie)
+2 2 S
+134 260 R

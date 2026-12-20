@@ -1,6 +1,6 @@
 # Zajko Run : conception v2, « Circuit fermé »
 
-*20 décembre 2026. Validée par Eric. Le moteur reste, le contenu est réécrit. Les mondes 1 et 2 sont codés, avec des images provisoires. Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
+*20 décembre 2026. Validée par Eric. Le moteur reste, le contenu est réécrit. Les mondes 1 à 3 sont codés, avec des images provisoires. Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
 
 ## 1. En bref
 
@@ -261,7 +261,7 @@ La version web d'essai note, dans le navigateur seulement, **où on meurt**, le 
 5. **Les mondes un par un**, niveaux d'abord, images ensuite.
 6. Niveau bonus, annexe du cours et finitions.
 
-Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les nouveaux 2-1 et 2-2 remplacent l'ancien Raj. L'ancien Tatry reste à la suite (3-1) en attendant sa réécriture.
+Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les nouveaux 2-1 et 2-2 remplacent l'ancien Raj. Les nouveaux 3-1 et 3-2 remplacent l'ancien Tatry. Il ne reste plus aucun ancien niveau.
 
 ## 11. Décisions d'Eric (20 déc. 2026)
 
@@ -314,4 +314,26 @@ Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les no
 
 **Corrigé au passage** : sur le train et le tronc, changer de personnage le place là où est l'autre. Avant, il apparaissait derrière, dans le vide.
 
-*À faire relire par une locutrice : les titres de niveaux et les deux répliques raccourcies (2-2 et 3-1), « Neskoro! », « Postav sa na chvost a drž A », « Hore / dole : rebrík » et le panneau « SELECT : Andrea · A : plachtiť ».*
+## 15. Le monde 3, tel qu'il est codé
+
+**3-1, Nad oblakmi** (352 cases) : pente, vallée, paroi, le grand vol, crête, refuge.
+
+- **Les kamzíky** (chamois) grattent le sol, un « ! », puis ils chargent. On saute, ou on rebondit dessus.
+- **Les krkavce** (corbeaux) volent jusqu'à 5 medovníky. « Zlodej! » : on leur saute dessus pour les récupérer.
+- **Le grand vol** : Andrea seule peut passer. Des colonnes d'air la soulèvent (A tenu), deux rafales la repoussent.
+- **La pièce** (la photo) est tout en haut, au milieu du vol.
+- **Arrivée** : le gardien du refuge, « Moje koleno hovorí: dnes večer. »
+
+**3-2, Búrka** (400 cases) : la nuit, la lampe, le rocher, la coulée de boue, le matin.
+
+- **La nuit** (`light: 2`) : on ne voit qu'un halo autour de nous. Chaque éclair montre tout le chemin.
+- **La lampe** du monsieur au sourire balaie le sol. On se cache derrière les rochers. Pris : « Baguette! » et retour au point de passage, sans perdre de vie.
+- **La coulée de boue** : « Bahno! », et on court jusqu'au matin. Rattrapé, on perd une vie, quel que soit le nombre de cœurs.
+- **La pièce** (la carte de visite) est au-dessus du troisième monsieur.
+- **Arrivée** : le calme, « Uvidíme. »
+
+**Vérifié** : un parcours sans aucun coup dans les deux modes (environ 30 s par niveau pour la machine), et les deux pièces s'atteignent. Chronos en or : 100 s et 95 s, à régler.
+
+**Même décor pour les deux** : la nuit et l'orage sont calculés par le jeu. Aucune image en plus pour le fond.
+
+*À faire relire par une locutrice : les titres de niveaux et les deux répliques raccourcies (2-2 et 3-1), « Neskoro! », « Postav sa na chvost a drž A », « Hore / dole : rebrík », « Zlodej! », « Bahno! », « Andrea vo vetre: drž A », « Blesk ukáže cestu. Schovaj sa za skalu! » et le panneau « SELECT : Andrea · A : plachtiť ».*
