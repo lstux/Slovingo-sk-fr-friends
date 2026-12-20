@@ -1,0 +1,283 @@
+# Zajko Run : conception v2, « Circuit fermé »
+
+*20 décembre 2026. Première version, à relire par Eric. Le moteur reste, le contenu est réécrit. Rien n'est encore codé. Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
+
+## 1. En bref
+
+- Le même moteur de plateforme, pour la console ODROID-GO et le web.
+- **6 mondes de 2 niveaux**, qui suivent le voyage de Košice à Bratislava.
+- Un jeu d'action, **sans leçon**. Le slovaque reste en décor : noms, panneaux, une réplique à l'arrivée.
+- Deux modes : normal et ***Ťažké*** (difficile).
+- Deux rendus tirés des mêmes images : réduit pour la console, fin pour le web.
+
+## 2. Pourquoi c'était trop facile
+
+Mesures sur les quatre niveaux actuels :
+
+| Niveau | Longueur | En courant tout droit | Dangers par écran |
+|---|---|---|---|
+| Košice | 212 cases | 17 s | 1,2 |
+| Sucho | 212 cases | 17 s | 1,6 |
+| Raj | 232 cases | 18 s | 0,8 |
+| Tatry | 236 cases | 19 s | 1,4 |
+
+Le temps est théorique : pleine vitesse, sans obstacle. Les dangers comptent ennemis, pointes, pierres, vent et jets (pas les trous ni l'eau).
+
+Trois autres raisons :
+
+- **Les trous sont petits.** À Košice, le plus large fait 7 cases. En courant, le saut porte à 13 cases.
+- **Les erreurs coûtent peu.** Trois cœurs, trois vies, et le deuxième personnage qui prend le relais sans perte de vie, puis revient en 2,5 s.
+- **Rien ne presse.** Aucun moment n'oblige à aller vite, et seuls trois ennemis existent.
+
+## 3. Règles de construction
+
+1. **Une idée par niveau.** On la montre sans danger, on la rend risquée, puis on la mélange avec une autre.
+2. **Le niveau 2 d'un monde finit par un grand moment** : course, montée des eaux, fuite.
+3. **Longueur : 350 à 400 cases** (la limite du moteur est 400), avec de la hauteur et des détours. Objectif : 3 à 5 minutes à la première réussite.
+4. **2 à 3 dangers par écran**, avec des pauses entre les passages durs.
+5. **Au moins deux passages par niveau demandent le bon personnage**, à partir de 1-2 : Gab court et grimpe, Andrea plane.
+6. **On meurt par sa faute.** Chaque danger s'annonce avant de frapper. Pas de piège invisible.
+7. **Rien d'utile n'est caché par le décor.** Les échelles et portes peintes au fond ne doivent pas ressembler à celles qu'on utilise.
+8. **On ne saute pas sur un personnage de l'histoire.** Ni sur le gardien, ni sur le monsieur au sourire, ni sur les castors.
+
+### Repères de saut (mesurés sur les réglages actuels)
+
+| | Hauteur | Portée |
+|---|---|---|
+| En marchant, appui bref | 3,3 cases | 4,6 cases |
+| En marchant, A tenu | 6 cases | 7 cases |
+| En courant, A tenu | 6,5 cases | 13 cases |
+
+Un trou facile fait donc 4 à 6 cases, un trou normal 8 à 9, un trou difficile 10 à 11. Au-delà, il faut Andrea ou un appui.
+
+## 4. Difficulté et récompenses
+
+| | Normal | *Ťažké* |
+|---|---|---|
+| Cœurs | 3 | 2 |
+| Points de passage | 2 ou 3 | 1 |
+| Relais du deuxième personnage | oui, retour après 6 s | oui, retour au point de passage seulement |
+| Ennemis et pièges | la carte de base | la carte de base, plus une couche de pièges |
+| Poursuites et eau | vitesse normale | plus rapides |
+
+*Ťažké* s'ouvre monde par monde, quand on a fini ses deux niveaux. Il ne demande pas de redessiner les niveaux : le fichier du niveau gagne une deuxième grille avec les ajouts.
+
+**Trois récompenses par niveau**, gardées dans la sauvegarde :
+
+- **La pièce à conviction** 🔎, bien cachée ou bien gardée. Elle va au tableau d'enquête (*Tabuľa*), visible depuis l'écran titre.
+- **Le chrono en or** ⏱️, réglé d'après les temps de nos testeurs.
+- **Tous les secrets** (*Tajomstvá*), comme aujourd'hui.
+
+Réunir les 12 pièces ouvre un **niveau bonus** (section 7). On peut finir le jeu sans aucune pièce.
+
+## 5. Les douze niveaux
+
+Les répliques d'arrivée viennent de `Histoire-v2.md`, sauf mention contraire.
+
+### Monde 1 : Košice
+
+**1-1 · Hlavná ulica.** Canicule. Gab est seul.
+- **Idée** : le tram, en ascenseur puis en tapis roulant entre les toits.
+- **Nouveaux dangers** : la trottinette qui traverse l'écran (sa sonnette prévient), les pigeons qui plongent.
+- **Pièce** : le ticket de tram.
+- **Arrivée** : Andrea, à l'arrêt. *Vystupuješ tu.*
+
+**1-2 · Nula litrov.** La ville à sec. Andrea rejoint Gab.
+- **Idée** : les buses de la fontaine, qui propulsent à tour de rôle. Il faut lire le rythme.
+- **Retrouvés** : le sol fendu qui s'effondre, la boue.
+- **Grand moment** : *attraper le train*. Il démarre, on court sur le quai puis de wagon en wagon.
+- **Pièce** : le permis, « 0 litre ».
+- **Arrivée** : à bord. *Ideme na vlak.*
+
+### Monde 2 : Slovenský raj
+
+**2-1 · Suchá Belá.** La gorge, en montée.
+- **Idée** : les échelles et passerelles, avec deux chemins : en haut le rapide, en bas le sûr.
+- **Nouveaux dangers** : la grenouille qui saute par-dessus, les rondins qui roulent.
+- **Pièce** : la page du registre.
+- **Arrivée** : pán Orol. *V tomto parku vidím všetko.*
+
+**2-2 · Bobria hrádza.** Le soir, au lac des castors.
+- **Idée** : les castors aident. Un coup de queue propulse, si on attend leur signal.
+- **Nouveau danger** : les chauves-souris, qui suivent une courbe.
+- **Grand moment** : *la descente du torrent* sur un tronc, avec branches et rochers à éviter.
+- **Pièce** : l'empreinte d'une grosse machine.
+- **Arrivée** : le castor. *V noci tam boli stroje.* (raccourci de sa réplique)
+
+### Monde 3 : Vysoké Tatry
+
+**3-1 · Nad oblakmi.** La montée au refuge, le ciel se couvre.
+- **Idée** : le vent, qui repousse puis qui porte Andrea quand elle plane.
+- **Nouveaux dangers** : le chamois qui charge, le corbeau qui vole les medovníky.
+- **Pièce** : la photo de la tranchée.
+- **Arrivée** : le gardien, humain. *Moje koleno hovorí: dnes večer.* (raccourci)
+
+**3-2 · Búrka.** La nuit, l'orage.
+- **Idée** : on voit mal, et chaque éclair montre le chemin. La voie sûre reste lisible sans éclair.
+- **Deuxième idée** : la lampe du monsieur au sourire balaie le chemin. On se cache derrière les rochers ; s'il nous voit, retour au point de passage.
+- **Grand moment** : *la coulée de boue* qui descend la tranchée derrière nous.
+- **Pièce** : sa carte de visite.
+- **Arrivée** : au matin, Andrea. *Uvidíme.*
+
+### Monde 4 : Údolie
+
+**4-1 · Suchý potok.** Le village et son ruisseau vide.
+- **Idée** : passer sous terre. Les plaques OPTIKA ouvrent des tuyaux où coule de l'eau.
+- **Nouveaux dangers** : les moutons, qui ne blessent pas mais font rebondir et poussent ; le coq, qui blesse.
+- **Pièce** : les captures d'écran de Katka.
+- **Arrivée** : Katka. *Optika takto neznie.*
+
+**4-2 · Povodeň.** La nuit, la rivière monte.
+- **Idée** : le niveau est **vertical** et l'eau monte. Maťo tient une planche ou une échelle aux étapes.
+- **En plus** : cinq canetons à ramener. Ils suivent en file. Aucun n'est obligatoire, et un oublié est récupéré par Maťo.
+- **Grand moment** : *les derniers toits* avant le portail, l'eau aux pattes.
+- **Pièce** : la vidéo du tuyau.
+- **Arrivée** : Marek. *Brána bola pokazená.*
+
+### Monde 5 : Datacentrum
+
+**5-1 · Deň otvorených dverí.** Les salles de serveurs.
+- **Idée** : les caméras. Leur faisceau visible ferme les portes quand il nous touche.
+- **Nouveaux dangers** : le drone, le robot aspirateur à brosses (on ne saute pas dessus).
+- **Pièce** : le bon de livraison, « 4 pompes ».
+- **Arrivée** : l'hôtesse et sa limonade. *Je zadarmo!* Gab : *Práve preto.*
+
+**5-2 · Čerpadlá.** Les pompes et les tuyaux.
+- **Idée** : les jets de vapeur et les ventilateurs, qui soufflent, aspirent ou soulèvent.
+- **En plus** : des vannes à tourner, qui coupent un jet et en ouvrent un autre.
+- **Grand moment** : *la fuite*, les ventilateurs s'emballent et l'air nous aspire en arrière.
+- **Pièce** : la photo du compteur, « 180 litres par seconde ».
+- **Arrivée** : Marek. *Choď po schodoch vpravo. Nič som nevidel.*
+
+### Monde 6 : Bratislava
+
+**6-1 · Deviatka.** La ville, en fin de journée.
+- **Idée** : le toit du tram n° 9 en marche, avec fils, panneaux et ponts à éviter.
+- **Nouveaux dangers** : les mouettes ; le monsieur au sourire, qui court derrière nous.
+- **Grand moment** : *la poursuite de wagon en wagon*, jusqu'au contrôleur.
+- **Pièce** : le carnet vert d'Andrea.
+- **Arrivée** : Gab. *Už sa neusmieva.*
+
+**6-2 · Päť minút.** Le château, la nuit.
+- **Idée** : tout le niveau se joue avec **5 minutes au compteur**, celles du direct.
+- **Construction** : une montée en quatre parties, une par grande idée du jeu (vent, eau, vapeur, tram), entre les projecteurs.
+- **Grand moment** : la terrasse et les caméras. Pas de combat : on arrive à temps.
+- **Pièce** : les boîtes de doktorka Vydrová.
+- **Arrivée** : *Teraz si tu.* — *Uvidíme.*
+
+### Entre les mondes
+
+La carte de Slovaquie, un trait qui avance, deux lignes de texte. On y raconte ce que le jeu saute : la route en camion, Banská Štiavnica, l'offre dans le train.
+
+## 6. Les personnages
+
+| Qui | Rôle | Jouable |
+|---|---|---|
+| Gab | court, grimpe | oui |
+| Andrea | plane | oui, à partir de 1-2 |
+| Maťo, Katka, Marek | aides et arrivées | non |
+| Pán Orol, le castor, le gardien du refuge | arrivées | non |
+| Le monsieur au sourire | poursuit, ne blesse pas : s'il attrape, retour au point de passage | non |
+
+On retire le jardinier (un blaireau, à confondre avec Marek) et le gardien de refuge en ours (à confondre avec Maťo).
+
+**À corriger dans le moteur** : à l'arrivée des niveaux 2 à 4, Andrea apparaît deux fois, celle qui suit et celle qui attend.
+
+## 7. Niveau bonus : Tajchy
+
+Banská Štiavnica, ses lacs et ses escaliers. Il s'ouvre avec les 12 pièces. Une énigme de vannes version action, sans vies et au chrono. À faire en dernier, si l'envie est là.
+
+## 8. Images : une source, deux rendus
+
+### Ce que l'essai montre
+
+Les décors du point & click font 2160 × 720, soit **exactement trois fois** la hauteur de l'écran de la console (240). Réduits à 720 × 240 en 255 couleurs, ils restent nets et lisibles. Gab réduit à 44 pixels de haut aussi.
+
+![Essai : deux décors et Gab réduits pour la console, agrandis ici](screenshots/run-essai-reduction.jpg)
+
+**Conséquence : on ne régénère pas tout.** Beaucoup de décors existent déjà.
+
+| Monde | Décors du point & click à reprendre (`web-games/aventure/art/`) | À générer |
+|---|---|---|
+| 1 Košice | `rue_wide`, `fontana_wide`, `gare_wide`, `stanica_wide` | la rue Hlavná et la cathédrale, peintes |
+| 2 Raj | `raj_foret_wide`, `raj_rokle_wide`, `raj_jazero_wide` | rien de sûr |
+| 3 Tatry | `tatry_chata_vecer`, `tatry_chata_rano` | la montée, la tranchée |
+| 4 Údolie | `dedina_potok`, `dedina_zadok`, `povoden_ulica`, `brana_parkovisko` | l'intérieur des tuyaux |
+| 5 Datacentrum | `dc_vstup`, `dc_hala`, `dc_cerpadla`, `za_budovou` | rien de sûr |
+| 6 Bratislava | `tv_parvis`, `plateau`, `terasa_noc` | la ville vue du tram, la montée au château |
+
+Deux points à régler sur ces décors :
+
+- **Le contraste.** Un décor aussi détaillé mange les personnages. Il faudra l'éclaircir ou le voiler, et garder un premier plan franc.
+- **La boucle.** Un décor fait un peu plus de deux écrans. Il faut le répéter en miroir ou en enchaîner deux.
+
+### À créer pour les deux rendus
+
+- **Le sol et les blocs** : une planche par monde, en peint.
+- **Les animations de course et de saut** de Gab et d'Andrea, en grand. Le point & click a la marche et l'échelle, pas la course ni le vol plané.
+- **Les ennemis et objets** : 2 ou 3 par monde.
+
+### Les deux versions
+
+| | ODROID-GO | Web |
+|---|---|---|
+| Image | 320 × 240 | 960 × 720 (trois fois plus fin) |
+| Personnage | case de 48 px | case de 144 px |
+| Couleurs | 255 par image | toutes |
+| Effets en plus | aucun au départ | pluie, vapeur et lumières plus fines |
+| Physique, niveaux, chronos | identiques | identiques |
+
+Le web garde le format 4:3 de la console : on voit la même chose, donc les chronos se comparent. Il garde aussi un affichage « console », qui sert aux tests de comparaison.
+
+### La mémoire de la console
+
+La partition du jeu fait 3 Mo. Les images actuelles en prennent environ 1,6 (un octet par pixel).
+
+| Poste | Estimation |
+|---|---|
+| 8 décors de 720 × 240 | 1,4 Mo |
+| Personnages, ennemis, objets, sols | 0,6 Mo |
+| Code, polices, sons, niveaux | à mesurer au premier build |
+
+**Budget de départ : 8 décors.** Pour varier sans nouvelle image, la console change la palette : le même décor passe au soir, à la nuit ou à l'orage. Le web, lui, peut utiliser tous les décors.
+
+## 9. Ce qu'il faut ajouter au moteur
+
+| Ajout | Sert à |
+|---|---|
+| Caméra et danger qui avancent seuls (horizontal, vertical) | 1-2, 2-2, 3-2, 4-2, 5-2, 6-1 |
+| Grille *Ťažké* dans les fichiers de niveaux | tous |
+| Pièces à conviction, tableau, nouvelle sauvegarde | tous (l'actuelle s'arrête à 8 niveaux et sera remise à zéro) |
+| Ennemis à trajectoire (plongeon, courbe, charge) | tous |
+| Zones de souffle dans toutes les directions | 3-1, 5-2 |
+| Faisceaux (lampe, caméra, projecteur) | 3-2, 5-1, 6-2 |
+| Vannes et portes | 4-1, 5-2 |
+| Plateformes qu'on chevauche longtemps (tronc, tram) | 2-2, 6-1 |
+| Plusieurs décors par niveau, changement de palette | tous |
+| Rendu fin pour le web | web |
+
+Chaque ajout se code en C++ puis se reporte en JavaScript. `compare_run.sh` doit rester à zéro différence.
+
+### Mesurer la difficulté
+
+La version web d'essai note, dans le navigateur seulement, **où on meurt**, le temps et les cœurs perdus. Un bouton copie ce petit rapport. On règle les niveaux avec ça, pas à l'intuition.
+
+## 10. Ordre de travail
+
+1. **Niveau 1-1, avec les images actuelles.** Le tram, la trottinette, les pigeons plongeurs, le mode *Ťažké* et le rapport de difficulté.
+2. **Test par nos joueurs**, puis réglages. Cible : 3 à 5 minutes à la première réussite, et au moins quelques morts.
+3. **Essai graphique** : le 1-1 en peint, sur le web et sur la vraie console.
+4. **Décision** : on garde, on change ou on simplifie.
+5. **Les mondes un par un**, niveaux d'abord, images ensuite.
+6. Niveau bonus, annexe du cours et finitions.
+
+Les quatre anciens niveaux restent en ligne tant que le nouveau monde 1 n'est pas prêt.
+
+## 11. Questions pour Eric
+
+1. **Les pièces à conviction** : une par niveau, et le bonus pour qui les a toutes. Ça te va ?
+2. **Le monsieur au sourire** poursuit mais ne blesse pas. D'accord, ou tu veux un vrai « méchant de fin de monde » ?
+3. **Les canetons** de 4-2 : facultatifs, comme proposé, ou obligatoires ?
+4. **Le format web** : 4:3 comme la console (proposé), ou écran large, quitte à ne plus comparer les chronos ?
+
+*À faire relire par une locutrice : les titres de niveaux et les deux répliques raccourcies (2-2 et 3-1).*

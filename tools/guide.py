@@ -226,8 +226,8 @@ RUN = dict(
 RUN["parts"] = [
     ("Firmware ODROID-GO", "ok", "4 niveaux, renard et Andrea, sauvegarde, sons"),
     ("Version web", "ok", "portage identique au firmware, comparé par les tests"),
-    ("Mise en accord avec le scénario v2", "todo", "textes, personnages et ordre des niveaux"),
-    ("Niveaux suivants", "todo", "au-delà de la tempête des Tatras"),
+    ("Conception v2 « Circuit fermé »", "wip", "docs/Run-conception.md : 6 mondes de 2 niveaux, à relire"),
+    ("Réécriture des niveaux et des images", "todo", "même moteur, nouveau contenu, rendu console et rendu web fin"),
     ("Finitions", "todo", "tactile, sons de la version web, équilibrage"),
 ]
 
@@ -240,13 +240,13 @@ RUN["chapters"] = [
 ]
 
 RUN["now"] = [
-    ("Tâche en cours : le guide et la revue du jeu", [
-        ("R.1 Jouer les 4 niveaux", "todo", "Eric : parcourir ce guide en jouant ; noter ce qui paraît faux ou vieux."),
-        ("R.2 Écarts avec le scénario v2", "todo", "Claude, avec les soucis notés : liste des textes et personnages à changer (section 3 du guide)."),
+    ("Tâche en cours : réécrire le jeu sur « Circuit fermé »", [
+        ("R.1 Relire la conception", "todo", "Eric : docs/Run-conception.md, et les quatre questions de la section 11."),
+        ("R.2 Niveau 1-1, images actuelles", "todo", "Claude : tram, trottinette, pigeons plongeurs, mode Ťažké, rapport de difficulté."),
     ]),
     ("Ensuite", [
-        ("R.3 Décider du périmètre", "todo", "Garder 4 niveaux et les adapter, ou aligner sur les chapitres du jeu point & click ?"),
-        ("R.4 Corriger", "todo", "Textes, noms et enchaînement des niveaux dans esp32/zajko-run/levels/*.txt ; régénérer les données web (web-games/tools/export_run.py) ; relancer compare_run.sh."),
+        ("R.3 Faire jouer le 1-1", "todo", "Cible : 3 à 5 minutes à la première réussite, et quelques morts."),
+        ("R.4 Essai graphique", "todo", "Le 1-1 en peint, sur le web et sur la vraie console, puis décider de la suite."),
     ]),
 ]
 
@@ -294,9 +294,9 @@ RUN["limits"] = [
     "Le firmware n'a pas été revu depuis l'arrivée de la v2 du point & click.",
 ]
 RUN["pending"] = [
-    "Périmètre : adapter les 4 niveaux ou les aligner sur les chapitres du point & click ?",
+    "Conception v2 : les quatre questions de la section 11 de docs/Run-conception.md.",
+    "Bug : Andrea apparaît deux fois à l'arrivée des niveaux 2 à 4.",
     "Zajko Quest (esp32/zajko-quest, chapitres 1 à 3) : même question, hors de ce guide pour l'instant.",
-    "Niveaux 5 et suivants.",
     "Textes slovaques du jeu à faire relire.",
 ]
 RUN["sessions"] = [SESSION]
