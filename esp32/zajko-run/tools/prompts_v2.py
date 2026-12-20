@@ -32,6 +32,7 @@ SIDE = ("Seen exactly from the front, at street level, with NO perspective: ever
 RAW = "https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/"
 
 ESSAI, SUITE = "Essai graphique (le niveau 1-1)", "Suite du monde 1"
+RETOUCHES = "Retouches du monde 1 (après l'essai dans le jeu)"
 CARDS = [
  dict(n=1, g=ESSAI, title="Gab : la course et le saut", file="gab_beh_src.png", kind="planche de poses, fond vert", ref=1,
   attach="1 = Gab dans le cours (ses vêtements, ses couleurs), 2 = Gab dans le point & click (le style).",
@@ -242,6 +243,25 @@ Draw the title picture of a platform game, landscape 4:3 (1536x1152 pixels): a r
 
 {STYLE}""",
   check="le **tiers du haut dégagé** (le titre s'y place), Gab affolé et Andrea **très calme**, les vêtements exacts."),
+ dict(n=19, g=RETOUCHES, title="Le train : locomotive et wagons plus hauts", file="vlak_b_src.png", kind="objets 3:1, fond magenta", ref=19,
+  attach="1 = les deux wagons actuels (le style et les couleurs). Dans le jeu, les wagons sont trop longs et bas : on les veut plus hauts.",
+  prompt=f"""The attached image shows two blue and cream passenger carriages in the drawing style to keep. Do not copy its proportions: draw the SAME kind of train, but with TALLER and shorter carriages, for a side-scrolling platform game. A very wide image in 3:1 format (3072x1024 pixels), three vehicles stacked in three rows of equal height, each one whole, centred, seen EXACTLY from the side, perfectly horizontal, with the buffers at both ends, all at the SAME scale and each about 2.6 times longer than high (wheels included).
+Row 1: an old DIESEL LOCOMOTIVE facing RIGHT, the same blue and cream colours with a red front, a cab with a window, a headlight on the right. Its ROOF is completely flat and bare, because characters walk on it: no pantograph, no pipes on the roof.
+Row 2: a passenger carriage with seven windows, a door at each end, a long FLAT bare roof.
+Row 3: the LAST carriage: the same, but the left end is an open rear platform with a railing and two small red lamps.
+Same height of roof in the three rows. {SMALL} {MAG}
+
+{STYLE}""",
+  check="le **toit plat et vide** des trois véhicules, la même hauteur de toit, une locomotive **tournée vers la droite**, rien d'écrit."),
+ dict(n=20, g=RETOUCHES, title="Le ciel du 1-2 : la sécheresse", file="sucho_daleko_src.png", kind="fond lointain 3:1, image pleine", ref=20,
+  attach="1 = le fond lointain du 1-1 (le style et la pâleur). Même format, mais chaud, sec et poussiéreux.",
+  prompt=f"""Use the attached image only for the drawing style and the pale, hazy mood. Do not copy its content, do not draw characters. {SHEET}
+
+Draw the FAR background layer of a side-scrolling platform game, a very wide image in 3:1 format (3072x1024 pixels): the sky over the Slovak city of Košice at the end of a long, dry summer. The upper half is only sky: a pale, almost white-yellow, burning sky with a huge pale sun low in the haze and almost no cloud, turning dusty beige and soft orange near the horizon. In the lower half, very far away and very hazy: the pale grey skyline of the city (domes, the slim tower, the cathedral spire, a few chimneys) and low dry golden-brown hills behind. Everything is PALE, hazy and low in contrast, because game characters will run in front of it.
+The left and right edges must join perfectly: the image repeats endlessly side by side.
+
+{STYLE}""",
+  check="les couleurs **pâles et chaudes** (plus sèches que le 1-1), le soleil **sans texte**, les bords gauche et droit **qui se raccordent**."),
 ]
 INTRO = """Zajko Run, nouvelles images peintes (20 déc. 2026). Conception : docs/Run-conception.md, section 8.
 

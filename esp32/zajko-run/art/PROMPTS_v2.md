@@ -335,3 +335,37 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 ```
 
 À vérifier : le **tiers du haut dégagé** (le titre s'y place), Gab affolé et Andrea **très calme**, les vêtements exacts.
+
+
+# Retouches du monde 1 (après l'essai dans le jeu)
+
+## 19. Le train : locomotive et wagons plus hauts : `art/sources/vlak_b_src.png` (objets 3:1, fond magenta)
+
+**À joindre** : `art/refs/19.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/19.jpg)). 1 = les deux wagons actuels (le style et les couleurs). Dans le jeu, les wagons sont trop longs et bas : on les veut plus hauts.
+
+```
+The attached image shows two blue and cream passenger carriages in the drawing style to keep. Do not copy its proportions: draw the SAME kind of train, but with TALLER and shorter carriages, for a side-scrolling platform game. A very wide image in 3:1 format (3072x1024 pixels), three vehicles stacked in three rows of equal height, each one whole, centred, seen EXACTLY from the side, perfectly horizontal, with the buffers at both ends, all at the SAME scale and each about 2.6 times longer than high (wheels included).
+Row 1: an old DIESEL LOCOMOTIVE facing RIGHT, the same blue and cream colours with a red front, a cab with a window, a headlight on the right. Its ROOF is completely flat and bare, because characters walk on it: no pantograph, no pipes on the roof.
+Row 2: a passenger carriage with seven windows, a door at each end, a long FLAT bare roof.
+Row 3: the LAST carriage: the same, but the left end is an open rear platform with a railing and two small red lamps.
+Same height of roof in the three rows. These drawings are for a fast platform game and will also be shrunk to tiny sprites: strong readable silhouettes, thick outlines, big simple shapes, no tiny details. Background: one flat, uniform pure magenta colour (#FF00FF) everywhere, no gradient, no floor, no shadows. Do not use magenta or pink on the drawings.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean ink outlines, flat colours with soft cel shading. No text, no letters, no numbers, no labels, no watermark.
+```
+
+À vérifier : le **toit plat et vide** des trois véhicules, la même hauteur de toit, une locomotive **tournée vers la droite**, rien d'écrit.
+
+## 20. Le ciel du 1-2 : la sécheresse : `art/sources/sucho_daleko_src.png` (fond lointain 3:1, image pleine)
+
+**À joindre** : `art/refs/20.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/20.jpg)). 1 = le fond lointain du 1-1 (le style et la pâleur). Même format, mais chaud, sec et poussiéreux.
+
+```
+Use the attached image only for the drawing style and the pale, hazy mood. Do not copy its content, do not draw characters. Do not copy the numbers or the dark bands of the reference sheet.
+
+Draw the FAR background layer of a side-scrolling platform game, a very wide image in 3:1 format (3072x1024 pixels): the sky over the Slovak city of Košice at the end of a long, dry summer. The upper half is only sky: a pale, almost white-yellow, burning sky with a huge pale sun low in the haze and almost no cloud, turning dusty beige and soft orange near the horizon. In the lower half, very far away and very hazy: the pale grey skyline of the city (domes, the slim tower, the cathedral spire, a few chimneys) and low dry golden-brown hills behind. Everything is PALE, hazy and low in contrast, because game characters will run in front of it.
+The left and right edges must join perfectly: the image repeats endlessly side by side.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean ink outlines, flat colours with soft cel shading. No text, no letters, no numbers, no labels, no watermark.
+```
+
+À vérifier : les couleurs **pâles et chaudes** (plus sèches que le 1-1), le soleil **sans texte**, les bords gauche et droit **qui se raccordent**.
