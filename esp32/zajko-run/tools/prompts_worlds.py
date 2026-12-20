@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""Prompts des images peintes des mondes 2, 3 et 4 de Zajko Run (meme principe que prompts_v2.py).
+
+    python3 tools/prompts_worlds.py [dossier_pages]
+
+Ecrit art/PROMPTS_monde2.md, _monde3.md, _monde4.md, les references art/refs/21..NN.jpg
+et, si un dossier est donne, les pages de suivi monde2.html, monde3.html, monde4.html.
+Une seule source : modifier ce script, jamais les fichiers produits.
+"""
+import base64, io, json, os, sys
+from PIL import Image
+import prompts_v2 as P
+from prompts_v2 import ROOT, STYLE, SMALL, GRID, GREEN, MAG, SHEET, CHAR, RAW
+
+AV = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "web-games", "aventure", "art")
+SRC = os.path.join(ROOT, "art", "sources")
+
+# numero de reference -> images (point & click ou sources deja peintes) mises cote a cote
+REFS = {
+ 21: ["raj_rokle_wide.webp"], 22: ["raj_foret_wide.webp", "raj_orol_wide.webp"], 23: ["raj_jazero_wide.webp"],
+ 24: ["@kosice_zem_src.png"], 25: ["zaba_a.png", "zaba_b.png", "volavka_a.png", "kamzik_a.png"],
+ 26: ["bobor2_hammer.png", "bobor2_look.png", "bobor2_point.png", "bobor2_nod.png"],
+ 27: ["orol_idle.png", "orol_talk.png", "orol_fly.png", "orol_worry.png", "obj_register.png"],
+ 28: ["tatry_chata_rano.webp"], 29: ["tatry_izba.webp"],
+ 30: ["kamzik_a.png", "kamzik_b.png", "sojka_a.png", "kozel_a.png"],
+ 31: ["chatar_talk.png", "chatar_walk.png", "pan_idle.png", "pan_point.png"],
+ 32: ["dedina_potok.webp"], 33: ["dedina_zadok.webp"],
+ 34: ["ovca_a.png", "ovca_b.png", "kohut_a.png", "kohut_b.png"],
+ 35: ["obj_optika.png", "kacka_happy.png", "obj_vedro.png", "obj_rebrik.png"],
+ 36: ["mato.png", "katka.png", "marek.png", "katka_phone.png"],
+ 37: ["@gab_beh_src.png"],
+}
+
+
+def mkref(n, files):
+    p = os.path.join(ROOT, "art", "refs", f"{n:02d}.jpg")
+    ims = []
+    for f in files:
+        path = os.path.join(SRC, f[1:]) if f[0] == "@" else os.path.join(AV, f)
+        if not os.path.exists(path):
+            print("manque", f); continue
+        im = Image.open(path).convert("RGBA")
+        bg = Image.new("RGBA", im.size, (255, 255, 255, 255)); bg.alpha_composite(im)
+        ims.append(bg.convert("RGB"))
+    h = 700 if len(ims) == 1 else 512
+    ims = [i.resize((max(1, round(i.width * h / i.height)), h)) for i in ims]
+    w = sum(i.width for i in ims)
+    if w > 1800:
+        ims = [i.resize((round(i.width * 1800 / w), round(h * 1800 / w))) for i in ims]
+        h, w = ims[0].height, 1800
+    out = Image.new("RGB", (sum(i.width for i in ims), h), (255, 255, 255))
+    x = 0
+    for i in ims:
+        out.paste(i, (x, 0)); x += i.width
+    out.save(p, "JPEG", quality=88)
+
+
+FAR = ("Draw the FAR background layer of a side-scrolling platform game, a very wide image in 3:1 format (3072x1024 pixels): "
+       "{what} The upper half is mostly sky, the lower part is calm and low-contrast so that characters stay readable in front. "
+       "No characters, no text. The left and right edges must join perfectly: the image repeats endlessly side by side.")
+MID = ("Draw the MIDDLE decor layer of a side-scrolling platform game, a very wide image in 3:1 format (3072x1024 pixels): "
+       "{what} {side} It will be cut and shrunk into a band, so keep it simple and low-contrast. The sky area is empty. "
+       "Do not draw the ground in front, no characters, no text.")
+SIDE = ("Seen exactly from the side, at human level, NO perspective: everything stands on the same straight horizontal "
+        "line along the bottom.")
+REFONLY = ("Use the attached image(s) only for the colours, the light and the drawing style. Do not copy their content. " + SHEET)
+CHARREF = ("The attached image(s) show the character(s) as they look in the adventure game: draw EXACTLY the same design, "
+           "colours and clothes, simplified for a platform game. ")
+
+
+def tiles(theme, ground, earth, stone, crate, spikes, crumble, ledge):
+    return (f"""Use the attached sheet only for the LAYOUT of the grid (one tile per cell, same order). Do not copy its content or its drawing. {SHEET}
+
+Create a tile sheet for a side-scrolling platform game. {GRID} Every drawing is a flat SQUARE tile (or a long flat plank for cell 6), seen exactly from the front, filling its cell almost entirely, so the tiles can be placed side by side. World theme: {theme}.
+1 top of the ground: {ground};
+2 plain earth below the ground: {earth};
+3 solid stone block: {stone};
+4 a bonus crate with a yellow star on it, {crate};
+5 the same crate, empty and used, dull and grey;
+6 a long thin ledge: {ledge};
+7 a row of spikes sticking up from a base: {spikes};
+8 a cracked, crumbling block: {crumble}.
+
+{SMALL} {MAG}
+
+{STYLE}""")
+
+
+W = {2: dict(), 3: dict(), 4: dict()}
+
+# ----------------------------------------------------------------- MONDE 2
+G2 = "Monde 2 : Slovenský raj"
+C2 = [
+ dict(title="Le ciel du Paradis slovaque", file="raj_daleko_src.png", kind="fond lointain 3:1, image pleine", ref=21,
+  attach="1 = le décor du point & click (la lumière et les couleurs seulement).",
+  prompt=f"{REFONLY} Do not draw characters.\n\n" + FAR.format(what="a hot, bright summer sky over the Slovak Paradise national park: far blue-green forested hills in layers of mist, a pale limestone ridge, soft white clouds, light haze.") + f"\n\n{STYLE}",
+  check="des couleurs **pâles** (pour voir les personnages), des collines floues, les bords gauche et droit **qui se raccordent**."),
+ dict(title="Sous-bois et gorge", file="raj_foret_src.png", kind="décor 3:1, fond magenta", ref=22,
+  attach="1 = la forêt et le rocher aux aigles dans le point & click (le style, pas le contenu).",
+  prompt=f"{REFONLY}\n\n" + MID.format(what="a lively forest of tall spruces and beeches with a narrow limestone gorge on the left half and a rocky cliff with a small waterfall on the right half, ladders and wooden walkways are NOT drawn.", side=SIDE) + f"\n\n{MAG}\n\n{STYLE}",
+  check="un décor **horizontal continu**, pas de sol, les arbres **tous posés sur la même ligne**, fond magenta bien uni."),
+ dict(title="Le lac au soir et la hutte", file="raj_soir_src.png", kind="décor 3:1, fond magenta", ref=23,
+  attach="1 = le lac dans le point & click (la lumière du soir).",
+  prompt=f"{REFONLY}\n\n" + MID.format(what="the same national park at the end of the day, warm golden evening light: a calm lake with reeds, a beaver lodge (a dome of branches) and a small beaver dam, spruces and rocks around.", side=SIDE) + f"\n\n{MAG}\n\n{STYLE}",
+  check="une lumière **dorée de fin de journée**, la hutte de castor **bien lisible**, le même style que l'image précédente."),
+ dict(title="La planche des blocs du monde 2", file="raj_zem_src.png", kind="planche 4×2, fond magenta", ref=24,
+  attach="1 = la planche des blocs du monde 1 (la disposition seulement, pas le dessin).",
+  prompt=tiles("a Slovak national park, wet limestone and moss", "mossy grass on top of grey limestone", "dark brown earth with roots and small stones", "pale grey-blue limestone with a few cracks", "made of light wood planks", "thorny branches and sharp splinters of dead wood", "limestone breaking into pieces with dark cracks", "a split log with bark, flat on top"),
+  check="les **8 cases dans l'ordre**, chaque bloc **carré et plein** (rien ne dépasse), le dessus de la case 1 **bien net**."),
+ dict(title="Grenouille, chauve-souris, rocher, tronc", file="raj_ennemis_src.png", kind="planche 4×2, fond vert", ref=25,
+  attach="1 = les bêtes du point & click (grenouille, héron, chamois) pour le style.",
+  prompt=f"{CHARREF}{GRID} {CHAR}\n1 a green FROG sitting, alert; 2 the same frog jumping, legs stretched, mouth open; 3 the same frog squashed flat and dizzy (hit);\n4 a small BAT with wings up; 5 the same bat with wings down; 6 the same bat upside down and dizzy (hit);\n7 a big round BOULDER of grey rock with moss; 8 a single rolling LOG, seen from its side, bark and a light cut end.\nThe frog is about half the size of the fox, the bat smaller, the boulder as big as the fox.\n\n{SMALL} {GREEN}\n\n{STYLE}",
+  check="chaque bête **lisible en silhouette**, la grenouille identique dans les 3 cases, le rocher et le tronc **sans magenta**."),
+ dict(title="Troncs qui roulent, radeau, pierres", file="raj_objets_src.png", kind="planche 4×2, fond magenta", ref=25,
+  attach="Pas de référence particulière : même style que la planche précédente.",
+  prompt=f"{GRID}\n1 to 4: ONE round log rolling, seen from the front-side, in four rotation steps of a quarter turn each, so that 1-2-3-4-1 loops (bark, a light cut end, a knot that moves from one frame to the next), same size in the four cells;\n5 and 6: a small falling rock, two different jagged shapes;\n7 a long floating LOG used as a raft, flat on top, seen from the side;\n8 a short rope ladder piece hanging straight down, with two wooden rungs visible.\n\n{SMALL} {MAG}\n\n{STYLE}",
+  check="les **4 étapes du tronc** bouclent bien, la case 7 est **plate sur le dessus**, rien de vert vif (on le confondrait avec le fond)."),
+ dict(title="Le castor et sa queue", file="raj_bobor_src.png", kind="planche 4×2, fond vert", ref=26,
+  attach="1 = le castor dans le point & click, 2 = ses poses (le style et les couleurs).",
+  prompt=f"{CHARREF}{GRID} {CHAR}\nThe BEAVER of the game (the one in the red checked shirt), standing, as tall as the fox:\n1 and 2 standing still, breathing (two slightly different frames); 3 talking, one paw raised; 4 hit and surprised.\n5 to 7: the BEAVER'S FLAT TAIL only, big, seen from the side, lying on the ground: 5 tail down and flat; 6 tail lifted high, ready to slap; 7 tail flattened and dented after a hit.\n8 a beaver TWIG: a piece of dam made of crossed branches.\nSeen from the SIDE, facing RIGHT, same scale.\n\n{SMALL} {GREEN}\n\n{STYLE}",
+  check="le castor **identique** dans les 4 poses, la queue **bien plate et large**, la case 8 sur fond vert aussi."),
+ dict(title="Pán Orol, la page du registre et la hutte", file="raj_orol_src.png", kind="planche 4×2, fond vert", ref=27,
+  attach="1 = pán Orol et le registre dans le point & click.",
+  prompt=f"{CHARREF}{GRID} {CHAR}\n1 to 4: PÁN OROL, the eagle man of the adventure, as tall as Gab's father: 1 standing, 2 talking, 3 pointing up, 4 worried.\n5 a single sheet of PAPER from a register, creased, with blank lines (no text), seen from the front, evidence item.\n6 a plastic water BOTTLE, nearly empty, seen from the front.\n7 a wooden signpost with three blank arrows pointing right, seen from the front.\n8 a small mountain HUT of wood and stone with a steep roof, seen from the side, small enough to fit entirely inside its cell.\n\n{SMALL} {GREEN}\n\n{STYLE}",
+  check="Orol **reconnaissable** (même tenue que dans le point & click), la page **sans texte**, la hutte **entière** dans sa case."),
+]
+# ----------------------------------------------------------------- MONDE 3
+G3 = "Monde 3 : Vysoké Tatry"
+C3 = [
+ dict(title="Au-dessus des nuages", file="tatry_daleko_src.png", kind="fond lointain 3:1, image pleine", ref=28,
+  attach="1 = la cabane des Tatras dans le point & click (la lumière et les couleurs).",
+  prompt=f"{REFONLY} Do not draw characters.\n\n" + FAR.format(what="high above the clouds in the Tatra mountains at the end of a bright, cold afternoon: jagged grey granite peaks in layers, a sea of soft clouds below, a few patches of old snow, a hint of a gathering storm far on the right.") + f"\n\n{STYLE}",
+  check="les sommets **découpés**, des couleurs froides **mais claires**, les bords gauche et droit **qui se raccordent**."),
+ dict(title="Éboulis, pins et paroi", file="tatry_mid_src.png", kind="décor 3:1, fond magenta", ref=29,
+  attach="1 = l'intérieur de la cabane (seulement pour la palette du bois et de la pierre).",
+  prompt=f"{REFONLY}\n\n" + MID.format(what="a high-mountain slope: scree of grey boulders, a few twisted mountain pines (kosodrevina), a steep granite wall on the right half and a flat rocky shelf on the left half.", side=SIDE) + f"\n\n{MAG}\n\n{STYLE}",
+  check="un décor **horizontal**, pas de sol, la paroi **sans fissure énorme** (on doit voir Gab devant), même style que le monde 2."),
+ dict(title="La planche des blocs du monde 3", file="tatry_zem_src.png", kind="planche 4×2, fond magenta", ref=24,
+  attach="1 = la planche des blocs du monde 1 (la disposition seulement).",
+  prompt=tiles("high Tatra mountains, granite and alpine grass", "short yellowish alpine grass with a few tiny flowers on top of grey granite", "grey gravel and stones", "big grey granite with white mineral veins", "carved in a wooden crate with metal corners", "a row of sharp pointed granite shards", "slate-like rock breaking apart with dark cracks", "a flat slab of rock with a thin edge"),
+  check="les **8 cases dans l'ordre**, le granit **pas trop sombre**, chaque bloc **plein et carré**."),
+ dict(title="Chamois et corbeau", file="tatry_ennemis_src.png", kind="planche 4×2, fond vert", ref=30,
+  attach="1 = le chamois et le geai du point & click (le style, les couleurs).",
+  prompt=f"{CHARREF}{GRID} {CHAR}\n1 to 4: a CHAMOIS (mountain goat-antelope with short hooked horns): 1 scratching the ground with a front hoof; 2 head up, alert, ears straight; 3 charging, head down, legs stretched; 4 hit, dizzy, on its knees.\n5 to 7: a RAVEN, black, shiny, big beak: 5 flying with wings up; 6 wings down; 7 diving fast, wings back.\n8 a blob of thick brown MUD with small stones, splashing.\nThe chamois is about as big as the fox, the raven half its size.\n\n{SMALL} {GREEN}\n\n{STYLE}",
+  check="le chamois **identique** sur les 4 images, le corbeau **bien noir avec des contours clairs**, la boue **sans vert**."),
+ dict(title="Le gardien du refuge et le monsieur au sourire", file="tatry_pnj_src.png", kind="planche 4×2, fond vert", ref=31,
+  attach="1 et 2 = le gardien du refuge, 3 et 4 = le monsieur au sourire (point & click).",
+  prompt=f"{CHARREF}{GRID} {CHAR}\n1 to 3: the HUT KEEPER of the adventure: 1 standing, 2 talking, 3 pointing to the sky.\n4 to 6: the SMILING MAN of the adventure, holding a long TORCH in his right hand: 4 standing, 5 the same, a bit leaning, 6 holding the torch up. The torch has a dark stick and NO flame (the game draws the flame).\n7 a PHOTO, seen from the front, a landscape with no readable detail, a white border (evidence item).\n8 a BUSINESS CARD, white with a thin dark line, no text, seen from the front (evidence item).\n\n{SMALL} {GREEN}\n\n{STYLE}",
+  check="les deux hommes **bien reconnaissables**, la torche **sans flamme**, la photo et la carte **sans aucun texte**."),
+ dict(title="Courants d'air, rafales, rochers", file="tatry_objets_src.png", kind="planche 4×2, fond magenta", ref=30,
+  attach="Pas de référence particulière.",
+  prompt=f"{GRID}\n1 to 3: an UPDRAFT column of rising air, tall and thin, made of three or four soft curved white-blue wind streaks with a few floating light feathers, three slightly different frames so that they loop.\n4 and 5: a horizontal WIND GUST, long white-blue streaks with a swirl at the end, two different frames.\n6 a big round-ish boulder of grey granite;\n7 a small jagged falling rock;\n8 a mud wave, a thick brown wall of mud with a foamy top, seen from the side.\n\n{SMALL} {MAG}\n\n{STYLE}",
+  check="le courant d'air **lisible même tout petit**, les rafales **sans contour noir épais**, la vague de boue **bien brune**."),
+ dict(title="La cabane de montagne", file="tatry_chata_src.png", kind="planche 4×2, fond magenta", ref=28,
+  attach="1 = la cabane dans le point & click.",
+  prompt=f"{REFONLY}\n\n{GRID}\n1 a mountain HUT of wood and stone with a steep roof, one lit window, seen from the front, as wide as its cell, ground line at the bottom;\n2 the same hut, the window dark;\n3 a wooden signpost with three blank arrows;\n4 a hanging LANTERN, unlit;\n5 the same lantern, lit, warm glow;\n6 a small stack of firewood;\n7 a rock cairn (three stacked stones);\n8 a small alpine flower patch.\n\n{SMALL} {MAG}\n\n{STYLE}",
+  check="la cabane **entière dans sa case**, les deux lanternes **identiques sauf la lumière**, rien d'écrit sur les panneaux."),
+]
+# ----------------------------------------------------------------- MONDE 4
+G4 = "Monde 4 : Údolie, le village"
+C4 = [
+ dict(title="Le ciel de la vallée", file="udolie_daleko_src.png", kind="fond lointain 3:1, image pleine", ref=32,
+  attach="1 = le village dans le point & click (la lumière et les couleurs).",
+  prompt=f"{REFONLY} Do not draw characters.\n\n" + FAR.format(what="the sky over a quiet Slovak mountain valley village at the end of a dry day: soft green hills in layers, a distant church steeple, pale haze, a few small clouds. A feeling of waiting and silence.") + f"\n\n{STYLE}",
+  check="des couleurs **douces et pâles**, un clocher **tout petit au loin**, les bords **qui se raccordent**."),
+ dict(title="Le village et le ruisseau à sec", file="udolie_mid_src.png", kind="décor 3:1, fond magenta", ref=33,
+  attach="1 = le village et le ruisseau dans le point & click (le style seulement).",
+  prompt=f"{REFONLY}\n\n" + MID.format(what="a Slovak village street: small houses with steep roofs, wooden fences, a stone bridge over a DRY stream bed with only a little mud in it, a well, hay stacks. Calm, afternoon.", side=SIDE) + f"\n\n{MAG}\n\n{STYLE}",
+  check="le ruisseau **vraiment à sec**, les maisons **toutes posées sur la même ligne**, pas de personnage."),
+ dict(title="La paroi de la vallée (niveau vertical)", file="udolie_paroi_src.png", kind="décor 3:1, fond magenta", ref=33,
+  attach="1 = le village (la palette).",
+  prompt=f"{REFONLY}\n\nDraw the MIDDLE decor layer for a level that climbs UP, a very wide image in 3:1 format (3072x1024 pixels): the stone wall of a valley seen from the front at dusk, rocks and old retaining walls with climbing plants, a few ledges, drainage pipes and rusty grilles sticking out. The sky area stays empty. No characters, no text. Keep it simple and low-contrast. {MAG}\n\n{STYLE}",
+  check="une paroi **sans trop de détails**, des tuyaux **bien visibles** mais pas contrastés, fond magenta uni."),
+ dict(title="La planche des blocs du monde 4", file="udolie_zem_src.png", kind="planche 4×2, fond magenta", ref=24,
+  attach="1 = la planche des blocs du monde 1 (la disposition seulement).",
+  prompt=tiles("a Slovak village and its water works, cobblestones and old pipes", "cobblestone path with a little dried earth on top", "packed dry earth with small stones", "old stone wall block with mortar lines", "painted blue, with metal corners", "a row of rusty metal spikes on a pipe base", "an old stone block breaking apart", "a flat wooden plank on iron brackets"),
+  check="les **8 cases dans l'ordre**, les pavés **nets sur le dessus**, chaque bloc **carré et plein**."),
+ dict(title="Mouton, coq", file="udolie_ennemis_src.png", kind="planche 4×2, fond vert", ref=34,
+  attach="1 = les moutons et le coq du point & click (le style, les couleurs).",
+  prompt=f"{CHARREF}{GRID} {CHAR}\n1 to 3: a woolly SHEEP: 1 walking calmly, 2 head down charging, 3 hit and dizzy, sitting.\n4 to 7: a ROOSTER, big comb, tall tail: 4 standing proud; 5 crowing, beak open; 6 jumping with wings spread; 7 hit, feathers flying.\n8 a single LOST SHEEP bell, seen from the front, brass, a small cord.\nThe sheep is a bit smaller than the fox but wide, the rooster half the fox's size.\n\n{SMALL} {GREEN}\n\n{STYLE}",
+  check="le mouton **lisible tout petit**, le coq **identique** dans les 4 poses, la cloche **sans vert**."),
+ dict(title="Plaque OPTIKA, vanne, grille, caneton", file="udolie_objets_src.png", kind="planche 4×2, fond magenta", ref=35,
+  attach="1 = la plaque OPTIKA, un caneton, un seau et une échelle dans le point & click.",
+  prompt=f"{CHARREF}{GRID}\n1 a round MANHOLE COVER seen from above, flattened, with a plain circular plate in its middle where a name could be (no text);\n2 a VALVE wheel on a short vertical pipe, red wheel, closed;\n3 the same valve, wheel turned, open, a tiny water drop;\n4 a vertical metal GRILLE of thin bars, rusty;\n5 and 6: a yellow DUCKLING, tiny, seen from the side facing right: 5 standing, 6 hopping;\n7 a long wooden PLANK, thick, seen from the side;\n8 a short wooden fence piece.\n\n{SMALL} {MAG}\n\n{STYLE}",
+  check="les deux canetons **identiques sauf la pose**, la plaque **sans texte**, la vanne **ouverte et fermée bien différentes**."),
+ dict(title="Les buses, l'eau qui monte", file="udolie_eau_src.png", kind="planche 4×2, fond magenta", ref=35,
+  attach="Pas de référence particulière.",
+  prompt=f"{GRID}\n1 to 4: a vertical NOZZLE on the ground, a short thick pipe with a cap: 1 off and dry; 2 sputtering, a few drops; 3 and 4 spraying a tall jet of water and steam straight up, two different frames so that they loop.\n5 a short arrow-like set of WATER CURRENT streaks flowing to the right, blue-white;\n6 to 8: FLOOD water seen from the side, a block of murky blue-brown water with a foamy, wavy top, three different frames of the wave so that they loop.\n\n{SMALL} {MAG}\n\n{STYLE}",
+  check="le jet **lisible tout petit**, la vague **qui boucle** de 6 à 8, l'eau **opaque** (pas transparente)."),
+ dict(title="Maťo, Katka, Marek et les preuves", file="udolie_pnj_src.png", kind="planche 4×2, fond vert", ref=36,
+  attach="1 à 3 = Maťo, Katka, Marek, et Katka qui filme (point & click).",
+  prompt=f"{CHARREF}{GRID} {CHAR}\n1 and 2: MAŤO of the adventure, a boy, standing with a long plank in his hands: 1 standing, 2 pushing the plank.\n3 and 4: KATKA of the adventure: 3 standing, 4 holding her phone out.\n5 and 6: MAREK of the adventure: 5 standing, 6 shrugging.\n7 a PHONE seen from the front, the screen showing a blurry photo of a pipe, no text (evidence);\n8 a short piece of GREY PIPE with a small crack and a drop, seen from the side (evidence).\n\n{SMALL} {GREEN}\n\n{STYLE}",
+  check="les trois personnages **reconnaissables**, le téléphone **sans texte**, la case 8 **entière**."),
+]
+
+WORLDS = {2: (G2, C2, "Slovenský raj", "Marcher, sauter, grimper : le monde 2 dans le Paradis slovaque, de jour (2-1) puis le soir (2-2)."),
+          3: (G3, C3, "Vysoké Tatry", "Le monde 3 : les Tatras, de jour (3-1) puis la nuit d'orage (3-2). La nuit et les éclairs sont dessinés par le jeu."),
+          4: (G4, C4, "Údolie", "Le monde 4 : le village de la vallée, sécheresse (4-1) puis crue (4-2). L'eau animée est un objet à part.")}
+
+INTRO = """Zajko Run, nouvelles images du monde {n} ({name}). Conception : docs/Run-conception.md.
+
+• {desc}
+• Une seule conversation ChatGPT pour tout le monde, dans l'ordre des numéros ; le style du monde 1 sert de modèle (garde la même conversation que le monde 1 si tu peux).
+• Une image de référence à joindre par carte : le bouton « Ouvrir la référence » l'affiche en entier.
+• Fond vert pour les personnages et les bêtes, fond magenta pour les décors et les objets.
+• Aucun texte dans les images : le jeu l'écrit lui-même.
+• Les planches sont en 3072×1024, 4 colonnes × 2 lignes : le jeu découpe les cases dans l'ordre (de gauche à droite, ligne du haut puis ligne du bas)."""
+
+
+def build(n):
+    g, cards, name, desc = WORLDS[n]
+    for i, c in enumerate(cards, 1):
+        c["n"], c["g"] = i, g
+    return g, cards, name, INTRO.format(n=n, name=name, desc=desc)
+
+
+def md(n):
+    g, cards, name, intro = build(n)
+    out = [f"# Zajko Run : prompts des images du monde {n} ({name})", "",
+           "*Généré par `tools/prompts_worlds.py` : modifier le script, pas ce fichier.*", "", intro, ""]
+    for c in cards:
+        out += [f"## {c['n']}. {c['title']} : `art/sources/{c['file']}` ({c['kind']})", "",
+                f"**À joindre** : `art/refs/{c['ref']:02d}.jpg` ([lien direct]({RAW}{c['ref']:02d}.jpg)). " + c["attach"], "",
+                "```", c["prompt"], "```", "", "À vérifier : " + c["check"], ""]
+    open(os.path.join(ROOT, "art", f"PROMPTS_monde{n}.md"), "w", encoding="utf-8").write("\n".join(out))
+
+
+def page(n, path):
+    g, cards, name, intro = build(n)
+    refs = {}
+    for r in sorted({c["ref"] for c in cards}):
+        im = Image.open(os.path.join(ROOT, "art", "refs", f"{r:02d}.jpg"))
+        im.thumbnail((640, 640))
+        b = io.BytesIO(); im.save(b, "JPEG", quality=60)
+        refs[r] = {"url": f"{RAW}{r:02d}.jpg", "img": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()}
+    data = {"title": f"Zajko Run · images du monde {n}", "intro": intro, "cards": cards, "refs": refs,
+            "state": {"chat": "", "done": {}, "notes": {}, "open": 1}}
+    t = open(os.path.join(ROOT, "tools", "prompts_v2.html"), encoding="utf-8").read()
+    open(path, "w", encoding="utf-8").write(t.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")))
+
+
+if __name__ == "__main__":
+    for r, f in REFS.items():
+        mkref(r, f)
+    for n in WORLDS:
+        md(n)
+        if len(sys.argv) > 1:
+            page(n, os.path.join(sys.argv[1], f"monde{n}.html"))
+    print({n: len(WORLDS[n][1]) for n in WORLDS})

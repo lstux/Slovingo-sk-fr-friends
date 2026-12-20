@@ -304,7 +304,8 @@ def page(path):
     open(path, "w", encoding="utf-8").write(t.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")))
 
 
-md()
-if len(sys.argv) > 1:
-    page(sys.argv[1])
-print(len(CARDS), "prompts")
+if __name__ == "__main__":
+    md()
+    if len(sys.argv) > 1:
+        page(sys.argv[1])
+    print(len(CARDS), "prompts")
