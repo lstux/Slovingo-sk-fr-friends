@@ -6,9 +6,12 @@
 Une seule source pour les deux : modifier CARDS ici, jamais les fichiers produits.
 """
 import base64
+import io
 import json
 import os
 import sys
+
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STYLE = ("Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean ink outlines, flat colours "
@@ -25,6 +28,8 @@ CHAR = ("Full body, seen exactly from the SIDE, facing RIGHT, always at the SAME
         "the same baseline near the bottom of each cell.")
 SIDE = ("Seen exactly from the front, at street level, with NO perspective: every building faces the viewer flat, all "
         "standing on the same straight horizontal line.")
+
+RAW = "https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/"
 
 ESSAI, SUITE = "Essai graphique (le niveau 1-1)", "Suite du monde 1"
 CARDS = [
@@ -242,7 +247,7 @@ INTRO = """Zajko Run, nouvelles images peintes (20 déc. 2026). Conception : doc
 
 • Commence par l'essai graphique : les images 1 à 6 suffisent pour habiller le niveau 1-1 et décider. Ne fais pas la suite avant qu'on ait regardé le résultat dans le jeu, sur le web et sur la console.
 • Une seule conversation ChatGPT, dans l'ordre des numéros : le style suit d'une image à l'autre.
-• Une seule image à joindre à chaque fois : elle est affichée dans la carte. Appuie longuement dessus pour l'enregistrer.
+• Une seule image à joindre à chaque fois : le bouton « Ouvrir la référence » de la carte l'affiche en entier, prête à enregistrer ou à copier.
 • Les décors sont neufs : ceux du point & click servent seulement de modèle pour le style et la lumière.
 • Fond vert pour les personnages et les bêtes, fond magenta pour les décors et les objets (il y a du vert dans les arbres).
 • Chaque image sert deux fois : fine sur le web, réduite pour la console. D'où les silhouettes simples et les contours épais.
@@ -258,7 +263,7 @@ def md():
         if c["g"] != g:
             g = c["g"]
             out += ["", "# " + g, ""]
-        ref = f"**À joindre** : `art/refs/{c['ref']:02d}.jpg`. " if c["ref"] else ""
+        ref = f"**À joindre** : `art/refs/{c['ref']:02d}.jpg` ([lien direct]({RAW}{c['ref']:02d}.jpg)). " if c["ref"] else ""
         out += [f"## {c['n']}. {c['title']} : `art/sources/{c['file']}` ({c['kind']})", "", ref + c["attach"], "",
                 "```", c["prompt"], "```", "", "À vérifier : " + c["check"], ""]
     open(os.path.join(ROOT, "art", "PROMPTS_v2.md"), "w", encoding="utf-8").write("\n".join(out))
@@ -267,8 +272,12 @@ def md():
 def page(path):
     refs = {}
     for r in sorted({c["ref"] for c in CARDS if c["ref"]}):
-        b = open(os.path.join(ROOT, "art", "refs", f"{r:02d}.jpg"), "rb").read()
-        refs[r] = "data:image/jpeg;base64," + base64.b64encode(b).decode()
+        # dans la page : un simple apercu ; la vraie image s'ouvre par son lien (les images d'un autre site y sont bloquees)
+        im = Image.open(os.path.join(ROOT, "art", "refs", f"{r:02d}.jpg"))
+        im.thumbnail((640, 640))
+        b = io.BytesIO()
+        im.save(b, "JPEG", quality=60)
+        refs[r] = {"url": f"{RAW}{r:02d}.jpg", "img": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()}
     data = {"title": "Zajko Run · images du monde 1", "intro": INTRO, "cards": CARDS, "refs": refs,
             "state": {"chat": "", "done": {}, "notes": {}, "open": 1}}
     t = open(os.path.join(ROOT, "tools", "prompts_v2.html"), encoding="utf-8").read()

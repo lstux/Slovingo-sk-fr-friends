@@ -6,7 +6,7 @@ Zajko Run, nouvelles images peintes (20 déc. 2026). Conception : docs/Run-conce
 
 • Commence par l'essai graphique : les images 1 à 6 suffisent pour habiller le niveau 1-1 et décider. Ne fais pas la suite avant qu'on ait regardé le résultat dans le jeu, sur le web et sur la console.
 • Une seule conversation ChatGPT, dans l'ordre des numéros : le style suit d'une image à l'autre.
-• Une seule image à joindre à chaque fois : elle est affichée dans la carte. Appuie longuement dessus pour l'enregistrer.
+• Une seule image à joindre à chaque fois : le bouton « Ouvrir la référence » de la carte l'affiche en entier, prête à enregistrer ou à copier.
 • Les décors sont neufs : ceux du point & click servent seulement de modèle pour le style et la lumière.
 • Fond vert pour les personnages et les bêtes, fond magenta pour les décors et les objets (il y a du vert dans les arbres).
 • Chaque image sert deux fois : fine sur le web, réduite pour la console. D'où les silhouettes simples et les contours épais.
@@ -18,7 +18,7 @@ Zajko Run, nouvelles images peintes (20 déc. 2026). Conception : docs/Run-conce
 
 ## 1. Gab : la course et le saut : `art/sources/gab_beh_src.png` (planche de poses, fond vert)
 
-**À joindre** : `art/refs/01.jpg`. 1 = Gab dans le cours (ses vêtements, ses couleurs), 2 = Gab dans le point & click (le style).
+**À joindre** : `art/refs/01.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/01.jpg)). 1 = Gab dans le cours (ses vêtements, ses couleurs), 2 = Gab dans le point & click (le style).
 
 ```
 The attached reference sheet shows the same character, the fox Gab: image 1 gives his exact look, image 2 the drawing style. Draw EXACTLY the same fox: orange fur, royal blue hoodie, yellow backpack, navy jeans, white sneakers, big bushy tail with a cream tip. Do not copy the numbers or the dark bands of the reference sheet.
@@ -37,7 +37,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 2. Košice au loin : `art/sources/kosice_daleko_src.png` (fond lointain 3:1, image pleine)
 
-**À joindre** : `art/refs/02.jpg`. 1 = la place dans le point & click, 2 = l'illustration du cours. Pour la lumière et les couleurs seulement.
+**À joindre** : `art/refs/02.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/02.jpg)). 1 = la place dans le point & click, 2 = l'illustration du cours. Pour la lumière et les couleurs seulement.
 
 ```
 Use the attached images only for the colours, the light and the drawing style. Do not copy their content, do not draw characters. Do not copy the numbers or the dark bands of the reference sheet.
@@ -52,7 +52,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 3. Rue Hlavná, première moitié : `art/sources/hlavna_a_src.png` (décor 3:1, fond magenta)
 
-**À joindre** : `art/refs/03.jpg`. 1 = le style du décor, 2 = la vraie rue Hlavná, 3 = le théâtre, 4 = la cathédrale (elle servira pour l'image 7).
+**À joindre** : `art/refs/03.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/03.jpg)). 1 = le style du décor, 2 = la vraie rue Hlavná, 3 = le théâtre, 4 = la cathédrale (elle servira pour l'image 7).
 
 ```
 The attached reference sheet contains numbered images: image 1 gives the drawing style and the colours; images 2 and 3 are the real places. Do not draw characters. Do not copy the numbers or the dark bands of the reference sheet.
@@ -91,7 +91,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 5. Le tram : `art/sources/elektricka_src.png` (objet 3:1, fond magenta)
 
-**À joindre** : `art/refs/05.jpg`. 1 = l'ancien tram du jeu (la forme), 2 = le style du décor.
+**À joindre** : `art/refs/05.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/05.jpg)). 1 = l'ancien tram du jeu (la forme), 2 = le style du décor.
 
 ```
 The attached reference sheet contains numbered images: image 1 gives the shape of the tram, image 2 the drawing style. Do not copy the numbers or the dark bands of the reference sheet.
@@ -107,7 +107,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 6. Les pigeons : `art/sources/holuby_src.png` (planche de poses, fond vert)
 
-**À joindre** : `art/refs/06.jpg`. 1 = les pigeons du point & click, 2 = Gab (le style).
+**À joindre** : `art/refs/06.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/06.jpg)). 1 = les pigeons du point & click, 2 = Gab (le style).
 
 ```
 The attached reference sheet contains numbered images: image 1 shows the pigeons, image 2 the drawing style. Do not copy the numbers or the dark bands of the reference sheet.
@@ -132,7 +132,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 7. Rue Hlavná, deuxième moitié : `art/sources/hlavna_b_src.png` (décor 3:1, fond magenta)
 
-**À joindre** : `art/refs/03.jpg`. **La même référence que l'image 3**, et à la suite si possible : c'est l'autre moitié de la rue. 4 = la cathédrale.
+**À joindre** : `art/refs/03.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/03.jpg)). **La même référence que l'image 3**, et à la suite si possible : c'est l'autre moitié de la rue. 4 = la cathédrale.
 
 ```
 Now draw the SECOND HALF of exactly the same street, which continues the first strip on its right: same style, same colours, same scale, same height of the buildings, same 3:1 format (3072x1024 pixels). Seen exactly from the front, at street level, with NO perspective: every building faces the viewer flat, all standing on the same straight horizontal line. The bottom edge of the image is the foot of the buildings. Do not draw characters. Do not copy the numbers or the dark bands of the reference sheet.
@@ -146,7 +146,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 8. Andrea : la course et le saut : `art/sources/andrea_beh_src.png` (planche de poses, fond vert)
 
-**À joindre** : `art/refs/08.jpg`. 1 = Andrea dans le cours, 2 = Andrea dans le point & click.
+**À joindre** : `art/refs/08.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/08.jpg)). 1 = Andrea dans le cours, 2 = Andrea dans le point & click.
 
 ```
 The attached reference sheet shows the same character, the hare Andrea: image 1 gives her exact look, image 2 the drawing style. Draw EXACTLY the same hare: grey-brown speckled fur, very long upright ears with black tips, long thin legs, mint green T-shirt, yellow shoulder bag, denim shorts, red sneakers. She is a HARE, slim and tall, not a round rabbit. Do not copy the numbers or the dark bands of the reference sheet.
@@ -165,7 +165,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 9. Gab : attendre, tomber, gagner : `art/sources/gab_pozy_src.png` (planche de poses, fond vert)
 
-**À joindre** : `art/refs/01.jpg`. La même référence que l'image 1.
+**À joindre** : `art/refs/01.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/01.jpg)). La même référence que l'image 1.
 
 ```
 EXACTLY the same fox Gab as in the attached reference sheet. Do not copy the numbers or the dark bands of the reference sheet. A second sprite sheet, same layout and same scale as his running sheet. A very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns x 2 rows of equal cells, ONE drawing per cell, nothing touching the cell borders, no cell borders drawn. Full body, seen exactly from the SIDE, facing RIGHT, always at the SAME scale, the feet (or the lowest foot) on the same baseline near the bottom of each cell.
@@ -183,7 +183,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 10. Gab et Andrea : grimper, planer, tenir sur le tram : `art/sources/spolu_akcie_src.png` (planche de poses, fond vert)
 
-**À joindre** : `art/refs/10.jpg`. 1 = les deux héros, 2 et 3 = leurs mouvements d'échelle.
+**À joindre** : `art/refs/10.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/10.jpg)). 1 = les deux héros, 2 et 3 = leurs mouvements d'échelle.
 
 ```
 The attached reference sheet shows the fox Gab and the hare Andrea: image 1 gives their exact look, images 2 and 3 show them climbing. Draw EXACTLY the same characters. Do not copy the numbers or the dark bands of the reference sheet.
@@ -201,7 +201,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 11. Andrea : attendre, tomber, gagner : `art/sources/andrea_pozy_src.png` (planche de poses, fond vert)
 
-**À joindre** : `art/refs/08.jpg`. La même référence que l'image 8.
+**À joindre** : `art/refs/08.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/08.jpg)). La même référence que l'image 8.
 
 ```
 EXACTLY the same hare Andrea as in the attached reference sheet. Do not copy the numbers or the dark bands of the reference sheet. A second sprite sheet, same layout and same scale as her running sheet. A very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns x 2 rows of equal cells, ONE drawing per cell, nothing touching the cell borders, no cell borders drawn. Full body, seen exactly from the SIDE, facing RIGHT, always at the SAME scale, the feet (or the lowest foot) on the same baseline near the bottom of each cell.
@@ -219,7 +219,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 12. Le parc et la fontaine à sec (niveau 1-2) : `art/sources/park_src.png` (décor 3:1, fond magenta)
 
-**À joindre** : `art/refs/12.jpg`. 1 = la vraie fontaine, 2 = l'illustration du cours, 3 = la terre craquelée.
+**À joindre** : `art/refs/12.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/12.jpg)). 1 = la vraie fontaine, 2 = l'illustration du cours, 3 = la terre craquelée.
 
 ```
 The attached reference sheet contains numbered images: image 2 gives the drawing style and the mood; images 1 and 3 are real photos. Do not draw characters. Do not copy the numbers or the dark bands of the reference sheet.
@@ -235,7 +235,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 13. Le quai de la gare (niveau 1-2) : `art/sources/nastupiste_src.png` (décor 3:1, fond magenta)
 
-**À joindre** : `art/refs/13.jpg`. 1 = l'illustration du quai, 2 = la gare du point & click.
+**À joindre** : `art/refs/13.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/13.jpg)). 1 = l'illustration du quai, 2 = la gare du point & click.
 
 ```
 The attached reference sheet contains numbered images: use them for the drawing style, the colours and the mood. Do not draw characters. Do not copy the numbers or the dark bands of the reference sheet.
@@ -268,7 +268,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 15. La trottinette et les guêpes : `art/sources/nepriatelia_src.png` (planche de poses, fond vert)
 
-**À joindre** : `art/refs/06.jpg`. La même référence que l'image 6 (pour le style).
+**À joindre** : `art/refs/06.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/06.jpg)). La même référence que l'image 6 (pour le style).
 
 ```
 Same drawing style as the pigeons and the fox of the attached sheet. Do not copy the numbers or the dark bands of the reference sheet. Two more funny enemies for a side-scrolling platform game. A very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns x 2 rows of equal cells, ONE drawing per cell, nothing touching the cell borders, no cell borders drawn.
@@ -324,7 +324,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 18. L'écran titre : `art/sources/titul_src.png` (illustration 4:3)
 
-**À joindre** : `art/refs/18.jpg`. 1 = les héros, 2 = le tram du cours, 3 = la forme du tram.
+**À joindre** : `art/refs/18.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/18.jpg)). 1 = les héros, 2 = le tram du cours, 3 = la forme du tram.
 
 ```
 The attached reference sheet contains numbered images: image 1 gives the exact look of the two heroes (the fox Gab and the hare Andrea), image 2 the drawing style, image 3 the shape of the tram. Do not copy the numbers or the dark bands of the reference sheet.

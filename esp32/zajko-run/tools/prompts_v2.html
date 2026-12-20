@@ -57,9 +57,10 @@ function save() {            // groupé : un seul enregistrement après une rafa
   }, 900);
 }
 function setMsg(t) { const m = $('#msg'); if (m) m.textContent = t; }
-async function copy(text, btn) {
-  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copié'; setTimeout(() => { btn.textContent = 'Copier le prompt'; }, 1800); }
-  catch (e) { const r = document.createRange(); r.selectNodeContents(btn.closest('.body').querySelector('pre')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Sélectionné : copie à la main'; }
+async function copy(text, btn, sel) {
+  const label = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copié'; setTimeout(() => { btn.textContent = label; }, 1800); }
+  catch (e) { if (!sel) { btn.textContent = 'Copie refusée : ouvre le lien'; return; } const r = document.createRange(); r.selectNodeContents(btn.closest('.body').querySelector(sel)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Sélectionné : copie à la main'; }
 }
 
 function render() {
@@ -85,13 +86,16 @@ function render() {
       el('div', { class: 'head' }, el('button', { 'aria-expanded': String(isOpen), onclick: () => { S.open = isOpen ? null : c.n; render(); } }, el('span', { class: 'num' }, c.n), el('h2', {}, c.title)),
         el('label', { class: 'chk' }, box, 'générée')));
     if (isOpen) {
-      const cb = el('button', {}, 'Copier le prompt'); cb.addEventListener('click', () => copy(c.prompt, cb));
+      const cb = el('button', {}, 'Copier le prompt'); cb.addEventListener('click', () => copy(c.prompt, cb, 'pre'));
+      const lk = el('button', {}, 'Copier le lien'); lk.addEventListener('click', () => copy(DATA.refs[c.ref].url, lk));
       const nt = el('input', { type: 'text', id: 'n' + c.n, 'aria-label': 'Note', placeholder: 'Une remarque pour Claude…', value: S.notes[c.n] || '' });
       nt.addEventListener('change', () => { S.notes[c.n] = nt.value; save(); });
       card.append(el('div', { class: 'body' },
         el('span', { class: 'tag' }, c.file), el('span', { class: 'tag' }, c.kind),
-        el('div', { class: 'step' }, c.ref ? 'Image à joindre (appui long pour l\'enregistrer)' : 'Image à joindre'),
-        c.ref ? el('img', { class: 'ref', src: DATA.refs[c.ref], alt: 'Référence à joindre pour « ' + c.title + ' »' }) : '',
+        el('div', { class: 'step' }, 'Image à joindre'),
+        c.ref ? el('a', { class: 'btn', href: DATA.refs[c.ref].url, target: '_blank', rel: 'noopener' }, 'Ouvrir la référence') : '',
+        c.ref ? lk : '',
+        c.ref ? el('a', { href: DATA.refs[c.ref].url, target: '_blank', rel: 'noopener' }, el('img', { class: 'ref', src: DATA.refs[c.ref].img, alt: 'Aperçu de la référence pour « ' + c.title + ' »' })) : '',
         el('div', { class: 'mute' }, rich(c.attach)),
         el('div', { class: 'step' }, 'Prompt'), cb, el('pre', {}, c.prompt),
         el('div', { class: 'step' }, 'À vérifier sur l\'image'), el('div', {}, rich(c.check)),
