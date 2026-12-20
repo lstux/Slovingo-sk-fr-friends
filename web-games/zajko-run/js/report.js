@@ -4,8 +4,9 @@
   'use strict';
   const R = root.ZajkoRun;
   const KEY = 'zajkorun.rapport.v1';
-  // passages du nouveau niveau 1-1, par case
-  const ZONES = { 0: [[0, 'entrée'], [54, 'trottinettes'], [98, 'toits'], [152, 'tram'], [228, 'tour'], [274, 'trous'], [342, 'dernier saut']] };
+  // passages des nouveaux niveaux, par case
+  const ZONES = { 0: [[0, 'entrée'], [54, 'trottinettes'], [98, 'toits'], [152, 'tram'], [228, 'tour'], [274, 'trous'], [342, 'dernier saut']],
+    1: [[0, 'parc'], [58, 'étang de boue'], [104, 'fontaine'], [176, 'vers la gare'], [236, 'quai (train à attraper)'], [290, 'toits du train']] };
   const zone = (lv, x) => {
     const tx = Math.floor(x / 16), z = ZONES[lv];
     if (!z) return 'case ' + tx;

@@ -129,7 +129,7 @@ function saveWav(file, pcm) {
 const f1 = (v) => {
   const t = v * 10, fl = Math.floor(t);
   const r = t - fl === 0.5 ? (fl % 2 === 0 ? fl : fl + 1) : Math.round(t);
-  return (r / 10).toFixed(1);
+  return (r === 0 && v < 0 ? '-' : '') + (r / 10).toFixed(1);
 };
 const assets = R.buildAssets(globalThis.ZR_DATA);
 const audio = new C.Audio(globalThis.ZR_AUDIO, opt.volume);

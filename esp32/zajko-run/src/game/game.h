@@ -22,6 +22,8 @@ enum EType : uint8_t {
   E_SCOOTSPAWN, // zone ou passent des trottinettes
   E_SCOOTER,    // trottinette qui traverse l'ecran vers la gauche
   E_PROOF,      // piece a conviction du niveau
+  E_WAGON,      // voiture du train a attraper (state : 0 voiture, 1 derniere voiture, 2 locomotive)
+  E_TIP,        // panneau : montre le conseil du niveau quand on s'approche
 };
 
 // Sauvegarde : niveaux debloques, meilleurs temps et medovniky par niveau.
@@ -78,6 +80,7 @@ struct Player {
   int squash = 0;
   bool climbing = false;  // sur une echelle
   float climbDist = 0;
+  float carry = 0;        // elan du train, garde en l'air apres un saut depuis son toit
 };
 
 class Game {
@@ -90,6 +93,7 @@ class Game {
   void selectLevel(int i) { sel_ = i; }  // simulateur : niveau choisi sur l'ecran titre
   void selectHard(bool h) { hard_ = h; }  // simulateur : mode Tazke (apres begin)
   bool hard() const { return hard_; }
+  bool rabbit() const { return rabbit_; }
   bool proof() const { return proof_; }
   void step(const Input& in);               // 1/60 s
   void renderBand(Band& b);
@@ -121,6 +125,9 @@ class Game {
   bool hardOpen(int i) const;   // ... et il est debloque (niveau termine en normal)
   void updateCrumbles();
   void updateWeather();
+  void resetTrain();
+  void updateTrain();
+  void drawTrack(Band& b, int cx, int cy);
   void postProcess(Band& b);
   void updateEntities();
   void interact();
@@ -175,7 +182,7 @@ class Game {
   bool rabbit_ = false;  // personnage actif : false = le renard, true = Andrea (rejointe a la fin du niveau 1)
   // compagnon : l'autre personnage suit le trace du personnage actif, avec un retard de TRAIL_DELAY images
   static constexpr int TRAIL_LEN = 32, TRAIL_DELAY = 10;
-  static constexpr int REVIVE_FRAMES = 150;   // 2,5 s avant le retour du personnage tombe
+  static constexpr int REVIVE_FRAMES = 360;   // 6 s avant le retour du personnage tombe
   Snap trail_[TRAIL_LEN];
   int trailHead_ = 0;
   int compHp_ = 3;      // points de vie du compagnon (echanges avec ceux du personnage actif)
@@ -192,6 +199,10 @@ class Game {
   };
   SecretRegion secrets_[16];
   int secretsFound_ = 0;
+  // train : attend au quai, demarre quand on passe le repere 'G'
+  bool train_ = false, trainGo_ = false;
+  float trainV_ = 0, trainMove_ = 0, trainStart_ = 0;
+  int trainTail_ = -1, trainHead_ = -1;   // derniere voiture, locomotive
   bool hard_ = false;    // mode Tazke
   bool proof_ = false;   // piece a conviction ramassee dans ce niveau
   Crumble crumbles_[24];

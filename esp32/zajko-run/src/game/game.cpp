@@ -47,6 +47,10 @@ constexpr float DIVE_V = 3.0f, DIVE_V_HARD = 3.75f;
 constexpr int SCOOT_ZONE = 24 * 16, SCOOT_PERIOD = 210, SCOOT_PERIOD_HARD = 160, SCOOT_BELL = 50;
 constexpr float SCOOT_V = 2.25f, SCOOT_V_HARD = 3.0f;
 constexpr float EXPRESS_V = 1.5f;
+// train : voitures de 120 px espacees de 136, toit a 48 px au-dessus du quai
+constexpr int TRAIN_CARS = 7, CAR_W = 120, CAR_STEP = 136, CAR_ROOF = 48;
+constexpr float TRAIN_V = 2.5f, TRAIN_V_HARD = 2.75f, TRAIN_ACC = 0.015625f;
+constexpr float RABBIT_RUN_MAX = 3.0f;   // Andrea court un peu moins vite que Gab
 
 // animations de la planche du renard / d'Andrea (une ligne par animation)
 // A_CLIMB : 7e ligne de la planche si elle existe, sinon l'image de saut retournee a chaque pas
@@ -129,6 +133,9 @@ void Game::startLevel(int index, bool fresh) {
   levelIndex_ = index;
   if (!hasHard(index)) hard_ = false;
   lvl_.load(ALL_LEVELS[index], hard_);
+  train_ = trainGo_ = false;
+  trainV_ = trainMove_ = trainStart_ = 0;
+  trainTail_ = trainHead_ = -1;
   nent_ = 0;
   for (int i = 0; i < lvl_.nspawns; i++) {
     const Spawn& s = lvl_.spawns[i];
@@ -172,6 +179,22 @@ void Game::startLevel(int index, bool fresh) {
         k = spawn(E_SCOOTSPAWN, tx, ty);
         ent_[k].timer = (hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD) - SCOOT_BELL - 20;   // la premiere arrive vite
         break;
+      case 'W':   // le train, de la derniere voiture a la locomotive ; l'arrivee est sur la locomotive
+        train_ = true;
+        for (int c = 0; c <= TRAIN_CARS; c++) {
+          k = spawn(E_WAGON, tx + c * CAR_STEP, ty + TILE - CAR_ROOF);
+          ent_[k].w = CAR_W;
+          ent_[k].h = 8;
+          ent_[k].state = c == 0 ? 1 : (c == TRAIN_CARS ? 2 : 0);
+          if (c == 0) trainTail_ = k;
+          if (c == TRAIN_CARS) trainHead_ = k;
+        }
+        k = spawn(E_GOAL, tx + TRAIN_CARS * CAR_STEP + 36, ty + TILE - CAR_ROOF - 40);
+        ent_[k].w = 60;
+        ent_[k].h = 40;
+        break;
+      case 'G': trainStart_ = tx; break;
+      case 'i': k = spawn(E_TIP, tx, ty + TILE - 32); break;
       case 'D': k = spawn(E_PROOF, tx, ty); ent_[k].w = 16; ent_[k].h = 16; break;
       case 'l': k = spawn(E_BENCH, tx, ty); break;
       case 'k': k = spawn(E_FLOWERS, tx, ty); break;
@@ -259,7 +282,7 @@ void Game::switchChar(bool onDeath) {
   p_.animTime = p_.animFrame = 0;
   p_.invuln = onDeath ? 60 : 0;   // pas de coup immediat sur la meme bete
   rabbit_ = !rabbit_;
-  if (onDeath) compDown_ = REVIVE_FRAMES;
+  if (onDeath) compDown_ = hard_ ? 30000 : REVIVE_FRAMES;   // Tazke : il attend le point de passage
   audio_->play(SFX_BUMP);
 }
 
@@ -347,6 +370,7 @@ void Game::step(const Input& in) {
           p_.invuln = INVULN;
           compHp_ = maxHp();
           compDown_ = 0;
+          resetTrain();
           resetTrail();
           updateCamera(true);
           state_ = S_INTRO;
@@ -358,6 +382,12 @@ void Game::step(const Input& in) {
     case S_CLEAR:
       updateEntities();
       p_.animTime++;
+      if (!p_.onGround) {   // arrive en plein saut : il se pose
+        float prevBottom = p_.y + PH;
+        p_.vy += GRAVITY;
+        if (p_.vy > MAX_FALL) p_.vy = MAX_FALL;
+        movePlayerY(p_.vy, prevBottom);
+      }
       if (stateTime_ > 150 && in.hit(BTN_A | BTN_START)) {
         if (levelIndex_ + 1 < NUM_LEVELS) {
           startLevel(levelIndex_ + 1, true);
@@ -406,7 +436,7 @@ void Game::updatePlayer(const Input& in) {
   }
   bool left = in.down(BTN_LEFT), right = in.down(BTN_RIGHT);
   bool run = in.down(BTN_B);
-  float maxv = run ? RUN_MAX : WALK_MAX;
+  float maxv = run ? (rabbit_ ? RABBIT_RUN_MAX : RUN_MAX) : WALK_MAX;
   if (windT_ > 0) {   // face au vent : on avance moins vite
     windT_--;
     maxv -= 0.9f;
@@ -442,6 +472,7 @@ void Game::updatePlayer(const Input& in) {
     p.onGround = false;
     p.coyote = 0;
     p.jumpBuf = 0;
+    p.carry = p.riding >= 0 && ent_[p.riding].type == E_WAGON ? trainMove_ : 0;
     p.riding = -1;
     audio_->play(SFX_JUMP);
   }
@@ -459,6 +490,14 @@ void Game::updatePlayer(const Input& in) {
 
   bool wasGround = p.onGround;
   float prevBottom = p.y + PH;
+  if (p.onGround) p.carry = 0;
+  if (p.carry != 0) {   // en l'air, on garde l'elan du train
+    float want = p.x + p.carry;
+    float v = p.vx;
+    movePlayerX(p.carry);
+    if (p.x < want) p.carry = 0;   // un obstacle
+    else p.vx = v;
+  }
   movePlayerX(p.vx);
   p.onGround = false;
   movePlayerY(p.vy, prevBottom);
@@ -609,10 +648,10 @@ void Game::movePlayerY(float dy, float prevBottom) {
     // toit du tram, passerelles mobiles
     for (int i = 0; i < nent_; i++) {
       Entity& e = ent_[i];
-      if (e.type != E_TRAM && e.type != E_PLATFORM) continue;
+      if (e.type != E_TRAM && e.type != E_PLATFORM && e.type != E_WAGON) continue;
       float roof = platformTop(e);
       float tol = e.type == E_PLATFORM ? 2.0f : 0.5f;
-      int inset = e.type == E_PLATFORM ? 0 : 4;
+      int inset = e.type == E_TRAM ? 4 : 0;
       if (prevBottom <= roof + tol && bottom >= roof && p.x + PW > e.x + inset && p.x < e.x + e.w - inset) {
         p.y = roof - PH;
         p.vy = 0;
@@ -768,7 +807,41 @@ void Game::updateWeather() {
   }
 }
 
+// ---------------------------------------------------------------- le train a attraper
+void Game::resetTrain() {
+  if (!train_) return;
+  trainGo_ = false;
+  trainV_ = trainMove_ = 0;
+  for (int i = 0; i < nent_; i++)
+    if (ent_[i].type == E_WAGON || ent_[i].type == E_GOAL) ent_[i].x = ent_[i].baseX;
+}
+
+void Game::updateTrain() {
+  trainMove_ = 0;
+  if (!train_ || state_ != S_PLAY) return;
+  if (!trainGo_) {
+    if (p_.x < trainStart_) return;
+    trainGo_ = true;   // coup de sifflet, il part
+    audio_->play(SFX_BELL);
+    fx(E_TEXT, p_.x - 16, p_.y - 20, "Vlak!");
+  }
+  float top = hard_ ? TRAIN_V_HARD : TRAIN_V;
+  trainV_ += TRAIN_ACC;
+  if (trainV_ > top) trainV_ = top;
+  // au bout de la voie, il s'arrete
+  if (ent_[trainHead_].x + CAR_W + trainV_ < lvl_.pixelW() - 24) trainMove_ = trainV_;
+  // trop tard : la derniere voiture est partie sans nous
+  bool aboard = p_.riding >= 0 && ent_[p_.riding].type == E_WAGON;
+  if (!aboard && ent_[trainTail_].x > p_.x + 230) {
+    fx(E_TEXT, p_.x - 24, p_.y - 20, "Neskoro!");
+    compDown_ = 1;   // les deux l'ont rate : pas de relais
+    killPlayer();
+    switched_ = true;
+  }
+}
+
 void Game::updateEntities() {
+  updateTrain();
   for (int i = 0; i < nent_; i++) {
     Entity& e = ent_[i];
     switch (e.type) {
@@ -1103,7 +1176,17 @@ void Game::updateEntities() {
         e.y -= 0.5f;
         if (--e.timer <= 0) e.type = E_NONE;
         break;
+      case E_WAGON:
+        e.x += trainMove_;
+        if (trainMove_ > 0 && p_.riding == i && !p_.climbing) {
+          movePlayerX(trainMove_);
+          p_.y = e.y - PH;
+        }
+        break;
       case E_GOAL:
+        if (train_) e.x += trainMove_;
+        e.timer++;
+        break;
       case E_CHECK:
         e.timer++;
         break;
@@ -1227,6 +1310,7 @@ void Game::interact() {
           e.state = 1;
           checkX_ = e.x;
           checkY_ = e.y + e.h;
+          if (hard_ && compDown_ > 0) compDown_ = 1;   // Tazke : le compagnon revient ici
           audio_->play(SFX_CHECK);
           fx(E_SPARK, e.x, e.y - 4);
         }
@@ -1372,10 +1456,11 @@ void Game::drawWorld(Band& b) {
   for (int i = 0; i < nent_; i++) {
     const Entity& e = ent_[i];
     if (e.type == E_BENCH || e.type == E_FLOWERS || e.type == E_CHECK || e.type == E_GOAL || e.type == E_TRAM ||
-        e.type == E_HUT)
+        e.type == E_HUT || e.type == E_TIP)
       drawEntity(b, e);
   }
 
+  if (train_) drawTrack(b, cx, cy);
   // tuiles
   const Image8& ts = *th.tiles;
   int ty0 = (b.y0 + cy) >> 4, ty1 = (b.y0 + b.h - 1 + cy) >> 4;
@@ -1413,7 +1498,7 @@ void Game::drawWorld(Band& b) {
     const Entity& e = ent_[i];
     if (e.type == E_NONE || e.type == E_BENCH || e.type == E_FLOWERS || e.type == E_CHECK ||
         e.type == E_GOAL || e.type == E_TRAM || e.type == E_DUST || e.type == E_SPARK || e.type == E_TEXT ||
-        e.type == E_HUT || hiddenBySecret(e))
+        e.type == E_HUT || e.type == E_WAGON || e.type == E_TIP || hiddenBySecret(e))
       continue;
     drawEntity(b, e);
   }
@@ -1427,11 +1512,25 @@ void Game::drawWorld(Band& b) {
   }
 }
 
+// la voie : un rail et les piles du viaduc, derriere le quai ; puis le train
+void Game::drawTrack(Band& b, int cx, int cy) {
+  int y = lvl_.pixelH() - 2 * TILE - cy + 5;
+  int from = (int)ent_[trainTail_].baseX - 40;
+  int x0 = from - cx < 0 ? 0 : from - cx;
+  if (x0 >= SCREEN_W) return;
+  b.fillRect(x0, y, SCREEN_W - x0, 2, 0xA514);
+  b.fillRect(x0, y + 2, SCREEN_W - x0, 5, 0x6B2B);
+  for (int px = (cx + x0) / 160 * 160; px < cx + SCREEN_W; px += 160)
+    if (px >= from) b.fillRect(px - cx, y + 7, 18, 40, 0x83AC);
+  for (int i = 0; i < nent_; i++)
+    if (ent_[i].type == E_WAGON) drawEntity(b, ent_[i]);
+}
+
 void Game::drawEntity(Band& b, const Entity& e) {
   int cx = (int)camX_, cy = (int)camY_;
   int sx = (int)lroundf(e.x) - cx, sy = (int)lroundf(e.y) - cy;
-  if (sx < -110 || sx > SCREEN_W + 10) return;
-  if (sy - 20 > b.y0 + b.h || sy + (e.h > 64 ? e.h : 64) < b.y0) return;
+  if (sx < -136 || sx > SCREEN_W + 10) return;
+  if (sy - 26 > b.y0 + b.h || sy + (e.h > 64 ? e.h : 64) < b.y0) return;
   switch (e.type) {
     case E_HEART: {
       int bob = ((frame_ + (int)e.baseX) / 20) % 2;
@@ -1459,8 +1558,24 @@ void Game::drawEntity(Band& b, const Entity& e) {
     case E_SCOOTER:
       b.frame(spr_kolobezka, e.state ? 2 : (e.timer / 6) % 2, sx - 11, sy - 18, false);
       break;
+    case E_WAGON:
+      b.frame(spr_vagon, e.state, sx - 4, sy - 10);
+      break;
+    case E_TIP: {
+      // un panneau ; de pres, le conseil du niveau
+      b.fillRect(sx + 7, sy + 12, 2, 20, 0x5269);
+      b.fillRect(sx, sy, 16, 14, 0xFFFF);
+      b.fillRect(sx + 1, sy + 1, 14, 12, 0x1C9F);
+      b.text(font_small, sx + 6, sy, "!", WHITE, -1);
+      if (fabsf(p_.x - e.x) < 90) {
+        int w = textWidth(font_small, lvl_.def->tip) + 12;
+        b.fillRect(sx + 8 - w / 2, sy - 24, w, 18, WHITE);
+        b.text(font_small, sx + 14 - w / 2, sy - 21, lvl_.def->tip, DARKBLUE, -1);
+      }
+      break;
+    }
     case E_PROOF:
-      b.frame(spr_dokaz, 0, sx, sy - ((e.timer / 20) % 2));
+      b.frame(spr_dokaz, levelIndex_ % spr_dokaz.cols, sx, sy - ((e.timer / 20) % 2));
       if ((e.timer / 10) % 4 == 0) b.fillRect(sx + 13, sy - 2, 2, 2, WHITE);
       break;
     case E_WASP:
@@ -1476,6 +1591,11 @@ void Game::drawEntity(Band& b, const Entity& e) {
       bool cleared = state_ == S_CLEAR;
       int row = cleared ? A_WIN : A_IDLE;
       int f = cleared ? (stateTime_ / 14) % 2 : (e.timer / 14) % 4;
+      if (train_) {   // une fleche qui danse au-dessus de la locomotive
+        int by = sy - 6 + (e.timer / 8) % 4;
+        for (int r = 0; r < 6; r++) b.fillRect(sx + 24 + r, by + r, 12 - 2 * r, 1, YELLOW);
+        break;
+      }
       if (lvl_.def->npc) {
         // le personnage du niveau (pan Orol, le jardinier, le chatar), Andrea a cote
         // (en duo, elle est deja la, avec le joueur : on ne la dessine pas deux fois)
@@ -1562,6 +1682,10 @@ void Game::drawPlayer(Band& b) {
 // le compagnon : son image est celle du trace, 10 images plus tot (il n'est pas dans la logique)
 void Game::drawFollower(Band& b) {
   if (compDown_ > 0) return;
+  if (state_ == S_CLEAR && p_.onGround) {   // a l'arrivee, il fete ca a cote de l'autre
+    drawChar(b, !rabbit_, A_WIN, (stateTime_ / 14 + 1) % 2, false, p_.x - 26, p_.y);
+    return;
+  }
   Snap s = trailAt(TRAIL_DELAY);
   drawChar(b, !rabbit_, s.anim, s.frame, s.left, s.x, s.y);
 }
@@ -1595,7 +1719,7 @@ void Game::drawHud(Band& b) {
   snprintf(s, sizeof s, "%d", hearts_);
   b.text(font_small, 55, 3, s, WHITE, SHADOW);
   b.frame(spr_hud, 3, 88, 6);
-  if (proof_) b.frame(spr_dokaz, 0, 122, 2);
+  if (proof_) b.frame(spr_dokaz, levelIndex_ % spr_dokaz.cols, 122, 2);
   snprintf(s, sizeof s, "×%d", lives_);
   b.text(font_small, 98, 3, s, WHITE, SHADOW);
   int secs = levelTime_ / 60;
@@ -1635,7 +1759,7 @@ void Game::drawTitle(Band& b) {
     b.text(font_small, 98, 135, "Normálne", hard_ ? 0x8410 : YELLOW, BLACK);
     b.text(font_small, 178, 135, "Ťažké", hard_ ? YELLOW : 0x8410, BLACK);
   }
-  if (sel_ < MAX_SAVED && (save_.proofs >> sel_ & 1)) b.frame(spr_dokaz, 0, 8, 88);
+  if (sel_ < MAX_SAVED && (save_.proofs >> sel_ & 1)) b.frame(spr_dokaz, sel_ % spr_dokaz.cols, 8, 88);
   b.fillRect(0, SCREEN_H - 14, SCREEN_W, 14, 0x18E6);
   centerText(b, font_small, SCREEN_H - 13, "Slovingo · Zajko Friends", 0xBDF7, -1);
   if (volumeShow_) drawOverlay(b);
@@ -1696,6 +1820,12 @@ void Game::drawOverlay(Band& b) {
           int w = textWidth(font_small, hint) + 12;
           int bx = ax - w / 2;
           if (bx + w > SCREEN_W - 4) bx = SCREEN_W - 4 - w;
+          if (train_) {   // sur le train, la bulle est a gauche des personnages
+            bx = (int)p_.x - (int)camX_ - w - 34;
+            if (bx < 4) bx = 4;
+            ay = (int)p_.y - (int)camY_ + 18;
+            ax = bx + w - 8;
+          }
           b.fillRect(bx, ay, w, 18, WHITE);
           b.fillRect(bx - 1, ay + 1, 1, 16, WHITE);
           b.fillRect(bx + w, ay + 1, 1, 16, WHITE);

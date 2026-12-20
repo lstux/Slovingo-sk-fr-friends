@@ -1,0 +1,5 @@
+# niveau 1-2 : le train part sans nous, on perd une vie, il revient a quai, puis on l'attrape
+2 2 S
+134 200 R
+900 1100 RB
+960 1000 A

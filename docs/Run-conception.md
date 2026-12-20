@@ -1,6 +1,6 @@
 # Zajko Run : conception v2, « Circuit fermé »
 
-*20 décembre 2026. Validée par Eric. Le moteur reste, le contenu est réécrit. Le niveau 1-1 est codé, avec des images provisoires. Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
+*20 décembre 2026. Validée par Eric. Le moteur reste, le contenu est réécrit. Les niveaux 1-1 et 1-2 sont codés, avec des images provisoires. Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
 
 ## 1. En bref
 
@@ -261,7 +261,7 @@ La version web d'essai note, dans le navigateur seulement, **où on meurt**, le 
 5. **Les mondes un par un**, niveaux d'abord, images ensuite.
 6. Niveau bonus, annexe du cours et finitions.
 
-Le nouveau 1-1 remplace l'ancien. Les trois autres anciens niveaux restent à la suite tant que le nouveau monde 1 n'est pas prêt.
+Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les anciens Raj et Tatry restent à la suite en attendant leur réécriture.
 
 ## 11. Décisions d'Eric (20 déc. 2026)
 
@@ -281,4 +281,16 @@ Le nouveau 1-1 remplace l'ancien. Les trois autres anciens niveaux restent à la
 - **Trois points de passage** en normal, un seul en *Ťažké*.
 - **Pas encore fait** : le tableau d'enquête (*Tabuľa*) ; une icône sur l'écran titre le remplace.
 
-*À faire relire par une locutrice : les titres de niveaux et les deux répliques raccourcies (2-2 et 3-1).*
+## 13. Le niveau 1-2, tel qu'il est codé
+
+400 cases, six passages : parc, étang de boue, fontaine, chemin de la gare, quai, toits du train.
+
+- **Gab et Andrea jouent enfin différemment.** Andrea plane, et court un peu moins vite que Gab (3 au lieu de 3,4). L'étang de boue est trop large pour Gab : un panneau rappelle la touche SELECT. Pour rattraper le train, Gab est plus à l'aise.
+- **Le train** (`W`, et `G` pour le départ) attend à quai. Il démarre quand on passe, accélère, et le quai s'arrête net. On court ensuite sur sept voitures jusqu'à la locomotive. Raté : « Neskoro! », une vie de moins, et il revient à quai.
+- **L'élan** : en sautant depuis un toit du train, on garde sa vitesse. Le tram express de 1-1 ne le fait pas.
+- **Le relais** : le personnage tombé revient après 6 s (avant : 2,5 s). En *Ťažké*, seulement au point de passage suivant.
+- **La pièce** : le permis, au-dessus du plus haut mur de la fontaine.
+- **Vérifié** : un parcours sans aucun coup existe dans les deux modes (27 s pour la machine), la pièce s'atteint, un train raté revient. Chrono en or : 85 s, à régler.
+- **Pas encore fait** : changer de décor en cours de niveau. Le décor du quai (image 13) en aura besoin.
+
+*À faire relire par une locutrice : les titres de niveaux et les deux répliques raccourcies (2-2 et 3-1), « Neskoro! » et le panneau « SELECT : Andrea · A : plachtiť ».*

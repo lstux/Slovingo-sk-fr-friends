@@ -220,7 +220,7 @@ def main():
             f"{('&spr_' + meta['npc']) if meta.get('npc') else 'nullptr'}, {int(meta.get('weather', 0))}, "
             f"{c_str(meta.get('next', ''))}, "
             f"{len(rows[0])}, {len(rows)}, {lid}_rows, "
-            f"{lid + '_hard' if hard is not None else 'nullptr'}, {int(meta.get('gold', 0))} }};\n")
+            f"{lid + '_hard' if hard is not None else 'nullptr'}, {c_str(meta.get('tip', ''))}, {int(meta.get('gold', 0))} }};\n")
         levels.append(lid)
     o.data.append("const LevelDef* const ALL_LEVELS[] = { " + ", ".join(f"&level_{l}" for l in levels) + " };\n")
     o.data.append(f"const int NUM_LEVELS = {len(levels)};\n")

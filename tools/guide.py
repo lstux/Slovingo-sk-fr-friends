@@ -227,13 +227,13 @@ RUN["parts"] = [
     ("Firmware ODROID-GO", "ok", "4 niveaux, renard et Andrea, sauvegarde, sons"),
     ("Version web", "ok", "portage identique au firmware, comparé par les tests"),
     ("Conception v2 « Circuit fermé »", "ok", "docs/Run-conception.md : 6 mondes de 2 niveaux, validée le 20 déc."),
-    ("Réécriture des niveaux et des images", "wip", "niveau 1-1 codé, prompts du monde 1 prêts ; même moteur, nouveau contenu, rendu console et rendu web fin"),
+    ("Réécriture des niveaux et des images", "wip", "niveaux 1-1 et 1-2 codés, prompts du monde 1 prêts ; même moteur, nouveau contenu, rendu console et rendu web fin"),
     ("Finitions", "todo", "tactile, sons de la version web, équilibrage"),
 ]
 
 RUN["chapters"] = [
     ("Niveau 1 · Košice, rue Hlavná", "ok", "nouveau : trottinettes, toits, tram express, tour, pigeons plongeurs, pièce à conviction, mode Ťažké ; arrivée « Vystupuješ tu. »", "compare_run.sh"),
-    ("Niveau 2 · Sucho", "ok", "buses de la fontaine, sol qui s'effondre, boue, jardinier à l'arrivée", "compare_run.sh"),
+    ("Niveau 2 · Nula litrov", "ok", "nouveau : parc qui s'effondre, étang à franchir avec Andrea, buses de la fontaine, train à attraper et ses toits ; arrivée « Ideme na vlak. »", "compare_run.sh"),
     ("Niveau 3 · Slovenský raj", "ok", "échelles, passerelles, torrent, écureuils, pán Orol à l'arrivée", "compare_run.sh"),
     ("Niveau 4 · Vysoké Tatry", "ok", "orage, chaînes, éboulis, rafales, chatár à l'arrivée", "compare_run.sh"),
     ("Niveau 5 et suivants", "todo", "pas commencés ; la série 5 du cours est « Domov » (ruisseau, Babka), la 6 « Povoden » (inondation)", ""),
@@ -245,7 +245,7 @@ RUN["now"] = [
         ("R.2 Niveau 1-1, images actuelles", "ok", "Claude : tram, trottinette, pigeons plongeurs, mode Ťažké, rapport de difficulté."),
     ]),
     ("Ensuite", [
-        ("R.3 Faire jouer le 1-1", "todo", "Cible : 3 à 5 minutes à la première réussite, et quelques morts."),
+        ("R.3 Faire jouer le 1-1 et le 1-2", "todo", "Bouton « Rapport » de la page d'essai. Cible : 3 à 5 minutes à la première réussite, et quelques morts."),
         ("R.4 Essai graphique", "todo", "Le 1-1 en peint, sur le web et sur la vraie console, puis décider de la suite."),
     ]),
 ]
@@ -262,7 +262,9 @@ RUN["sections"] = [
         test("n1b", "Niveau 1 en Ťažké", "Finir le niveau 1, revenir à l'écran titre, haut ou bas : deux cœurs, un seul point de passage, plus de plongeurs."),
         test("n1c", "La pièce à conviction", "Le ticket de tram, en haut à gauche de la tour : message « Dôkaz! », icône en haut de l'écran, puis sur l'écran titre."),
         do("n1d", "Rapport de difficulté", "Version d'essai (page d'essai, ou ?essai dans l'adresse) : bouton « Rapport », puis « Copier »."),
-        test("n2", "Niveau 2 · Sucho", "Les jets de la fontaine propulsent (A maintenu = plus haut) ; le sol fendu s'effondre ; la boue est à éviter. Deux personnages à partir d'ici : Tab/SELECT change."),
+        test("n2", "Niveau 2 · Nula litrov", "Le sol fendu s'effondre ; l'étang de boue ne passe qu'avec Andrea (Tab/SELECT, puis A tenu) ; les jets de la fontaine propulsent (A maintenu = plus haut)."),
+        test("n2b", "Niveau 2 · le train", "Il démarre quand on arrive sur le quai. Courir, sauter sur un toit, remonter les voitures en sautant les barrières jusqu'à la flèche jaune de la locomotive. Le rater coûte une vie et il revient à quai."),
+        test("n2c", "Niveau 2 · la pièce", "Le permis : en haut à droite du plus haut mur de la fontaine."),
         test("n3", "Andrea et le renard", "Andrea plane en tombant (A tenu). Un coup qui tue le personnage contrôlé bascule sur l'autre sans perdre de vie."),
         test("n4", "Niveau 3 · Slovenský raj", "Échelles (haut/bas), passerelles mobiles et ascenseur, eau = une vie en moins, bouteilles = un cœur, pán Orol à l'arrivée."),
         test("n5", "Niveau 4 · Vysoké Tatry", "La pluie puis l'orage arrivent, éclairs et tonnerre ; chaînes ; éboulis qui cèdent ; rafales qui repoussent ; lac glacé ; chatár à l'arrivée."),
@@ -271,7 +273,7 @@ RUN["sections"] = [
     ]),
     ("ecarts", "3 · Écarts avec le scénario v2 « Circuit fermé »", "À vérifier en jouant : le jeu suit l'ancienne histoire. Noter ce qui doit changer.", [
         do("e1", "Andrea au niveau 1", "Réglé dans le nouveau niveau 1-1 : « Vystupuješ tu. »."),
-        test("e2", "Niveau 2 : fontaine et jardinier", "Hint « Dobrý deň. Hľadáte vodu? » et jardinier : dans la v2, la fontaine est vide (Zéro litre), il n'y a plus de jardinier ; la tante, le bureau de l'environnement et le monsieur au sourire existent."),
+        do("e2", "Niveau 2 : fontaine et jardinier", "Réglé dans le nouveau niveau 1-2 : plus de jardinier, « Ideme na vlak. »."),
         test("e3", "Niveau 3 : pán Orol", "Dans la v2, Orol est dans sa cabane avec le registre ; les castors sont une fausse piste. La gorge dans le noir est un défi du ch. 3 du jeu."),
         test("e4", "Niveau 4 : le chatár", "La v2 parle d'un gardien de refuge, d'un orage et d'une panne ; le « Zajtra bude búrka » colle-t-il ?"),
         test("e5", "Enchaînement des niveaux", "Seul le dernier niveau affiche la suite : le 4 annonce « Ždiar » (ancienne histoire). Dans la v2 le chapitre 5 se passe dans le village (Babka, ruisseau)."),
@@ -297,7 +299,7 @@ RUN["limits"] = [
     "Le firmware n'a pas été revu depuis l'arrivée de la v2 du point & click.",
 ]
 RUN["pending"] = [
-    "Niveau 1-1 : chrono en or (75 s) et difficulté à régler après les premiers rapports.",
+    "Niveaux 1-1 et 1-2 : chronos en or (75 s et 85 s) et difficulté à régler après les premiers rapports.",
     "Niveau 1-1 : jamais essayé sur la vraie console.",
     "Tableau d'enquête (Tabuľa) à faire avec le monde 1.",
     "Zajko Quest (esp32/zajko-quest, chapitres 1 à 3) : même question, hors de ce guide pour l'instant.",

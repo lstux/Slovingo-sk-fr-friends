@@ -34,6 +34,7 @@ int main(int c, char** v) {
   float px = 0, py = 0;
   for (int i = 0; i < g->level().nspawns; i++)
     if (g->level().spawns[i].kind == 'D') px = g->level().spawns[i].tx * 16, py = g->level().spawns[i].ty * 16;
+  if (level > 1) acts.push_back(BTN_SELECT);   // a partir du niveau 2, on peut changer de personnage
   std::vector<Node> nodes; nodes.push_back({-1, 0});
   std::vector<St> cur; int hp = g->player().hp;
   cur.push_back({std::move(g), in, 0, 0});
@@ -46,7 +47,7 @@ int main(int c, char** v) {
         auto h = std::make_unique<Game>(*s.g); Input i = s.in; bool ok = true, done = false;
         for (int k = 0; k < K && !done; k++) {
           step(*h, i, acts[a]);
-          if (h->player().hp < hp || h->state() == S_DYING) { ok = false; break; }
+          if (h->player().hp < hp || h->state() == S_DYING || h->companionDown()) { ok = false; break; }
           if (piece ? h->proof() : h->state() == S_CLEAR) done = true;
         }
         if (!ok) continue;
@@ -57,14 +58,14 @@ int main(int c, char** v) {
           std::reverse(seq.begin(), seq.end());
           printf("# trouve : %.1f s, x=%.0f y=%.0f medovniky=%d\n", (layer + 1) * K / 60.0, p.x, p.y, h->hearts());
           int f = 1; for (auto b : pre) { if (b) printf("%d %d S\n", f, f); f++; }
-          for (auto b : seq) { char t[9] = "", *q = t; if (b & BTN_LEFT) *q++ = 'L'; if (b & BTN_RIGHT) *q++ = 'R'; if (b & BTN_A) *q++ = 'A'; if (b & BTN_B) *q++ = 'B'; *q = 0;
+          for (auto b : seq) { char t[9] = "", *q = t; if (b & BTN_LEFT) *q++ = 'L'; if (b & BTN_RIGHT) *q++ = 'R'; if (b & BTN_A) *q++ = 'A'; if (b & BTN_B) *q++ = 'B'; if (b & BTN_SELECT) *q++ = 'E'; *q = 0;
             if (*t) printf("%d %d %s\n", f, f + K - 1, t); f += K; }
           printf("# fin %d\n", f); return 0;
         }
         // une case d'etat n'est gardee que quelques fois, a des moments differents (trams, ennemis)
         int n; const Entity* e = h->entities(n); int tram = 0;
         if (p.riding >= 0) tram = 1 + (int)(p.x - e[p.riding].x) / 12;
-        uint64_t key = ((uint64_t)(int)(p.x / 10) << 40) | ((uint64_t)(int)((p.y + 200) / 10) << 28) | ((uint64_t)(int)(p.vx * 1.5 + 10) << 20) | ((uint64_t)(p.vy > 0) << 16) | (tram << 4) | p.onGround;
+        uint64_t key = ((uint64_t)(int)(p.x / 10) << 40) | ((uint64_t)(int)((p.y + 200) / 10) << 28) | ((uint64_t)(int)(p.vx * 1.5 + 10) << 20) | ((uint64_t)(p.vy > 0) << 16) | ((uint64_t)h->rabbit() << 3) | (tram << 4) | p.onGround;
         key = key * 1000003 + layer / 6;
         if (seen[key]++ >= 2) continue;
         float sc = piece ? -hypotf(p.x - px, (p.y - py) * 1.5f) : p.x;

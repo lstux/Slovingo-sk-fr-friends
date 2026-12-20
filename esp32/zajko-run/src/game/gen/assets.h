@@ -47,6 +47,8 @@ extern const Image8 img_spr_rozcestnik;
 extern const Sheet spr_rozcestnik;
 extern const Image8 img_spr_tryska;
 extern const Sheet spr_tryska;
+extern const Image8 img_spr_vagon;
+extern const Sheet spr_vagon;
 extern const Image8 img_spr_vevericka;
 extern const Sheet spr_vevericka;
 extern const Image8 img_spr_zahradnik;

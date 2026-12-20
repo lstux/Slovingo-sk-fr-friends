@@ -41,6 +41,10 @@
   const SCOOT_ZONE = 24 * 16, SCOOT_PERIOD = 210, SCOOT_PERIOD_HARD = 160, SCOOT_BELL = 50;
   const SCOOT_V = 2.25, SCOOT_V_HARD = 3.0;
   const EXPRESS_V = 1.5;
+  // train : voitures de 120 px espacees de 136, toit a 48 px au-dessus du quai
+  const TRAIN_CARS = 7, CAR_W = 120, CAR_STEP = 136, CAR_ROOF = 48;
+  const TRAIN_V = 2.5, TRAIN_V_HARD = 2.75, TRAIN_ACC = 0.015625;
+  const RABBIT_RUN_MAX = 3.0;   // Andrea court un peu moins vite que Gab
 
   // animations de la planche du renard / d'Andrea (une ligne par animation)
   const A_IDLE = 0, A_RUN = 1, A_JUMP = 2, A_FALL = 3, A_HURT = 4, A_WIN = 5, A_CLIMB = 6, A_GLIDE = 7;
@@ -72,7 +76,9 @@
     E_DIVER = 22,       // pigeon perche qui plonge (mode : 0 perche, 1 alerte, 2 plongeon, 3 remontee, 4 retour)
     E_SCOOTSPAWN = 23,  // zone ou passent des trottinettes
     E_SCOOTER = 24,     // trottinette qui traverse l'ecran vers la gauche
-    E_PROOF = 25;       // piece a conviction du niveau
+    E_PROOF = 25,       // piece a conviction du niveau
+    E_WAGON = 26,       // voiture du train a attraper (state : 0 voiture, 1 derniere voiture, 2 locomotive)
+    E_TIP = 27;         // panneau : montre le conseil du niveau quand on s'approche
 
   const S_TITLE = 0, S_INTRO = 1, S_PLAY = 2, S_PAUSE = 3, S_DYING = 4, S_CLEAR = 5, S_GAMEOVER = 6, S_END = 7;
 
@@ -142,6 +148,7 @@
       this.squash = 0;
       this.climbing = false;   // sur une echelle
       this.climbDist = 0;
+      this.carry = 0;       // elan du train, garde en l'air apres un saut depuis son toit
     }
   }
 
@@ -185,6 +192,10 @@
       this.secrets_ = [];
       for (let i = 0; i < 16; i++) this.secrets_.push({ revealed: false, t0: 0, ox: 0, oy: 0 });
       this.secretsFound_ = 0;
+      // train : attend au quai, demarre quand on passe le repere 'G'
+      this.train_ = this.trainGo_ = false;
+      this.trainV_ = this.trainMove_ = this.trainStart_ = 0;
+      this.trainTail_ = this.trainHead_ = -1;   // derniere voiture, locomotive
       this.hard_ = false;     // mode Tazke
       this.proof_ = false;    // piece a conviction ramassee dans ce niveau
       this.crumbles_ = [];    // { tx, ty, t }
@@ -282,6 +293,9 @@
       const lvl = this.lvl_;
       if (!this.hasHard(index)) this.hard_ = false;
       lvl.load(this.ALL_LEVELS[index], this.hard_);
+      this.train_ = this.trainGo_ = false;
+      this.trainV_ = this.trainMove_ = this.trainStart_ = 0;
+      this.trainTail_ = this.trainHead_ = -1;
       this.nent_ = 0;
       const ent = this.ent_;
       for (let i = 0; i < lvl.nspawns; i++) {
@@ -326,6 +340,22 @@
             k = this.spawn(E_SCOOTSPAWN, tx, ty);
             ent[k].timer = (this.hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD) - SCOOT_BELL - 20;   // la premiere arrive vite
             break;
+          case 'W':   // le train, de la derniere voiture a la locomotive ; l'arrivee est sur la locomotive
+            this.train_ = true;
+            for (let c = 0; c <= TRAIN_CARS; c++) {
+              k = this.spawn(E_WAGON, tx + c * CAR_STEP, ty + TILE - CAR_ROOF);
+              ent[k].w = CAR_W;
+              ent[k].h = 8;
+              ent[k].state = c === 0 ? 1 : (c === TRAIN_CARS ? 2 : 0);
+              if (c === 0) this.trainTail_ = k;
+              if (c === TRAIN_CARS) this.trainHead_ = k;
+            }
+            k = this.spawn(E_GOAL, tx + TRAIN_CARS * CAR_STEP + 36, ty + TILE - CAR_ROOF - 40);
+            ent[k].w = 60;
+            ent[k].h = 40;
+            break;
+          case 'G': this.trainStart_ = tx; break;
+          case 'i': k = this.spawn(E_TIP, tx, ty + TILE - 32); break;
           case 'D': k = this.spawn(E_PROOF, tx, ty); ent[k].w = 16; ent[k].h = 16; break;
           case 'l': k = this.spawn(E_BENCH, tx, ty); break;
           case 'k': k = this.spawn(E_FLOWERS, tx, ty); break;
@@ -412,7 +442,7 @@
       p.animTime = p.animFrame = 0;
       p.invuln = onDeath ? 60 : 0;   // pas de coup immediat sur la meme bete
       this.rabbit_ = !this.rabbit_;
-      if (onDeath) this.compDown_ = Game.REVIVE_FRAMES;
+      if (onDeath) this.compDown_ = this.hard_ ? 30000 : Game.REVIVE_FRAMES;   // Tazke : il attend le point de passage
       this.audio_.play(SFX_BUMP);
     }
 
@@ -501,6 +531,7 @@
               this.p_.invuln = INVULN;
               this.compHp_ = this.maxHp();
               this.compDown_ = 0;
+              this.resetTrain();
               this.resetTrail();
               this.updateCamera(true);
               this.state_ = S_INTRO;
@@ -512,6 +543,12 @@
         case S_CLEAR:
           this.updateEntities();
           p.animTime++;
+          if (!p.onGround) {   // arrive en plein saut : il se pose
+            const prevBottom = f(p.y + Game.PH);
+            p.vy = f(p.vy + GRAVITY);
+            if (p.vy > MAX_FALL) p.vy = MAX_FALL;
+            this.movePlayerY(p.vy, prevBottom);
+          }
           if (this.stateTime_ > 150 && inp.hit(BTN_A | BTN_START)) {
             if (this.levelIndex_ + 1 < this.NUM_LEVELS) {
               this.startLevel(this.levelIndex_ + 1, true);
@@ -560,7 +597,7 @@
       }
       let left = inp.down(BTN_LEFT), right = inp.down(BTN_RIGHT);
       const run = inp.down(BTN_B);
-      let maxv = run ? RUN_MAX : WALK_MAX;
+      let maxv = run ? (this.rabbit_ ? RABBIT_RUN_MAX : RUN_MAX) : WALK_MAX;
       if (this.windT_ > 0) {   // face au vent : on avance moins vite
         this.windT_--;
         maxv = f(maxv - F09);
@@ -596,6 +633,7 @@
         p.onGround = false;
         p.coyote = 0;
         p.jumpBuf = 0;
+        p.carry = p.riding >= 0 && this.ent_[p.riding].type === E_WAGON ? this.trainMove_ : 0;
         p.riding = -1;
         this.audio_.play(SFX_JUMP);
       }
@@ -613,6 +651,14 @@
 
       const wasGround = p.onGround;
       const prevBottom = f(p.y + Game.PH);
+      if (p.onGround) p.carry = 0;
+      if (p.carry !== 0) {   // en l'air, on garde l'elan du train
+        const want = f(p.x + p.carry);
+        const v = p.vx;
+        this.movePlayerX(p.carry);
+        if (p.x < want) p.carry = 0;   // un obstacle
+        else p.vx = v;
+      }
       this.movePlayerX(p.vx);
       p.onGround = false;
       this.movePlayerY(p.vy, prevBottom);
@@ -765,10 +811,10 @@
         // toit du tram, passerelles mobiles
         for (let i = 0; i < this.nent_; i++) {
           const e = this.ent_[i];
-          if (e.type !== E_TRAM && e.type !== E_PLATFORM) continue;
+          if (e.type !== E_TRAM && e.type !== E_PLATFORM && e.type !== E_WAGON) continue;
           const roof = this.platformTop(e);
           const tol = e.type === E_PLATFORM ? 2.0 : 0.5;
-          const inset = e.type === E_PLATFORM ? 0 : 4;
+          const inset = e.type === E_TRAM ? 4 : 0;
           if (prevBottom <= f(roof + tol) && bottom >= roof && f(p.x + PW) > f(e.x + inset) && p.x < f(f(e.x + e.w) - inset)) {
             p.y = f(roof - PH);
             p.vy = 0;
@@ -927,7 +973,44 @@
       }
     }
 
+    // ---------------------------------------------------------------- le train a attraper
+    resetTrain() {
+      if (!this.train_) return;
+      this.trainGo_ = false;
+      this.trainV_ = this.trainMove_ = 0;
+      for (let i = 0; i < this.nent_; i++) {
+        const e = this.ent_[i];
+        if (e.type === E_WAGON || e.type === E_GOAL) e.x = e.baseX;
+      }
+    }
+
+    updateTrain() {
+      const p = this.p_, ent = this.ent_;
+      this.trainMove_ = 0;
+      if (!this.train_ || this.state_ !== S_PLAY) return;
+      if (!this.trainGo_) {
+        if (p.x < this.trainStart_) return;
+        this.trainGo_ = true;   // coup de sifflet, il part
+        this.audio_.play(SFX_BELL);
+        this.fx(E_TEXT, f(p.x - 16), f(p.y - 20), 'Vlak!');
+      }
+      const top = this.hard_ ? TRAIN_V_HARD : TRAIN_V;
+      this.trainV_ = f(this.trainV_ + TRAIN_ACC);
+      if (this.trainV_ > top) this.trainV_ = top;
+      // au bout de la voie, il s'arrete
+      if (f(f(ent[this.trainHead_].x + CAR_W) + this.trainV_) < this.lvl_.pixelW() - 24) this.trainMove_ = this.trainV_;
+      // trop tard : la derniere voiture est partie sans nous
+      const aboard = p.riding >= 0 && ent[p.riding].type === E_WAGON;
+      if (!aboard && ent[this.trainTail_].x > f(p.x + 230)) {
+        this.fx(E_TEXT, f(p.x - 24), f(p.y - 20), 'Neskoro!');
+        this.compDown_ = 1;   // les deux l'ont rate : pas de relais
+        this.killPlayer();
+        this.switched_ = true;
+      }
+    }
+
     updateEntities() {
+      this.updateTrain();
       const lvl = this.lvl_, p = this.p_, ent = this.ent_;
       for (let i = 0; i < this.nent_; i++) {
         const e = ent[i];
@@ -1263,7 +1346,17 @@
             e.y = f(e.y - 0.5);
             if (--e.timer <= 0) e.type = E_NONE;
             break;
+          case E_WAGON:
+            e.x = f(e.x + this.trainMove_);
+            if (this.trainMove_ > 0 && p.riding === i && !p.climbing) {
+              this.movePlayerX(this.trainMove_);
+              p.y = f(e.y - Game.PH);
+            }
+            break;
           case E_GOAL:
+            if (this.train_) e.x = f(e.x + this.trainMove_);
+            e.timer++;
+            break;
           case E_CHECK:
             e.timer++;
             break;
@@ -1387,6 +1480,7 @@
               e.state = 1;
               this.checkX_ = e.x;
               this.checkY_ = f(e.y + e.h);
+              if (this.hard_ && this.compDown_ > 0) this.compDown_ = 1;   // Tazke : le compagnon revient ici
               this.audio_.play(SFX_CHECK);
               this.fx(E_SPARK, e.x, f(e.y - 4));
             }
@@ -1533,10 +1627,11 @@
       for (let i = 0; i < this.nent_; i++) {
         const e = this.ent_[i];
         if (e.type === E_BENCH || e.type === E_FLOWERS || e.type === E_CHECK || e.type === E_GOAL ||
-            e.type === E_TRAM || e.type === E_HUT)
+            e.type === E_TRAM || e.type === E_HUT || e.type === E_TIP)
           this.drawEntity(b, e);
       }
 
+      if (this.train_) this.drawTrack(b, cx, cy);
       // tuiles
       const ts = th.tiles;
       const ty0 = (b.y0 + cy) >> 4, ty1 = (b.y0 + b.h - 1 + cy) >> 4;
@@ -1576,7 +1671,7 @@
         const e = this.ent_[i];
         if (e.type === E_NONE || e.type === E_BENCH || e.type === E_FLOWERS || e.type === E_CHECK ||
             e.type === E_GOAL || e.type === E_TRAM || e.type === E_DUST || e.type === E_SPARK || e.type === E_TEXT ||
-            e.type === E_HUT || this.hiddenBySecret(e))
+            e.type === E_HUT || e.type === E_WAGON || e.type === E_TIP || this.hiddenBySecret(e))
           continue;
         this.drawEntity(b, e);
       }
@@ -1590,12 +1685,26 @@
       }
     }
 
+    // la voie : un rail et les piles du viaduc, derriere le quai ; puis le train
+    drawTrack(b, cx, cy) {
+      const y = this.lvl_.pixelH() - 2 * TILE - cy + 5;
+      const from = Math.trunc(this.ent_[this.trainTail_].baseX) - 40;
+      const x0 = from - cx < 0 ? 0 : from - cx;
+      if (x0 >= SCREEN_W) return;
+      b.fillRect(x0, y, SCREEN_W - x0, 2, 0xA514);
+      b.fillRect(x0, y + 2, SCREEN_W - x0, 5, 0x6B2B);
+      for (let px = (((cx + x0) / 160) | 0) * 160; px < cx + SCREEN_W; px += 160)
+        if (px >= from) b.fillRect(px - cx, y + 7, 18, 40, 0x83AC);
+      for (let i = 0; i < this.nent_; i++)
+        if (this.ent_[i].type === E_WAGON) this.drawEntity(b, this.ent_[i]);
+    }
+
     drawEntity(b, e) {
       const A = this.A, frame_ = this.frame_, lvl = this.lvl_;
       const cx = Math.trunc(this.camX_), cy = Math.trunc(this.camY_);
       const sx = lroundf(e.x) - cx, sy = lroundf(e.y) - cy;
-      if (sx < -110 || sx > SCREEN_W + 10) return;
-      if (sy - 20 > b.y0 + b.h || sy + (e.h > 64 ? e.h : 64) < b.y0) return;
+      if (sx < -136 || sx > SCREEN_W + 10) return;
+      if (sy - 26 > b.y0 + b.h || sy + (e.h > 64 ? e.h : 64) < b.y0) return;
       switch (e.type) {
         case E_HEART: {
           const bob = (((frame_ + Math.trunc(e.baseX)) / 20) | 0) % 2;
@@ -1623,8 +1732,25 @@
         case E_SCOOTER:
           b.frame(A.spr_kolobezka, e.state ? 2 : ((e.timer / 6) | 0) % 2, sx - 11, sy - 18, false);
           break;
+        case E_WAGON:
+          b.frame(A.spr_vagon, e.state, sx - 4, sy - 10);
+          break;
+        case E_TIP: {
+          // un panneau ; de pres, le conseil du niveau
+          const small = A.fonts.font_small, tip = lvl.def.tip;
+          b.fillRect(sx + 7, sy + 12, 2, 20, 0x5269);
+          b.fillRect(sx, sy, 16, 14, 0xFFFF);
+          b.fillRect(sx + 1, sy + 1, 14, 12, 0x1C9F);
+          b.text(small, sx + 6, sy, '!', WHITE, -1);
+          if (Math.abs(f(this.p_.x - e.x)) < 90) {
+            const w = textWidth(small, tip) + 12, half = (w / 2) | 0;
+            b.fillRect(sx + 8 - half, sy - 24, w, 18, WHITE);
+            b.text(small, sx + 14 - half, sy - 21, tip, DARKBLUE, -1);
+          }
+          break;
+        }
         case E_PROOF:
-          b.frame(A.spr_dokaz, 0, sx, sy - (((e.timer / 20) | 0) % 2));
+          b.frame(A.spr_dokaz, this.levelIndex_ % A.spr_dokaz.cols, sx, sy - (((e.timer / 20) | 0) % 2));
           if (((e.timer / 10) | 0) % 4 === 0) b.fillRect(sx + 13, sy - 2, 2, 2, WHITE);
           break;
         case E_WASP:
@@ -1640,6 +1766,11 @@
           const cleared = this.state_ === S_CLEAR;
           const row = cleared ? A_WIN : A_IDLE;
           const f = cleared ? ((this.stateTime_ / 14) | 0) % 2 : ((e.timer / 14) | 0) % 4;
+          if (this.train_) {   // une fleche qui danse au-dessus de la locomotive
+            const by = sy - 6 + ((e.timer / 8) | 0) % 4;
+            for (let r = 0; r < 6; r++) b.fillRect(sx + 24 + r, by + r, 12 - 2 * r, 1, YELLOW);
+            break;
+          }
           const rabbit = A.spr_rabbit;
           if (lvl.def.npc) {
             // le personnage du niveau (pan Orol, le jardinier, le chatar), Andrea a cote
@@ -1727,6 +1858,10 @@
     // le compagnon : son image est celle du trace, 10 images plus tot (il n'est pas dans la logique)
     drawFollower(b) {
       if (this.compDown_ > 0) return;
+      if (this.state_ === S_CLEAR && this.p_.onGround) {   // a l'arrivee, il fete ca a cote de l'autre
+        this.drawChar(b, !this.rabbit_, A_WIN, (((this.stateTime_ / 14) | 0) + 1) % 2, false, f(this.p_.x - 26), this.p_.y);
+        return;
+      }
       const s = this.trailAt(Game.TRAIL_DELAY);
       this.drawChar(b, !this.rabbit_, s.anim, s.frame, s.left, s.x, s.y);
     }
@@ -1758,7 +1893,7 @@
       b.frame(A.spr_hud, 2, 44, 6);
       b.text(small, 55, 3, `${this.hearts_}`, WHITE, SHADOW);
       b.frame(A.spr_hud, 3, 88, 6);
-      if (this.proof_) b.frame(A.spr_dokaz, 0, 122, 2);
+      if (this.proof_) b.frame(A.spr_dokaz, this.levelIndex_ % A.spr_dokaz.cols, 122, 2);
       b.text(small, 98, 3, `×${this.lives_}`, WHITE, SHADOW);
       const secs = (this.levelTime_ / 60) | 0;
       const s = clock(secs);
@@ -1797,7 +1932,7 @@
         b.text(F.font_small, 98, 135, 'Normálne', this.hard_ ? 0x8410 : YELLOW, BLACK);
         b.text(F.font_small, 178, 135, 'Ťažké', this.hard_ ? YELLOW : 0x8410, BLACK);
       }
-      if (this.sel_ < MAX_SAVED && (this.save_.proofs >> this.sel_ & 1)) b.frame(A.spr_dokaz, 0, 8, 88);
+      if (this.sel_ < MAX_SAVED && (this.save_.proofs >> this.sel_ & 1)) b.frame(A.spr_dokaz, this.sel_ % A.spr_dokaz.cols, 8, 88);
       b.fillRect(0, SCREEN_H - 14, SCREEN_W, 14, 0x18E6);
       this.centerText(b, F.font_small, SCREEN_H - 13, 'Slovingo · Zajko Friends', 0xBDF7, -1);
       if (this.volumeShow_) this.drawOverlay(b);
@@ -1851,12 +1986,18 @@
               const e = this.ent_[i];
               if (e.type !== E_GOAL) continue;
               // la bulle sort de la bouche de pan Orol, ou d'Andrea a l'arret de tram
-              const ax = Math.trunc(e.x) - Math.trunc(this.camX_) + (lvl.def.npc ? 44 : 36);
-              const ay = Math.trunc(e.y) - Math.trunc(this.camY_) - 26;
+              let ax = Math.trunc(e.x) - Math.trunc(this.camX_) + (lvl.def.npc ? 44 : 36);
+              let ay = Math.trunc(e.y) - Math.trunc(this.camY_) - 26;
               const hint = lvl.def.hint;
               const w = textWidth(F.font_small, hint) + 12;
               let bx = ax - ((w / 2) | 0);
               if (bx + w > SCREEN_W - 4) bx = SCREEN_W - 4 - w;
+              if (this.train_) {   // sur le train, la bulle est a gauche des personnages
+                bx = Math.trunc(this.p_.x) - Math.trunc(this.camX_) - w - 34;
+                if (bx < 4) bx = 4;
+                ay = Math.trunc(this.p_.y) - Math.trunc(this.camY_) + 18;
+                ax = bx + w - 8;
+              }
               b.fillRect(bx, ay, w, 18, WHITE);
               b.fillRect(bx - 1, ay + 1, 1, 16, WHITE);
               b.fillRect(bx + w, ay + 1, 1, 16, WHITE);
@@ -1908,7 +2049,7 @@
   Game.PW = 14; Game.PH = 38;      // boite de collision du renard
   Game.MAX_ENT = 280;
   Game.TRAIL_LEN = 32; Game.TRAIL_DELAY = 10;
-  Game.REVIVE_FRAMES = 150;        // 2,5 s avant le retour du personnage tombe
+  Game.REVIVE_FRAMES = 360;        // 6 s avant le retour du personnage tombe
 
   Object.assign(R, {
     Game, SaveData, S_TITLE, S_INTRO, S_PLAY, S_PAUSE, S_DYING, S_CLEAR, S_GAMEOVER, S_END,

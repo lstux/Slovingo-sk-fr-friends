@@ -31,13 +31,16 @@ run() {   # nom, options...
 for L in 1 2 3 4; do
   run "bot_niveau$L" --bot --level $L --frames 7000 --every 250 --wav
 done
-# niveau 1-1 : parcours complets sans faute (sim/solve.cpp), puis le robot en mode Tazke
-for m in normal tazke; do
-  P="$HERE/parcours_1-1_$m.txt"; N=$(sed -n 's/^# fin //p' "$P")
-  opt=""; [ $m = tazke ] && opt="--tazke"
-  run "parcours_$m" --level 1 $opt --script "$P" --frames $((N + 220)) --every 60 --wav
-  grep -q "etat 2 -> 5" "$W/parcours_$m/c.txt" || { echo "   parcours_$m : l'arrivee n'est plus atteinte, relancer sim/solve"; status=1; }
+# nouveaux niveaux : parcours complets sans faute (sim/solve.cpp), dans les deux modes
+for L in 1 2; do
+  for m in normal tazke; do
+    P="$HERE/parcours_1-${L}_$m.txt"; N=$(sed -n 's/^# fin //p' "$P")
+    opt=""; [ $m = tazke ] && opt="--tazke"
+    run "parcours_1-${L}_$m" --level $L $opt --script "$P" --frames $((N + 220)) --every 60 --wav
+    grep -q "etat 2 -> 5" "$W/parcours_1-${L}_$m/c.txt" || { echo "   1-$L $m : l'arrivee n'est plus atteinte, relancer sim/solve"; status=1; }
+  done
 done
+run "train_rate" --level 2 --script "$HERE/train_rate.txt" --start-x 3830 --start-y 288 --frames 1500 --every 60 --wav
 run "bot_tazke" --bot --level 1 --tazke --frames 6000 --every 250
 run "bot_andrea2" --bot --level 2 --andrea --frames 5000 --every 250
 run "bot_andrea4" --bot --level 4 --andrea --frames 5000 --every 250

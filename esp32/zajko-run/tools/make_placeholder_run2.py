@@ -93,3 +93,57 @@ def dokaz():
 letec()
 kolobezka()
 dokaz()
+
+
+def vagon():
+    """Le train : 0 voiture, 1 derniere voiture (plateforme a gauche), 2 locomotive. Toit plat a y = 10."""
+    out = Image.new("RGBA", (128 * 3, 64), (0, 0, 0, 0))
+    blue, white, glass = (36, 84, 160, 255), (236, 232, 218, 255), (120, 160, 190, 255)
+    for f in range(3):
+        c = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
+        d = ImageDraw.Draw(c)
+        left = 18 if f == 1 else 4
+        d.rectangle((left, 14, 123, 52), fill=white, outline=INK)
+        d.rectangle((left + 1, 36, 122, 51), fill=blue)
+        d.rectangle((4, 10, 123, 14), fill=(96, 104, 118, 255), outline=INK)      # le toit, plat
+        if f == 2:
+            d.polygon([(100, 14), (123, 30), (123, 52), (100, 52)], fill=(208, 60, 48, 255), outline=INK)
+            d.polygon([(103, 18), (119, 30), (103, 30)], fill=glass, outline=INK)
+            d.rectangle((left + 1, 36, 99, 51), fill=(208, 60, 48, 255))
+            d.ellipse((116, 40, 121, 45), fill=(255, 236, 150, 255), outline=INK)
+        for x in range(left + 8, 96 if f == 2 else 112, 18):
+            d.rectangle((x, 19, x + 11, 31), fill=glass, outline=INK)
+            d.line([(x + 2, 29), (x + 6, 21)], fill=(190, 216, 232, 255))
+        if f == 1:
+            d.rectangle((4, 48, 18, 52), fill=DARK, outline=INK)                   # la plateforme ouverte
+            d.line([(5, 34), (5, 48)], fill=INK)
+            d.line([(5, 34), (18, 34)], fill=INK)
+            d.rectangle((7, 44, 9, 46), fill=(220, 40, 40, 255))
+        for x in (16, 32, 88, 104):
+            d.ellipse((x, 51, x + 11, 62), fill=(58, 58, 70, 255), outline=INK)
+            d.point((x + 5, 56), fill=LIGHT)
+        if f < 2:
+            d.line([(123, 50), (127, 50)], fill=INK, width=2)
+        out.paste(c, (128 * f, 0))
+    save("vagon_128x64", out)
+
+
+def dokazy():
+    """Toutes les pieces, une case par niveau : 1-1 le ticket, 1-2 le permis (les autres : le ticket en attendant)."""
+    p = os.path.join(OBJ, "dokaz_16x16.png")
+    ticket = Image.open(p).convert("RGBA").crop((0, 0, 16, 16))
+    out = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    out.paste(ticket, (0, 0))
+    c = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    d.rectangle((2, 0, 13, 15), fill=(250, 248, 236, 255), outline=INK)
+    for y in (3, 5, 7):
+        d.line([(4, y), (11, y)], fill=(130, 134, 150, 255))
+    d.ellipse((7, 9, 12, 14), outline=(40, 84, 180, 255))
+    out.paste(c, (16, 0))
+    out.save(p)
+    print("dokaz_16x16 (2 cases)")
+
+
+vagon()
+dokazy()

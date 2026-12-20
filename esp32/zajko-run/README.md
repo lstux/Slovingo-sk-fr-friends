@@ -5,8 +5,8 @@ le renard traverse la Slovaquie de Košice à Bratislava, et Andrea peut prendre
 d'action à la Mario / Sonic, avec le slovaque juste en décor (panneaux, « Stlač START »,
 « Ahoj! To si ty? » d'Andrea à l'arrivée).
 
-**Le jeu est en cours de réécriture** sur l'histoire « Circuit fermé » : voir `docs/Run-conception.md`. Le niveau 1
-est nouveau, les niveaux 2 à 4 sont encore les anciens.
+**Le jeu est en cours de réécriture** sur l'histoire « Circuit fermé » : voir `docs/Run-conception.md`. Les niveaux 1
+et 2 sont nouveaux, les niveaux 3 et 4 sont encore les anciens.
 
 Niveau 1 : **Košice, rue Hlavná**. Les trottinettes, les toits, le **tram express** au-dessus du chantier, la tour de
 la cathédrale, des **pigeons qui plongent**, des guêpes, une **pièce à conviction** bien cachée et des
@@ -15,10 +15,9 @@ la cathédrale, des **pigeons qui plongent**, des guêpes, une **pièce à convi
 
 Les niveaux suivent l'ordre du cours.
 
-Niveau 2 : **Sucho, la sécheresse à Košice**. Canicule, la fontaine chantante devant le théâtre
-est à sec : ses **buses** crachotent puis propulsent le renard (A maintenu pour monter plus haut),
-le **sol desséché** s'effondre après un instant, étang boueux à éviter, et pán Záhradník,
-le jardinier, à l'arrivée.
+Niveau 2 : **Nula litrov**. Le parc de Košice à sec : le **sol** s'effondre, l'**étang de boue** ne se passe qu'en
+planant avec Andrea, les **buses** de la fontaine propulsent (A maintenu pour monter plus haut). Puis la gare : le
+**train** démarre, il faut le rattraper, sauter sur son toit et remonter jusqu'à la locomotive.
 
 Niveau 3 : **Slovenský raj, la gorge de Suchá Belá** (série Raj du cours). Forêt sèche,
 ruisseau, puis la gorge : **échelles** (croix haut/bas, A pour sauter), passerelles
@@ -32,11 +31,11 @@ du refuge à l'arrivée.
 
 **Andrea** (la lapine) rejoint la partie à l'arrivée du niveau 1 (« Ahoj! To si ty? »). À partir du
 niveau 2, les deux avancent ensemble : le personnage non contrôlé suit le trace du premier, avec un
-petit retard. **SELECT** (en jeu) passe de l'un à l'autre. Chacun a sa capacité : le renard court et
-grimpe, Andrea **vole** en tombant (tenir A : chute lente, ses oreilles en parachute).
+petit retard. **SELECT** (en jeu) passe de l'un à l'autre. Chacun a sa capacité : le renard court plus
+vite, Andrea **plane** en tombant (tenir A : chute lente, ses oreilles en parachute).
 
 Un coup qui tue le personnage contrôlé le fait basculer sur l'autre, sans perdre de vie : le premier
-revient au bout de 2-3 secondes, à côté de celui qui court. Les vies et les medovníky sont communs ;
+revient au bout de 6 secondes, à côté de celui qui court. Les vies et les medovníky sont communs ;
 si les deux sont tombés, on perd une vie comme d'habitude.
 
 La progression est sauvegardée (niveaux débloqués, meilleur temps et medovníky par niveau) ;
