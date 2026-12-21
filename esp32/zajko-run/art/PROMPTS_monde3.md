@@ -143,3 +143,23 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 ```
 
 À vérifier : la cabane **entière dans sa case**, les deux lanternes **identiques sauf la lumière**, rien d'écrit sur les panneaux.
+
+## 8. Retouche : le chamois sauvage : `art/sources/tatry_kamzik_src.png` (planche 4×1, fond vert)
+
+**À joindre** : `art/refs/38.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/38.jpg)). 1 = les bêtes du monde 2 (le style seulement : des animaux, pas des personnages habillés).
+
+```
+Use the attached image only for the drawing style: real ANIMALS, not dressed characters. Do not copy its content. Do not copy the numbers or the dark bands of the reference sheet.
+
+A very wide image in 3:1 format (3072x1024 pixels) with FOUR drawings side by side in one row, equal spacing, nothing touching the borders. A WILD CHAMOIS, a real mountain animal on four legs: NO clothes, NO backpack, NO accessories, brown summer coat, pale face with a dark stripe across the eyes, short black hooked horns. Seen exactly from the SIDE, facing RIGHT, same scale and same baseline in the four drawings:
+1 scratching the ground with a front hoof, head low, a few small stones flying;
+2 head up, alert, ears straight;
+3 charging, head down, horns forward, legs stretched in a gallop;
+4 hit and dizzy, kneeling on its front legs, eyes closed. NO stars, NO lines around it.
+
+These drawings are for a fast platform game and will also be shrunk to tiny sprites: strong readable silhouettes, thick outlines, big simple shapes, no tiny details. Background: one flat, uniform pure green colour (#00FF00) everywhere, no gradient, no floor, no shadows.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean ink outlines, flat colours with soft cel shading. No text, no letters, no numbers, no labels, no watermark.
+```
+
+À vérifier : un **vrai chamois** à quatre pattes, **sans vêtements ni sac**, le même animal dans les 4 images, pas d'étoiles.

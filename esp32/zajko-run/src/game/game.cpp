@@ -2209,6 +2209,7 @@ void Game::drawMud(Band& b) {
     b.fillRect(0, y, edge, 1, d < 4 ? 0x9B68 : ((d / 9 + (int)(frame_ / 10)) % 3 ? 0x6A25 : 0x59C4));
     if (edge > 6) b.fillRect(edge - 4, y, 4, 1, 0x9B68);
   }
+  if (mx > -16) b.frame(spr_bahno, 0, mx - 52, ground - 58);   // le front peint de la coulee
 }
 
 void Game::drawWorld(Band& b) {
@@ -2400,14 +2401,14 @@ void Game::drawEntity(Band& b, const Entity& e) {
       b.frame(spr_krkavec, e.state ? 1 : (e.mode ? 1 + (frame_ / 6) % 2 : 0), sx - 5, sy - 8, e.dir < 0);
       break;
     case E_UPDRAFT:
-      for (int i = 0; i < 12; i++) {
-        int ly = sy + e.h - (int)((frame_ * 4 + i * 67) % (e.h + 16));
-        b.fillRect(sx + 4 + (i * 29) % (e.w - 8), ly, 1, 10 + (i % 3) * 4, 0xE73C);
-      }
+      // colonne d'air : deux files d'images peintes empilees, qui ondulent
+      for (int c = 0; c < 2; c++)
+        for (int k = 0, y = sy + e.h - spr_vzduch.fh; y > sy - spr_vzduch.fh / 2; k++, y -= spr_vzduch.fh)
+          b.frame(spr_vzduch, (frame_ / 8 + k + c * 2) % 3, sx + 8 + c * 32, y, c == 1);
       break;
     case E_TORCH:
       b.frame(spr_pan, 0, sx - 8, sy, e.dir < 0);
-      b.fillRect(sx + 6, sy + 19, 4, 3, 0xFFF0);
+      b.fillRect(sx + (e.dir < 0 ? -4 : 16), sy - 2, 4, 3, 0xFFF0);   // la flamme au bout de la torche levee
       break;
     case E_BOULDER:
       b.frame(spr_balvan, 0, sx - 4, sy);
@@ -2490,18 +2491,18 @@ void Game::drawEntity(Band& b, const Entity& e) {
     }
     case E_WIND:
       if (e.dir > 0) {
-        for (int i = 0; i < 7; i++) {
-          int lx = sx - 20 + (int)((frame_ * 5 + i * 53) % (e.w + 20));
-          b.fillRect(lx, sy + 10 + (i * 41) % (e.h - 20), 12 + (i % 3) * 4, 1, 0xE73C);
+        for (int i = 0; i < 3; i++) {
+          int lx = sx - 64 + (int)((frame_ * 3 + i * 97) % (e.w + 64));
+          b.frame(spr_vietor, (frame_ / 6 + i) % 2, lx, sy + 10 + (i * 47) % (e.h - 34), false);
         }
         break;
       }
       if (e.timer > 30 && e.timer < WIND_ON) {
         // rafale : quelques traits blancs qui filent vers la gauche
-        for (int i = 0; i < 9; i++) {
-          int lx = sx + e.w - (int)((frame_ * 6 + i * 47) % (e.w + 20));
-          int ly = sy + 10 + (i * 37) % (e.h - 20);
-          b.fillRect(lx, ly, 10 + (i % 3) * 4, 1, 0xE73C);
+        for (int i = 0; i < 4; i++) {
+          int lx = sx + e.w - (int)((frame_ * 6 + i * 83) % (e.w + 64));
+          int ly = sy + 10 + (i * 37) % (e.h - 34);
+          b.frame(spr_vietor, (frame_ / 5 + i) % 2, lx, ly, true);
         }
       }
       break;

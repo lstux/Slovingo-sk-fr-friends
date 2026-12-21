@@ -187,6 +187,20 @@ C3 = [
   attach="1 = la cabane dans le point & click.",
   prompt=f"{REFONLY}\n\n{GRID}\n1 a mountain HUT of wood and stone with a steep roof, one lit window, seen from the front, as wide as its cell, ground line at the bottom;\n2 the same hut, the window dark;\n3 a wooden signpost with three blank arrows;\n4 a hanging LANTERN, unlit;\n5 the same lantern, lit, warm glow;\n6 a small stack of firewood;\n7 a rock cairn (three stacked stones);\n8 a small alpine flower patch.\n\n{SMALL} {MAG}\n\n{STYLE}",
   check="la cabane **entière dans sa case**, les deux lanternes **identiques sauf la lumière**, rien d'écrit sur les panneaux."),
+ dict(title="Retouche : le chamois sauvage", file="tatry_kamzik_src.png", kind="planche 4×1, fond vert", ref=38,
+  attach="1 = les bêtes du monde 2 (le style seulement : des animaux, pas des personnages habillés).",
+  prompt=f"""Use the attached image only for the drawing style: real ANIMALS, not dressed characters. Do not copy its content. {SHEET}
+
+A very wide image in 3:1 format (3072x1024 pixels) with FOUR drawings side by side in one row, equal spacing, nothing touching the borders. A WILD CHAMOIS, a real mountain animal on four legs: NO clothes, NO backpack, NO accessories, brown summer coat, pale face with a dark stripe across the eyes, short black hooked horns. Seen exactly from the SIDE, facing RIGHT, same scale and same baseline in the four drawings:
+1 scratching the ground with a front hoof, head low, a few small stones flying;
+2 head up, alert, ears straight;
+3 charging, head down, horns forward, legs stretched in a gallop;
+4 hit and dizzy, kneeling on its front legs, eyes closed. NO stars, NO lines around it.
+
+{SMALL} {GREEN}
+
+{STYLE}""",
+  check="un **vrai chamois** à quatre pattes, **sans vêtements ni sac**, le même animal dans les 4 images, pas d'étoiles."),
 ]
 # ----------------------------------------------------------------- MONDE 4
 G4 = "Monde 4 : Údolie, le village"

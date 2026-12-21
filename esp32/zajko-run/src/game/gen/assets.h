@@ -3,6 +3,8 @@
 #include "../gfx.h"
 #include "../level.h"
 
+extern const Image8 img_spr_bahno;
+extern const Sheet spr_bahno;
 extern const Image8 img_spr_balvan;
 extern const Sheet spr_balvan;
 extern const Image8 img_spr_bobor;
@@ -79,8 +81,6 @@ extern const Image8 img_spr_pruzina;
 extern const Sheet spr_pruzina;
 extern const Image8 img_spr_rozcestnik;
 extern const Sheet spr_rozcestnik;
-extern const Image8 img_spr_tronc;
-extern const Sheet spr_tronc;
 extern const Image8 img_spr_tryska;
 extern const Sheet spr_tryska;
 extern const Image8 img_spr_vagon;
@@ -89,6 +89,10 @@ extern const Image8 img_spr_ventil;
 extern const Sheet spr_ventil;
 extern const Image8 img_spr_vevericka;
 extern const Sheet spr_vevericka;
+extern const Image8 img_spr_vietor;
+extern const Sheet spr_vietor;
+extern const Image8 img_spr_vzduch;
+extern const Sheet spr_vzduch;
 extern const Image8 img_spr_zaba;
 extern const Sheet spr_zaba;
 extern const Image8 img_spr_zastavka;
