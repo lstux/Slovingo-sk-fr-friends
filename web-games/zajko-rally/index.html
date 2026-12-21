@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#17251f">
+  <title>Zajko Rally — prototype 3D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game">
+    <div id="hud">
+      <div class="brand">ZAJKO <b>RALLY</b><small>prototype 3D · spéciale 01</small></div>
+      <div class="readout"><strong id="speed">000</strong><span>km/h</span></div>
+      <div class="readout"><strong id="time">00:00.0</strong><span>temps</span></div>
+    </div>
+    <div id="canvas-wrap"></div>
+    <section id="co-driver" aria-live="polite">
+      <div class="hare" aria-hidden="true"><i></i><i></i><b>•</b></div>
+      <div class="callout"><small>ANDREA · COPILOTE</small><strong id="note">Pripravený?</strong><span id="translation">Prêt ?</span></div>
+      <button id="voice" title="Activer ou couper la voix">🔊</button>
+    </section>
+    <div id="message">WASD / flèches · Espace : frein à main</div>
+    <div id="touch">
+      <button data-control="left">◀</button>
+      <button data-control="brake">FREIN</button>
+      <button data-control="right">▶</button>
+      <button data-control="gas">GAZ</button>
+    </div>
+    <div id="start-screen">
+      <div class="intro">
+        <p class="eyebrow">SLOVAKIA · MOUNTAIN STAGE</p>
+        <h1>Zajko <em>Rally</em></h1>
+        <p>Une première spéciale dans les forêts slovaques.<br>Andrea est au carnet. À toi de conduire !</p>
+        <button id="start">DÉMARRER LA SPÉCIALE</button>
+        <small>Prototype graphique — voiture et décor provisoires</small>
+      </div>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
