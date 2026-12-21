@@ -20,6 +20,10 @@ on:
     - cron: "35 3 * * *"
   workflow_dispatch:
     inputs:
+      content_ref:
+        description: "Branche/tag/commit du contenu à publier"
+        required: false
+        default: "main"
       slovingo_ref:
         description: "Branche/tag/commit du moteur Slovingo à utiliser"
         required: false
@@ -39,7 +43,7 @@ jobs:
       - name: Checkout contenu (main)
         uses: actions/checkout@v5
         with:
-          ref: main
+          ref: ${{ inputs.content_ref || 'main' }}
           path: content
 
       - name: Checkout moteur (Slovingo)
@@ -102,7 +106,7 @@ jobs:
           if [ -d content/web-games ]; then
             mkdir -p _site/games
             cp -r content/web-games/index.html content/web-games/common content/web-games/img content/web-games/zajko-run \
-              content/web-games/zajko-quest content/web-games/aventure _site/games/
+              content/web-games/zajko-quest content/web-games/aventure content/web-games/zajko-rally _site/games/
           fi
           # les guides de test
           if [ -d content/guide ]; then
