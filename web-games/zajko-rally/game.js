@@ -54,13 +54,13 @@
   // Fine edge lines and intermittent centre dashes give the asphalt a more convincing rally-stage scale.
   const paintMat= new THREE.MeshStandardMaterial({color:0xe7e1ce,roughness:.9});
   const edgeMat= new THREE.MeshStandardMaterial({color:0xc9c1aa,roughness:1});
-  for(const side of [-1,1]){
-    const edge=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,5100),edgeMat);
-    edge.position.set(side*5.72,-.29,-2450);scene.add(edge);
-  }
   for(let z=70;z>-5000;z-=34){
     const dash=new THREE.Mesh(new THREE.BoxGeometry(.14,.035,9),paintMat);
     dash.position.set(centerX(z),-.29,z);scene.add(dash);
+    for(const side of [-1,1]){
+      const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.03,24),edgeMat);
+      edge.position.set(centerX(z)+side*5.72,-.29,z);scene.add(edge);
+    }
   }
 
 
