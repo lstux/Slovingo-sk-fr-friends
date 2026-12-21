@@ -49,7 +49,20 @@
   }
   for(let i=0;i<verts.length/6-1;i++){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}
   roadGeo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));roadGeo.setIndex(indices);roadGeo.computeVertexNormals();
+  
   const road=new THREE.Mesh(roadGeo,roadMat);road.receiveShadow=true;scene.add(road);
+  // Fine edge lines and intermittent centre dashes give the asphalt a more convincing rally-stage scale.
+  const paintMat= new THREE.MeshStandardMaterial({color:0xe7e1ce,roughness:.9});
+  const edgeMat= new THREE.MeshStandardMaterial({color:0xc9c1aa,roughness:1});
+  for(const side of [-1,1]){
+    const edge=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,5100),edgeMat);
+    edge.position.set(side*5.72,-.29,-2450);scene.add(edge);
+  }
+  for(let z=70;z>-5000;z-=34){
+    const dash=new THREE.Mesh(new THREE.BoxGeometry(.14,.035,9),paintMat);
+    dash.position.set(centerX(z),-.29,z);scene.add(dash);
+  }
+
 
   // Gravel shoulders and roadside vegetation.
   const rng = n => {const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -94,6 +107,22 @@
   for(const x of [-.72,.72]){
     const lamp=new THREE.Mesh(new THREE.BoxGeometry(.32,.16,.08),cream);lamp.position.set(x,1.12,-1.94);car.add(lamp);
   }
+
+  // Rally details: front/rear bumpers, grille, mirrors, roof scoop, spoiler and wheel hubs.
+  const dark=mat(0x171d1d,.8), silver=mat(0xb9c2bd,.55), yellow=mat(0xf0c34f,.45);
+  const grille=new THREE.Mesh(new THREE.BoxGeometry(.88,.2,.08),dark);grille.position.set(0,.91,-1.98);car.add(grille);
+  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.12,.18,.18),dark);bumper.position.set(0,.69,-1.94);car.add(bumper);
+  const rearBumper=new THREE.Mesh(new THREE.BoxGeometry(2.12,.16,.18),dark);rearBumper.position.set(0,.7,1.94);car.add(rearBumper);
+  const wingBar=new THREE.Mesh(new THREE.BoxGeometry(1.7,.1,.22),dark);wingBar.position.set(0,2.1,1.62);car.add(wingBar);
+  for(const x of [-.7,.7]){
+    const support=new THREE.Mesh(new THREE.BoxGeometry(.09,.3,.1),dark);support.position.set(x,2.0,1.58);car.add(support);
+    const mirror=new THREE.Mesh(new THREE.BoxGeometry(.22,.13,.22),carRed);mirror.position.set(x*1.22,1.52,-.35);car.add(mirror);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.3,12),silver);hub.rotation.z=Math.PI/2;hub.position.set(x*1.08,.65,-1.25);car.add(hub);
+    const tail=new THREE.Mesh(new THREE.BoxGeometry(.28,.12,.08),yellow);tail.position.set(x,1.1,1.97);car.add(tail);
+  }
+  const scoop=new THREE.Mesh(new THREE.BoxGeometry(.55,.18,.48),dark);scoop.position.set(0,2.13,.05);car.add(scoop);
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.24,.025,3.55),yellow);stripe.position.set(.56,1.28,-.02);car.add(stripe);
+  const stripe2=stripe.clone();stripe2.position.x=-.56;car.add(stripe2);
   car.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   scene.add(car);
 
