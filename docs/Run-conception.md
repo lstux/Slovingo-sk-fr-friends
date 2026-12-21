@@ -360,3 +360,26 @@ Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les no
 **Corrigé au passage** : dans 3-1, on pouvait sauter la paroi sans toucher la chaîne. Plus maintenant.
 
 *À faire relire par une locutrice : les titres de niveaux et les deux répliques raccourcies (2-2 et 3-1), « Neskoro! », « Postav sa na chvost a drž A », « Hore / dole : rebrík », « Zlodej! », « Bahno! », « Otvorené! », « Drž sa! », « Voda stúpa! », « Káčatká », « Poklop OPTIKA: stlač DOLE », « Andrea vo vetre: drž A », « Blesk ukáže cestu. Schovaj sa za skalu! » et le panneau « SELECT : Andrea · A : plachtiť ».*
+
+## 17. Le monde 5, tel qu'il est codé
+
+**5-1, Deň otvorených dverí** (250 cases) : un couloir de salles de serveurs, plafond bas.
+
+- **Les caméras** (`1`) balancent un faisceau (6 s par aller-retour, ±96 px au sol). Touché 14 images (10 en Ťažké) : « Zamknuté! » et retour au point de passage, sans perdre de vie. Une baie serveur (`Q`) cache, comme le rocher du 3-2. Plus on est haut dans le faisceau, plus il est étroit : un saut le dépasse.
+- **Les robots aspirateurs** (`2`) patrouillent comme les moutons, mais blessent partout : on les enjambe.
+- **Le drone** reprend le plongeur (`q`) avec son propre sprite à partir de ce monde.
+- **Arrivée** : l'hôtesse à la limonade.
+
+**5-2, Čerpadlá** (250 cases) :
+
+- **Les jets** (`J`) sont coupés par une vanne (`v`) tant que sa grille est ouverte.
+- **Rafales** (`z`), vent arrière (`>`), colonnes d'air (`y`) comme au monde 3.
+- **La fuite** : trois zones d'aspiration continue vers la gauche (`<`, plafonnée à 1,6 px/image) dans le dernier tiers.
+- **Arrivée** : Marek, « Počúvaj. ».
+
+**Vérifié** : un parcours sans aucun coup dans les deux modes (environ 19 s pour la machine). Le web et le C++ donnent les mêmes images.
+
+**Images** : le monde 5 est en images provisoires (`tools/make_placeholder_data.py`). Les 7 cartes de prompts sont dans `art/PROMPTS_monde5.md`. Niveaux générés par `tools/gen_world5.py`.
+
+**Moteur** : `E_CAMERA`, `E_ROBOT`, vent `dir = -2`, sprites `baie` (rocher des niveaux 5+), `dron`, `kamera`, `robot`, `hotesse`. Les preuves ont maintenant 10 images (`dokaz_16x16`) : 8 et 9 sont provisoires.
+
