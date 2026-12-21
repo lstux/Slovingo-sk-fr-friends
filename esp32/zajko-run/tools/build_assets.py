@@ -26,7 +26,7 @@ THEMES = {
     "sucho": {"check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x4a, 0x36, 0x24), (0x2a, 0x1e, 0x16))},
     "udolie": {"check": "spr_rozcestnik", "decor": "spr_lavicka", "under": ((0x3c, 0x30, 0x22), (0x22, 0x1c, 0x16))},
     "tatry": {"check": "spr_rozcestnik", "decor": "spr_hory", "under": ((0x30, 0x34, 0x3a), (0x18, 0x1a, 0x20))},
-    "povoden": {"check": "spr_rozcestnik", "decor": "spr_lavicka", "under": ((0x3c, 0x30, 0x22), (0x22, 0x1c, 0x16))},
+    "povoden": {"share": "udolie", "check": "spr_rozcestnik", "decor": "spr_lavicka", "under": ((0x3c, 0x30, 0x22), (0x22, 0x1c, 0x16))},
     "data": {"check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x1c, 0x24, 0x30), (0x0c, 0x10, 0x18))},
 }
 FONTS = [
@@ -204,11 +204,15 @@ def main():
         name = "spr_" + c_ident(os.path.basename(p).split("_")[0])
         o.sheet(name, p)
     for th, cfg in THEMES.items():
-        o.image(f"{th}_far", Image.open(os.path.join(ART, th, "far.png")), loop=True)
+        sh = cfg.get("share")   # fond lointain et blocs partages avec un autre theme (economise de la flash)
+        if not sh:
+            o.image(f"{th}_far", Image.open(os.path.join(ART, th, "far.png")), loop=True)
         o.image(f"{th}_mid", Image.open(os.path.join(ART, th, "mid.png")), loop=True)
-        o.image(f"{th}_tiles", Image.open(os.path.join(ART, th, "tiles.png")))
+        if not sh:
+            o.image(f"{th}_tiles", Image.open(os.path.join(ART, th, "tiles.png")))
+        fa, ti = (sh or th) + "_far", (sh or th) + "_tiles"
         u1, u2 = (rgb565(*c) for c in cfg["under"])
-        o.data.append(f"const Theme theme_{th} = {{ &{th}_far, &{th}_mid, &{th}_tiles, &{cfg['check']}, "
+        o.data.append(f"const Theme theme_{th} = {{ &{fa}, &{th}_mid, &{ti}, &{cfg['check']}, "
                       f"&{cfg['decor']}, {u1}, {u2} }};\n")
         o.decl.append(f"extern const Theme theme_{th};")
     for name, ttf, size, thr in FONTS:
