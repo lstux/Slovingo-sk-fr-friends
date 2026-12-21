@@ -29,6 +29,7 @@ REFS = {
  35: ["obj_optika.png", "kacka_happy.png", "obj_vedro.png", "obj_rebrik.png"],
  36: ["mato.png", "katka.png", "marek.png", "katka_phone.png"],
  37: ["@gab_beh_src.png"],
+ 38: ["@raj_ennemis_src.png"], 39: ["@raj_bobor_src.png"],
 }
 
 
@@ -123,6 +124,37 @@ C2 = [
   attach="1 = pán Orol et le registre dans le point & click.",
   prompt=f"{CHARREF}{GRID} {CHAR}\n1 to 4: PÁN OROL, the eagle man of the adventure, as tall as Gab's father: 1 standing, 2 talking, 3 pointing up, 4 worried.\n5 a single sheet of PAPER from a register, creased, with blank lines (no text), seen from the front, evidence item.\n6 a plastic water BOTTLE, nearly empty, seen from the front.\n7 a wooden signpost with three blank arrows pointing right, seen from the front.\n8 a small mountain HUT of wood and stone with a steep roof, seen from the side, small enough to fit entirely inside its cell.\n\n{SMALL} {GREEN}\n\n{STYLE}",
   check="Orol **reconnaissable** (même tenue que dans le point & click), la page **sans texte**, la hutte **entière** dans sa case."),
+ dict(title="Retouche : grenouille, fougère, souche, panneau, empreinte", file="raj_retouche_src.png", kind="planche 4×2, fond magenta", ref=38,
+  attach="1 = ta planche des bêtes du monde 2 : la même grenouille, mais seule.",
+  prompt=f"""The attached sheet shows the FROG of the game (top row): draw EXACTLY the same frog, but alone. {SHEET}
+
+{GRID}
+1 to 3: the same green FROG, alone, NO rock, NO water, NO splash, NO stars, standing on nothing (its feet on the baseline): 1 sitting, alert; 2 jumping, legs stretched, mouth open; 3 squashed flat and dizzy, eyes closed.
+4 a big FERN bush, seen from the side;
+5 an old tree STUMP with roots and a small red mushroom;
+6 a wooden SIGNPOST: a thin pole with two blank arrow boards pointing right;
+7 the SAME signpost with a red ribbon tied at the top, flying in the wind (it means: checkpoint reached);
+8 a square patch of mud seen from above with the deep print of a big machine's tyre track across it (evidence item, no text).
+Seen from the SIDE, facing RIGHT, same scale for the three frogs.
+
+{SMALL} {MAG}
+
+{STYLE}""",
+  check="la grenouille **sans rocher ni eau ni étoiles**, les deux panneaux **identiques sauf le ruban**, aucun rose sur les dessins."),
+ dict(title="Retouche : le castor qui donne le coup de queue", file="raj_chvost_src.png", kind="3 images côte à côte, fond vert", ref=39,
+  attach="1 = ta planche du castor : le même castor, accroupi.",
+  prompt=f"""The attached sheet shows the BEAVER of the game: draw EXACTLY the same beaver (red checked shirt, belt with pouch). {SHEET}
+
+A very wide image in 3:1 format (3072x1024 pixels) with THREE drawings side by side, equal spacing, nothing touching the borders. The same beaver CROUCHING low on all fours, seen exactly from the SIDE, facing RIGHT, his big flat tail behind him on the LEFT, same scale and same baseline in the three drawings:
+1 waiting, tail lying flat on the ground behind him;
+2 the tail lifted high above his back, ready (a signal);
+3 the tail slapped down hard on the ground, with a few short motion lines, the beaver grinning.
+The tail must stay attached to the beaver in the three drawings.
+
+{SMALL} {GREEN}
+
+{STYLE}""",
+  check="le castor **accroupi et tourné vers la droite**, la queue **attachée** et à gauche, la même taille dans les trois images."),
 ]
 # ----------------------------------------------------------------- MONDE 3
 G3 = "Monde 3 : Vysoké Tatry"

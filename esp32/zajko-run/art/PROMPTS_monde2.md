@@ -154,3 +154,46 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 ```
 
 À vérifier : Orol **reconnaissable** (même tenue que dans le point & click), la page **sans texte**, la hutte **entière** dans sa case.
+
+## 9. Retouche : grenouille, fougère, souche, panneau, empreinte : `art/sources/raj_retouche_src.png` (planche 4×2, fond magenta)
+
+**À joindre** : `art/refs/38.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/38.jpg)). 1 = ta planche des bêtes du monde 2 : la même grenouille, mais seule.
+
+```
+The attached sheet shows the FROG of the game (top row): draw EXACTLY the same frog, but alone. Do not copy the numbers or the dark bands of the reference sheet.
+
+A very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns x 2 rows of equal cells, ONE drawing per cell, nothing touching the cell borders, no cell borders drawn.
+1 to 3: the same green FROG, alone, NO rock, NO water, NO splash, NO stars, standing on nothing (its feet on the baseline): 1 sitting, alert; 2 jumping, legs stretched, mouth open; 3 squashed flat and dizzy, eyes closed.
+4 a big FERN bush, seen from the side;
+5 an old tree STUMP with roots and a small red mushroom;
+6 a wooden SIGNPOST: a thin pole with two blank arrow boards pointing right;
+7 the SAME signpost with a red ribbon tied at the top, flying in the wind (it means: checkpoint reached);
+8 a square patch of mud seen from above with the deep print of a big machine's tyre track across it (evidence item, no text).
+Seen from the SIDE, facing RIGHT, same scale for the three frogs.
+
+These drawings are for a fast platform game and will also be shrunk to tiny sprites: strong readable silhouettes, thick outlines, big simple shapes, no tiny details. Background: one flat, uniform pure magenta colour (#FF00FF) everywhere, no gradient, no floor, no shadows. Do not use magenta or pink on the drawings.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean ink outlines, flat colours with soft cel shading. No text, no letters, no numbers, no labels, no watermark.
+```
+
+À vérifier : la grenouille **sans rocher ni eau ni étoiles**, les deux panneaux **identiques sauf le ruban**, aucun rose sur les dessins.
+
+## 10. Retouche : le castor qui donne le coup de queue : `art/sources/raj_chvost_src.png` (3 images côte à côte, fond vert)
+
+**À joindre** : `art/refs/39.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/39.jpg)). 1 = ta planche du castor : le même castor, accroupi.
+
+```
+The attached sheet shows the BEAVER of the game: draw EXACTLY the same beaver (red checked shirt, belt with pouch). Do not copy the numbers or the dark bands of the reference sheet.
+
+A very wide image in 3:1 format (3072x1024 pixels) with THREE drawings side by side, equal spacing, nothing touching the borders. The same beaver CROUCHING low on all fours, seen exactly from the SIDE, facing RIGHT, his big flat tail behind him on the LEFT, same scale and same baseline in the three drawings:
+1 waiting, tail lying flat on the ground behind him;
+2 the tail lifted high above his back, ready (a signal);
+3 the tail slapped down hard on the ground, with a few short motion lines, the beaver grinning.
+The tail must stay attached to the beaver in the three drawings.
+
+These drawings are for a fast platform game and will also be shrunk to tiny sprites: strong readable silhouettes, thick outlines, big simple shapes, no tiny details. Background: one flat, uniform pure green colour (#00FF00) everywhere, no gradient, no floor, no shadows.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean ink outlines, flat colours with soft cel shading. No text, no letters, no numbers, no labels, no watermark.
+```
+
+À vérifier : le castor **accroupi et tourné vers la droite**, la queue **attachée** et à gauche, la même taille dans les trois images.

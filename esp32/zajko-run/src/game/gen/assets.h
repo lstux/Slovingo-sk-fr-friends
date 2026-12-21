@@ -79,6 +79,8 @@ extern const Image8 img_spr_pruzina;
 extern const Sheet spr_pruzina;
 extern const Image8 img_spr_rozcestnik;
 extern const Sheet spr_rozcestnik;
+extern const Image8 img_spr_tronc;
+extern const Sheet spr_tronc;
 extern const Image8 img_spr_tryska;
 extern const Sheet spr_tryska;
 extern const Image8 img_spr_vagon;
