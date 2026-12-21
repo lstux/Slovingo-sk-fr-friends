@@ -148,7 +148,13 @@
     if(state.distance-state.lastCall>100&&state.speed>35){
       const ahead0=centerX(z-35),ahead1=centerX(z-85),ahead2=centerX(z-135);
       const bend=(ahead2-ahead0);
-      if(Math.abs(bend)>5){const item=calls[Math.floor(state.distance/135)%calls.length];say(item.sk,item.fr);state.lastCall=state.distance;}
+      if(Math.abs(bend)>5){
+        const side=bend>0?'Pravá':'Ľavá';
+        const severity=Math.abs(bend)>19?2:Math.abs(bend)>11?3:4;
+        const sk=severity===2?'Pozor, '+side.toLowerCase()+' 2 !':side+' '+severity+' !';
+        const fr=severity===2?'Attention, virage serré !':(bend>0?'Droite ':'Gauche ')+(severity===3?'moyenne !':'rapide !');
+        say(sk,fr);state.lastCall=state.distance;
+      }
     }
     speedEl.textContent=String(Math.round(state.speed)).padStart(3,'0');
     const m=Math.floor(state.elapsed/60),s=(state.elapsed%60).toFixed(1).padStart(4,'0');
