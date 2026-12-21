@@ -16,7 +16,7 @@
 
 #include "driver/adc.h"
 #include "driver/gpio.h"
-#include "driver/i2s.h"
+#include "driver/dac_continuous.h"
 #include "esp_heap_caps.h"
 #include "esp_ota_ops.h"
 #include "esp_partition.h"
@@ -147,12 +147,15 @@ static uint16_t readButtons() {
 
 static uint32_t millis() { return (uint32_t)(esp_timer_get_time() / 1000); }
 
+static dac_continuous_handle_t dacHandle;
+
 // MENU maintenu une seconde : retour au lanceur du firmware d'origine (partition « factory »).
 static void backToLauncher() {
   const esp_partition_t* factory =
       esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_FACTORY, nullptr);
   if (factory) esp_ota_set_boot_partition(factory);
-  i2s_driver_uninstall(I2S_NUM_0);
+  dac_continuous_disable(dacHandle);
+  dac_continuous_del_channels(dacHandle);
   lcd.fillScreen(TFT_BLACK);
   esp_restart();
 }
@@ -162,7 +165,7 @@ static constexpr int AUDIO_CHUNK = 256;
 
 static void audioTask(void*) {
   static int16_t mono[AUDIO_CHUNK];
-  static int16_t frames[AUDIO_CHUNK * 2];
+  static uint8_t frames[AUDIO_CHUNK * 2];
   for (;;) {
     audio.render(mono, AUDIO_CHUNK);
     for (int i = 0; i < AUDIO_CHUNK; i++) {
@@ -179,28 +182,26 @@ static void audioTask(void*) {
         left = 0x8000;
         right = -0x8000 + sample;
       }
-      frames[i * 2] = (int16_t)left;
-      frames[i * 2 + 1] = (int16_t)right;
+      // DAC continu (API IDF 5) : 8 bits non signes, canal 0 (GPIO25) puis canal 1 (GPIO26)
+      frames[i * 2] = (uint8_t)(((uint16_t)right) >> 8);
+      frames[i * 2 + 1] = (uint8_t)(((uint16_t)left) >> 8);
     }
     size_t written;
-    i2s_write(I2S_NUM_0, frames, sizeof(frames), &written, portMAX_DELAY);
+    dac_continuous_write(dacHandle, frames, sizeof(frames), &written, -1);
   }
 }
 
 static void audioBegin() {
-  i2s_config_t cfg = {};
-  cfg.mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX | I2S_MODE_DAC_BUILT_IN);
-  cfg.sample_rate = AUDIO_RATE;
-  cfg.bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT;
-  cfg.channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT;
-  cfg.communication_format = I2S_COMM_FORMAT_STAND_MSB;
-  cfg.intr_alloc_flags = 0;
-  cfg.dma_buf_count = 4;
-  cfg.dma_buf_len = AUDIO_CHUNK;
-  cfg.use_apll = false;
-  i2s_driver_install(I2S_NUM_0, &cfg, 0, nullptr);
-  i2s_set_pin(I2S_NUM_0, nullptr);
-  i2s_set_dac_mode(I2S_DAC_CHANNEL_BOTH_EN);
+  dac_continuous_config_t cfg = {};
+  cfg.chan_mask = DAC_CHANNEL_MASK_ALL;
+  cfg.desc_num = 4;
+  cfg.buf_size = AUDIO_CHUNK * 2;
+  cfg.freq_hz = AUDIO_RATE * 2;  // le DAC consomme un octet par canal : 2 octets par echantillon
+  cfg.offset = 0;
+  cfg.clk_src = DAC_DIGI_CLK_SRC_DEFAULT;
+  cfg.chan_mode = DAC_CHANNEL_MODE_ALTER;
+  dac_continuous_new_channels(&cfg, &dacHandle);
+  dac_continuous_enable(dacHandle);
   xTaskCreatePinnedToCore(audioTask, "audio", 4096, nullptr, 5, nullptr, 0);
 }
 
