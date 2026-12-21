@@ -26,6 +26,7 @@ THEMES = {
     "sucho": {"check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x4a, 0x36, 0x24), (0x2a, 0x1e, 0x16))},
     "udolie": {"check": "spr_rozcestnik", "decor": "spr_lavicka", "under": ((0x3c, 0x30, 0x22), (0x22, 0x1c, 0x16))},
     "tatry": {"check": "spr_rozcestnik", "decor": "spr_hory", "under": ((0x30, 0x34, 0x3a), (0x18, 0x1a, 0x20))},
+    "data": {"check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x1c, 0x24, 0x30), (0x0c, 0x10, 0x18))},
 }
 FONTS = [
     # nom, fichier, taille, seuil

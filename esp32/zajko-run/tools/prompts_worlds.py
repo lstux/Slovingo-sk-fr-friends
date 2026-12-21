@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Prompts des images peintes des mondes 2, 3 et 4 de Zajko Run (meme principe que prompts_v2.py).
+"""Prompts des images peintes des mondes 2 à 5 de Zajko Run (meme principe que prompts_v2.py).
 
     python3 tools/prompts_worlds.py [dossier_pages]
 
-Ecrit art/PROMPTS_monde2.md, _monde3.md, _monde4.md, les references art/refs/21..NN.jpg
+Ecrit art/PROMPTS_monde2.md, _monde3.md, _monde4.md, _monde5.md, les references art/refs/21..NN.jpg
 et, si un dossier est donne, les pages de suivi monde2.html, monde3.html, monde4.html.
 Une seule source : modifier ce script, jamais les fichiers produits.
 """
@@ -30,6 +30,10 @@ REFS = {
  36: ["mato.png", "katka.png", "marek.png", "katka_phone.png"],
  37: ["@gab_beh_src.png"],
  38: ["@raj_ennemis_src.png"], 39: ["@raj_bobor_src.png"],
+ 40: ["dc_hala.webp"], 41: ["dc_cerpadla.webp"],
+ 42: ["robot_a.png", "robot_b.png", "kamera_a.png", "kamera_b.png"],
+ 43: ["amb_ventilator_1.png", "amb_ventilator_2.png", "amb_ventilator_3.png"],
+ 44: ["marek.png", "marek_point.png", "marek_phone.png", "katka.png"],
 }
 
 
@@ -239,9 +243,41 @@ C4 = [
   check="les trois personnages **reconnaissables**, le téléphone **sans texte**, la case 8 **entière**."),
 ]
 
+G5 = "Monde 5 : Datacentrum"
+C5 = [
+ dict(title="Le ciel de la zone industrielle", file="data_daleko_src.png", kind="fond lointain 3:1, image pleine", ref=40,
+  attach="1 = la salle des serveurs dans le point & click (la lumière et les couleurs).",
+  prompt=f"{REFONLY} Do not draw characters.\n\n" + FAR.format(what="the sky over an industrial zone at the edge of a Slovak city at the end of the afternoon: a cold blue-grey sky with thin clouds, far away a few flat buildings, cooling towers with a little steam, power lines, a distant tower. Cool, clean, a little cold.") + f"\n\n{STYLE}",
+  check="des tons **bleu froid**, des silhouettes **plates et lointaines**, les bords **qui se raccordent**."),
+ dict(title="La salle des serveurs (5-1)", file="data_hala_src.png", kind="décor 3:1, fond magenta", ref=40,
+  attach="1 = la salle des serveurs dans le point & click (le style seulement).",
+  prompt=f"{REFONLY}\n\n" + MID.format(what="the inside of a big data centre hall seen from the side: long rows of tall server cabinets all along the wall, little green, amber and blue lights, cable trays running overhead, a few glass doors, a large wall clock. Clean, cold, open-day look.", side=SIDE) + f"\n\n{MAG}\n\n{STYLE}",
+  check="les baies **alignées sur la même ligne**, les petites lumières **lisibles**, pas de personnage, fond magenta uni."),
+ dict(title="La salle des pompes (5-2)", file="data_cerpadla_src.png", kind="décor 3:1, fond magenta", ref=41,
+  attach="1 = la salle des pompes dans le point & click (le style seulement).",
+  prompt=f"{REFONLY}\n\n" + MID.format(what="the pump room under a data centre: big blue pumps on concrete bases, thick pipes in different colours with valve wheels, a huge ventilation fan behind a grille, a pressure gauge on the wall, a hazard stripe at the bottom of the wall. Loud, damp and technical.", side=SIDE) + f"\n\n{MAG}\n\n{STYLE}",
+  check="les tuyaux **bien lisibles mais pas trop contrastés**, un grand ventilateur **visible**, rien dans le ciel."),
+ dict(title="La planche des blocs du monde 5", file="data_zem_src.png", kind="planche 4×2, fond magenta", ref=24,
+  attach="1 = la planche des blocs du monde 1 (la disposition seulement).",
+  prompt=tiles("a data centre, raised floor and technical rooms", "grey raised-floor tile with a thin light edge and a small slot", "dark concrete slab with a pipe duct", "grey metal wall panel with rivets", "a blue plastic crate with a handle, stackable", "a row of orange-red hazard spikes on a metal base, like a cable cutter", "a floor tile with cracks, about to fall", "a flat metal cable tray with small holes"),
+  check="les **8 cases dans l'ordre**, le dessus du sol **net**, chaque bloc **carré et plein**."),
+ dict(title="Robot aspirateur, caméra, baie serveur", file="data_ennemis_src.png", kind="planche 4×2, fond magenta", ref=42,
+  attach="1 = le robot aspirateur et la caméra de surveillance dans le point & click (design et couleurs).",
+  prompt=f"{CHARREF}{GRID}\n1 and 2: a ROBOT VACUUM CLEANER, round, seen exactly from the side, wide and flat, with two small spinning red brushes in front: 1 and 2 are two different frames of the brushes so that they loop;\n3 and 4: a CEILING SECURITY CAMERA hanging from a short mount, seen from the side, looking down-left: 3 calm, a small grey light; 4 alert, the little light glowing red;\n5: a tall SERVER CABINET seen from the front, dark metal, rows of tiny lights, big enough to hide a fox behind;\n6 to 8: leave empty.\n\n{SMALL} {MAG}\n\n{STYLE}",
+  check="le robot **plus large que haut**, la caméra **lisible en 16 px**, la baie **pleine et rectangulaire**, cases 6 à 8 vides."),
+ dict(title="Le drone, 5 poses", file="data_dron_src.png", kind="planche 4×2, fond magenta", ref=43,
+  attach="1 = les ventilateurs du point & click (le style seulement).",
+  prompt=f"{GRID}\n1: a small four-rotor DRONE with a little camera, hovering, seen from the front-side, facing left;\n2 and 3: the same drone flying, rotors blurred, two frames so they loop;\n4: the same drone diving, tilted forward, camera pointing down;\n5: the same drone hit and dizzy, one rotor bent, a little spark.\nSame size and same position in every cell. 6 to 8: leave empty.\n\n{SMALL} {MAG}\n\n{STYLE}",
+  check="le drone **identique** dans les 5 poses, les rotors **flous seulement** en 2 et 3, cases 6 à 8 vides."),
+ dict(title="L'hôtesse, Marek et les preuves", file="data_pnj_src.png", kind="planche 4×2, fond vert", ref=44,
+  attach="1 = Marek, Marek qui montre du doigt, Marek et son téléphone, et Katka (point & click).",
+  prompt=f"{CHARREF}{GRID} {CHAR}\n1 and 2: a young HOSTESS of the data centre open day, in a company polo shirt and a lanyard, smiling: 1 standing with a tray of lemonade glasses; 2 holding out one glass.\n3 and 4: MAREK of the adventure, now in a grey work jacket: 3 standing; 4 pointing right.\n5 and 6: leave empty.\n7 a small DELIVERY SLIP, a rectangle of paper with a few blurry lines and a stamp, no readable text (evidence);\n8 a small PHOTO of a round pressure gauge with a needle in the red, no text (evidence).\n\n{SMALL} {GREEN}\n\n{STYLE}",
+  check="l'hôtesse **reconnaissable dans les deux poses**, Marek **identique à celui du point & click**, les deux preuves **sans texte lisible**."),
+]
 WORLDS = {2: (G2, C2, "Slovenský raj", "Marcher, sauter, grimper : le monde 2 dans le Paradis slovaque, de jour (2-1) puis le soir (2-2)."),
           3: (G3, C3, "Vysoké Tatry", "Le monde 3 : les Tatras, de jour (3-1) puis la nuit d'orage (3-2). La nuit et les éclairs sont dessinés par le jeu."),
-          4: (G4, C4, "Údolie", "Le monde 4 : le village de la vallée, sécheresse (4-1) puis crue (4-2). L'eau animée est un objet à part.")}
+          4: (G4, C4, "Údolie", "Le monde 4 : le village de la vallée, sécheresse (4-1) puis crue (4-2). L'eau animée est un objet à part."),
+          5: (G5, C5, "Datacentrum", "Le monde 5 : le data center, journée portes ouvertes (5-1) puis salle des pompes (5-2). Les faisceaux des caméras et les jets de vapeur sont dessinés par le jeu.")}
 
 INTRO = """Zajko Run, nouvelles images du monde {n} ({name}). Conception : docs/Run-conception.md.
 

@@ -43,6 +43,8 @@ enum EType : uint8_t {
   E_DUCK,       // caneton (mode : 0 attend, 1 nous suit ; state : sa place dans la file)
   E_MATO,       // Mato et sa planche : il nous lance vers le haut
   E_TIP,        // panneau : montre le conseil du niveau quand on s'approche
+  E_CAMERA,     // camera de surveillance au plafond : son faisceau balaie la salle (baseX : son axe, baseY : le sol)
+  E_ROBOT,      // robot aspirateur : patrouille, ses brosses blessent meme par-dessus
 };
 
 // Sauvegarde : niveaux debloques, meilleurs temps et medovniky par niveau.

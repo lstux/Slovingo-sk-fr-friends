@@ -65,6 +65,9 @@ constexpr int GOAT_PAW = 28, GOAT_PAW_HARD = 18;
 constexpr float RAVEN_ACC = 0.0625f, RAVEN_V = 1.875f;
 constexpr int UPDRAFT_W = 80, UPDRAFT_H = 208;
 constexpr int TORCH_HALF = 24, TORCH_GRACE = 12;
+// monde 5 : cameras, robots aspirateurs
+constexpr int CAM_PERIOD = 360, CAM_GRACE = 14;
+constexpr float CAM_RANGE = 96, CAM_HALF = 13, CAM_W = 0.0174533f, ROBOT_V = 0.5f, ROBOT_V_HARD = 0.75f;
 constexpr float TORCH_RANGE = 120, MUD_V = 2.5f, MUD_V_HARD = 2.75f, MUD_V_FAR = 3.25f;
 constexpr int HALO = 76;
 // monde 4 : moutons, coqs, tuyaux, vannes, canetons, Mato, crue
@@ -197,6 +200,19 @@ void Game::startLevel(int index, bool fresh) {
         ent_[k].h = WIND_H;
         ent_[k].dir = s.kind == 'z' ? -1 : 1;
         break;
+      case '1': {   // camera au plafond : son axe est la case, le sol est la premiere case pleine dessous
+        k = spawn(E_CAMERA, tx, ty);
+        ent_[k].w = 16;
+        ent_[k].h = 16;
+        ent_[k].baseX = tx + 8;
+        int fy = s.ty + 1;
+        while (fy < lvl_.h - 1 && lvl_.kindAt(s.tx, fy) != K_SOLID && lvl_.kindAt(s.tx, fy) != K_ONEWAY) fy++;
+        ent_[k].baseY = (float)(fy * TILE);
+        ent_[k].timer = (s.tx * 37) % CAM_PERIOD;
+        break;
+      }
+      case '2': k = spawn(E_ROBOT, tx - 4, ty + 2); ent_[k].w = 24; ent_[k].h = 14; ent_[k].dir = -1; break;
+      case '<': k = spawn(E_WIND, tx, ty + TILE - WIND_H); ent_[k].w = WIND_W; ent_[k].h = WIND_H; ent_[k].dir = -2; break;   // aspiration sans arret vers la gauche
       case 'a': k = spawn(E_GOAT, tx - 4, ty - 12); ent_[k].w = 26; ent_[k].h = 28; ent_[k].dir = -1; break;
       case 'j': k = spawn(E_RAVEN, tx - 3, ty); ent_[k].w = 22; ent_[k].h = 16; ent_[k].dir = -1; break;
       case 'y': k = spawn(E_UPDRAFT, tx, ty + TILE - UPDRAFT_H); ent_[k].w = UPDRAFT_W; ent_[k].h = UPDRAFT_H; break;
@@ -1538,6 +1554,42 @@ void Game::updateEntities() {
         }
         break;
       }
+      case E_CAMERA: {
+        e.timer = (e.timer + 1) % CAM_PERIOD;
+        float aim = e.baseX + sinf(e.timer * CAM_W) * CAM_RANGE;
+        e.vx = aim;
+        float px = p_.x + PW / 2, py = p_.y + PH / 2, tip = e.y + 14;
+        float t = (py - tip) / (e.baseY - tip);
+        float cx = e.baseX + (aim - e.baseX) * t;
+        bool lit = state_ == S_PLAY && t > 0 && t < 1.1f && fabsf(px - cx) < CAM_HALF * t + 3;
+        if (lit && p_.onGround)
+          for (int k = 0; k < nent_; k++)
+            if (ent_[k].type == E_BOULDER && fabsf(px - (ent_[k].x + 16)) < 17 && fabsf(p_.y + PH - (ent_[k].y + 32)) < 4) lit = false;
+        if (!lit) {
+          e.mode = 0;
+        } else {
+          if (e.mode == 0) fx(E_TEXT, p_.x + 2, p_.y - 18, "!");
+          if (++e.mode >= (hard_ ? CAM_GRACE - 4 : CAM_GRACE)) {
+            e.mode = 0;
+            caught_ = true;
+            fx(E_TEXT, e.x - 24, e.y + 20, "Zamknuté!");
+          }
+        }
+        break;
+      }
+      case E_ROBOT: {
+        float nx = e.x + (hard_ ? ROBOT_V_HARD : ROBOT_V) * e.dir;
+        int ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
+        TileKind under = lvl_.kindAt(ftx, fty + 1);
+        if (lvl_.kindAt(ftx, fty) == K_SOLID || lvl_.kindAt(ftx, fty) == K_HAZARD || lvl_.mark(ftx, fty) ||
+            (under != K_SOLID && under != K_ONEWAY)) {
+          e.dir = -e.dir;
+        } else {
+          e.x = nx;
+          e.state = (e.state + 1) % 24;
+        }
+        break;
+      }
       case E_LOGSPAWN: {
         if (fabsf(p_.x - e.x) > 340) break;
         if (++e.timer < (hard_ ? LOG_PERIOD_HARD : LOG_PERIOD)) break;
@@ -1709,7 +1761,7 @@ void Game::updateEntities() {
         if (e.x < camX_ - 60 || e.y > lvl_.pixelH() + 20) e.type = E_NONE;
         break;
       case E_JET:
-        e.timer = (e.timer + 1) % JET_PERIOD;
+        e.timer = gateT_ > 0 ? 0 : (e.timer + 1) % JET_PERIOD;   // une vanne ouverte coupe les jets
         if (e.state > 0) e.state--;   // pas de double propulsion
         break;
       case E_WIND:
@@ -1820,6 +1872,14 @@ void Game::interact() {
         break;
       }
       case E_WIND:
+        if (e.dir == -2) {   // aspiration sans arret : la fuite des ventilateurs
+          if (!p.climbing && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
+            p.vx -= p.onGround ? 0.07f : 0.10f;
+            if (p.vx < -1.6f) p.vx = -1.6f;
+            windT_ = 2;
+          }
+          break;
+        }
         if (e.dir > 0) {   // vent arriere, sans arret
           if (!p.onGround && !p.climbing && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h) && p.vx < 4.0f) p.vx += 0.1f;
           break;
@@ -1960,6 +2020,9 @@ void Game::interact() {
             hurtPlayer(e.x + 9);
           }
         }
+        break;
+      case E_ROBOT:
+        if (overlap(px + 1, py + 2, PW - 2, PH - 2, e.x, e.y, e.w, e.h)) hurtPlayer(e.x + e.w / 2);   // pas de saut dessus : les brosses
         break;
       case E_PIGEON:
       case E_WASP:
@@ -2331,7 +2394,7 @@ void Game::drawEntity(Band& b, const Entity& e) {
       // 0 perche, 1-2 vol, 3 plongeon, 4 assomme
       int f = e.state ? 4 : (e.mode == 0 ? 0 : (e.mode == 2 ? 3 : 1 + (frame_ / 5) % 2));
       if (e.mode == 1 && !e.state) sx += (e.timer / 2) % 2 ? 1 : -1;
-      b.frame(spr_letec, f, sx - 7, sy - 8, e.dir < 0);
+      b.frame(levelIndex_ >= 8 ? spr_dron : spr_letec, f, sx - 7, sy - 8, e.dir < 0);
       break;
     }
     case E_SCOOTSPAWN:
@@ -2406,12 +2469,30 @@ void Game::drawEntity(Band& b, const Entity& e) {
         for (int k = 0, y = sy + e.h - spr_vzduch.fh; y > sy - spr_vzduch.fh / 2; k++, y -= spr_vzduch.fh)
           b.frame(spr_vzduch, (frame_ / 8 + k + c * 2) % 3, sx + 8 + c * 32, y, c == 1);
       break;
+    case E_CAMERA: {
+      int ox = sx - (int)e.x, oy = sy - (int)e.y;
+      int tipX = (int)e.baseX + ox, tipY = sy + 14, floorY = (int)e.baseY + oy, aimX = (int)e.vx + ox;
+      for (int r = 0; r < b.h; r++) {
+        int y = b.y0 + r;
+        if (y < tipY || y > floorY) continue;
+        int dy = y - tipY, span = floorY - tipY;
+        int c = tipX + (aimX - tipX) * dy / span, hw = (int)CAM_HALF * dy / span + 1;
+        uint16_t* row = b.buf + r * SCREEN_W;
+        for (int x = c - hw; x <= c + hw; x++)
+          if (x >= 0 && x < SCREEN_W) row[x] = row[x] - ((row[x] >> 2) & 0x39E7) + 0x39E7;
+      }
+      b.frame(spr_kamera, e.mode ? 1 : 0, (int)e.baseX + ox - 8, sy, false);
+      break;
+    }
+    case E_ROBOT:
+      b.frame(spr_robot, (e.state / 6) % 2, sx - 4, sy - 2, e.dir < 0);
+      break;
     case E_TORCH:
       b.frame(spr_pan, 0, sx - 8, sy, e.dir < 0);
       b.fillRect(sx + (e.dir < 0 ? -4 : 16), sy - 2, 4, 3, 0xFFF0);   // la flamme au bout de la torche levee
       break;
     case E_BOULDER:
-      b.frame(spr_balvan, 0, sx - 4, sy);
+      b.frame(levelIndex_ >= 8 ? spr_baie : spr_balvan, 0, sx - 4, sy);
       break;
     case E_LOG:
       b.frame(spr_klada, (e.timer / 5) % 4, sx - 3, sy - 3, e.vx > 0);
@@ -2490,6 +2571,13 @@ void Game::drawEntity(Band& b, const Entity& e) {
       break;
     }
     case E_WIND:
+      if (e.dir == -2) {
+        for (int i = 0; i < 3; i++) {
+          int lx = sx + e.w - (int)((frame_ * 3 + i * 97) % (e.w + 64));
+          b.frame(spr_vietor, (frame_ / 6 + i) % 2, lx, sy + 10 + (i * 47) % (e.h - 34), true);
+        }
+        break;
+      }
       if (e.dir > 0) {
         for (int i = 0; i < 3; i++) {
           int lx = sx - 64 + (int)((frame_ * 3 + i * 97) % (e.w + 64));

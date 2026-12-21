@@ -53,6 +53,8 @@
   const GOAT_V = 3.25, GOAT_V_HARD = 4.0, GOAT_PAW = 28, GOAT_PAW_HARD = 18;
   const RAVEN_ACC = 0.0625, RAVEN_V = 1.875, UPDRAFT_W = 80, UPDRAFT_H = 208;
   const TORCH_HALF = 24, TORCH_GRACE = 12, TORCH_RANGE = 120, TORCH_W = f(0.0161107);
+  // monde 5 : cameras, robots aspirateurs
+  const CAM_PERIOD = 360, CAM_GRACE = 14, CAM_RANGE = 96, CAM_HALF = 13, CAM_W = f(0.0174533), ROBOT_V = 0.5, ROBOT_V_HARD = 0.75;
   const MUD_V = 2.5, MUD_V_HARD = 2.75, MUD_V_FAR = 3.25, HALO = 76, F10w = f(0.1);
   // monde 4 : moutons, coqs, tuyaux, vannes, canetons, Mato, crue
   const SHEEP_V = 6.0, SHEEP_V_HOLD = 7.75, MATO_V = 7.0, MATO_V_HOLD = 8.0;
@@ -112,7 +114,7 @@
     E_FLOW = 44,        // courant au fond du tuyau (dir : son sens)
     E_DUCK = 45,        // caneton (mode : 0 attend, 1 nous suit ; state : sa place dans la file)
     E_MATO = 46,        // Mato et sa planche : il nous lance vers le haut
-    E_TIP = 27;         // panneau : montre le conseil du niveau quand on s'approche
+    E_TIP = 27, E_CAMERA = 47, E_ROBOT = 48;         // panneau : montre le conseil du niveau quand on s'approche
 
   const S_TITLE = 0, S_INTRO = 1, S_PLAY = 2, S_PAUSE = 3, S_DYING = 4, S_CLEAR = 5, S_GAMEOVER = 6, S_END = 7;
 
@@ -380,6 +382,19 @@
             ent[k].h = WIND_H;
             ent[k].dir = s.kind === 'z' ? -1 : 1;
             break;
+          case '1': {   // camera au plafond : son axe est la case, le sol est la premiere case pleine dessous
+            k = this.spawn(E_CAMERA, tx, ty);
+            ent[k].w = 16;
+            ent[k].h = 16;
+            ent[k].baseX = tx + 8;
+            let fy = s.ty + 1;
+            while (fy < this.lvl_.h - 1 && this.lvl_.kindAt(s.tx, fy) !== K_SOLID && this.lvl_.kindAt(s.tx, fy) !== K_ONEWAY) fy++;
+            ent[k].baseY = fy * TILE;
+            ent[k].timer = (s.tx * 37) % CAM_PERIOD;
+            break;
+          }
+          case '2': k = this.spawn(E_ROBOT, tx - 4, ty + 2); ent[k].w = 24; ent[k].h = 14; ent[k].dir = -1; break;
+          case '<': k = this.spawn(E_WIND, tx, ty + TILE - WIND_H); ent[k].w = WIND_W; ent[k].h = WIND_H; ent[k].dir = -2; break;   // aspiration sans arret vers la gauche
           case 'a': k = this.spawn(E_GOAT, tx - 4, ty - 12); ent[k].w = 26; ent[k].h = 28; ent[k].dir = -1; break;
           case 'j': k = this.spawn(E_RAVEN, tx - 3, ty); ent[k].w = 22; ent[k].h = 16; ent[k].dir = -1; break;
           case 'y': k = this.spawn(E_UPDRAFT, tx, ty + TILE - UPDRAFT_H); ent[k].w = UPDRAFT_W; ent[k].h = UPDRAFT_H; break;
@@ -1746,6 +1761,44 @@
             }
             break;
           }
+          case E_CAMERA: {
+            e.timer = (e.timer + 1) % CAM_PERIOD;
+            const aim = f(e.baseX + f(f(Math.sin(f(e.timer * CAM_W))) * CAM_RANGE));
+            e.vx = aim;
+            const px = f(p.x + (Game.PW >> 1)), py = f(p.y + (Game.PH >> 1)), tip = f(e.y + 14);
+            const t = f(f(py - tip) / f(e.baseY - tip));
+            const cx = f(e.baseX + f(f(aim - e.baseX) * t));
+            let lit = this.state_ === S_PLAY && t > 0 && t < f(1.1) && Math.abs(f(px - cx)) < f(f(CAM_HALF * t) + 3);
+            if (lit && p.onGround) {
+              for (let k = 0; k < this.nent_; k++) {
+                const q = ent[k];
+                if (q.type === E_BOULDER && Math.abs(f(px - f(q.x + 16))) < 17 && Math.abs(f(f(p.y + Game.PH) - f(q.y + 32))) < 4) lit = false;
+              }
+            }
+            if (!lit) {
+              e.mode = 0;
+            } else {
+              if (e.mode === 0) this.fx(E_TEXT, f(p.x + 2), f(p.y - 18), '!');
+              if (++e.mode >= (this.hard_ ? CAM_GRACE - 4 : CAM_GRACE)) {
+                e.mode = 0;
+                this.caught_ = true;
+                this.fx(E_TEXT, f(e.x - 24), f(e.y + 20), 'Zamknuté!');
+              }
+            }
+            break;
+          }
+          case E_ROBOT: {
+            const nx = f(e.x + (this.hard_ ? ROBOT_V_HARD : ROBOT_V) * e.dir);
+            const ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
+            const under = lvl.kindAt(ftx, fty + 1), front = lvl.kindAt(ftx, fty);
+            if (front === K_SOLID || front === K_HAZARD || lvl.mark(ftx, fty) || (under !== K_SOLID && under !== K_ONEWAY)) {
+              e.dir = -e.dir;
+            } else {
+              e.x = nx;
+              e.state = (e.state + 1) % 24;
+            }
+            break;
+          }
           case E_LOGSPAWN: {
             if (Math.abs(f(p.x - e.x)) > 340) break;
             if (++e.timer < (this.hard_ ? LOG_PERIOD_HARD : LOG_PERIOD)) break;
@@ -1918,7 +1971,7 @@
             if (e.x < f(this.camX_ - 60) || e.y > lvl.pixelH() + 20) e.type = E_NONE;
             break;
           case E_JET:
-            e.timer = (e.timer + 1) % JET_PERIOD;
+            e.timer = this.gateT_ > 0 ? 0 : (e.timer + 1) % JET_PERIOD;   // une vanne ouverte coupe les jets
             if (e.state > 0) e.state--;   // pas de double propulsion
             break;
           case E_WIND:
@@ -2029,6 +2082,14 @@
             break;
           }
           case E_WIND:
+            if (e.dir === -2) {   // aspiration sans arret : la fuite des ventilateurs
+              if (!p.climbing && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
+                p.vx = f(p.vx - (p.onGround ? F07 : F10));
+                if (p.vx < -F16) p.vx = -F16;
+                this.windT_ = 2;
+              }
+              break;
+            }
             if (e.dir > 0) {   // vent arriere, sans arret
               if (!p.onGround && !p.climbing && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h) && p.vx < 4.0) p.vx = f(p.vx + F10w);
               break;
@@ -2168,6 +2229,9 @@
                 this.hurtPlayer(f(e.x + 9));
               }
             }
+            break;
+          case E_ROBOT:
+            if (overlap(f(px + 1), f(py + 2), PW - 2, PH - 2, e.x, e.y, e.w, e.h)) this.hurtPlayer(f(e.x + (e.w >> 1)));   // pas de saut dessus : les brosses
             break;
           case E_PIGEON:
           case E_WASP:
@@ -2543,7 +2607,7 @@
           // 0 perche, 1-2 vol, 3 plongeon, 4 assomme
           const n = e.state ? 4 : (e.mode === 0 ? 0 : (e.mode === 2 ? 3 : 1 + ((frame_ / 5) | 0) % 2));
           const shake = e.mode === 1 && !e.state ? (((e.timer / 2) | 0) % 2 ? 1 : -1) : 0;
-          b.frame(A.spr_letec, n, sx + shake - 7, sy - 8, e.dir < 0);
+          b.frame(this.levelIndex_ >= 8 ? A.spr_dron : A.spr_letec, n, sx + shake - 7, sy - 8, e.dir < 0);
           break;
         }
         case E_SCOOTSPAWN:
@@ -2622,12 +2686,30 @@
               b.frame(V, (((frame_ / 8) | 0) + k + c * 2) % 3, sx + 8 + c * 32, y, c === 1);
           break;
         }
+        case E_CAMERA: {
+          const ox = sx - ifloor(e.x), oy = sy - ifloor(e.y);
+          const tipX = ifloor(e.baseX) + ox, tipY = sy + 14, floorY = ifloor(e.baseY) + oy, aimX = ifloor(e.vx) + ox;
+          for (let r = 0; r < b.h; r++) {
+            const y = b.y0 + r;
+            if (y < tipY || y > floorY) continue;
+            const dy = y - tipY, span = floorY - tipY;
+            const c = tipX + Math.trunc((aimX - tipX) * dy / span), hw = Math.trunc(CAM_HALF * dy / span) + 1;
+            const row = r * SCREEN_W;
+            for (let x = c - hw; x <= c + hw; x++)
+              if (x >= 0 && x < SCREEN_W) { const v = b.buf[row + x]; b.buf[row + x] = v - ((v >> 2) & 0x39E7) + 0x39E7; }
+          }
+          b.frame(A.spr_kamera, e.mode ? 1 : 0, ifloor(e.baseX) + ox - 8, sy, false);
+          break;
+        }
+        case E_ROBOT:
+          b.frame(A.spr_robot, ((e.state / 6) | 0) % 2, sx - 4, sy - 2, e.dir < 0);
+          break;
         case E_TORCH:
           b.frame(A.spr_pan, 0, sx - 8, sy, e.dir < 0);
           b.fillRect(sx + (e.dir < 0 ? -4 : 16), sy - 2, 4, 3, 0xFFF0);   // la flamme au bout de la torche levee
           break;
         case E_BOULDER:
-          b.frame(A.spr_balvan, 0, sx - 4, sy);
+          b.frame(this.levelIndex_ >= 8 ? A.spr_baie : A.spr_balvan, 0, sx - 4, sy);
           break;
         case E_LOG:
           b.frame(A.spr_klada, ((e.timer / 5) | 0) % 4, sx - 3, sy - 3, e.vx > 0);
@@ -2709,6 +2791,13 @@
           break;
         }
         case E_WIND:
+          if (e.dir === -2) {
+            for (let i = 0; i < 3; i++) {
+              const lx = sx + e.w - (((frame_ * 3 + i * 97) >>> 0) % (e.w + 64));
+              b.frame(A.spr_vietor, (((frame_ / 6) | 0) + i) % 2, lx, sy + 10 + (i * 47) % (e.h - 34), true);
+            }
+            break;
+          }
           if (e.dir > 0) {
             for (let i = 0; i < 3; i++) {
               const lx = sx - 64 + (((frame_ * 3 + i * 97) >>> 0) % (e.w + 64));
