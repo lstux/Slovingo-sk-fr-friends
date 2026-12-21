@@ -227,7 +227,7 @@ RUN["parts"] = [
     ("Firmware ODROID-GO", "ok", "8 niveaux, renard et Andrea, sauvegarde, sons"),
     ("Version web", "ok", "portage identique au firmware, comparé par les tests"),
     ("Conception v2 « Circuit fermé »", "ok", "docs/Run-conception.md : 6 mondes de 2 niveaux, validée le 20 déc."),
-    ("Réécriture des niveaux et des images", "wip", "mondes 1 à 5 codés (monde 6 à faire) ; mondes 1 à 4 peints, monde 5 en images provisoires (prompts prêts) ; même moteur, rendu console et rendu web fin"),
+    ("Réécriture des niveaux et des images", "wip", "mondes 1 à 6 codés ; mondes 1 à 4 peints, mondes 5 et 6 en images provisoires (prompts prêts) ; même moteur, rendu console et rendu web fin"),
     ("Finitions", "todo", "tactile, sons de la version web, équilibrage"),
 ]
 
@@ -242,14 +242,15 @@ RUN["chapters"] = [
     ("Niveau 4-2 · Povodeň", "ok", "nouveau, tout en hauteur : l'eau monte, Maťo nous lance, cinq canetons ; Marek à l'arrivée", "compare_run.sh"),
     ("Niveau 5-1 · Deň otvorených dverí", "wip", "nouveau : caméras dont le faisceau nous renvoie au point de passage, baies serveur pour se cacher, robots aspirateurs, drones ; l'hôtesse à l'arrivée. Images provisoires", "compare_run.sh"),
     ("Niveau 5-2 · Čerpadlá", "wip", "nouveau : jets de vapeur coupés par les vannes, rafales, colonnes d'air, puis la fuite (aspiration continue vers la gauche) ; Marek à l'arrivée. Images provisoires", "compare_run.sh"),
-    ("Monde 6", "todo", "voir docs/Run-conception.md", ""),
+    ("Niveau 6-1 · Deviatka", "wip", "nouveau : toits de tram avec trous, fils électriques, mouettes, le monsieur au sourire qui nous court après ; Gab à l'arrivée. Images provisoires", "compare_run.sh"),
+    ("Niveau 6-2 · Päť minút", "wip", "nouveau : course contre la montre (5 minutes, compte à rebours), vent, eau, vapeur, plateforme mobile, projecteurs ; Gab à l'arrivée. Images provisoires", "compare_run.sh"),
 ]
 
 RUN["now"] = [
     ("Tâche en cours : réécrire le jeu sur « Circuit fermé »", [
         ("R.1 Relire la conception", "ok", "Décisions en section 11 de docs/Run-conception.md."),
         ("R.2 Niveau 1-1, images actuelles", "ok", "Claude : tram, trottinette, pigeons plongeurs, mode Ťažké, rapport de difficulté."),
-        ("R.2b Images peintes", "wip", "Mondes 1 à 4 importés (ch. 4 le 21 déc.) ; monde 5 : 7 cartes à générer (tracker HTML), puis importer ; ensuite le code du monde 6."),
+        ("R.2b Images peintes", "wip", "Mondes 1 à 4 importés (ch. 4 le 21 déc.) ; mondes 5 (7 cartes) et 6 (6 cartes) à générer (trackers HTML), puis importer."),
     ]),
     ("Ensuite", [
         ("R.3 Faire jouer les mondes 1 à 5", "todo", "Bouton « Rapport » de la page d'essai. Cible : 3 à 5 minutes à la première réussite, et quelques morts."),
@@ -286,6 +287,8 @@ RUN["sections"] = [
         test("n8c", "Niveau 4-1 · la pièce", "Les captures de Katka : sortir du deuxième tuyau et revenir vers la gauche, par-dessus les murs."),
         test("n10", "Niveau 5-1 · les caméras", "Le faisceau est-il lisible ? Pris : « Zamknuté! » et retour au point de passage. Derrière une baie serveur, la caméra ne voit rien. Robots : ne pas sauter dessus, les enjamber."),
         test("n10b", "Niveau 5-2 · vannes et fuite", "Une vanne coupe les jets un moment. À la fin, l'aspiration tire vers la gauche sans arrêt : y a-t-il assez de place pour se rattraper ?"),
+        test("n11", "Niveau 6-1 · le monsieur au sourire", "Il attend qu'on soit loin devant puis court derrière nous : « Úsmev! » s'il nous rattrape (retour au point de passage). Se sent-on pressé sans être injuste ? Mouettes et fils sur les toits de tram."),
+        test("n11b", "Niveau 6-2 · le chrono", "Compte à rebours en haut à droite (jaune clignotant sous 30 s) ; à zéro : « Čas! », une vie perdue, retour au début. Projecteurs : se cacher derrière les baies. 5 minutes, est-ce trop large ?"),
         test("n9", "Niveau 4-2 · l'eau monte", "Presse-t-elle sans décourager ? Elle repart plus bas au point de passage."),
         test("n9b", "Niveau 4-2 · Maťo et les canetons", "Maťo lance plus haut si on tient A. Les canetons suivent en file, le bilan affiche « Káčatká : n/5 »."),
         test("n6", "Passages secrets", "Faux murs (on les traverse) et blocs cachés (invisibles, révélés par en dessous) : au moins un par niveau doit être trouvable."),
@@ -319,8 +322,9 @@ RUN["limits"] = [
     "Le firmware n'a pas été revu depuis l'arrivée de la v2 du point & click.",
 ]
 RUN["pending"] = [
-    "Mondes 1 à 5 : chronos en or (75, 85, 100, 100, 100, 95, 100, 80, 70 et 80 s) et difficulté à régler après les premiers rapports.",
-    "Niveau 1-1 : jamais essayé sur la vraie console. Monde 5 : difficulté jugée seulement par le solveur.",
+    "Mondes 1 à 6 : chronos en or (75, 85, 100, 100, 100, 95, 100, 80, 70 et 80 s) et difficulté à régler après les premiers rapports.",
+    "Niveau 1-1 : jamais essayé sur la vraie console. Mondes 5 et 6 : difficulté jugée seulement par le solveur (6-1 et 6-2 : environ 25 s pour la machine ; le 6-2 a 300 s de chrono).",
+    "Monde 6 : images provisoires (décors teintés partageant ceux de Košice et du data center, pour tenir dans la flash ; mouette, projecteur, monsieur au sourire, Gab, preuves). Flash Arduino vers 97 % : les décors peints du monde 6 demanderont de la place.",
     "Monde 5 : images provisoires (décor 1-2 teinté, robot, caméra, drone, hôtesse) ; la preuve 5-1 et 5-2 reprend des images existantes.",
     "Tableau d'enquête (Tabuľa) à faire avec le monde 1.",
     "Zajko Quest (esp32/zajko-quest, chapitres 1 à 3) : même question, hors de ce guide pour l'instant.",

@@ -117,6 +117,7 @@ def lvl52():
                "Zatoč vanou. Prúd sa zastaví.", "npc: marek\nlight: 1\nweather: 0\n", "Bratislava", 80)
     return txt + g.text() + "\n--- tazke\n" + hd.text() + "\n"
 
-for fn, t in (("5-1_datacentrum.txt", lvl51()), ("5-2_cerpadla.txt", lvl52())):
+if __name__ == "__main__":
+  for fn, t in (("5-1_datacentrum.txt", lvl51()), ("5-2_cerpadla.txt", lvl52())):
     open(os.path.join(ROOT, "levels", fn), "w").write(t)
-print("ok")
+  print("ok")

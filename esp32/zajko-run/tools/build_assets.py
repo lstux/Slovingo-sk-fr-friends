@@ -27,6 +27,8 @@ THEMES = {
     "udolie": {"check": "spr_rozcestnik", "decor": "spr_lavicka", "under": ((0x3c, 0x30, 0x22), (0x22, 0x1c, 0x16))},
     "tatry": {"check": "spr_rozcestnik", "decor": "spr_hory", "under": ((0x30, 0x34, 0x3a), (0x18, 0x1a, 0x20))},
     "povoden": {"share": "udolie", "check": "spr_rozcestnik", "decor": "spr_lavicka", "under": ((0x3c, 0x30, 0x22), (0x22, 0x1c, 0x16))},
+    "bratislava": {"share": "kosice", "share_mid": "kosice", "check": "spr_zastavka", "decor": "spr_lavicka", "under": ((0x28, 0x24, 0x2C), (0x14, 0x12, 0x18))},
+    "hrad": {"share": "data", "share_mid": "data", "check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x18, 0x1C, 0x30), (0x0C, 0x0E, 0x18))},
     "data": {"check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x1c, 0x24, 0x30), (0x0c, 0x10, 0x18))},
 }
 FONTS = [
@@ -207,12 +209,14 @@ def main():
         sh = cfg.get("share")   # fond lointain et blocs partages avec un autre theme (economise de la flash)
         if not sh:
             o.image(f"{th}_far", Image.open(os.path.join(ART, th, "far.png")), loop=True)
-        o.image(f"{th}_mid", Image.open(os.path.join(ART, th, "mid.png")), loop=True)
+        sm = cfg.get("share_mid")   # plan moyen partage aussi (themes encore provisoires)
+        if not sm:
+            o.image(f"{th}_mid", Image.open(os.path.join(ART, th, "mid.png")), loop=True)
         if not sh:
             o.image(f"{th}_tiles", Image.open(os.path.join(ART, th, "tiles.png")))
         fa, ti = (sh or th) + "_far", (sh or th) + "_tiles"
         u1, u2 = (rgb565(*c) for c in cfg["under"])
-        o.data.append(f"const Theme theme_{th} = {{ &{fa}, &{th}_mid, &{ti}, &{cfg['check']}, "
+        o.data.append(f"const Theme theme_{th} = {{ &{fa}, &{(sm or th)}_mid, &{ti}, &{cfg['check']}, "
                       f"&{cfg['decor']}, {u1}, {u2} }};\n")
         o.decl.append(f"extern const Theme theme_{th};")
     for name, ttf, size, thr in FONTS:
@@ -233,7 +237,7 @@ def main():
             f"{('&spr_' + meta['npc']) if meta.get('npc') else 'nullptr'}, {int(meta.get('weather', 0))}, "
             f"{c_str(meta.get('next', ''))}, "
             f"{len(rows[0])}, {len(rows)}, {lid}_rows, "
-            f"{lid + '_hard' if hard is not None else 'nullptr'}, {int(meta.get('light', 0))}, {c_str(meta.get('tip', ''))}, {int(meta.get('gold', 0))}, {int(meta.get('cave', 0))}, {int(meta.get('flood', 0))} }};\n")
+            f"{lid + '_hard' if hard is not None else 'nullptr'}, {int(meta.get('light', 0))}, {c_str(meta.get('tip', ''))}, {int(meta.get('gold', 0))}, {int(meta.get('cave', 0))}, {int(meta.get('flood', 0))}, {int(meta.get('limit', 0))} }};\n")
         levels.append(lid)
     o.data.append("const LevelDef* const ALL_LEVELS[] = { " + ", ".join(f"&level_{l}" for l in levels) + " };\n")
     o.data.append(f"const int NUM_LEVELS = {len(levels)};\n")

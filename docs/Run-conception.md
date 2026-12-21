@@ -383,3 +383,15 @@ Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les no
 
 **Moteur** : `E_CAMERA`, `E_ROBOT`, vent `dir = -2`, sprites `baie` (rocher des niveaux 5+), `dron`, `kamera`, `robot`, `hotesse`. Les preuves ont maintenant 10 images (`dokaz_16x16`) : 8 et 9 sont provisoires.
 
+## 18. Le monde 6, tel qu'il est codé
+
+**6-1, Deviatka** (330 cases, `tools/gen_world6.py`) : on court sur des toits de tram séparés de trous de 3 cases, avec des fils électriques (`^` à deux hauteurs), des ponts et des mouettes (`p`). **Le monsieur au sourire** (`3`, `E_CHASER`) attend qu'Andrea et le renard soient à 220 px devant lui, puis court derrière à 2,3 px/image (2,6 en Ťažké) ; s'il touche, « Úsmev! » et retour au point de passage (il repart 200 px derrière). Carnet vert en preuve, Gab à l'arrivée.
+
+**6-2, Päť minút** (340 cases) : une **limite de temps** (`limit: 300` dans l'en-tête, en secondes, 0 = aucune). Compte à rebours dans le HUD, jaune clignotant sous 30 s ; à zéro, « Čas! », une vie perdue et on repart du début du niveau. Quatre tronçons (vent, eau, vapeur, plateforme mobile au-dessus d'un trou), projecteurs (`1`, comme les caméras) et baies pour se cacher, terrasse du château. Boîtes de doktorka Vydrová en preuve, Gab à l'arrivée.
+
+**Vérifié** : parcours sans coup dans les deux modes (environ 25 s pour la machine) ; web et C++ identiques (`compare_run.sh`).
+
+**Images** : provisoires. Les thèmes `bratislava` et `hrad` partagent le fond lointain, le plan moyen et les blocs de `kosice` et `data` (`share` / `share_mid` dans `tools/build_assets.py`) : la flash Arduino est à environ 97 %. Retirer ces clés quand les images peintes arrivent (et prévoir de la place). Les 6 cartes de prompts sont dans `art/PROMPTS_monde6.md`. L'arrêt de tram (`zastavka`) a maintenant deux images (normal et activé).
+
+**Moteur** : `E_CHASER`, `LevelDef.limit`, `timeOut()`, `resetChasers()` ; sprites `usmev`, `racek` (niveaux 6+), `projektor` (6-2) ; preuves 10 (carnet vert) et 11 (boîtes).
+

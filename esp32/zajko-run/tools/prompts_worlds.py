@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Prompts des images peintes des mondes 2 à 5 de Zajko Run (meme principe que prompts_v2.py).
+"""Prompts des images peintes des mondes 2 à 6 de Zajko Run (meme principe que prompts_v2.py).
 
     python3 tools/prompts_worlds.py [dossier_pages]
 
-Ecrit art/PROMPTS_monde2.md, _monde3.md, _monde4.md, _monde5.md, les references art/refs/21..NN.jpg
+Ecrit art/PROMPTS_monde2.md, _monde3.md, _monde4.md, _monde5.md, _monde6.md, les references art/refs/21..NN.jpg
 et, si un dossier est donne, les pages de suivi monde2.html, monde3.html, monde4.html.
 Une seule source : modifier ce script, jamais les fichiers produits.
 """
@@ -34,6 +34,9 @@ REFS = {
  42: ["robot_a.png", "robot_b.png", "kamera_a.png", "kamera_b.png"],
  43: ["amb_ventilator_1.png", "amb_ventilator_2.png", "amb_ventilator_3.png"],
  44: ["marek.png", "marek_point.png", "marek_phone.png", "katka.png"],
+ 45: ["rue_wide.webp", "st_mesto.webp"], 46: ["terasa_noc.webp"],
+ 47: ["holub_a.png", "holub_b.png", "holuby_a.png"],
+ 48: ["pan_idle.png", "pan_walk.png", "gab_idle.png", "gab_laugh.png", "item_zapisnik_z.png", "obj_skatula.png"],
 }
 
 
@@ -282,10 +285,38 @@ C5 = [
   prompt=f"{CHARREF}{GRID} {CHAR}\n1 and 2: a young HOSTESS of the data centre open day, in a company polo shirt and a lanyard, smiling: 1 standing with a tray of lemonade glasses; 2 holding out one glass.\n3 and 4: MAREK of the adventure, now in a grey work jacket: 3 standing; 4 pointing right.\n5 and 6: leave empty.\n7 a small DELIVERY SLIP, a rectangle of paper with a few blurry lines and a stamp, no readable text (evidence);\n8 a small PHOTO of a round pressure gauge with a needle in the red, no text (evidence).\n\n{SMALL} {GREEN}\n\n{STYLE}",
   check="l'hôtesse **reconnaissable dans les deux poses**, Marek **identique à celui du point & click**, les deux preuves **sans texte lisible**."),
 ]
+G6 = "Monde 6 : Bratislava"
+C6 = [
+ dict(title="Le ciel de Bratislava, fin de journée", file="bratislava_daleko_src.png", kind="fond lointain 3:1, image pleine", ref=45,
+  attach="1 = la rue de Bratislava et la vieille ville dans le point & click (la lumière et les couleurs).",
+  prompt=f"{REFONLY} Do not draw characters.\n\n" + FAR.format(what="the sky over Bratislava at the end of the day, just after sunset: a warm pink and orange sky going to violet at the top, long thin clouds, far away the silhouette of the old town with the castle on its hill, the Danube bridge with its tower, a few distant tower blocks, a thin river of lights. Warm, soft, a little nostalgic.") + f"\n\n{STYLE}",
+  check="le ciel **rose et orange**, les silhouettes **lointaines et plates**, les bords **qui se raccordent**."),
+ dict(title="Les toits de la ville (6-1)", file="bratislava_mid_src.png", kind="décor 3:1, fond magenta", ref=45,
+  attach="1 = la rue et la vieille ville dans le point & click (le style seulement).",
+  prompt=f"{REFONLY}\n\n" + MID.format(what="the rooftops of Bratislava old town at dusk seen from the tram line: pastel facades with red-tile roofs and chimneys, a church tower, tram overhead wires and poles, a few lit windows, a street lamp, a tram stop shelter. Warm, tidy, evening light.", side=SIDE) + f"\n\n{MAG}\n\n{STYLE}",
+  check="les façades **alignées sur la même ligne**, les fils du tram **fins**, rien dans le ciel, fond magenta uni."),
+ dict(title="Le château la nuit (6-2)", file="hrad_mid_src.png", kind="décor 3:1, fond magenta", ref=46,
+  attach="1 = la terrasse au-dessus du Danube dans le point & click (le style seulement).",
+  prompt=f"{REFONLY}\n\n" + MID.format(what="the castle terrace of Bratislava by night: a long stone balustrade with warm lamps, the white castle with its four towers lit up, trees in the dark, the city lights below and a floodlit bridge in the distance. Deep blue and gold, calm and a little tense.", side=SIDE) + f"\n\n{MAG}\n\n{STYLE}",
+  check="la balustrade **sur la même ligne**, le château **lisible mais pas trop contrasté**, un ciel **vide**."),
+ dict(title="La planche des blocs du monde 6", file="bratislava_zem_src.png", kind="planche 4×2, fond magenta", ref=24,
+  attach="1 = la planche des blocs du monde 1 (la disposition seulement).",
+  prompt=tiles("Bratislava, tram roofs, old town terraces and castle stone", "red-brown clay roof tile row with a thin light edge, like a tram roof", "dark brick and mortar wall", "pale grey cut stone block, like castle masonry", "a wooden crate with a metal band, stackable", "a row of black iron railing spikes on a stone base", "a slate roof tile with cracks, about to fall", "a thin iron balcony rail with small round bars"),
+  check="les **8 cases dans l'ordre**, le dessus **net**, chaque bloc **carré et plein**."),
+ dict(title="La mouette et le projecteur", file="bratislava_ennemis_src.png", kind="planche 4×2, fond magenta", ref=47,
+  attach="1 = les pigeons du point & click (le style, la taille). Pour le projecteur, la caméra de la carte du monde 5 sert de modèle.",
+  prompt=f"{CHARREF}{GRID}\n1 to 3: a SEAGULL flying, seen exactly from the side, facing left, grey and white with yellow beak and legs, 3 frames of the wing beat so that they loop (wings up, middle, down);\n4 and 5: a small STAGE SPOTLIGHT hanging from a short mount, seen from the side, looking down-left: 4 calm, a dim yellow glass; 5 alert, the glass bright white;\n6 to 8: leave empty.\n\n{SMALL} {MAG}\n\n{STYLE}",
+  check="la mouette **identique** sur les 3 images, le projecteur **lisible en 16 px**, cases 6 à 8 vides."),
+ dict(title="Le monsieur au sourire, Gab et les preuves", file="bratislava_pnj_src.png", kind="planche 4×2, fond vert", ref=48,
+  attach="le monsieur au sourire, Gab, le carnet vert et la boîte de relevés (point & click).",
+  prompt=f"{CHARREF}{GRID} {CHAR}\n1 and 2: the SMILING MAN of the adventure, in his grey suit, running toward the right with a big fixed smile, arms swinging: 1 and 2 are the two steps of the run, so that they loop. No torch.\n3 and 4: GAB of the adventure: 3 standing, relaxed; 4 laughing with one arm raised.\n5 a small GREEN NOTEBOOK, closed, seen from the front, with an elastic band, no text (evidence);\n6 a small CARDBOARD BOX of old measurements, with a little label and no readable text (evidence);\n7 and 8: leave empty.\n\n{SMALL} {GREEN}\n\n{STYLE}",
+  check="le monsieur **reconnaissable en course**, Gab **identique à celui du point & click**, le carnet et la boîte **sans texte lisible**."),
+]
 WORLDS = {2: (G2, C2, "Slovenský raj", "Marcher, sauter, grimper : le monde 2 dans le Paradis slovaque, de jour (2-1) puis le soir (2-2)."),
           3: (G3, C3, "Vysoké Tatry", "Le monde 3 : les Tatras, de jour (3-1) puis la nuit d'orage (3-2). La nuit et les éclairs sont dessinés par le jeu."),
           4: (G4, C4, "Údolie", "Le monde 4 : le village de la vallée, sécheresse (4-1) puis crue (4-2). L'eau animée est un objet à part."),
-          5: (G5, C5, "Datacentrum", "Le monde 5 : le data center, journée portes ouvertes (5-1) puis salle des pompes (5-2). Les faisceaux des caméras et les jets de vapeur sont dessinés par le jeu.")}
+          5: (G5, C5, "Datacentrum", "Le monde 5 : le data center, journée portes ouvertes (5-1) puis salle des pompes (5-2). Les faisceaux des caméras et les jets de vapeur sont dessinés par le jeu."),
+          6: (G6, C6, "Bratislava", "Le monde 6 : Bratislava, sur les toits des trams au crépuscule (6-1) puis la course contre la montre jusqu'au château (6-2). Le compte à rebours, les fils du tram et les faisceaux des projecteurs sont dessinés par le jeu.")}
 
 INTRO = """Zajko Run, nouvelles images du monde {n} ({name}). Conception : docs/Run-conception.md.
 

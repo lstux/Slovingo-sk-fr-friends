@@ -66,6 +66,7 @@ constexpr float RAVEN_ACC = 0.0625f, RAVEN_V = 1.875f;
 constexpr int UPDRAFT_W = 80, UPDRAFT_H = 208;
 constexpr int TORCH_HALF = 24, TORCH_GRACE = 12;
 // monde 5 : cameras, robots aspirateurs
+constexpr float CHASER_V = 2.3f, CHASER_V_HARD = 2.6f;
 constexpr int CAM_PERIOD = 360, CAM_GRACE = 14;
 constexpr float CAM_RANGE = 96, CAM_HALF = 13, CAM_W = 0.0174533f, ROBOT_V = 0.5f, ROBOT_V_HARD = 0.75f;
 constexpr float TORCH_RANGE = 120, MUD_V = 2.5f, MUD_V_HARD = 2.75f, MUD_V_FAR = 3.25f;
@@ -162,7 +163,7 @@ void Game::startLevel(int index, bool fresh) {
   trainV_ = trainMove_ = trainStart_ = 0;
   trainTail_ = trainHead_ = -1;
   mudStart_ = mudEnd_ = mudX_ = 0;
-  mudOn_ = mudDone_ = dawn_ = caught_ = false;
+  mudOn_ = mudDone_ = dawn_ = caught_ = timeUp_ = false;
   loot_ = 0;
   nent_ = 0;
   for (int i = 0; i < lvl_.nspawns; i++) {
@@ -211,6 +212,7 @@ void Game::startLevel(int index, bool fresh) {
         ent_[k].timer = (s.tx * 37) % CAM_PERIOD;
         break;
       }
+      case '3': k = spawn(E_CHASER, tx, ty + TILE - 40); ent_[k].w = 20; ent_[k].h = 40; ent_[k].baseX = tx; ent_[k].dir = 1; break;   // attend qu'on soit loin devant
       case '2': k = spawn(E_ROBOT, tx - 4, ty + 2); ent_[k].w = 24; ent_[k].h = 14; ent_[k].dir = -1; break;
       case '<': k = spawn(E_WIND, tx, ty + TILE - WIND_H); ent_[k].w = WIND_W; ent_[k].h = WIND_H; ent_[k].dir = -2; break;   // aspiration sans arret vers la gauche
       case 'a': k = spawn(E_GOAT, tx - 4, ty - 12); ent_[k].w = 26; ent_[k].h = 28; ent_[k].dir = -1; break;
@@ -452,6 +454,11 @@ void Game::step(const Input& in) {
           state_ = S_GAMEOVER;
           stateTime_ = 0;
           audio_->play(SFX_GAMEOVER);
+        } else if (timeUp_) {   // le chrono est a zero : on recommence le niveau
+          compHp_ = maxHp();
+          startLevel(levelIndex_, true);
+          state_ = S_INTRO;
+          stateTime_ = 0;
         } else {
           compHp_ = maxHp();
           respawnAtCheck(maxHp());
@@ -495,6 +502,7 @@ void Game::respawnAtCheck(int hp) {
   p_.invuln = INVULN;
   compDown_ = 0;
   resetTrain();
+  resetChasers();
   resetTrail();
   updateCamera(true);
   state_ = S_INTRO;
@@ -508,8 +516,27 @@ void Game::loseBoth() {
   switched_ = true;
 }
 
+void Game::timeOut() {   // plus de temps : une vie de moins, meme avec l'autre personnage debout
+  if (state_ != S_PLAY) return;
+  timeUp_ = true;
+  fx(E_TEXT, p_.x - 8, p_.y - 18, "Čas!");
+  state_ = S_DYING;
+  stateTime_ = 0;
+  p_.vy = -6.5f;
+  p_.vx = 0;
+  p_.anim = A_HURT;
+  p_.riding = -1;
+  p_.climbing = false;
+  audio_->music(-1);
+  audio_->play(SFX_DIE);
+}
+
 void Game::updatePlay(const Input& in) {
   levelTime_++;
+  if (lvl_.def->limit && levelTime_ >= lvl_.def->limit * 60 && state_ == S_PLAY) {
+    timeOut();
+    return;
+  }
   switched_ = false;
   updatePlayer(in);
   recordTrail();
@@ -1003,6 +1030,17 @@ float Game::carrySpeed() const {   // vitesse du train ou du tronc qui nous port
   if (p_.riding < 0) return 0;
   const Entity& e = ent_[p_.riding];
   return e.type == E_WAGON ? trainMove_ : (e.type == E_RAFT ? e.vx : 0);
+}
+
+void Game::resetChasers() {   // le monsieur repart derriere le point de passage
+  for (int i = 0; i < nent_; i++) {
+    Entity& e = ent_[i];
+    if (e.type != E_CHASER) continue;
+    e.mode = checkX_ > e.baseX + 220 ? 1 : 0;
+    e.x = e.mode ? checkX_ - 200 : e.baseX;
+    e.y = (e.mode ? checkY_ : e.y + e.h) - e.h;
+    e.timer = 0;
+  }
 }
 
 void Game::resetTrain() {
@@ -1574,6 +1612,19 @@ void Game::updateEntities() {
             caught_ = true;
             fx(E_TEXT, e.x - 24, e.y + 20, "Zamknuté!");
           }
+        }
+        break;
+      }
+      case E_CHASER: {
+        float px = p_.x + PW / 2;
+        if (e.mode == 0 && px > e.baseX + 220) e.mode = 1;
+        if (e.mode == 0) break;
+        e.x += hard_ ? CHASER_V_HARD : CHASER_V;
+        e.timer++;
+        if (p_.onGround && e.x < p_.x) e.y = p_.y + PH - e.h;
+        if (state_ == S_PLAY && overlap(p_.x + 2, p_.y + 2, PW - 4, PH - 2, e.x + 3, e.y + 2, e.w - 6, e.h - 2)) {
+          caught_ = true;
+          fx(E_TEXT, e.x - 6, e.y - 12, "Úsmev!");
         }
         break;
       }
@@ -2387,8 +2438,11 @@ void Game::drawEntity(Band& b, const Entity& e) {
       b.frame(spr_medovnik, (frame_ / 4) % 4, sx - 2, sy - 2);
       break;
     case E_PIGEON:
-      if (e.state == 0) b.frame(spr_holub, (e.timer / 10) % 2, sx - 7, sy - 8, e.vx < 0);
-      else b.frame(spr_holub, 2, sx - 7, sy - 8, e.vx < 0);
+      {
+        const Sheet& bird = levelIndex_ >= 10 ? spr_racek : spr_holub;   // monde 6 : mouettes
+        if (e.state == 0) b.frame(bird, (e.timer / 10) % 2, sx - 7, sy - 8, e.vx < 0);
+        else b.frame(bird, 2, sx - 7, sy - 8, e.vx < 0);
+      }
       break;
     case E_DIVER: {
       // 0 perche, 1-2 vol, 3 plongeon, 4 assomme
@@ -2481,9 +2535,13 @@ void Game::drawEntity(Band& b, const Entity& e) {
         for (int x = c - hw; x <= c + hw; x++)
           if (x >= 0 && x < SCREEN_W) row[x] = row[x] - ((row[x] >> 2) & 0x39E7) + 0x39E7;
       }
-      b.frame(spr_kamera, e.mode ? 1 : 0, (int)e.baseX + ox - 8, sy, false);
+      b.frame(levelIndex_ >= 11 ? spr_projektor : spr_kamera, e.mode ? 1 : 0, (int)e.baseX + ox - 8, sy, false);
       break;
     }
+    case E_CHASER:
+      if (e.mode) b.frame(spr_usmev, (e.timer / 5) % 2, sx - 6, sy - 8, false);
+      else b.frame(spr_usmev, 0, sx - 6, sy - 8, false);
+      break;
     case E_ROBOT:
       b.frame(spr_robot, (e.state / 6) % 2, sx - 4, sy - 2, e.dir < 0);
       break;
@@ -2691,8 +2749,14 @@ void Game::drawHud(Band& b) {
   snprintf(s, sizeof s, "×%d", lives_);
   b.text(font_small, 98, 3, s, WHITE, SHADOW);
   int secs = levelTime_ / 60;
+  bool lowTime = false;
+  if (lvl_.def->limit) {   // chrono a rebours
+    secs = lvl_.def->limit - (levelTime_ + 59) / 60;
+    secs = secs < 0 ? lvl_.def->limit : lvl_.def->limit - (levelTime_ + 59) / 60;
+    lowTime = secs <= 30;
+  }
   snprintf(s, sizeof s, "%d:%02d", secs / 60, secs % 60);
-  b.text(font_small, SCREEN_W - 8 - textWidth(font_small, s), 3, s, WHITE, SHADOW);
+  b.text(font_small, SCREEN_W - 8 - textWidth(font_small, s), 3, s, lowTime && (frame_ / 15) % 2 ? YELLOW : WHITE, SHADOW);
   const char* name = lvl_.def->name;
   b.text(font_small, SCREEN_W - 52 - textWidth(font_small, name), 3, name, 0xC618, SHADOW);
 }

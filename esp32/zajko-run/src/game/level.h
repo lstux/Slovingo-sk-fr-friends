@@ -27,6 +27,7 @@ struct LevelDef {
   int gold;               // chrono en or, en secondes (0 : aucun)
   int cave;               // a partir de cette ligne, le fond est la paroi d'un tuyau (0 : pas de sous-sol)
   int flood;              // 1 : l'eau monte
+  int limit;              // chrono : secondes pour finir le niveau (0 : aucun)
 };
 
 // Tuiles de la planche (tools/make_placeholder_art.py documente le dessin de chacune).

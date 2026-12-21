@@ -54,6 +54,7 @@
   const RAVEN_ACC = 0.0625, RAVEN_V = 1.875, UPDRAFT_W = 80, UPDRAFT_H = 208;
   const TORCH_HALF = 24, TORCH_GRACE = 12, TORCH_RANGE = 120, TORCH_W = f(0.0161107);
   // monde 5 : cameras, robots aspirateurs
+  const CHASER_V = f(2.3), CHASER_V_HARD = f(2.6);
   const CAM_PERIOD = 360, CAM_GRACE = 14, CAM_RANGE = 96, CAM_HALF = 13, CAM_W = f(0.0174533), ROBOT_V = 0.5, ROBOT_V_HARD = 0.75;
   const MUD_V = 2.5, MUD_V_HARD = 2.75, MUD_V_FAR = 3.25, HALO = 76, F10w = f(0.1);
   // monde 4 : moutons, coqs, tuyaux, vannes, canetons, Mato, crue
@@ -114,7 +115,7 @@
     E_FLOW = 44,        // courant au fond du tuyau (dir : son sens)
     E_DUCK = 45,        // caneton (mode : 0 attend, 1 nous suit ; state : sa place dans la file)
     E_MATO = 46,        // Mato et sa planche : il nous lance vers le haut
-    E_TIP = 27, E_CAMERA = 47, E_ROBOT = 48;         // panneau : montre le conseil du niveau quand on s'approche
+    E_TIP = 27, E_CAMERA = 47, E_ROBOT = 48, E_CHASER = 49;         // panneau : montre le conseil du niveau quand on s'approche
 
   const S_TITLE = 0, S_INTRO = 1, S_PLAY = 2, S_PAUSE = 3, S_DYING = 4, S_CLEAR = 5, S_GAMEOVER = 6, S_END = 7;
 
@@ -232,6 +233,7 @@
       this.mudStart_ = this.mudEnd_ = this.mudX_ = 0;
       this.mudOn_ = this.mudDone_ = this.dawn_ = false;
       this.caught_ = false;                  // pris dans la lampe
+      this.timeUp_ = false;                  // chrono a zero
       this.floodY_ = this.floodEnd_ = 0;     // surface de l'eau, niveau ou elle s'arrete
       this.floodOn_ = this.holdDown_ = false;
       this.ducks_ = 0;                       // canetons qui nous suivent
@@ -343,7 +345,7 @@
       this.trainV_ = this.trainMove_ = this.trainStart_ = 0;
       this.trainTail_ = this.trainHead_ = -1;
       this.mudStart_ = this.mudEnd_ = this.mudX_ = 0;
-      this.mudOn_ = this.mudDone_ = this.dawn_ = this.caught_ = false;
+      this.mudOn_ = this.mudDone_ = this.dawn_ = this.caught_ = this.timeUp_ = false;
       this.loot_ = 0;
       this.nent_ = 0;
       const ent = this.ent_;
@@ -393,6 +395,7 @@
             ent[k].timer = (s.tx * 37) % CAM_PERIOD;
             break;
           }
+          case '3': k = this.spawn(E_CHASER, tx, ty + TILE - 40); ent[k].w = 20; ent[k].h = 40; ent[k].baseX = tx; ent[k].dir = 1; break;   // attend qu'on soit loin devant
           case '2': k = this.spawn(E_ROBOT, tx - 4, ty + 2); ent[k].w = 24; ent[k].h = 14; ent[k].dir = -1; break;
           case '<': k = this.spawn(E_WIND, tx, ty + TILE - WIND_H); ent[k].w = WIND_W; ent[k].h = WIND_H; ent[k].dir = -2; break;   // aspiration sans arret vers la gauche
           case 'a': k = this.spawn(E_GOAT, tx - 4, ty - 12); ent[k].w = 26; ent[k].h = 28; ent[k].dir = -1; break;
@@ -637,6 +640,11 @@
               this.state_ = S_GAMEOVER;
               this.stateTime_ = 0;
               this.audio_.play(SFX_GAMEOVER);
+            } else if (this.timeUp_) {   // le chrono est a zero : on recommence le niveau
+              this.compHp_ = this.maxHp();
+              this.startLevel(this.levelIndex_, true);
+              this.state_ = S_INTRO;
+              this.stateTime_ = 0;
             } else {
               this.compHp_ = this.maxHp();
               this.respawnAtCheck(this.maxHp());
@@ -682,6 +690,7 @@
       this.p_.invuln = INVULN;
       this.compDown_ = 0;
       this.resetTrain();
+      this.resetChasers();
       this.resetTrail();
       this.updateCamera(true);
       this.state_ = S_INTRO;
@@ -695,8 +704,27 @@
       this.switched_ = true;
     }
 
+    timeOut() {   // plus de temps : une vie de moins, meme avec l'autre personnage debout
+      if (this.state_ !== S_PLAY) return;
+      this.timeUp_ = true;
+      this.fx(E_TEXT, f(this.p_.x - 8), f(this.p_.y - 18), 'Čas!');
+      this.state_ = S_DYING;
+      this.stateTime_ = 0;
+      this.p_.vy = -6.5;
+      this.p_.vx = 0;
+      this.p_.anim = A_HURT;
+      this.p_.riding = -1;
+      this.p_.climbing = false;
+      this.audio_.music(-1);
+      this.audio_.play(SFX_DIE);
+    }
+
     updatePlay(inp) {
       this.levelTime_++;
+      if (this.lvl_.def.limit && this.levelTime_ >= this.lvl_.def.limit * 60 && this.state_ === S_PLAY) {
+        this.timeOut();
+        return;
+      }
       this.switched_ = false;
       this.updatePlayer(inp);
       this.recordTrail();
@@ -1200,6 +1228,17 @@
       if (this.p_.riding < 0) return 0;
       const e = this.ent_[this.p_.riding];
       return e.type === E_WAGON ? this.trainMove_ : (e.type === E_RAFT ? e.vx : 0);
+    }
+
+    resetChasers() {   // le monsieur repart derriere le point de passage
+      for (let i = 0; i < this.nent_; i++) {
+        const e = this.ent_[i];
+        if (e.type !== E_CHASER) continue;
+        e.mode = this.checkX_ > e.baseX + 220 ? 1 : 0;
+        e.x = e.mode ? f(this.checkX_ - 200) : e.baseX;
+        e.y = f((e.mode ? this.checkY_ : e.y + e.h) - e.h);
+        e.timer = 0;
+      }
     }
 
     resetTrain() {   // et les troncs du torrent
@@ -1784,6 +1823,19 @@
                 this.caught_ = true;
                 this.fx(E_TEXT, f(e.x - 24), f(e.y + 20), 'Zamknuté!');
               }
+            }
+            break;
+          }
+          case E_CHASER: {
+            const px0 = f(p.x + (Game.PW >> 1));
+            if (e.mode === 0 && px0 > f(e.baseX + 220)) e.mode = 1;
+            if (e.mode === 0) break;
+            e.x = f(e.x + (this.hard_ ? CHASER_V_HARD : CHASER_V));
+            e.timer++;
+            if (p.onGround && e.x < p.x) e.y = f(f(p.y + Game.PH) - e.h);
+            if (this.state_ === S_PLAY && overlap(f(p.x + 2), f(p.y + 2), Game.PW - 4, Game.PH - 2, f(e.x + 3), f(e.y + 2), e.w - 6, e.h - 2)) {
+              this.caught_ = true;
+              this.fx(E_TEXT, f(e.x - 6), f(e.y - 12), 'Úsmev!');
             }
             break;
           }
@@ -2600,8 +2652,9 @@
           b.frame(A.spr_medovnik, ((frame_ / 4) | 0) % 4, sx - 2, sy - 2);
           break;
         case E_PIGEON:
-          if (e.state === 0) b.frame(A.spr_holub, ((e.timer / 10) | 0) % 2, sx - 7, sy - 8, e.vx < 0);
-          else b.frame(A.spr_holub, 2, sx - 7, sy - 8, e.vx < 0);
+          const bird = this.levelIndex_ >= 10 ? A.spr_racek : A.spr_holub;   // monde 6 : mouettes
+          if (e.state === 0) b.frame(bird, ((e.timer / 10) | 0) % 2, sx - 7, sy - 8, e.vx < 0);
+          else b.frame(bird, 2, sx - 7, sy - 8, e.vx < 0);
           break;
         case E_DIVER: {
           // 0 perche, 1-2 vol, 3 plongeon, 4 assomme
@@ -2698,9 +2751,13 @@
             for (let x = c - hw; x <= c + hw; x++)
               if (x >= 0 && x < SCREEN_W) { const v = b.buf[row + x]; b.buf[row + x] = v - ((v >> 2) & 0x39E7) + 0x39E7; }
           }
-          b.frame(A.spr_kamera, e.mode ? 1 : 0, ifloor(e.baseX) + ox - 8, sy, false);
+          b.frame(this.levelIndex_ >= 11 ? A.spr_projektor : A.spr_kamera, e.mode ? 1 : 0, ifloor(e.baseX) + ox - 8, sy, false);
           break;
         }
+        case E_CHASER:
+          if (e.mode) b.frame(A.spr_usmev, ((e.timer / 5) | 0) % 2, sx - 6, sy - 8, false);
+          else b.frame(A.spr_usmev, 0, sx - 6, sy - 8, false);
+          break;
         case E_ROBOT:
           b.frame(A.spr_robot, ((e.state / 6) | 0) % 2, sx - 4, sy - 2, e.dir < 0);
           break;
@@ -2907,9 +2964,15 @@
       b.frame(A.spr_hud, 3, 88, 6);
       if (this.proof_) b.frame(A.spr_dokaz, this.levelIndex_ % A.spr_dokaz.cols, 122, 2);
       b.text(small, 98, 3, `×${this.lives_}`, WHITE, SHADOW);
-      const secs = (this.levelTime_ / 60) | 0;
+      let secs = (this.levelTime_ / 60) | 0;
+      let lowTime = false;
+      if (this.lvl_.def.limit) {   // chrono a rebours
+        secs = this.lvl_.def.limit - (((this.levelTime_ + 59) / 60) | 0);
+        if (secs < 0) secs = this.lvl_.def.limit;
+        lowTime = secs <= 30;
+      }
       const s = clock(secs);
-      b.text(small, SCREEN_W - 8 - textWidth(small, s), 3, s, WHITE, SHADOW);
+      b.text(small, SCREEN_W - 8 - textWidth(small, s), 3, s, lowTime && ((this.frame_ / 15) | 0) % 2 ? YELLOW : WHITE, SHADOW);
       const name = this.lvl_.def.name;
       b.text(small, SCREEN_W - 52 - textWidth(small, name), 3, name, 0xC618, SHADOW);
     }

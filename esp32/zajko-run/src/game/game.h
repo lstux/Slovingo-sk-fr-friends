@@ -45,6 +45,7 @@ enum EType : uint8_t {
   E_TIP,        // panneau : montre le conseil du niveau quand on s'approche
   E_CAMERA,     // camera de surveillance au plafond : son faisceau balaie la salle (baseX : son axe, baseY : le sol)
   E_ROBOT,      // robot aspirateur : patrouille, ses brosses blessent meme par-dessus
+  E_CHASER,     // le monsieur au sourire : court derriere nous, plus vite qu'on ne marche, moins vite qu'on ne court
 };
 
 // Sauvegarde : niveaux debloques, meilleurs temps et medovniky par niveau.
@@ -146,6 +147,8 @@ class Game {
   bool hardOpen(int i) const;   // ... et il est debloque (niveau termine en normal)
   void updateCrumbles();
   void updateWeather();
+  void timeOut();
+  void resetChasers();
   void resetTrain();      // et les troncs du torrent
   float carrySpeed() const;
   void respawnAtCheck(int hp);   // retour au point de passage
@@ -202,6 +205,7 @@ class Game {
   int hearts_ = 0, lives_ = 3, levelHearts_ = 0;
   float checkX_ = 0, checkY_ = 0;
   int levelTime_ = 0;
+  bool timeUp_ = false;   // le chrono du niveau est tombe a zero
   int bumpTx_ = -1, bumpTy_ = -1, bumpT_ = 0;
   int shake_ = 0;
   int volumeShow_ = 0;
