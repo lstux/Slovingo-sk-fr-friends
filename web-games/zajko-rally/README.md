@@ -24,9 +24,10 @@ Les images générées par IA pourront ensuite servir aux textures, aux élémen
 ## État actuel
 
 C'est un **prototype technique**, pas une version finalisée :
-- voiture, route et décor sont des formes temporaires ;
-- Andrea est représentée provisoirement dans l'interface ;
-- aucun paysage slovaque définitif ni illustration de personnage n'a encore été intégré ;
+- la voiture et les éléments de décor restent des modèles provisoires ;
+- Andrea a maintenant un petit portrait vectoriel original dans le panneau copilote ;
+- l'objectif visuel est un contraste entre interface/personnages dessinés et paysages slovaques très réalistes ;
+- les panoramas réalistes générés pour les paysages ne sont pas encore intégrés au moteur ;
 - Three.js est chargé depuis jsDelivr (connexion Internet nécessaire) ;
 - le rendu et les performances sur mobile doivent encore être vérifiés.
 
