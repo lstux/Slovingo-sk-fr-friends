@@ -153,3 +153,44 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 ```
 
 À vérifier : les trois personnages **reconnaissables**, le téléphone **sans texte**, la case 8 **entière**.
+
+## 9. Retouche : le mouton sauvage : `art/sources/udolie_mouton_src.png` (planche 4×2, fond vert)
+
+**À joindre** : `art/refs/34.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/34.jpg)). 1 = le coq et les moutons du point & click : ne garde que le STYLE de dessin, surtout pas la mamie-mouton.
+
+```
+Use the attached image(s) only for the drawing style (outline, colours, shading). Do not copy the grandmother sheep.
+
+A very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns x 2 rows of equal cells, ONE drawing per cell, nothing touching the cell borders, no cell borders drawn. Full body, seen exactly from the SIDE, facing RIGHT, always at the SAME scale, the feet (or the lowest foot) on the same baseline near the bottom of each cell.
+Draw a REAL ANIMAL, a woolly SHEEP on four legs, like a farm sheep, NOT a human and NOT a granny: no clothes, no glasses, no bag, no standing on two legs. Thick cream-white wool, a dark grey-brown face and legs, small ears. Seen exactly from the side, FACING RIGHT in all three drawings, wide and low, same size and same ground line:
+1 walking calmly;
+2 charging, head down, legs stretched, a few speed lines;
+3 hit and dizzy, standing but wobbly, little stars above its head (still facing right, still on four legs).
+Cells 4 to 8: leave empty.
+
+These drawings are for a fast platform game and will also be shrunk to tiny sprites: strong readable silhouettes, thick outlines, big simple shapes, no tiny details. Background: one flat, uniform pure green colour (#00FF00) everywhere, no gradient, no floor, no shadows.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean ink outlines, flat colours with soft cel shading. No text, no letters, no numbers, no labels, no watermark.
+```
+
+À vérifier : un **vrai mouton à quatre pattes**, **sans vêtement**, les 3 poses **tournées vers la droite**, plus large que haut.
+
+## 10. Retouche : les jets de vapeur : `art/sources/udolie_jets_src.png` (planche 4×2, fond magenta)
+
+**À joindre** : `art/refs/35.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/35.jpg)). Pas de référence particulière (le tuyau OPTIKA donne la couleur).
+
+```
+A very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns x 2 rows of equal cells, ONE drawing per cell, nothing touching the cell borders, no cell borders drawn.
+A vertical STEAM PIPE standing on the ground, seen exactly from the side, the same pipe in the four drawings, centred in its cell: a short thick pipe with a flange at the bottom and a cap on top. The jet always stays in the middle third of the cell.
+1 off and dry, closed cap;
+2 sputtering, a few water drops and a tiny puff of WHITE steam;
+3 and 4 a tall narrow jet of hot water and steam shooting straight up, two different frames so that they loop.
+IMPORTANT: the steam must be pure WHITE and LIGHT GREY only. No pink, no purple, no magenta, no violet tones anywhere in the steam, the drops or the splashes.
+Cells 5 to 8: leave empty.
+
+These drawings are for a fast platform game and will also be shrunk to tiny sprites: strong readable silhouettes, thick outlines, big simple shapes, no tiny details. Background: one flat, uniform pure magenta colour (#FF00FF) everywhere, no gradient, no floor, no shadows. Do not use magenta or pink on the drawings.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean ink outlines, flat colours with soft cel shading. No text, no letters, no numbers, no labels, no watermark.
+```
+
+À vérifier : la vapeur **blanche ou gris clair, aucune trace de rose**, le jet **étroit et centré**, le même tuyau dans les 4 cases.

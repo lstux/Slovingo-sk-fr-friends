@@ -6,7 +6,7 @@ name: Povodeň
 subtitle: Údolie · Noc
 hint: Brána bola pokazená.
 tip: Voda stúpa. Nahor!
-theme: udolie
+theme: povoden
 music: 3
 npc: marek
 weather: 3

@@ -2567,7 +2567,8 @@ void Game::drawEntity(Band& b, const Entity& e) {
     case E_JET: {
       // buse au sol, colonne d'eau au-dessus (image 0 eteint, 1 crachote, 2-3 plein)
       int f = e.timer < JET_SPUTTER ? 0 : (e.timer < JET_FULL ? 1 : 2 + (frame_ / 4) % 2);
-      b.frame(spr_tryska, f, sx, sy + TILE - spr_tryska.fh);
+      const Sheet& nz = levelIndex_ >= 6 ? spr_potrubie : spr_tryska;   // monde 4 et suivants : tuyau a vapeur
+      b.frame(nz, f, sx - (nz.fw - 16) / 2, sy + TILE - nz.fh);
       break;
     }
     case E_WIND:

@@ -2787,7 +2787,8 @@
         case E_JET: {
           // buse au sol, colonne d'eau au-dessus (image 0 eteint, 1 crachote, 2-3 plein)
           const f = e.timer < JET_SPUTTER ? 0 : (e.timer < JET_FULL ? 1 : 2 + ((frame_ / 4) | 0) % 2);
-          b.frame(A.spr_tryska, f, sx, sy + TILE - A.spr_tryska.fh);
+          const nz = this.levelIndex_ >= 6 ? A.spr_potrubie : A.spr_tryska;   // monde 4 et suivants : tuyau a vapeur
+          b.frame(nz, f, sx - ((nz.fw - 16) >> 1), sy + TILE - nz.fh);
           break;
         }
         case E_WIND:

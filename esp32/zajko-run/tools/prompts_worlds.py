@@ -241,6 +241,14 @@ C4 = [
   attach="1 à 3 = Maťo, Katka, Marek, et Katka qui filme (point & click).",
   prompt=f"{CHARREF}{GRID} {CHAR}\n1 and 2: MAŤO of the adventure, a boy, standing with a long plank in his hands: 1 standing, 2 pushing the plank.\n3 and 4: KATKA of the adventure: 3 standing, 4 holding her phone out.\n5 and 6: MAREK of the adventure: 5 standing, 6 shrugging.\n7 a PHONE seen from the front, the screen showing a blurry photo of a pipe, no text (evidence);\n8 a short piece of GREY PIPE with a small crack and a drop, seen from the side (evidence).\n\n{SMALL} {GREEN}\n\n{STYLE}",
   check="les trois personnages **reconnaissables**, le téléphone **sans texte**, la case 8 **entière**."),
+ dict(title="Retouche : le mouton sauvage", file="udolie_mouton_src.png", kind="planche 4×2, fond vert", ref=34,
+  attach="1 = le coq et les moutons du point & click : ne garde que le STYLE de dessin, surtout pas la mamie-mouton.",
+  prompt=f"Use the attached image(s) only for the drawing style (outline, colours, shading). Do not copy the grandmother sheep.\n\n{GRID} {CHAR}\nDraw a REAL ANIMAL, a woolly SHEEP on four legs, like a farm sheep, NOT a human and NOT a granny: no clothes, no glasses, no bag, no standing on two legs. Thick cream-white wool, a dark grey-brown face and legs, small ears. Seen exactly from the side, FACING RIGHT in all three drawings, wide and low, same size and same ground line:\n1 walking calmly;\n2 charging, head down, legs stretched, a few speed lines;\n3 hit and dizzy, standing but wobbly, little stars above its head (still facing right, still on four legs).\nCells 4 to 8: leave empty.\n\n{SMALL} {GREEN}\n\n{STYLE}",
+  check="un **vrai mouton à quatre pattes**, **sans vêtement**, les 3 poses **tournées vers la droite**, plus large que haut."),
+ dict(title="Retouche : les jets de vapeur", file="udolie_jets_src.png", kind="planche 4×2, fond magenta", ref=35,
+  attach="Pas de référence particulière (le tuyau OPTIKA donne la couleur).",
+  prompt=f"{GRID}\nA vertical STEAM PIPE standing on the ground, seen exactly from the side, the same pipe in the four drawings, centred in its cell: a short thick pipe with a flange at the bottom and a cap on top. The jet always stays in the middle third of the cell.\n1 off and dry, closed cap;\n2 sputtering, a few water drops and a tiny puff of WHITE steam;\n3 and 4 a tall narrow jet of hot water and steam shooting straight up, two different frames so that they loop.\nIMPORTANT: the steam must be pure WHITE and LIGHT GREY only. No pink, no purple, no magenta, no violet tones anywhere in the steam, the drops or the splashes.\nCells 5 to 8: leave empty.\n\n{SMALL} {MAG}\n\n{STYLE}",
+  check="la vapeur **blanche ou gris clair, aucune trace de rose**, le jet **étroit et centré**, le même tuyau dans les 4 cases."),
 ]
 
 G5 = "Monde 5 : Datacentrum"
