@@ -55,17 +55,17 @@ void Band::wrapRow(const Image8& img, int scrollX, int dy) {
   int ya = dy < y0 ? y0 : dy;
   int yb = dy + img.h > y0 + h ? y0 + h : dy + img.h;
   if (ya >= yb) return;
-  int w = img.w;
-  int ox = scrollX % w;
-  if (ox < 0) ox += w;
+  int w = img.w, period = img.mirror ? 2 * w : w;
+  int ox = scrollX % period;
+  if (ox < 0) ox += period;
   for (int yy = ya; yy < yb; yy++) {
     const uint8_t* src = img.px + (yy - dy) * w;
     uint16_t* dst = buf + (yy - y0) * SCREEN_W;
     int sx = ox;
     for (int x = 0; x < SCREEN_W; x++) {
-      uint8_t i = src[sx];
+      uint8_t i = src[sx < w ? sx : period - 1 - sx];
       if (i) dst[x] = img.pal[i];
-      if (++sx == w) sx = 0;
+      if (++sx == period) sx = 0;
     }
   }
 }

@@ -17,6 +17,7 @@ struct Image8 {
   uint16_t w, h;
   const uint16_t* pal;
   const uint8_t* px;
+  uint8_t mirror;   // 1 : l'image n'est que la moitie gauche, la droite est son reflet (fonds qui bouclent)
 };
 
 // Planche d'images d'animation de fw x fh, cols par ligne.

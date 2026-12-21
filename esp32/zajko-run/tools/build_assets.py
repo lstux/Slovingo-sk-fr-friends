@@ -88,12 +88,18 @@ class Out:
             lines.append("  " + ",".join(str(v) for v in vals[i:i + per_line]) + ",")
         self.data.append(f"static const {typ} {name}[{len(vals)}] PROGMEM = {{\n" + "\n".join(lines) + "\n};\n")
 
-    def image(self, name, img):
+    def image(self, name, img, loop=False):
         idx, pal = quantize(img)
         h, w = idx.shape
+        # fond qui boucle fait d'une image et de son reflet : on ne garde que la moitie gauche
+        mirror = loop and w % 2 == 0 and (idx[:, : w // 2] == idx[:, w // 2:][:, ::-1]).all()
+        if mirror:
+            idx = idx[:, : w // 2].copy()
+            w //= 2
         self.bytes_array(f"{name}_px", idx.flatten())
         self.bytes_array(f"{name}_pal", [0] + [rgb565(*c) for c in pal], "uint16_t", 12)
-        self.data.append(f"const Image8 {name} = {{ {w}, {h}, {name}_pal, {name}_px }};\n")
+        tail = ", 1" if mirror else ""
+        self.data.append(f"const Image8 {name} = {{ {w}, {h}, {name}_pal, {name}_px{tail} }};\n")
         self.decl.append(f"extern const Image8 {name};")
         return w, h
 
@@ -196,8 +202,8 @@ def main():
         name = "spr_" + c_ident(os.path.basename(p).split("_")[0])
         o.sheet(name, p)
     for th, cfg in THEMES.items():
-        o.image(f"{th}_far", Image.open(os.path.join(ART, th, "far.png")))
-        o.image(f"{th}_mid", Image.open(os.path.join(ART, th, "mid.png")))
+        o.image(f"{th}_far", Image.open(os.path.join(ART, th, "far.png")), loop=True)
+        o.image(f"{th}_mid", Image.open(os.path.join(ART, th, "mid.png")), loop=True)
         o.image(f"{th}_tiles", Image.open(os.path.join(ART, th, "tiles.png")))
         u1, u2 = (rgb565(*c) for c in cfg["under"])
         o.data.append(f"const Theme theme_{th} = {{ &{th}_far, &{th}_mid, &{th}_tiles, &{cfg['check']}, "

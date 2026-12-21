@@ -42,7 +42,7 @@
   const unpackB64 = (s) => unpackBits(decodeB64(s));
 
   // Image8 : { w, h, pal: Uint16Array (RGB565, pal[0] ignore), px: Uint8Array (indices) }
-  function makeImage8(o) { return { w: o.w, h: o.h, pal: Uint16Array.from(o.pal), px: unpackB64(o.px) }; }
+  function makeImage8(o) { return { w: o.w, h: o.h, pal: Uint16Array.from(o.pal), px: unpackB64(o.px), mirror: o.mirror ? 1 : 0 }; }
 
   // Sheet : { img, fw, fh, cols }
   function makeSheet(o, images) { return { img: images[o.img], fw: o.fw, fh: o.fh, cols: o.cols }; }
@@ -148,17 +148,17 @@
       const ya = dy < this.y0 ? this.y0 : dy;
       const yb = dy + img.h > this.y0 + this.h ? this.y0 + this.h : dy + img.h;
       if (ya >= yb) return;
-      const w = img.w;
-      let ox = scrollX % w;
-      if (ox < 0) ox += w;
+      const w = img.w, period = img.mirror ? 2 * w : w;   // mirror : moitie gauche seule, la droite est son reflet
+      let ox = scrollX % period;
+      if (ox < 0) ox += period;
       for (let yy = ya; yy < yb; yy++) {
         const src = (yy - dy) * w;
         const dst = (yy - this.y0) * SCREEN_W;
         let sx = ox;
         for (let x = 0; x < SCREEN_W; x++) {
-          const i = img.px[src + sx];
+          const i = img.px[src + (sx < w ? sx : period - 1 - sx)];
           if (i) this.buf[dst + x] = img.pal[i];
-          if (++sx === w) sx = 0;
+          if (++sx === period) sx = 0;
         }
       }
     }

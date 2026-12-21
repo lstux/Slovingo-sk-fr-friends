@@ -29,8 +29,10 @@ def main():
     images, sheets, themes, fonts = {}, {}, {}, {}
     for name, (typ, v) in d.items():
         if typ == "Image8":
-            w, h, pal, px = v
+            w, h, pal, px = v[:4]
             images[name] = {"w": w, "h": h, "pal": d[pal][1], "px": cdata.pack_b64(d[px][1])}
+            if len(v) > 4 and v[4]:
+                images[name]["mirror"] = 1
         elif typ == "Sheet":
             img, fw, fh, cols = v
             sheets[name] = {"img": ref(img), "fw": fw, "fh": fh, "cols": cols}
