@@ -51,7 +51,7 @@ def main():
     ap.add_argument("-o", "--output", default="ZajkoRun.fw")
     ap.add_argument("-d", "--description", default="Zajko Run")
     ap.add_argument("-t", "--tile", default=os.path.join(ROOT, "art", "fw_tile.raw"))
-    ap.add_argument("--app-size", type=lambda s: int(s, 0), default=0x300000)
+    ap.add_argument("--app-size", type=lambda s: int(s, 0), default=0x400000)
     a = ap.parse_args()
     app = open(a.app, "rb").read()
     desc = a.description.encode()[:39].ljust(40, b"\0")

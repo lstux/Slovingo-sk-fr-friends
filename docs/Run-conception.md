@@ -221,7 +221,7 @@ Le web garde le format 4:3 de la console : on voit la même chose, donc les chro
 
 ### La mémoire de la console
 
-La partition du jeu fait 3 Mo. Les images actuelles en prennent environ 1,6 (un octet par pixel).
+La partition du jeu fait 4 Mo depuis le 22 déc. (3 Mo au départ ; 4 Mo est à peu près le maximum de données que l'ESP32 peut lire directement en flash). Les images actuelles en prennent environ 1,6 (un octet par pixel).
 
 | Poste | Estimation |
 |---|---|
