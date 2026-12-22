@@ -133,6 +133,7 @@
       this.magic = SAVE_MAGIC;
       this.version = SAVE_VERSION;
       this.unlocked = 1;
+      this.pad0 = 0;                          // dernier choix : 1 facile, 2 normal
       // premier indice : 0 normal, 1 Tazke
       this.bestTime = [zeros(), zeros()];     // en secondes, 0 = jamais termine
       this.bestHearts = [zeros(), zeros()];
@@ -143,7 +144,7 @@
       const d = new SaveData();
       if (o && typeof o === 'object') {
         d.magic = o.magic; d.version = o.version; d.unlocked = o.unlocked | 0;
-        d.proofs = o.proofs | 0;
+        d.proofs = o.proofs | 0; d.pad0 = o.pad0 | 0;
         for (const k of ['bestTime', 'bestHearts', 'bestSecrets'])
           for (let m = 0; m < 2; m++)
             for (let i = 0; i < MAX_SAVED; i++) d[k][m][i] = (o[k] && o[k][m] && o[k][m][i]) | 0;
@@ -245,6 +246,7 @@
       this.trainV_ = this.trainMove_ = this.trainStart_ = 0;
       this.trainTail_ = this.trainHead_ = -1;   // derniere voiture, locomotive
       this.hard_ = false;     // mode Tazke
+      this.easy_ = false;     // mode facile (aucun record enregistre)
       this.proof_ = false;    // piece a conviction ramassee dans ce niveau
       this.crumbles_ = [];    // { tx, ty, t }
       this.ncrumbles_ = 0;
@@ -280,10 +282,23 @@
 
     selectCharacter(rabbit) { this.rabbit_ = rabbit; }   // simulateur : Andrea (true) ou le renard (avant le debut)
     selectLevel(i) { this.sel_ = i; }                    // simulateur : niveau choisi sur l'ecran titre
-    selectHard(h) { this.hard_ = h; }                    // simulateur : mode Tazke (apres begin)
+    selectHard(h) { this.hard_ = h; this.easy_ = false; }
+    selectEasy(e) { this.easy_ = e; this.hard_ = false; }
+    applySavedDiff() { this.easy_ = this.save_.pad0 !== 2; }   // plateformes : dernier choix, ou facile la premiere fois (apres begin)
+    easy() { return this.easy_; }                    // simulateur : mode Tazke (apres begin)
     hard() { return this.hard_; }
     proof() { return this.proof_; }
-    maxHp() { return this.hard_ ? 2 : 3; }
+    maxHp() { return this.hard_ ? 2 : this.easy_ ? 4 : 3; }
+    pk(normal, hard, easy) { return this.hard_ ? hard : this.easy_ ? easy : normal; }
+    limitSec() { return this.easy_ ? ((this.lvl_.def.limit * 3 / 2) | 0) : this.lvl_.def.limit; }
+    setDiff(d) {   // 0 facile, 1 normal, 2 Tazke
+      this.hard_ = d === 2;
+      this.easy_ = d === 0;
+      if (d < 2 && this.save_.pad0 !== (d === 0 ? 1 : 2)) {
+        this.save_.pad0 = d === 0 ? 1 : 2;
+        if (this.storage_) this.storage_.save(this.save_);
+      }
+    }
     hasHard(i) { return !!this.ALL_LEVELS[i].hardRows; }   // le mode Tazke existe pour ce niveau
     hardOpen(i) { return this.hasHard(i) && i < MAX_SAVED && this.save_.bestTime[0][i] > 0; }   // ... et il est debloque
     frameCount() { return this.frame_; }
@@ -301,9 +316,9 @@
       const secs = (this.levelTime_ / 60) | 0;
       const m = this.hard_ ? 1 : 0;
       if (i < MAX_SAVED) {
-        if (s.bestTime[m][i] === 0 || secs < s.bestTime[m][i]) s.bestTime[m][i] = secs;
-        if (this.levelHearts_ > s.bestHearts[m][i]) s.bestHearts[m][i] = this.levelHearts_ > 255 ? 255 : this.levelHearts_;
-        if (this.secretsFound_ > s.bestSecrets[m][i]) s.bestSecrets[m][i] = this.secretsFound_;
+        if (!this.easy_ && (s.bestTime[m][i] === 0 || secs < s.bestTime[m][i])) s.bestTime[m][i] = secs;
+        if (!this.easy_ && this.levelHearts_ > s.bestHearts[m][i]) s.bestHearts[m][i] = this.levelHearts_ > 255 ? 255 : this.levelHearts_;
+        if (!this.easy_ && this.secretsFound_ > s.bestSecrets[m][i]) s.bestSecrets[m][i] = this.secretsFound_;
         if (this.proof_) s.proofs |= 1 << i;
       }
       if (i + 2 > s.unlocked) s.unlocked = i + 2 > this.NUM_LEVELS ? this.NUM_LEVELS : i + 2;
@@ -431,7 +446,7 @@
           case 'q': k = this.spawn(E_DIVER, tx - 9, ty - 8); ent[k].w = 34; ent[k].h = 24; ent[k].dir = -1; break;
           case 'K':
             k = this.spawn(E_SCOOTSPAWN, tx, ty);
-            ent[k].timer = (this.hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD) - SCOOT_BELL - 20;   // la premiere arrive vite
+            ent[k].timer = (this.pk(SCOOT_PERIOD, SCOOT_PERIOD_HARD, 270)) - SCOOT_BELL - 20;   // la premiere arrive vite
             break;
           case 'W':   // le train, de la derniere voiture a la locomotive ; l'arrivee est sur la locomotive
             this.train_ = true;
@@ -454,7 +469,7 @@
             ent[k].timer = (s.tx * 13) % FROG_WAIT;
             break;
           }
-          case 'L': k = this.spawn(E_LOGSPAWN, tx, ty); ent[k].timer = (this.hard_ ? LOG_PERIOD_HARD : LOG_PERIOD) - 30; break;
+          case 'L': k = this.spawn(E_LOGSPAWN, tx, ty); ent[k].timer = (this.pk(LOG_PERIOD, LOG_PERIOD_HARD, 220)) - 30; break;
           case 'n': k = this.spawn(E_BAT, tx - 2, ty); ent[k].w = 20; ent[k].h = 16; break;
           case 'c': k = this.spawn(E_BEAVER, tx, ty + TILE - 34); ent[k].w = 26; ent[k].h = 34; ent[k].timer = (s.tx * 29) % BEAVER_PERIOD; break;
           case 'U': k = this.spawn(E_RAFT, tx, ty + TILE - 2); ent[k].w = RAFT_W; ent[k].h = 14; break;
@@ -558,7 +573,7 @@
       p.animTime = p.animFrame = 0;
       p.invuln = onDeath ? 60 : 0;   // pas de coup immediat sur la meme bete
       this.rabbit_ = !this.rabbit_;
-      if (onDeath) this.compDown_ = this.hard_ ? 30000 : Game.REVIVE_FRAMES;   // Tazke : il attend le point de passage
+      if (onDeath) this.compDown_ = this.hard_ ? 30000 : this.easy_ ? ((Game.REVIVE_FRAMES / 3) | 0) : Game.REVIVE_FRAMES;   // Tazke : il attend le point de passage
       this.audio_.play(SFX_BUMP);
     }
 
@@ -588,8 +603,11 @@
               this.audio_.play(SFX_BUMP);
             }
           }
-          if ((inp.hit(BTN_UP) || inp.hit(BTN_DOWN)) && this.hardOpen(this.sel_)) {
-            this.hard_ = !this.hard_;
+          if (inp.hit(BTN_UP) || inp.hit(BTN_DOWN)) {   // haut / bas : facile, normal, Tazke (si ouvert)
+            let d = (this.hard_ ? 2 : this.easy_ ? 0 : 1) + (inp.hit(BTN_DOWN) ? 1 : -1);
+            if (d < 0) d = this.hardOpen(this.sel_) ? 2 : 1;
+            if (d > 2 || (d === 2 && !this.hardOpen(this.sel_))) d = 0;
+            this.setDiff(d);
             this.audio_.play(SFX_BUMP);
           }
           if (inp.hit(BTN_START) || inp.hit(BTN_A)) {
@@ -721,7 +739,7 @@
 
     updatePlay(inp) {
       this.levelTime_++;
-      if (this.lvl_.def.limit && this.levelTime_ >= this.lvl_.def.limit * 60 && this.state_ === S_PLAY) {
+      if (this.lvl_.def.limit && this.levelTime_ >= this.limitSec() * 60 && this.state_ === S_PLAY) {
         this.timeOut();
         return;
       }
@@ -1136,7 +1154,7 @@
         this.fx(E_TEXT, f(p.x - 16), f(p.y - 20), 'Bahno!');
         return;
       }
-      let v = this.hard_ ? MUD_V_HARD : MUD_V;
+      let v = this.pk(MUD_V, MUD_V_HARD, 2.0);
       if (f(p.x - this.mudX_) > 220) v = MUD_V_FAR;   // jamais tres loin derriere
       this.mudX_ = f(this.mudX_ + v);
       if (this.frame_ % 40 === 0) this.shake_ = 3;
@@ -1162,7 +1180,7 @@
         this.fx(E_TEXT, f(p.x - 24), f(p.y - 20), 'Voda stúpa!');
         return;
       }
-      let v = this.hard_ ? FLOOD_V_HARD : FLOOD_V;
+      let v = this.pk(FLOOD_V, FLOOD_V_HARD, 0.3125);
       if (f(this.floodY_ - feet) > FLOOD_GAP) v = FLOOD_V_FAR;   // jamais tres loin dessous
       this.floodY_ = f(this.floodY_ - v);
       if (this.floodY_ < this.floodEnd_) this.floodY_ = this.floodEnd_;
@@ -1280,7 +1298,7 @@
         this.audio_.play(SFX_BELL);
         this.fx(E_TEXT, f(p.x - 16), f(p.y - 20), 'Vlak!');
       }
-      const top = this.hard_ ? TRAIN_V_HARD : TRAIN_V;
+      const top = this.pk(TRAIN_V, TRAIN_V_HARD, 2.0);
       this.trainV_ = f(this.trainV_ + TRAIN_ACC);
       if (this.trainV_ > top) this.trainV_ = top;
       // au bout de la voie, il s'arrete
@@ -1487,13 +1505,13 @@
               }
               break;
             }
-            const dv = this.hard_ ? DIVE_V_HARD : DIVE_V;
+            const dv = this.pk(DIVE_V, DIVE_V_HARD, 2.25);
             const gap = f(p.x - f(e.x + 10));
             if (e.mode === 0) {          // perche : guette le renard qui approche par dessous
               if (e.timer > 0) e.timer--;
-              else if (Math.abs(gap) < DIVE_SEE && f(p.y + Game.PH) > f(f(e.y + e.h) + 8) && f(p.y - e.y) < 200) {
+              else if (Math.abs(gap) < this.pk(DIVE_SEE, DIVE_SEE, 70) && f(p.y + Game.PH) > f(f(e.y + e.h) + 8) && f(p.y - e.y) < 200) {
                 e.mode = 1;
-                e.timer = this.hard_ ? DIVE_ALERT_HARD : DIVE_ALERT;
+                e.timer = this.pk(DIVE_ALERT, DIVE_ALERT_HARD, 60);
                 e.dir = gap < 0 ? -1 : 1;
                 this.fx(E_TEXT, f(e.x + 14), f(e.y - 16), '!');
               }
@@ -1502,7 +1520,7 @@
                 let dy = f(f(f(p.y + Game.PH) - e.h) - e.y);
                 if (dy < 16) dy = 16;
                 const n = Math.trunc(f(dy / dv));
-                let aim = f(gap + f(p.vx * ((n / 2) | 0)));
+                let aim = this.easy_ ? gap : f(gap + f(p.vx * ((n / 2) | 0)));
                 if (aim > 130) aim = 130;
                 if (aim < -130) aim = -130;
                 e.vx = f(aim / n);
@@ -1539,7 +1557,7 @@
             break;
           }
           case E_FROG: {
-            const wait = this.hard_ ? FROG_WAIT_HARD : FROG_WAIT;
+            const wait = this.pk(FROG_WAIT, FROG_WAIT_HARD, 75);
             if (e.state) {
               if (--e.timer <= 0) {
                 this.fx(E_SPARK, e.x, f(e.y - 4));
@@ -1610,7 +1628,7 @@
             const gap = f(p.x - e.x);
             const near = Math.abs(gap) < 110 && Math.abs(gap) > 6 && Math.abs(f(f(p.y + Game.PH) - f(e.y + e.h))) < 40;
             if (near) e.dir = gap < 0 ? -1 : 1;
-            const nx = f(e.x + (near ? (this.hard_ ? 1.75 : 1.25) : 0.5) * e.dir);
+            const nx = f(e.x + (near ? (this.pk(1.25, 1.75, 1.0)) : 0.5) * e.dir);
             const ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
             const under = lvl.kindAt(ftx, fty + 1), front = lvl.kindAt(ftx, fty);
             if (front === K_SOLID || front === K_HAZARD || lvl.mark(ftx, fty) || (under !== K_SOLID && under !== K_ONEWAY)) {
@@ -1633,7 +1651,7 @@
             if (e.mode === 0) {
               if (++e.timer > 40 && Math.abs(gap) < 150 && Math.abs(dy) < 70) {
                 e.mode = 1;
-                e.timer = this.hard_ ? 16 : 26;
+                e.timer = this.pk(26, 16, 36);
                 e.dir = gap < 0 ? -1 : 1;
                 this.fx(E_TEXT, f(e.x - 12), f(e.y - 14), 'Kikirikí!');
               }
@@ -1645,7 +1663,7 @@
             } else {
               if (e.vy === 0 && e.timer % 40 === 0) e.dir = gap < 0 ? -1 : 1;
               if (e.vy === 0 && dy < -24 && Math.abs(gap) < 64) e.vy = -4.75;   // il saute quand on saute
-              const nx = f(e.x + (this.hard_ ? ROOSTER_V_HARD : ROOSTER_V) * e.dir);
+              const nx = f(e.x + (this.pk(ROOSTER_V, ROOSTER_V_HARD, 1.5)) * e.dir);
               const ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
               const under = lvl.kindAt(ftx, fty + 1), front = lvl.kindAt(ftx, fty);
               const wall = front === K_SOLID || front === K_HAZARD || lvl.mark(ftx, fty);
@@ -1704,7 +1722,7 @@
               e.timer++;
               if (Math.abs(gap) < 175 && Math.abs(f(f(p.y + Game.PH) - f(e.y + e.h))) < 44 && e.timer > 45) {
                 e.mode = 1;
-                e.timer = this.hard_ ? GOAT_PAW_HARD : GOAT_PAW;
+                e.timer = this.pk(GOAT_PAW, GOAT_PAW_HARD, 40);
                 e.dir = gap < 0 ? -1 : 1;
                 this.fx(E_TEXT, f(e.x + 10), f(e.y - 14), '!');
               }
@@ -1714,7 +1732,7 @@
                 e.timer = 90;
               }
             } else {
-              const nx = f(e.x + (this.hard_ ? GOAT_V_HARD : GOAT_V) * e.dir);
+              const nx = f(e.x + (this.pk(GOAT_V, GOAT_V_HARD, 2.5)) * e.dir);
               const ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
               const under = lvl.kindAt(ftx, fty + 1), front = lvl.kindAt(ftx, fty);
               const stop = front === K_SOLID || front === K_HAZARD || lvl.mark(ftx, fty) ||
@@ -1792,7 +1810,7 @@
               e.mode = 0;
             } else {
               if (e.mode === 0) this.fx(E_TEXT, f(p.x + 2), f(p.y - 18), '!');
-              if (++e.mode >= (this.hard_ ? TORCH_GRACE - 4 : TORCH_GRACE)) {
+              if (++e.mode >= (this.pk(TORCH_GRACE, TORCH_GRACE - 4, TORCH_GRACE + 8))) {
                 e.mode = 0;
                 this.caught_ = true;
                 this.fx(E_TEXT, f(e.x - 24), f(e.y - 14), 'Baguette!');
@@ -1818,7 +1836,7 @@
               e.mode = 0;
             } else {
               if (e.mode === 0) this.fx(E_TEXT, f(p.x + 2), f(p.y - 18), '!');
-              if (++e.mode >= (this.hard_ ? CAM_GRACE - 4 : CAM_GRACE)) {
+              if (++e.mode >= (this.pk(CAM_GRACE, CAM_GRACE - 4, CAM_GRACE + 10))) {
                 e.mode = 0;
                 this.caught_ = true;
                 this.fx(E_TEXT, f(e.x - 24), f(e.y + 20), 'Zamknuté!');
@@ -1830,7 +1848,7 @@
             const px0 = f(p.x + (Game.PW >> 1));
             if (e.mode === 0 && px0 > f(e.baseX + 220)) e.mode = 1;
             if (e.mode === 0) break;
-            e.x = f(e.x + (this.hard_ ? CHASER_V_HARD : CHASER_V));
+            e.x = f(e.x + (this.pk(CHASER_V, CHASER_V_HARD, 1.875)));
             e.timer++;
             if (p.onGround && e.x < p.x) e.y = f(f(p.y + Game.PH) - e.h);
             if (this.state_ === S_PLAY && overlap(f(p.x + 2), f(p.y + 2), Game.PW - 4, Game.PH - 2, f(e.x + 3), f(e.y + 2), e.w - 6, e.h - 2)) {
@@ -1840,7 +1858,7 @@
             break;
           }
           case E_ROBOT: {
-            const nx = f(e.x + (this.hard_ ? ROBOT_V_HARD : ROBOT_V) * e.dir);
+            const nx = f(e.x + (this.pk(ROBOT_V, ROBOT_V_HARD, 0.375)) * e.dir);
             const ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
             const under = lvl.kindAt(ftx, fty + 1), front = lvl.kindAt(ftx, fty);
             if (front === K_SOLID || front === K_HAZARD || lvl.mark(ftx, fty) || (under !== K_SOLID && under !== K_ONEWAY)) {
@@ -1853,14 +1871,14 @@
           }
           case E_LOGSPAWN: {
             if (Math.abs(f(p.x - e.x)) > 340) break;
-            if (++e.timer < (this.hard_ ? LOG_PERIOD_HARD : LOG_PERIOD)) break;
+            if (++e.timer < (this.pk(LOG_PERIOD, LOG_PERIOD_HARD, 220))) break;
             e.timer = 0;
             const wallLeft = lvl.kindAt((Math.trunc(e.x) >> 4) - 1, Math.trunc(e.y) >> 4) === K_SOLID;
             const k = this.spawn(E_LOG, e.x - 1, e.y - 2);
             if (k >= 0) {
               ent[k].w = 18;
               ent[k].h = 18;
-              ent[k].vx = (this.hard_ ? LOG_V_HARD : LOG_V) * (wallLeft ? 1 : -1);
+              ent[k].vx = (this.pk(LOG_V, LOG_V_HARD, 1.25)) * (wallLeft ? 1 : -1);
             }
             break;
           }
@@ -1898,13 +1916,13 @@
             }
             if (e.mode === 0) {
               if (e.timer > 0) e.timer--;
-              else if (f(e.x - p.x) < (this.hard_ ? 190 : 150) && e.x > f(p.x - 20)) {
+              else if (f(e.x - p.x) < (this.pk(150, 190, 110)) && e.x > f(p.x - 20)) {
                 e.mode = 1;
                 e.timer = 0;
               }
             } else {
               e.timer++;
-              e.x = f(e.x - (this.hard_ ? 2.0 : 1.5));
+              e.x = f(e.x - (this.pk(1.5, 2.0, 1.0)));
               e.y = f(f(e.baseY + 30) - f(f(Math.cos(f(e.timer * F005))) * 30));   // elle plonge, puis remonte, en douceur
               if (e.x < f(this.camX_ - 50)) {   // loin derriere : elle retourne se pendre
                 e.x = e.baseX;
@@ -1943,7 +1961,7 @@
               }
               break;
             }
-            let dx = this.hard_ ? RAFT_V_HARD : RAFT_V;
+            let dx = this.pk(RAFT_V, RAFT_V_HARD, 1.625);
             const ltx = ifloor(f(f(e.x + e.w) + dx)) >> 4, lty = (ifloor(e.y) + 8) >> 4;
             if (e.mode === 2 || lvl.mark(ltx, lty) || lvl.kindAt(ltx, lty) === K_SOLID) {
               e.mode = 2;        // l'autre rive
@@ -1976,7 +1994,7 @@
           }
           case E_SCOOTSPAWN: {
             if (p.x < e.x || p.x > e.x + SCOOT_ZONE) break;
-            const period = this.hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD;
+            const period = this.pk(SCOOT_PERIOD, SCOOT_PERIOD_HARD, 270);
             e.timer++;
             if (e.timer === period - SCOOT_BELL) {   // la sonnette previent
               this.audio_.play(SFX_BELL);
@@ -1991,7 +2009,7 @@
               if (k >= 0) {
                 ent[k].w = 26;
                 ent[k].h = 30;
-                ent[k].vx = this.hard_ ? -SCOOT_V_HARD : -SCOOT_V;
+                ent[k].vx = this.pk(-SCOOT_V, -SCOOT_V_HARD, -1.75);
                 ent[k].dir = -1;
               }
             }
@@ -2202,7 +2220,7 @@
             break;
           case E_VALVE:
             if (this.gateT_ === 0 && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
-              this.gateT_ = this.hard_ ? GATE_OPEN_HARD : GATE_OPEN;
+              this.gateT_ = this.pk(GATE_OPEN, GATE_OPEN_HARD, 340);
               this.gateX_ = e.x;
               this.setGates(true);
               this.audio_.play(SFX_CHECK);
@@ -2967,8 +2985,8 @@
       let secs = (this.levelTime_ / 60) | 0;
       let lowTime = false;
       if (this.lvl_.def.limit) {   // chrono a rebours
-        secs = this.lvl_.def.limit - (((this.levelTime_ + 59) / 60) | 0);
-        if (secs < 0) secs = this.lvl_.def.limit;
+        secs = this.limitSec() - (((this.levelTime_ + 59) / 60) | 0);
+        if (secs < 0) secs = this.limitSec();
         lowTime = secs <= 30;
       }
       const s = clock(secs);
@@ -3002,10 +3020,12 @@
         this.centerText(b, F.font_small, 89, s, YELLOW, BLACK);
       }
       if (((frame_ / 30) | 0) % 2 === 0) this.centerText(b, F.font_big, 108, 'Stlač START', WHITE, BLACK);
-      if (this.hardOpen(this.sel_)) {   // haut / bas : le mode difficile
-        b.fillRect(90, 134, 140, 16, 0x18E6);
-        b.text(F.font_small, 98, 135, 'Normálne', this.hard_ ? 0x8410 : YELLOW, BLACK);
-        b.text(F.font_small, 178, 135, 'Ťažké', this.hard_ ? YELLOW : 0x8410, BLACK);
+      {   // haut / bas : la difficulté
+        const ho = this.hardOpen(this.sel_);
+        b.fillRect(52, 134, 216, 16, 0x18E6);
+        b.text(F.font_small, 58, 135, 'Ľahké', this.easy_ ? YELLOW : 0x8410, BLACK);
+        b.text(F.font_small, 128, 135, 'Normálne', !this.easy_ && !this.hard_ ? YELLOW : 0x8410, BLACK);
+        b.text(F.font_small, 218, 135, 'Ťažké', this.hard_ ? YELLOW : ho ? 0x8410 : 0x4208, BLACK);
       }
       if (this.sel_ < MAX_SAVED && (this.save_.proofs >> this.sel_ & 1)) b.frame(A.spr_dokaz, this.sel_ % A.spr_dokaz.cols, 8, 88);
       b.fillRect(0, SCREEN_H - 14, SCREEN_W, 14, 0x18E6);
@@ -3026,11 +3046,11 @@
             break;
           }
           const m = this.hard_ ? 1 : 0;
-          const rec = this.levelIndex_ < MAX_SAVED && save.bestTime[m][this.levelIndex_];
+          const rec = !this.easy_ && this.levelIndex_ < MAX_SAVED && save.bestTime[m][this.levelIndex_];
           b.fillRect(0, 70, SCREEN_W, rec ? 112 : 96, DARKBLUE);
           b.fillRect(0, 70, SCREEN_W, 2, ORANGE);
           b.fillRect(0, rec ? 180 : 164, SCREEN_W, 2, ORANGE);
-          this.centerText(b, F.font_small, 78, `SVET ${(this.levelIndex_ >> 1) + 1}-${this.levelIndex_ % 2 + 1}${this.hard_ ? ' · ŤAŽKÉ' : ''}`, YELLOW, BLACK);
+          this.centerText(b, F.font_small, 78, `SVET ${(this.levelIndex_ >> 1) + 1}-${this.levelIndex_ % 2 + 1}${this.hard_ ? ' · ŤAŽKÉ' : this.easy_ ? ' · ĽAHKÉ' : ''}`, YELLOW, BLACK);
           this.centerText(b, F.font_title, 92, lvl.def.name, WHITE, BLACK);
           this.centerText(b, F.font_small, 128, lvl.def.subtitle, 0xBDF7, BLACK);
           b.frame(A.spr_hud, 3, 140, 148);

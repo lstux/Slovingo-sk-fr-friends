@@ -35,7 +35,7 @@ done
 for P in "$HERE"/parcours_?-?_*.txt; do
   n=$(basename "$P" .txt); w=${n#parcours_}; m=${w#*_}; w=${w%%_*}
   L=$(( (${w%-*} - 1) * 2 + ${w#*-} )); N=$(sed -n 's/^# fin //p' "$P")
-  opt=""; [ $m = tazke ] && opt="--tazke"
+  opt=""; [ $m = tazke ] && opt="--tazke"; [ $m = facile ] && opt="--facile"
   run "$n" --level $L $opt --script "$P" --frames $((N + 220)) --every 60 --wav
   grep -q "etat 2 -> 5" "$W/$n/c.txt" || { echo "   $n : l'arrivee n'est plus atteinte, relancer sim/solve"; status=1; }
 done
@@ -44,6 +44,7 @@ run "lampe" --level 6 --script "$HERE/lampe.txt" --start-x 1290 --start-y 288 --
 run "boue" --level 6 --script "$HERE/boue.txt" --start-x 3030 --start-y 288 --frames 700 --every 50 --wav
 run "crue" --level 8 --script "$HERE/crue.txt" --start-x 480 --start-y 2176 --frames 900 --every 50 --wav
 run "bot_tazke" --bot --level 1 --tazke --frames 6000 --every 250
+run "bot_facile" --bot --level 1 --facile --frames 6000 --every 250
 run "bot_andrea2" --bot --level 2 --andrea --frames 5000 --every 250
 run "bot_andrea6" --bot --level 6 --andrea --frames 5000 --every 250
 exit $status

@@ -135,7 +135,7 @@ int main(int argc, char** argv) {
   bool useBot = false, wav = false;
   float startX = -1, startY = -1;
   int level = 0, afterEnd = 0;
-  bool rabbit = false, hard = false;
+  bool rabbit = false, hard = false, easy = false;
   std::string savePath;
   for (int i = 1; i < argc; i++) {
     std::string a = argv[i];
@@ -150,6 +150,7 @@ int main(int argc, char** argv) {
     else if (a == "--level") level = atoi(argv[++i]) - 1;
     else if (a == "--andrea") rabbit = true;
     else if (a == "--tazke") hard = true;
+    else if (a == "--facile") easy = true;
     else if (a == "--after") afterEnd = atoi(argv[++i]);
     else if (a == "--save") savePath = argv[++i];
     else if (a == "--shots") {
@@ -183,6 +184,7 @@ int main(int argc, char** argv) {
   game.begin(&audio, storage);
   game.selectLevel(level);  // meme si la sauvegarde ne l'a pas encore debloque
   game.selectHard(hard);
+  if (easy) game.selectEasy(true);
   Input in;
   std::vector<int16_t> pcm;
   int16_t abuf[AUDIO_RATE / 60 + 1];

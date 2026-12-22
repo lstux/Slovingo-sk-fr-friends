@@ -287,6 +287,7 @@ RUN["sections"] = [
         test("n8c", "Niveau 4-1 · la pièce", "Les captures de Katka : sortir du deuxième tuyau et revenir vers la gauche, par-dessus les murs."),
         test("n10", "Niveau 5-1 · les caméras", "Le faisceau est-il lisible ? Pris : « Zamknuté! » et retour au point de passage. Derrière une baie serveur, la caméra ne voit rien. Robots : ne pas sauter dessus, les enjamber."),
         test("n10b", "Niveau 5-2 · vannes et fuite", "Une vanne coupe les jets un moment. À la fin, l'aspiration tire vers la gauche sans arrêt : y a-t-il assez de place pour se rattraper ?"),
+        test("n0", "Difficulté · Ľahké / Normálne / Ťažké", "Écran titre : haut / bas change la difficulté (Ťažké seulement après le niveau fini en normal). Facile, c'est : 4 cœurs, pigeons qui préviennent 1 s et visent tout droit, bêtes et pièges environ 25 % plus lents, chrono du 6-2 x1,5, aucun record enregistré. Le 1-1 en facile est-il passable pour un débutant ?"),
         test("n11", "Niveau 6-1 · le monsieur au sourire", "Il attend qu'on soit loin devant puis court derrière nous : « Úsmev! » s'il nous rattrape (retour au point de passage). Se sent-on pressé sans être injuste ? Mouettes et fils sur les toits de tram."),
         test("n11b", "Niveau 6-2 · le chrono", "Compte à rebours en haut à droite (jaune clignotant sous 30 s) ; à zéro : « Čas! », une vie perdue, retour au début. Projecteurs : se cacher derrière les baies. 5 minutes, est-ce trop large ?"),
         test("n9", "Niveau 4-2 · l'eau monte", "Presse-t-elle sans décourager ? Elle repart plus bas au point de passage."),
@@ -322,6 +323,7 @@ RUN["limits"] = [
     "Le firmware n'a pas été revu depuis l'arrivée de la v2 du point & click.",
 ]
 RUN["pending"] = [
+    "Difficulté : le mode Ľahké (facile) est réglé au jugé et vérifié seulement par le solveur ; la sauvegarde ne garde pas de records en facile.",
     "Mondes 1 à 6 : chronos en or (75, 85, 100, 100, 100, 95, 100, 80, 70 et 80 s) et difficulté à régler après les premiers rapports.",
     "Niveau 1-1 : jamais essayé sur la vraie console. Mondes 5 et 6 : difficulté jugée seulement par le solveur (6-1 et 6-2 : environ 25 s pour la machine ; le 6-2 a 300 s de chrono).",
     "Monde 6 : images provisoires (décors teintés partageant ceux de Košice et du data center, pour tenir dans la flash ; mouette, projecteur, monsieur au sourire, Gab, preuves). Flash Arduino vers 97 % : les décors peints du monde 6 demanderont de la place.",

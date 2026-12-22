@@ -13,6 +13,7 @@
   const audio = new C.Audio(root.ZR_AUDIO, 2);
   const game = new R.Game(assets);
   game.begin(audio, new C.BrowserStorage('zajkorun'));
+  game.applySavedDiff();
   const platform = C.boot({ game, audio, volumeKey: 'zajkorun.volume' });
   // version d'essai (?essai dans l'adresse, ou page fabriquee par tools/bundle_run.py) : rapport de difficulte
   if (root.ZR_ESSAI || /[?&]essai\b/.test(root.location.search)) R.bootReport(platform);

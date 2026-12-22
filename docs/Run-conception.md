@@ -395,3 +395,16 @@ Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les no
 
 **Moteur** : `E_CHASER`, `LevelDef.limit`, `timeOut()`, `resetChasers()` ; sprites `usmev`, `racek` (niveaux 6+), `projektor` (6-2) ; preuves 10 (carnet vert) et 11 (boîtes).
 
+## 19. Les trois difficultés
+
+Choix sur l'écran titre, haut / bas : **Ľahké** (facile), **Normálne**, **Ťažké**. Ťažké reste ouvert seulement après le niveau fini en normal ; facile est toujours ouvert. Le dernier choix facile / normal est gardé dans la sauvegarde (`pad[0]` : 1 facile, 2 normal ; la première fois, c'est facile). Les plateformes appellent `game.applySavedDiff()` après `begin()` ; le simulateur ne le fait pas, donc ses essais restent en normal.
+
+**Facile** (`easy_`, helper `pk(normal, tazke, facile)`) :
+- 4 cœurs au lieu de 3 ; le compagnon tombé revient en 2 s au lieu de 6.
+- Pigeons plongeurs : alerte 1 s (0,5 s en normal), plongeon à 2,25 px/image (3,0), détection à 70 px (92), ils visent droit sous eux sans anticiper notre course.
+- Trottinettes, rondins, boue, crue, train, grenouilles, coqs, chamois, poursuivant, robots, radeaux : environ 25 % plus lents ou plus espacés ; caméras et torche laissent 8 à 10 images de plus avant de nous repérer ; vannes ouvertes plus longtemps (340 images).
+- Chrono du 6-2 multiplié par 1,5 (450 s).
+- Aucun record n'est enregistré (la sauvegarde garde seulement les niveaux ouverts et les preuves).
+
+Normal et Ťažké sont inchangés. Vérifié : un parcours sans aucun coup en facile pour les 12 niveaux (`web-games/tests/parcours_N-M_facile.txt`, `build/solve LEVEL 2 BEAM -1 0`), web et C++ identiques (`--facile` dans `sim` et `sim_run.js`).
+

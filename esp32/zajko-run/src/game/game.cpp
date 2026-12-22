@@ -117,13 +117,22 @@ void Game::levelCleared() {
   int secs = levelTime_ / 60;
   int m = hard_ ? 1 : 0;
   if (i < MAX_SAVED) {
-    if (save_.bestTime[m][i] == 0 || secs < save_.bestTime[m][i]) save_.bestTime[m][i] = (uint16_t)secs;
-    if (levelHearts_ > save_.bestHearts[m][i]) save_.bestHearts[m][i] = (uint8_t)(levelHearts_ > 255 ? 255 : levelHearts_);
-    if (secretsFound_ > save_.bestSecrets[m][i]) save_.bestSecrets[m][i] = (uint8_t)secretsFound_;
+    if (!easy_ && (save_.bestTime[m][i] == 0 || secs < save_.bestTime[m][i])) save_.bestTime[m][i] = (uint16_t)secs;
+    if (!easy_ && levelHearts_ > save_.bestHearts[m][i]) save_.bestHearts[m][i] = (uint8_t)(levelHearts_ > 255 ? 255 : levelHearts_);
+    if (!easy_ && secretsFound_ > save_.bestSecrets[m][i]) save_.bestSecrets[m][i] = (uint8_t)secretsFound_;
     if (proof_) save_.proofs |= (uint16_t)(1 << i);
   }
   if (i + 2 > save_.unlocked) save_.unlocked = (uint8_t)(i + 2 > NUM_LEVELS ? NUM_LEVELS : i + 2);
   if (storage_) storage_->save(save_);
+}
+
+void Game::setDiff(int d) {
+  hard_ = d == 2;
+  easy_ = d == 0;
+  if (d < 2 && save_.pad[0] != (uint8_t)(d == 0 ? 1 : 2)) {
+    save_.pad[0] = (uint8_t)(d == 0 ? 1 : 2);
+    if (storage_) storage_->save(save_);
+  }
 }
 
 bool Game::hasHard(int i) const { return ALL_LEVELS[i]->hardRows != nullptr; }
@@ -248,7 +257,7 @@ void Game::startLevel(int index, bool fresh) {
       case 'q': k = spawn(E_DIVER, tx - 9, ty - 8); ent_[k].w = 34; ent_[k].h = 24; ent_[k].dir = -1; break;
       case 'K':
         k = spawn(E_SCOOTSPAWN, tx, ty);
-        ent_[k].timer = (hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD) - SCOOT_BELL - 20;   // la premiere arrive vite
+        ent_[k].timer = (pk(SCOOT_PERIOD, SCOOT_PERIOD_HARD, 270)) - SCOOT_BELL - 20;   // la premiere arrive vite
         break;
       case 'W':   // le train, de la derniere voiture a la locomotive ; l'arrivee est sur la locomotive
         train_ = true;
@@ -268,7 +277,7 @@ void Game::startLevel(int index, bool fresh) {
         ent_[k].mode = lvl_.at(s.tx, s.ty + 1) == T_WATER || lvl_.at(s.tx, s.ty + 1) == T_WATER_TOP;
         ent_[k].timer = (s.tx * 13) % FROG_WAIT;
         break;
-      case 'L': k = spawn(E_LOGSPAWN, tx, ty); ent_[k].timer = (hard_ ? LOG_PERIOD_HARD : LOG_PERIOD) - 30; break;
+      case 'L': k = spawn(E_LOGSPAWN, tx, ty); ent_[k].timer = (pk(LOG_PERIOD, LOG_PERIOD_HARD, 220)) - 30; break;
       case 'n': k = spawn(E_BAT, tx - 2, ty); ent_[k].w = 20; ent_[k].h = 16; break;
       case 'c': k = spawn(E_BEAVER, tx, ty + TILE - 34); ent_[k].w = 26; ent_[k].h = 34; ent_[k].timer = (s.tx * 29) % BEAVER_PERIOD; break;
       case 'U': k = spawn(E_RAFT, tx, ty + TILE - 2); ent_[k].w = RAFT_W; ent_[k].h = 14; break;
@@ -373,7 +382,7 @@ void Game::switchChar(bool onDeath) {
   p_.animTime = p_.animFrame = 0;
   p_.invuln = onDeath ? 60 : 0;   // pas de coup immediat sur la meme bete
   rabbit_ = !rabbit_;
-  if (onDeath) compDown_ = hard_ ? 30000 : REVIVE_FRAMES;   // Tazke : il attend le point de passage
+  if (onDeath) compDown_ = hard_ ? 30000 : easy_ ? REVIVE_FRAMES / 3 : REVIVE_FRAMES;   // Tazke : il attend le point de passage
   audio_->play(SFX_BUMP);
 }
 
@@ -395,15 +404,18 @@ void Game::step(const Input& in) {
         int n = sel_ + (in.hit(BTN_RIGHT) ? 1 : -1);
         if (n >= 0 && n < save_.unlocked && n < NUM_LEVELS) {
           sel_ = n;
-          hard_ = false;
+          hard_ = false;   // le mode facile / normal reste choisi
           startLevel(sel_, true);
           camX_ = 0;
           audio_->music(lvl_.def->music);
           audio_->play(SFX_BUMP);
         }
       }
-      if ((in.hit(BTN_UP) || in.hit(BTN_DOWN)) && hardOpen(sel_)) {
-        hard_ = !hard_;
+      if (in.hit(BTN_UP) || in.hit(BTN_DOWN)) {   // haut / bas : facile, normal, Tazke (si ouvert)
+        int d = (hard_ ? 2 : easy_ ? 0 : 1) + (in.hit(BTN_DOWN) ? 1 : -1);
+        if (d < 0) d = hardOpen(sel_) ? 2 : 1;
+        if (d > 2 || (d == 2 && !hardOpen(sel_))) d = 0;
+        setDiff(d);
         audio_->play(SFX_BUMP);
       }
       if (in.hit(BTN_START) || in.hit(BTN_A)) {
@@ -533,7 +545,7 @@ void Game::timeOut() {   // plus de temps : une vie de moins, meme avec l'autre 
 
 void Game::updatePlay(const Input& in) {
   levelTime_++;
-  if (lvl_.def->limit && levelTime_ >= lvl_.def->limit * 60 && state_ == S_PLAY) {
+  if (lvl_.def->limit && levelTime_ >= limitSec() * 60 && state_ == S_PLAY) {
     timeOut();
     return;
   }
@@ -943,7 +955,7 @@ void Game::updateMud() {
     fx(E_TEXT, p_.x - 16, p_.y - 20, "Bahno!");
     return;
   }
-  float v = hard_ ? MUD_V_HARD : MUD_V;
+  float v = pk(MUD_V, MUD_V_HARD, 2.0f);
   if (p_.x - mudX_ > 220) v = MUD_V_FAR;   // jamais tres loin derriere
   mudX_ += v;
   if (frame_ % 40 == 0) shake_ = 3;
@@ -968,7 +980,7 @@ void Game::updateFlood() {
     fx(E_TEXT, p_.x - 24, p_.y - 20, "Voda stúpa!");
     return;
   }
-  float v = hard_ ? FLOOD_V_HARD : FLOOD_V;
+  float v = pk(FLOOD_V, FLOOD_V_HARD, 0.3125f);
   if (floodY_ - feet > FLOOD_GAP) v = FLOOD_V_FAR;   // jamais tres loin dessous
   floodY_ -= v;
   if (floodY_ < floodEnd_) floodY_ = floodEnd_;
@@ -1077,7 +1089,7 @@ void Game::updateTrain() {
     audio_->play(SFX_BELL);
     fx(E_TEXT, p_.x - 16, p_.y - 20, "Vlak!");
   }
-  float top = hard_ ? TRAIN_V_HARD : TRAIN_V;
+  float top = pk(TRAIN_V, TRAIN_V_HARD, 2.0f);
   trainV_ += TRAIN_ACC;
   if (trainV_ > top) trainV_ = top;
   // au bout de la voie, il s'arrete
@@ -1283,13 +1295,13 @@ void Game::updateEntities() {
           }
           break;
         }
-        float dv = hard_ ? DIVE_V_HARD : DIVE_V;
+        float dv = pk(DIVE_V, DIVE_V_HARD, 2.25f);
         float gap = p_.x - (e.x + 10);
         if (e.mode == 0) {          // perche : guette le renard qui approche par dessous
           if (e.timer > 0) e.timer--;
-          else if (fabsf(gap) < DIVE_SEE && p_.y + PH > e.y + e.h + 8 && p_.y - e.y < 200) {
+          else if (fabsf(gap) < pk(DIVE_SEE, DIVE_SEE, 70) && p_.y + PH > e.y + e.h + 8 && p_.y - e.y < 200) {
             e.mode = 1;
-            e.timer = hard_ ? DIVE_ALERT_HARD : DIVE_ALERT;
+            e.timer = pk(DIVE_ALERT, DIVE_ALERT_HARD, 60);
             e.dir = gap < 0 ? -1 : 1;
             fx(E_TEXT, e.x + 14, e.y - 16, "!");
           }
@@ -1298,7 +1310,7 @@ void Game::updateEntities() {
             float dy = p_.y + PH - e.h - e.y;
             if (dy < 16) dy = 16;
             int n = (int)(dy / dv);
-            float aim = gap + p_.vx * (float)(n / 2);
+            float aim = easy_ ? gap : gap + p_.vx * (float)(n / 2);
             if (aim > 130) aim = 130;
             if (aim < -130) aim = -130;
             e.vx = aim / (float)n;
@@ -1344,7 +1356,7 @@ void Game::updateEntities() {
         }
         if (e.mode) {   // dans l'eau : elle attend, puis jaillit
           if (e.vy == 0 && e.y >= e.baseY + 14) {
-            if (fabsf(p_.x - e.x) < 220 && ++e.timer > (hard_ ? FROG_WAIT_HARD : FROG_WAIT) + 20) {
+            if (fabsf(p_.x - e.x) < 220 && ++e.timer > (pk(FROG_WAIT, FROG_WAIT_HARD, 75)) + 20) {
               e.timer = 0;
               e.vy = -FROG_LEAP;
               fx(E_DUST, e.x, e.baseY);
@@ -1383,7 +1395,7 @@ void Game::updateEntities() {
           e.vy = 0;
           e.vx = 0;
           e.dir = p_.x < e.x ? -1 : 1;
-          if (++e.timer > (hard_ ? FROG_WAIT_HARD : FROG_WAIT) && fabsf(p_.x - e.x) < 190 && fabsf(p_.y - e.y) < 100) {
+          if (++e.timer > (pk(FROG_WAIT, FROG_WAIT_HARD, 75)) && fabsf(p_.x - e.x) < 190 && fabsf(p_.y - e.y) < 100) {
             e.vx = FROG_V * e.dir;
             e.vy = -FROG_JUMP;
             e.timer = 0;
@@ -1404,7 +1416,7 @@ void Game::updateEntities() {
         float gap = p_.x - e.x;
         bool near = fabsf(gap) < 110 && fabsf(gap) > 6 && fabsf(p_.y + PH - (e.y + e.h)) < 40;
         if (near) e.dir = gap < 0 ? -1 : 1;
-        float nx = e.x + (near ? (hard_ ? 1.75f : 1.25f) : 0.5f) * e.dir;
+        float nx = e.x + (near ? (pk(1.25f, 1.75f, 1.0f)) : 0.5f) * e.dir;
         int ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
         TileKind under = lvl_.kindAt(ftx, fty + 1);
         if (lvl_.kindAt(ftx, fty) == K_SOLID || lvl_.kindAt(ftx, fty) == K_HAZARD || lvl_.mark(ftx, fty) ||
@@ -1428,7 +1440,7 @@ void Game::updateEntities() {
         if (e.mode == 0) {
           if (++e.timer > 40 && fabsf(gap) < 150 && fabsf(dy) < 70) {
             e.mode = 1;
-            e.timer = hard_ ? 16 : 26;
+            e.timer = pk(26, 16, 36);
             e.dir = gap < 0 ? -1 : 1;
             fx(E_TEXT, e.x - 12, e.y - 14, "Kikirikí!");
           }
@@ -1440,7 +1452,7 @@ void Game::updateEntities() {
         } else {
           if (e.vy == 0 && e.timer % 40 == 0) e.dir = gap < 0 ? -1 : 1;
           if (e.vy == 0 && dy < -24 && fabsf(gap) < 64) e.vy = -4.75f;   // il saute quand on saute
-          float nx = e.x + (hard_ ? ROOSTER_V_HARD : ROOSTER_V) * e.dir;
+          float nx = e.x + (pk(ROOSTER_V, ROOSTER_V_HARD, 1.5f)) * e.dir;
           int ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
           TileKind under = lvl_.kindAt(ftx, fty + 1);
           bool wall = lvl_.kindAt(ftx, fty) == K_SOLID || lvl_.kindAt(ftx, fty) == K_HAZARD || lvl_.mark(ftx, fty);
@@ -1499,7 +1511,7 @@ void Game::updateEntities() {
           e.timer++;
           if (fabsf(gap) < 175 && fabsf(p_.y + PH - (e.y + e.h)) < 44 && e.timer > 45) {
             e.mode = 1;
-            e.timer = hard_ ? GOAT_PAW_HARD : GOAT_PAW;
+            e.timer = pk(GOAT_PAW, GOAT_PAW_HARD, 40);
             e.dir = gap < 0 ? -1 : 1;
             fx(E_TEXT, e.x + 10, e.y - 14, "!");
           }
@@ -1509,7 +1521,7 @@ void Game::updateEntities() {
             e.timer = 90;
           }
         } else {
-          float nx = e.x + (hard_ ? GOAT_V_HARD : GOAT_V) * e.dir;
+          float nx = e.x + (pk(GOAT_V, GOAT_V_HARD, 2.5f)) * e.dir;
           int ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
           TileKind under = lvl_.kindAt(ftx, fty + 1);
           bool stop = lvl_.kindAt(ftx, fty) == K_SOLID || lvl_.kindAt(ftx, fty) == K_HAZARD || lvl_.mark(ftx, fty) ||
@@ -1584,7 +1596,7 @@ void Game::updateEntities() {
           e.mode = 0;
         } else {
           if (e.mode == 0) fx(E_TEXT, p_.x + 2, p_.y - 18, "!");
-          if (++e.mode >= (hard_ ? TORCH_GRACE - 4 : TORCH_GRACE)) {
+          if (++e.mode >= (pk(TORCH_GRACE, TORCH_GRACE - 4, TORCH_GRACE + 8))) {
             e.mode = 0;
             caught_ = true;
             fx(E_TEXT, e.x - 24, e.y - 14, "Baguette!");
@@ -1607,7 +1619,7 @@ void Game::updateEntities() {
           e.mode = 0;
         } else {
           if (e.mode == 0) fx(E_TEXT, p_.x + 2, p_.y - 18, "!");
-          if (++e.mode >= (hard_ ? CAM_GRACE - 4 : CAM_GRACE)) {
+          if (++e.mode >= (pk(CAM_GRACE, CAM_GRACE - 4, CAM_GRACE + 10))) {
             e.mode = 0;
             caught_ = true;
             fx(E_TEXT, e.x - 24, e.y + 20, "Zamknuté!");
@@ -1619,7 +1631,7 @@ void Game::updateEntities() {
         float px = p_.x + PW / 2;
         if (e.mode == 0 && px > e.baseX + 220) e.mode = 1;
         if (e.mode == 0) break;
-        e.x += hard_ ? CHASER_V_HARD : CHASER_V;
+        e.x += pk(CHASER_V, CHASER_V_HARD, 1.875f);
         e.timer++;
         if (p_.onGround && e.x < p_.x) e.y = p_.y + PH - e.h;
         if (state_ == S_PLAY && overlap(p_.x + 2, p_.y + 2, PW - 4, PH - 2, e.x + 3, e.y + 2, e.w - 6, e.h - 2)) {
@@ -1629,7 +1641,7 @@ void Game::updateEntities() {
         break;
       }
       case E_ROBOT: {
-        float nx = e.x + (hard_ ? ROBOT_V_HARD : ROBOT_V) * e.dir;
+        float nx = e.x + (pk(ROBOT_V, ROBOT_V_HARD, 0.375f)) * e.dir;
         int ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
         TileKind under = lvl_.kindAt(ftx, fty + 1);
         if (lvl_.kindAt(ftx, fty) == K_SOLID || lvl_.kindAt(ftx, fty) == K_HAZARD || lvl_.mark(ftx, fty) ||
@@ -1643,14 +1655,14 @@ void Game::updateEntities() {
       }
       case E_LOGSPAWN: {
         if (fabsf(p_.x - e.x) > 340) break;
-        if (++e.timer < (hard_ ? LOG_PERIOD_HARD : LOG_PERIOD)) break;
+        if (++e.timer < (pk(LOG_PERIOD, LOG_PERIOD_HARD, 220))) break;
         e.timer = 0;
         bool wallLeft = lvl_.kindAt(((int)e.x >> 4) - 1, (int)e.y >> 4) == K_SOLID;
         int k = spawn(E_LOG, e.x - 1, e.y - 2);
         if (k >= 0) {
           ent_[k].w = 18;
           ent_[k].h = 18;
-          ent_[k].vx = (hard_ ? LOG_V_HARD : LOG_V) * (wallLeft ? 1 : -1);
+          ent_[k].vx = (pk(LOG_V, LOG_V_HARD, 1.25f)) * (wallLeft ? 1 : -1);
         }
         break;
       }
@@ -1688,13 +1700,13 @@ void Game::updateEntities() {
         }
         if (e.mode == 0) {
           if (e.timer > 0) e.timer--;
-          else if (e.x - p_.x < (hard_ ? 190 : 150) && e.x > p_.x - 20) {
+          else if (e.x - p_.x < (pk(150, 190, 110)) && e.x > p_.x - 20) {
             e.mode = 1;
             e.timer = 0;
           }
         } else {
           e.timer++;
-          e.x -= hard_ ? 2.0f : 1.5f;
+          e.x -= pk(1.5f, 2.0f, 1.0f);
           e.y = e.baseY + 30 - cosf(e.timer * 0.05f) * 30;   // elle plonge, puis remonte, en douceur
           if (e.x < camX_ - 50) {   // loin derriere : elle retourne se pendre
             e.x = e.baseX;
@@ -1731,7 +1743,7 @@ void Game::updateEntities() {
           }
           break;
         }
-        float dx = hard_ ? RAFT_V_HARD : RAFT_V;
+        float dx = pk(RAFT_V, RAFT_V_HARD, 1.625f);
         int ltx = ifloor(e.x + e.w + dx) >> 4, lty = (ifloor(e.y) + 8) >> 4;
         if (e.mode == 2 || lvl_.mark(ltx, lty) || lvl_.kindAt(ltx, lty) == K_SOLID) {
           e.mode = 2;        // l'autre rive
@@ -1765,7 +1777,7 @@ void Game::updateEntities() {
       }
       case E_SCOOTSPAWN: {
         if (p_.x < e.x || p_.x > e.x + SCOOT_ZONE) break;
-        int period = hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD;
+        int period = pk(SCOOT_PERIOD, SCOOT_PERIOD_HARD, 270);
         e.timer++;
         if (e.timer == period - SCOOT_BELL) {   // la sonnette previent
           audio_->play(SFX_BELL);
@@ -1780,7 +1792,7 @@ void Game::updateEntities() {
           if (k >= 0) {
             ent_[k].w = 26;
             ent_[k].h = 30;
-            ent_[k].vx = hard_ ? -SCOOT_V_HARD : -SCOOT_V;
+            ent_[k].vx = pk(-SCOOT_V, -SCOOT_V_HARD, -1.75f);
             ent_[k].dir = -1;
           }
         }
@@ -1990,7 +2002,7 @@ void Game::interact() {
         break;
       case E_VALVE:
         if (gateT_ == 0 && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
-          gateT_ = hard_ ? GATE_OPEN_HARD : GATE_OPEN;
+          gateT_ = pk(GATE_OPEN, GATE_OPEN_HARD, 340);
           gateX_ = e.x;
           setGates(true);
           audio_->play(SFX_CHECK);
@@ -2751,8 +2763,8 @@ void Game::drawHud(Band& b) {
   int secs = levelTime_ / 60;
   bool lowTime = false;
   if (lvl_.def->limit) {   // chrono a rebours
-    secs = lvl_.def->limit - (levelTime_ + 59) / 60;
-    secs = secs < 0 ? lvl_.def->limit : lvl_.def->limit - (levelTime_ + 59) / 60;
+    secs = limitSec() - (levelTime_ + 59) / 60;
+    secs = secs < 0 ? limitSec() : limitSec() - (levelTime_ + 59) / 60;
     lowTime = secs <= 30;
   }
   snprintf(s, sizeof s, "%d:%02d", secs / 60, secs % 60);
@@ -2786,10 +2798,12 @@ void Game::drawTitle(Band& b) {
     centerText(b, font_small, 89, s, YELLOW, BLACK);
   }
   if ((frame_ / 30) % 2 == 0) centerText(b, font_big, 108, "Stlač START", WHITE, BLACK);
-  if (hardOpen(sel_)) {   // haut / bas : le mode difficile
-    b.fillRect(90, 134, 140, 16, 0x18E6);
-    b.text(font_small, 98, 135, "Normálne", hard_ ? 0x8410 : YELLOW, BLACK);
-    b.text(font_small, 178, 135, "Ťažké", hard_ ? YELLOW : 0x8410, BLACK);
+  {   // haut / bas : la difficulté
+    bool ho = hardOpen(sel_);
+    b.fillRect(52, 134, 216, 16, 0x18E6);
+    b.text(font_small, 58, 135, "Ľahké", easy_ ? YELLOW : 0x8410, BLACK);
+    b.text(font_small, 128, 135, "Normálne", !easy_ && !hard_ ? YELLOW : 0x8410, BLACK);
+    b.text(font_small, 218, 135, "Ťažké", hard_ ? YELLOW : ho ? 0x8410 : 0x4208, BLACK);
   }
   if (sel_ < MAX_SAVED && (save_.proofs >> sel_ & 1)) b.frame(spr_dokaz, sel_ % spr_dokaz.cols, 8, 88);
   b.fillRect(0, SCREEN_H - 14, SCREEN_W, 14, 0x18E6);
@@ -2810,11 +2824,11 @@ void Game::drawOverlay(Band& b) {
         break;
       }
       int m = hard_ ? 1 : 0;
-      bool rec = levelIndex_ < MAX_SAVED && save_.bestTime[m][levelIndex_];
+      bool rec = !easy_ && levelIndex_ < MAX_SAVED && save_.bestTime[m][levelIndex_];
       b.fillRect(0, 70, SCREEN_W, rec ? 112 : 96, DARKBLUE);
       b.fillRect(0, 70, SCREEN_W, 2, ORANGE);
       b.fillRect(0, rec ? 180 : 164, SCREEN_W, 2, ORANGE);
-      snprintf(s, sizeof s, hard_ ? "SVET %d-%d · ŤAŽKÉ" : "SVET %d-%d", levelIndex_ / 2 + 1, levelIndex_ % 2 + 1);
+      snprintf(s, sizeof s, hard_ ? "SVET %d-%d · ŤAŽKÉ" : easy_ ? "SVET %d-%d · ĽAHKÉ" : "SVET %d-%d", levelIndex_ / 2 + 1, levelIndex_ % 2 + 1);
       centerText(b, font_small, 78, s, YELLOW, BLACK);
       centerText(b, font_title, 92, lvl_.def->name, WHITE, BLACK);
       centerText(b, font_small, 128, lvl_.def->subtitle, 0xBDF7, BLACK);

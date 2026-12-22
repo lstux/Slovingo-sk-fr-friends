@@ -159,6 +159,7 @@ void setup() {
 
   audioBegin();
   game.begin(&audio, &storage);
+  game.applySavedDiff();
 }
 
 void loop() {
