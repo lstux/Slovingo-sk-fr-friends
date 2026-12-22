@@ -136,3 +136,20 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 ```
 
 À vérifier : l'hôtesse **reconnaissable dans les deux poses**, Marek **identique à celui du point & click**, les deux preuves **sans texte lisible**.
+
+## 8. Retouche : sol et sous-sol du monde 5 : `art/sources/data_zem_v2_src.png` (planche 4×2, fond magenta)
+
+**À joindre** : `art/refs/24.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/esp32/zajko-run/art/refs/24.jpg)). 1 = la planche des blocs du monde 5 que tu viens de générer (reste dans la même conversation).
+
+```
+Redraw only two tiles of the tile sheet you just made, with the same style, outline and colours. A very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns x 2 rows of equal cells, ONE drawing per cell, nothing touching the cell borders, no cell borders drawn. Each tile is a perfect SQUARE seen exactly from the front, flat, NO perspective, no visible top face, straight vertical left and right sides, filling its cell almost entirely:
+1: TOP OF THE GROUND: a grey raised-floor slab: a thin light edge along the top, then plain grey panel. Its left and right edges must join perfectly when copies are placed side by side;
+2: UNDERGROUND: a calm plain dark concrete slab, very little detail, with one thin straight horizontal duct going from the left edge to the right edge. It must repeat in all directions without seams;
+3 to 8: leave empty.
+
+These drawings are for a fast platform game and will also be shrunk to tiny sprites: strong readable silhouettes, thick outlines, big simple shapes, no tiny details. Background: one flat, uniform pure magenta colour (#FF00FF) everywhere, no gradient, no floor, no shadows. Do not use magenta or pink on the drawings.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean ink outlines, flat colours with soft cel shading. No text, no letters, no numbers, no labels, no watermark.
+```
+
+À vérifier : deux carrés **vus de face**, bords **bien droits**, le sous-sol **sobre**, cases 3 à 8 vides.

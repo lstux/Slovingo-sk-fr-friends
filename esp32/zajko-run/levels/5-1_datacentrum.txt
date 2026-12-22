@@ -9,7 +9,7 @@ tip: Kamera ťa vidí! Skry sa za skriňu.
 theme: data
 music: 4
 npc: hotesse
-light: 1
+light: 0
 weather: 0
 gold: 70
 next: Čerpadlá

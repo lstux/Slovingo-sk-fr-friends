@@ -25,7 +25,7 @@ name: {name}
 subtitle: {sub}
 hint: {hint}
 tip: {tip}
-theme: data
+theme: {"cerpadla" if num == "5-2" else "data"}
 music: 4
 {extra}gold: {gold}
 next: {nxt}
@@ -84,7 +84,7 @@ def lvl51():
     for x, c in ((20, '2'), (104, '2'), (142, '2'), (200, 'q'), (150, '1'), (180, '1')):
         hd.put(x, FL - 1 if c == '2' else (3 if c == '1' else 8), c)
     txt = head("5-1", "Deň otvorených dverí", "Dátacentrum · Deň", "Skúsme to.",
-               "Kamera ťa vidí! Skry sa za skriňu.", "npc: hotesse\nlight: 1\nweather: 0\n", "Čerpadlá", 70)
+               "Kamera ťa vidí! Skry sa za skriňu.", "npc: hotesse\nlight: 0\nweather: 0\n", "Čerpadlá", 70)
     return txt + g.text() + "\n--- tazke\n" + hd.text() + "\n"
 
 # ---------------------------------------------------------------- 5-2
@@ -114,7 +114,7 @@ def lvl52():
     for x, c in ((30, 'J'), (130, 'J'), (180, '2'), (232, 'J')):
         hd.put(x, FL - 1, c)
     txt = head("5-2", "Čerpadlá", "Dátacentrum · Noc", "Počúvaj.",
-               "Zatoč vanou. Prúd sa zastaví.", "npc: marek\nlight: 1\nweather: 0\n", "Bratislava", 80)
+               "Zatoč vanou. Prúd sa zastaví.", "npc: marek2\nlight: 0\nweather: 0\n", "Bratislava", 80)
     return txt + g.text() + "\n--- tazke\n" + hd.text() + "\n"
 
 if __name__ == "__main__":

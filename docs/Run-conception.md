@@ -379,7 +379,7 @@ Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les no
 
 **Vérifié** : un parcours sans aucun coup dans les deux modes (environ 19 s pour la machine). Le web et le C++ donnent les mêmes images.
 
-**Images** : le monde 5 est en images provisoires (`tools/make_placeholder_data.py`). Les 7 cartes de prompts sont dans `art/PROMPTS_monde5.md`. Niveaux générés par `tools/gen_world5.py`.
+**Images** : peintes et importées le 22 déc. (`art/sources/data_*_src.png`, cartes dans `art/PROMPTS_monde5.md`). La salle des serveurs et la salle des pompes (thème `cerpadla`, qui partage le fond et les blocs de `data`) sont chacune une moitié et son reflet, pour la flash. Le 5-2 a son propre Marek en veste grise (`marek2`). Les deux niveaux n'ont plus la teinte du soir (`light: 0`).
 
 **Moteur** : `E_CAMERA`, `E_ROBOT`, vent `dir = -2`, sprites `baie` (rocher des niveaux 5+), `dron`, `kamera`, `robot`, `hotesse`. Les preuves ont maintenant 10 images (`dokaz_16x16`) : 8 et 9 sont provisoires.
 
@@ -391,7 +391,7 @@ Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les no
 
 **Vérifié** : parcours sans coup dans les deux modes (environ 25 s pour la machine) ; web et C++ identiques (`compare_run.sh`).
 
-**Images** : provisoires. Les thèmes `bratislava` et `hrad` partagent le fond lointain, le plan moyen et les blocs de `kosice` et `data` (`share` / `share_mid` dans `tools/build_assets.py`) : la flash Arduino est à environ 97 %. Retirer ces clés quand les images peintes arrivent (et prévoir de la place). Les 6 cartes de prompts sont dans `art/PROMPTS_monde6.md`. L'arrêt de tram (`zastavka`) a maintenant deux images (normal et activé).
+**Images** : provisoires. Les thèmes `bratislava` et `hrad` partagent le fond lointain, le plan moyen et les blocs de `kosice` (`share` / `share_mid` dans `tools/build_assets.py`) : la flash Arduino est à environ 97 %. Retirer ces clés quand les images peintes arrivent (et prévoir de la place). Les 6 cartes de prompts sont dans `art/PROMPTS_monde6.md`. L'arrêt de tram (`zastavka`) a maintenant deux images (normal et activé).
 
 **Moteur** : `E_CHASER`, `LevelDef.limit`, `timeOut()`, `resetChasers()` ; sprites `usmev`, `racek` (niveaux 6+), `projektor` (6-2) ; preuves 10 (carnet vert) et 11 (boîtes).
 

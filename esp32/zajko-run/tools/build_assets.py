@@ -28,7 +28,8 @@ THEMES = {
     "tatry": {"check": "spr_rozcestnik", "decor": "spr_hory", "under": ((0x30, 0x34, 0x3a), (0x18, 0x1a, 0x20))},
     "povoden": {"share": "udolie", "check": "spr_rozcestnik", "decor": "spr_lavicka", "under": ((0x3c, 0x30, 0x22), (0x22, 0x1c, 0x16))},
     "bratislava": {"share": "kosice", "share_mid": "kosice", "check": "spr_zastavka", "decor": "spr_lavicka", "under": ((0x28, 0x24, 0x2C), (0x14, 0x12, 0x18))},
-    "hrad": {"share": "data", "share_mid": "data", "check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x18, 0x1C, 0x30), (0x0C, 0x0E, 0x18))},
+    "hrad": {"share": "kosice", "share_mid": "kosice", "check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x18, 0x1C, 0x30), (0x0C, 0x0E, 0x18))},
+    "cerpadla": {"share": "data", "check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x1c, 0x24, 0x30), (0x0c, 0x10, 0x18))},
     "data": {"check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x1c, 0x24, 0x30), (0x0c, 0x10, 0x18))},
 }
 FONTS = [

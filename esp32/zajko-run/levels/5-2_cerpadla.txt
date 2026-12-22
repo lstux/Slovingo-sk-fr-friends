@@ -6,10 +6,10 @@ name: Čerpadlá
 subtitle: Dátacentrum · Noc
 hint: Počúvaj.
 tip: Zatoč vanou. Prúd sa zastaví.
-theme: data
+theme: cerpadla
 music: 4
-npc: marek
-light: 1
+npc: marek2
+light: 0
 weather: 0
 gold: 80
 next: Bratislava

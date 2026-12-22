@@ -284,6 +284,10 @@ C5 = [
   attach="1 = Marek, Marek qui montre du doigt, Marek et son téléphone, et Katka (point & click).",
   prompt=f"{CHARREF}{GRID} {CHAR}\n1 and 2: a young HOSTESS of the data centre open day, in a company polo shirt and a lanyard, smiling: 1 standing with a tray of lemonade glasses; 2 holding out one glass.\n3 and 4: MAREK of the adventure, now in a grey work jacket: 3 standing; 4 pointing right.\n5 and 6: leave empty.\n7 a small DELIVERY SLIP, a rectangle of paper with a few blurry lines and a stamp, no readable text (evidence);\n8 a small PHOTO of a round pressure gauge with a needle in the red, no text (evidence).\n\n{SMALL} {GREEN}\n\n{STYLE}",
   check="l'hôtesse **reconnaissable dans les deux poses**, Marek **identique à celui du point & click**, les deux preuves **sans texte lisible**."),
+ dict(title="Retouche : sol et sous-sol du monde 5", file="data_zem_v2_src.png", kind="planche 4×2, fond magenta", ref=24,
+  attach="1 = la planche des blocs du monde 5 que tu viens de générer (reste dans la même conversation).",
+  prompt=f"Redraw only two tiles of the tile sheet you just made, with the same style, outline and colours. {GRID} Each tile is a perfect SQUARE seen exactly from the front, flat, NO perspective, no visible top face, straight vertical left and right sides, filling its cell almost entirely:\n1: TOP OF THE GROUND: a grey raised-floor slab: a thin light edge along the top, then plain grey panel. Its left and right edges must join perfectly when copies are placed side by side;\n2: UNDERGROUND: a calm plain dark concrete slab, very little detail, with one thin straight horizontal duct going from the left edge to the right edge. It must repeat in all directions without seams;\n3 to 8: leave empty.\n\n{SMALL} {MAG}\n\n{STYLE}",
+  check="deux carrés **vus de face**, bords **bien droits**, le sous-sol **sobre**, cases 3 à 8 vides."),
 ]
 G6 = "Monde 6 : Bratislava"
 C6 = [
