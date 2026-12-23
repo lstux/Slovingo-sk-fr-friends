@@ -95,7 +95,7 @@ const srv = http.createServer((q, r) => {
   if ((await st()).flags.d_zajace) await fail('petite couverture acceptee par les lapins');
   await itemW('deka_l', 1540, 510, 'grande aux lapins', 1500);
   await itemW('deka_m', 1320, 530, 'moyenne aux herissons', 1250);
-  await itemW('deka_s', 1960, 525, 'petite a la souris', 1880);
+  await itemW('deka_s', 1720, 545, 'petite a la souris', 1830);
   s = await st(); if (!s.flags.deky_done || !s.cards.includes('marek')) await fail('couvertures distribuees ' + JSON.stringify(s.flags));
   await pg.evaluate(() => { __zajka.helper.tokens = 0; __zajka.helper.dead = true; });
   await itemW('nabijacka', 1475, 390, 'allume-cigare', 1450);
@@ -128,7 +128,7 @@ const srv = http.createServer((q, r) => {
   s = await st(); if (!s.cards.includes('video') || !s.cards.includes('marek_videl')) await fail('cartes video ' + JSON.stringify(s.cards));
   await useW(45, 500, 'retour parking', 90);
   await until((q) => q.sc === 'brana', 'parking 2'); await idle('parking 2');
-  await itemW('meradlo', 1960, 525, 'rendre le thermometre', 1880);
+  await itemW('meradlo', 1720, 545, 'rendre le thermometre', 1830);
   s = await st(); if (!s.flags.teplomer_spat) await fail('thermometre pas rendu');
   await useW(35, 500, 'route du village', 80);
   await until((q) => q.sc === 'zadok_rano', 'vendredi matin', 2000);

@@ -1830,3 +1830,91 @@ Style: same clean 2D hand-drawn animated-film style. No text, no letters, no num
 ## Après la génération (chapitre 12)
 
 Me renvoyer les images ; je les découpe (`python3 tools/cut_v2.py ch12`), je les range dans `art/` et je code le chapitre (les coulisses, le direct, la terrasse de nuit).
+
+# Retouches de la revue (23 déc. 2026)
+
+**Cinq images** pour finir la revue du point & click : ce qui ne pouvait pas se régler par le code. **Une nouvelle conversation ChatGPT**, dans l'ordre 110 → 114. Le jeu marche sans elles : elles remplacent des solutions provisoires.
+
+- Les images 111 et 112 sont des **corrections de décors** : tout doit rester à sa place, sauf le château.
+- Tout le monde **regarde à droite** sur les planches, sauf les spectateurs, vus **de dos**.
+
+## 110. Les sinistrés, au sec : `sources/sinistres_sheet_src.png` (planche de poses)
+
+**Nouvelle conversation. À joindre (une seule image)** : `sources/refs/110.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/110.jpg)) : 1 et 2 = les mêmes animaux pendant l'inondation (les jambes dans l'eau).
+
+```
+The attached reference sheet contains numbered images showing flooded animal villagers, some standing in water. Draw EXACTLY the same characters (same faces, same clothes, same colours, same style), but now SAFE on dry ground in a car park at night: full body, legs and feet completely visible, standing. NO water, NO puddles, NO drops, NO white outline around them. Create a pose sheet: 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, one character or group per cell, feet on the same baseline near the bottom of each cell, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no text. Do not copy the numbers or the dark bands of the sheet. Each COLUMN is one character or group: top cell = still wet and cold, arms wrapped around themselves, shivering a little; bottom cell = warm, wrapped in a tartan blanket, relieved, smiling.
+Column 1: the rabbit family (father, mother and child) standing close together, arms DOWN (not calling for help any more);
+Column 2: the old mouse lady with the flowered headscarf;
+Column 3: the hedgehog mother with her two children;
+Column 4: the duck lady with the red headscarf.
+All facing RIGHT. IMPORTANT: no green on the characters.
+```
+
+À vérifier : les **pieds bien visibles**, aucune eau, les lapins **ne font plus signe**, les mêmes habits qu'au chapitre 6.
+
+## 111. Le plateau, avec le bon château : `sources/plateau_wide_v2_src.png` (décor 3:1)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/111.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/111.jpg)) : 1 = le plateau actuel, 2 = la place de la télévision, avec le château comme il doit être.
+
+```
+Edit image 1 of the attached reference sheet. Keep EVERYTHING exactly as it is (same framing, same 3:1 format, same terrace, balustrade, desk, armchairs, empty chair, screen, quartet, cameras, audience, bridge, river, sunset light), at exactly the same place and size. Change ONLY the castle on the hill on the left: redraw it as Bratislava Castle the way it looks on the hill in image 2: a massive white rectangular block with a red roof and FOUR corner towers of the same height, one at each corner, seen at the same distance as the present castle and lit by the pink sunset. Do not copy the numbers or the dark bands of the sheet.
+Style: same clean 2D hand-drawn animated-film style. Landscape 3:1 format (3072x1024 pixels). No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : les **quatre tours**, et surtout que **rien d'autre n'a bougé** (les fauteuils, l'écran, les chaises vides du premier rang).
+
+## 112. La terrasse de nuit, avec le bon château : `sources/terasa_noc_v2_src.png` (décor 3:1)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/112.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/112.jpg)) : la terrasse de nuit actuelle.
+
+```
+Edit the attached image. Keep EVERYTHING exactly as it is (same framing, same 3:1 format, same balustrade, string lights, stacked chairs, bridge, river, night sky), at exactly the same place and size. Change ONLY the castle on the hill on the left: replace it with EXACTLY the castle of the previous image you made (white rectangular block, red roof, FOUR corner towers), same place and same size, lit at night by warm floodlights. Do not copy the number or the dark band of the sheet.
+Style: same clean 2D hand-drawn animated-film style. Landscape 3:1 format (3072x1024 pixels). No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : le **même château** que sur la 111, au même endroit, et la balustrade qui n'a pas bougé.
+
+## 113. Assis sur le plateau et dans le public : `sources/assis_ch12_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/113.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/113.jpg)) : 1 = la doctoresse, 2 = Katka, 3 = Marek, 4 = ses quatre petits.
+
+```
+The attached reference sheet contains numbered images: 1 the otter doctor with her explorer hat, 2 the small marmot-like girl Katka (NO big front teeth), 3 Marek the father badger, 4 his four little badger children. Draw them EXACTLY the same (same faces, same clothes, same colours). Create a pose sheet: 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, full body, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no text. NO chairs drawn: they sit on invisible chairs. Do not copy the numbers or the dark bands of the sheet.
+1 the otter doctor SITTING in an invisible armchair, facing right, awake, arms crossed, stern;
+2 the otter doctor SITTING, facing right, one hand on her heart, speaking firmly;
+3 Katka SITTING in an invisible armchair, facing right, phone in both hands;
+4 Katka SITTING, facing right, pointing in front of her, excited;
+5 Marek seen FROM BEHIND (we see his back and the back of his head, like a spectator in a theatre), sitting, shoulders down;
+6 Marek seen FROM BEHIND, standing up, one hand raised high;
+7 the four little badgers seen FROM BEHIND, sitting side by side in one single cell, quiet;
+8 the four little badgers seen FROM BEHIND, sitting side by side in one single cell, all arms up, cheering.
+IMPORTANT: no green on the characters.
+```
+
+À vérifier : 5 à 8 **vraiment de dos**, **aucune chaise dessinée**, les quatre petits dans une seule case.
+
+## 114. Maťo au repos : `sources/mato_idle_sheet_src.png` (planche de poses)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/114.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/114.jpg)) : la planche de Maťo.
+
+En attendant, le jeu réutilise sa pose « cravate » sans la cravate : il a les yeux fermés et l'air fier.
+
+```
+The attached image shows the big bear Maťo of this game. Draw EXACTLY the same bear (same face, same open checked shirt, grey t-shirt, brown shorts, backpack, dark sneakers). Create a pose sheet: 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, full body, standing, EXACTLY the same size and position in every cell, feet on the same baseline near the bottom of each cell, nothing touching the cell borders, no cell borders drawn, pure green #00FF00 background, no text. All facing RIGHT.
+1 relaxed, both hands in his pockets, eyes open, a small friendly smile (his normal pose);
+2 exactly the same pose, eyes closed (a blink);
+3 exactly the same pose, looking up, curious;
+4 talking, one open hand in front of him, friendly;
+5 listening, head slightly tilted, attentive;
+6 worried, one hand on the back of his neck;
+7 laughing, both hands on his belly;
+8 thumbs up, proud.
+IMPORTANT: no pure green on the character (his shirt is dark olive green and orange).
+```
+
+À vérifier : les cases 1, 2 et 3 **exactement superposables**, les yeux **ouverts** sur la 1.
+
+## Après la génération (retouches)
+
+Me renvoyer les cinq images ; je les découpe et je les mets à la place des solutions provisoires.

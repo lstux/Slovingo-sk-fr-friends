@@ -293,7 +293,8 @@
     await say(g, 'chatar', 'Prosím. Dva čaje už sú. Tam je lavica. Spite, pane. Búrka bude dlhá.', 'Voilà. Deux thés sont déjà prêts. Là-bas, il y a le banc. Dormez, monsieur. L\'orage va durer.');
     g.pose('panm', 'tea');
     await g.sleep(1200);
-    await g.walk('panm', 620, 668);
+    if (Math.abs((g.sprite('fox') || {}).x - 620) < 200) await g.walk('fox', 860, 668);   // Gab lui laisse la place devant le banc
+    await g.walk('panm', 620, 600); g.spawn('panm', 620, 545);   // assis sur le banc, pas devant
     g.face('panm', -1);
     g.pose('panm', 'sleep');
     g.setFlag('man_sleeps');
@@ -682,7 +683,7 @@
     bg: 'art/tatry_chata_rano.webp', worldW: 2160,
     player: 'fox', floor: [[0, 585], [2160, 585], [2160, 712], [0, 712]], scale: { y0: 585, s0: 0.5, y1: 712, s1: 0.62 },
     sprites: [gab(1030, 662), andrea(1130, 1, 657), keeper(1720, 650, -1, 'wink')],
-    props: [{ img: 'art/obj_vizitka.png', x: 1345, y: 468, w: 52, when: (g) => !g.flag('vizitka_taken') }],
+    props: [{ img: 'art/obj_vizitka.png', x: 1345, y: 492, w: 58, h: 15, when: (g) => !g.flag('vizitka_taken') }],
     ambient: [{ sweep: { area: [0, 0, 2160, 585], period: 17, a: 0.06 } }],
     hotspots: [
       { id: 'vizitka', name: { sk: 'vizitka', fr: 'la carte de visite' }, poly: box(1310, 440, 1385, 480), walk: [1345, 560], when: (g) => !g.flag('vizitka_taken'),

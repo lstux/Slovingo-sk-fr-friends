@@ -36,7 +36,7 @@
   const GK = 451 / 341, AK = 481 / 355, MK = 500 / 350, KK = 420 / 348;
   const gab12 = (x, y) => { const s = gab(x, y); Object.assign(s.poses, { puder: { img: 'art/gab_puder.png', h: 335 * GK }, paper: { img: 'art/gab_paper.png', h: 336 * GK }, calm: { img: 'art/gab_calm.png', h: 334 * GK } }); return s; };
   const andrea12 = (x, face, y) => { const s = andrea(x, face, y); Object.assign(s.poses, { trema: { img: 'art/andrea_trema.png', h: 319 * AK }, open: { img: 'art/andrea_open.png', h: 352 * AK }, hug: { img: 'art/andrea_hug.png', h: 355 * AK } }); return s; };
-  const mato12 = (x, y, face, pose) => { const s = mato(x, y, face, pose || 'count'); Object.assign(s.poses, { sandwich: { img: 'art/mato_sandwich.png', h: 319 * MK }, read: { img: 'art/mato_read.png', h: 349 * MK } }); return s; };
+  const mato12 = (x, y, face, pose) => { const s = mato(x, y, face, pose); Object.assign(s.poses, { sandwich: { img: 'art/mato_sandwich.png', h: 319 * MK }, read: { img: 'art/mato_read.png', h: 349 * MK } }); return s; };
   const katka12 = (x, y, face, pose) => { const s = katka(x, y, face, pose || 'type'); Object.assign(s.poses, { plug: { img: 'art/katka_plug.png', h: 238 * KK } }); return s; };
   const vydra = (x, y, face, hh) => mk('vydra', 'vydra_', { arms: 350, point: 349, read: 357, sad: 322 }, 350, hh || 180, x, y, face, 'arms', { abs: true });
   const riad = (x, y, hh) => mk('riaditelka', 'riad_', { drop: 352, talk: 352, stop: 352, shock: 352 }, 352, hh, x, y, 1, 'talk', { abs: true });
@@ -80,7 +80,7 @@
     chapter: 'ch12', title: { sk: 'Zákulisie', fr: 'Les coulisses' }, tint: ['#f0c890', '#fff0d0'],
     bg: 'art/zakulisie.webp', worldW: 2160,
     player: 'fox', floor: [[0, 605], [2160, 605], [2160, 712], [0, 712]], scale: { y0: 605, s0: 0.52, y1: 712, s1: 0.6 },
-    sprites: [gab12(700, 680), andrea12(980, -1, 668), mato12(820, 676, 1, 'count'), katka12(1380, 680, -1, 'type'), vydra(1100, 668, -1, 220),
+    sprites: [gab12(700, 680), andrea12(980, -1, 668), mato12(820, 676, 1), katka12(1380, 680, -1, 'type'), vydra(1100, 668, -1, 220),
       twoPose('pudel', 'pudel_a', 'pudel_b', 300, 670, 230, { min: 3, max: 6, hold: [1, 2] }),
       twoPose('technik2', 'technik2_a', 'technik2_b', 480, 690, 230, { min: 2, max: 4, hold: [1.5, 2.5] }),
       moder(1900, 668, 250, 'mic'),
@@ -307,7 +307,8 @@
     chapter: 'ch12', title: { sk: 'Naživo z hradu', fr: 'En direct du château' }, tint: ['#f0a8c8', '#fff0d0'],
     bg: 'art/plateau.webp', worldW: 2160,
     player: 'fox', floor: [[480, 450], [1730, 450], [1730, 500], [480, 500]], scale: { y0: 450, s0: 0.36, y1: 500, s1: 0.4 },
-    sprites: [gab12(1150, 470), andrea12(1020, -1, 468), mato12(1350, 474, -1, 'count'), katka12(780, 476, 1, 'type'), vydra(900, 470, 1, 150),
+    sprites: [Object.assign(gab12(1146, 474), { pose: 'sit', face: -1 }), Object.assign(andrea12(1016, -1, 474), { img: 'art/andrea2_look.png', h: 429 }),   // assis dans leurs fauteuils ; ils se levent pour parler
+      mato12(1350, 474, -1), katka12(780, 476, 1, 'type'), vydra(900, 470, 1, 150),
       riad(600, 470, 200), moder(700, 472, 195, 'cam'),
       { id: 'mladi', img: 'art/mladi_a.png', x: 1070, y: 642, h: 100, abs: true, face: 1, poses: { b: { img: 'art/mladi_b.png', h: 100 } } },
       { id: 'marek', img: 'art/marek_sedi.png', x: 1265, y: 646, h: 140, abs: true, face: 1, poses: { up: { img: 'art/marek_vstane.png', h: 175 } } },
@@ -322,8 +323,8 @@
       if (!id) return;
       const cd = D.board.cards[id]; if (!cd) return;
       c.save(); c.fillStyle = 'rgba(30,40,60,.9)'; c.fillRect(1452, 135, 272, 152);
-      c.fillStyle = '#fff'; c.font = '34px system-ui'; c.textAlign = 'center'; c.fillText(cd.icon || '', 1588, 185);
-      c.font = '600 14px system-ui'; c.textAlign = 'left'; wrap(c, cd.sk, 1466, 215, 244, 17); c.restore();
+      c.fillStyle = '#fff'; c.font = '34px system-ui'; c.textAlign = 'center'; c.fillText(cd.icon || '', 1484, 222);
+      c.font = '600 17px system-ui'; c.textAlign = 'left'; wrap(c, cd.sk, 1512, 178, 204, 22); c.restore();
     },
     hotspots: [
       { id: 'obrazovka', top: true, name: { sk: 'veľká obrazovka', fr: 'le grand écran' }, poly: box(1440, 120, 1735, 300),
@@ -449,8 +450,8 @@
     chapter: 'ch12', title: { sk: 'Terasa, neskôr', fr: 'La terrasse, plus tard' }, tint: ['#2a3a7a', '#f0d890'],
     bg: 'art/terasa_noc.webp', worldW: 2160,
     player: 'fox', floor: [[120, 455], [2060, 455], [2060, 560], [120, 560]], scale: { y0: 455, s0: 0.46, y1: 560, s1: 0.56 },
-    sprites: [gab12(1080, 520), andrea12(1200, -1, 515), mato12(560, 522, 1, 'count'), katka12(680, 525, 1, 'type'), vydra(800, 518, 1, 190),
-      { id: 'marek', img: 'art/marek_vstane.png', x: 920, y: 520, h: 210, abs: true, face: -1 }],
+    sprites: [gab12(1080, 520), andrea12(1200, -1, 515), mato12(560, 522, 1), katka12(680, 525, 1, 'type'), vydra(800, 518, 1, 190),
+      twoPose('marek', 'marek_tea', 'marek_shrug', 920, 520, 200, { min: 5, max: 9, hold: [2, 3] }, { face: -1 })],
     ambient: [
       { flies: { n: 10, area: [800, 220, 2160, 320] } }],
     hotspots: [

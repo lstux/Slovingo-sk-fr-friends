@@ -52,13 +52,13 @@
     poses: Object.fromEntries(Object.entries(poses).map(([k, h]) => [k, { img: `art/${prefix}${k}.png`, h: h * hh / ref }])),
   }, extra || {});
   // hauteurs natives des images (tools/cut_v2.py ch5) ; les planches regardent vers la droite
-  const MATO = { count: 344, scratch: 349, pull: 319, listen: 223, shh: 345, eat: 356, cheer: 352, belly: 342 };
+  const MATO = { idle: 352, count: 344, scratch: 349, pull: 319, listen: 223, shh: 345, eat: 356, cheer: 352, belly: 342 };
   const KATKA = { type: 345, film: 346, call: 351, point: 351, silent: 346, show: 348, charge: 280, stunned: 350 };
   const ZUZ = { stir: 348, spoon: 347, ladle: 343, back: 345, laugh: 357, glass: 357, arms: 357, wave: 356 };
   const STAR = { open: 352, phone: 348, thumb: 350, pat: 329, walk: 351, wipe: 351, shake: 352, car: 335 };
-  const mato = (x, y, face, pose, extra) => mk('mato', 'mato_', MATO, 350, 500, x, y, face, pose || 'count', extra);
+  const mato = (x, y, face, pose, extra) => mk('mato', 'mato_', MATO, 350, 500, x, y, face, pose || 'idle', extra);
   const katka = (x, y, face, pose, extra) => mk('katka', 'katka_', KATKA, 348, 420, x, y, face, pose || 'type', extra);
-  const zuzana = (x, y, face) => mk('zuzana', 'zuz_', ZUZ, 355, 450, x, y, face, 'stir', { alt: { pose: 'back', min: 4, max: 7, hold: [2.4, 3.4] } });
+  const zuzana = (x, y, face) => mk('zuzana', 'zuz_', ZUZ, 355, 450, x, y, face, 'ladle', { alt: { pose: 'laugh', min: 5, max: 9, hold: [2, 3] } });
   const starosta = (x, y) => mk('starosta', 'starosta_', STAR, 350, 470, x, y, -1, 'open', { hidden: true });
   const twoPose = (id, a, b, x, y, h, alt, extra) => Object.assign({ id, img: `art/${a}.png`, x, y, h, abs: true, face: 1, poses: { b: { img: `art/${b}.png`, h } }, alt: Object.assign({ pose: 'b', min: 3, max: 6, hold: [1.5, 3] }, alt || {}) }, extra || {});
   Object.assign(L, { mato5: mato, katka5: katka, twoPose5: twoPose, mk5: mk });   // pour les chapitres suivants
@@ -149,23 +149,37 @@
     },
   };
 
+  // une flaque dessinee : contour de terre mouillee, reflet du ciel, un eclat qui bouge
+  const puddle = (c, x, y, rx, ry, t) => {
+    const blob = (k) => { c.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, r = k * (1 + 0.1 * Math.sin(3 * a + x) + 0.06 * Math.sin(5 * a + y)); c.lineTo(x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r); } c.closePath(); };
+    c.save();
+    blob(1.1); c.fillStyle = 'rgba(120,78,44,.55)'; c.fill();
+    blob(1); const gr = c.createLinearGradient(0, y - ry, 0, y + ry); gr.addColorStop(0, '#7fb0cf'); gr.addColorStop(1, '#b9dcec'); c.fillStyle = gr; c.fill();
+    c.lineWidth = 1.5; c.strokeStyle = 'rgba(70,48,32,.8)'; c.stroke(); c.clip();
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2; c.lineCap = 'round';
+    for (const [dx, dy, l] of [[-0.45, -0.3, 0.3], [0.15, 0.25, 0.4]]) { const m = Math.sin(t * 0.8 + x) * 4; c.beginPath(); c.moveTo(x + dx * rx + m, y + dy * ry); c.lineTo(x + (dx + l) * rx + m, y + dy * ry); c.stroke(); }
+    c.restore();
+  };
+
   // ================================================================== 1. le ruisseau a sec et le pre
-  const SHEEP = { x: 1385, y: 498 };
+  const SHEEP = { x: 1398, y: 500 };   // sous l'arche du pont (l'ouverture va de 1332 a 1460, 443 a 500)
   S.dedina = {
     chapter: 'ch5', title: { sk: 'Dedina pod Tatrami', fr: 'Le village sous les Tatras' }, tint: ['#8fc0e0', '#e8c070'],
     bg: 'art/dedina_potok.webp', worldW: 2160,
     player: 'fox', floor: FLOOR_OUT, scale: SCALE_OUT,
     sprites: [gab(320, 640), andrea(450, 1, 630),
       mato(1640, 610, -1, 'count'), katka(1880, 600, -1, 'type'),
-      twoPose('ovca5', 'ovca_uviaznuta', 'ovca_uviaznuta', SHEEP.x, SHEEP.y, 82, { min: 99, max: 99 }, { poses: { b: { img: 'art/ovca_uviaznuta.png', h: 82 }, volna: { img: 'art/ovca_volna.png', h: 82 } }, speed: 120 }),
+      twoPose('ovca5', 'ovca_uviaznuta', 'ovca_uviaznuta', SHEEP.x, SHEEP.y, 48, { min: 99, max: 99 }, { poses: { b: { img: 'art/ovca_uviaznuta.png', h: 48 }, volna: { img: 'art/ovca_volna.png', h: 82 } }, speed: 120 }),
       twoPose('zvonec', 'ovca_zvonec_a', 'ovca_zvonec_b', 1760, 560, 82, { min: 3, max: 6 }),
       twoPose('hneda', 'ovca_hneda_a', 'ovca_hneda_b', 2050, 590, 88, { min: 4, max: 8 }),
-      twoPose('kohut', 'kohut_a', 'kohut_b', 1500, 400, 66, { min: 5, max: 9, hold: [0.8, 1.4] }),
+      twoPose('kohut', 'kohut_a', 'kohut_b', 1500, 412, 66, { min: 5, max: 9, hold: [0.8, 1.4] }),
       twoPose('kozol', 'kozol_a', 'kozol_b', 990, 486, 150, { min: 5, max: 9, hold: [2, 3] }),
       twoPose('sliepky', 'sliepky_a', 'sliepky_b', 250, 545, 56, { min: 2, max: 4, hold: [1, 2] })],
     ambient: [smoke(940, 135), butterfly([1450, 540], [2150, 480]),
       { img: 'art/kvapka.png', x: 0, y: 0, w: 10, cross: { from: [400, 262], to: [400, 470], dur: 0.7, every: 3.2 } },
       { img: 'art/kvapka.png', x: 0, y: 0, w: 10, cross: { from: [215, 230], to: [215, 470], dur: 0.8, every: 4.1 }, phase: 1.3 }],
+    // l'orage de la nuit : des flaques dans la rue (le lit du ruisseau, lui, reste sec : c'est tout le mystere)
+    overlay(c, g, E) { for (const [x, y, rx, ry] of [[250, 672, 120, 15], [560, 598, 64, 8], [730, 690, 150, 14], [1720, 684, 130, 14], [1960, 645, 70, 9]]) puddle(c, x, y, rx, ry, E.t); },
     hotspots: [
       { id: 'potok', name: { sk: 'suchý potok', fr: 'le ruisseau à sec' }, poly: box(950, 520, 1360, 600), walk: [1150, 590], pose: 'pick',
         async onUse(g) {
@@ -266,7 +280,7 @@
     ],
     async onEnter(g) {
       if (g.flag('d0')) {
-        if (g.flag('ovca_free')) { const o = g.sprite('ovca5'); if (o) { o.x = 1600; o.y = 600; o.img = 'art/ovca_volna.png'; } }
+        if (g.flag('ovca_free')) { const o = g.sprite('ovca5'); if (o) { o.x = 1600; o.y = 600; o.h = 82; o.img = 'art/ovca_volna.png'; } }
         if (g.flag('mato_in')) g.pose('mato', 'cheer');
         return;
       }
@@ -315,7 +329,8 @@
     if (g.flag('ovca_free')) return;
     g.setFlag('ovca_free');
     await say(g, 'narrator', 'Gab ukáže list kapusty. Ovca zdvihne hlavu. Ňuch, ňuch…', 'Gab montre la feuille de chou. La brebis lève la tête. Snif, snif…');
-    const o = g.sprite('ovca5'); o.img = 'art/ovca_volna.png';
+    const o = g.sprite('ovca5'); o.img = 'art/ovca_volna.png'; o.h = 60;
+    await g.walk('ovca5', 1440, 560); o.h = 82;
     await g.walk('ovca5', 1600, 600);
     await say(g, 'narrator', 'Ovca vyjde spod mosta. Odhryzne kúsok listu. Zvyšok zostane Gabovi.', 'La brebis sort de sous le pont. Elle croque un bout de la feuille. Le reste, Gab le garde.', [['zvyšok', 'le reste']]);
     g.pose('mato', 'cheer');
@@ -554,7 +569,7 @@
     chapter: 'ch5', title: { sk: 'Za salašom', fr: 'Derrière la bergerie' }, tint: ['#8fc0e0', '#e8c070'],
     bg: 'art/dedina_zadok.webp', worldW: 2160,
     player: 'fox', floor: FLOOR_OUT, scale: SCALE_OUT,
-    sprites: [gab(260, 640), andrea(400, 1, 628), mato(640, 640, 1, 'count'), katka(1460, 632, -1, 'type'),
+    sprites: [gab(260, 640), andrea(400, 1, 628), mato(640, 640, 1), katka(1460, 632, -1, 'type'),
       twoPose('zvonec', 'ovca_zvonec_a', 'ovca_zvonec_b', 1720, 575, 84, { min: 3, max: 6 }, { speed: 140 }),
       twoPose('sliepky', 'sliepky_a', 'sliepky_b', 1400, 525, 54, { min: 2, max: 4, hold: [1, 2] }),
       twoPose('traktor', 'traktor_a', 'traktor_b', 1150, 430, 120, { min: 0.3, max: 0.5, hold: [0.3, 0.5] }, { speed: 90, patrol: { from: [1150, 430], to: [2500, 430], every: 22, first: 6 } }),

@@ -22,7 +22,7 @@
   });
   D.preload = (D.preload || []).concat(['art/vlak_kupe.webp', 'art/vlak_krajina.webp', 'art/vlak_stolik.webp', 'art/stlp.png', 'art/breza.png',
     'art/obj_stitok.png', 'art/item_studna.png', 'art/item_stipendium.png', 'art/item_ceruzka.png', 'art/vydra_spi_b.png',
-    'art/pan_door.png', 'art/pan_papers.png', 'art/pan_offer.png', 'art/pan_finger.png', 'art/pan_wrist.png', 'art/pan_button.png', 'art/pan_leave.png']);
+    'art/pan_door.png', 'art/pan_offer.png', 'art/pan_finger.png', 'art/pan_wrist.png', 'art/pan_button.png', 'art/pan_leave.png']);
   Object.assign(D.board.cards, {
     lietadlo: { icon: '✈️', sk: 'Mama píše, že lietadlo letí zajtra o desiatej.', fr: 'Maman écrit que l\'avion part demain à dix heures.' },
     ponuka_studna: { icon: '🪣', sk: 'Ponuka 1: nová studňa pre dedinu', fr: 'Offre 1 : un puits neuf pour le village' },
@@ -37,22 +37,23 @@
   });
 
   // ------------------------------------------------------------------ outils
-  const K = 0.77;   // planche « la bande assise » (cut_v2.py ch10) : hauteur à l'écran = hauteur native x K
-  const SEAT_Y = 640, GAB_SEAT = [1400, SEAT_Y], GAB_STAND = [1340, 700];
-  const GS = 0.62 + 0.1 * (SEAT_Y - 615) / 97;   // l'échelle du sol à la hauteur des banquettes (le renard n'est pas « abs »)
+  // Les banquettes sont en biais : le bord du coussin va de (373, 565) à (547, 430) à gauche, et en miroir à droite.
+  // Chacun est posé à sa profondeur, le bassin sur le coussin (les pieds pendent devant) : plus loin = plus haut et plus petit.
+  const GAB_SEAT = [1335, 632], GAB_STAND = [1300, 706], SC = { y0: 560, s0: 0.68, y1: 712, s1: 0.92 };
+  const GK = 1.0, GS = SC.s0 + (SC.s1 - SC.s0) * (GAB_SEAT[1] - SC.y0) / (SC.y1 - SC.y0);   // le renard n'est pas « abs »
   const gab10 = () => {
     const s = gab(GAB_STAND[0], GAB_STAND[1]); s.face = -1;
-    Object.assign(s.poses, { read: { img: 'art/gab_read.png', h: 300 * K / GS }, joke: { img: 'art/gab_joke.png', h: 344 * K / GS } });
+    Object.assign(s.poses, { read: { img: 'art/gab_read.png', h: 300 * GK / GS }, joke: { img: 'art/gab_joke.png', h: 344 * GK / GS } });
     return s;
   };
-  const seated = (id, prefix, poses, x, face, base, extra) => mk(id, prefix, poses, 1, K, x, SEAT_Y, face, base, Object.assign({ abs: true }, extra || {}));
-  const andrea10 = () => seated('andrea', 'andrea_', { ask: 304, paper: 353 }, 1245, -1, 'ask');
-  const katka10 = () => seated('katka', 'katka_', { phone: 297, horalka: 289 }, 1090, -1, 'phone');
-  const mato10 = () => seated('mato', 'mato_', { nut: 356, write: 324 }, 340, 1, 'nut');
-  const vydra10 = () => mk('vydra', 'vydra_spi_', { a: 460, b: 460 }, 1, 0.65, 165, SEAT_Y - 4, 1, 'a', { abs: true });
-  const PAN = { door: 349, sit: 339, papers: 278, offer: 333, finger: 340, wrist: 334, button: 358, leave: 350 };
-  const pan10 = () => mk('pan', 'pan_', PAN, 1, 0.8, 70, 690, 1, 'door', { abs: true, hidden: true });
-  const DOOR = [70, 690], PAN_SEAT = [545, SEAT_Y];
+  const seated = (id, prefix, poses, k, x, y, face, base, extra) => mk(id, prefix, poses, 1, k, x, y, face, base, Object.assign({ abs: true }, extra || {}));
+  const andrea10 = () => seated('andrea', 'andrea_', { ask: 304, paper: 353 }, 0.94, 1195, 570, -1, 'ask');
+  const katka10 = () => seated('katka', 'katka_', { phone: 297, horalka: 289 }, 0.86, 1062, 512, -1, 'phone');
+  const mato10 = () => seated('mato', 'mato_', { belly: 342, nut: 356, write: 324 }, 0.92, 385, 578, 1, 'belly');
+  const vydra10 = () => seated('vydra', 'vydra_spi_', { a: 460, b: 460 }, 0.86, 205, 690, 1, 'a');
+  const PAN = { door: 349, sit: 339, offer: 346, finger: 340, wrist: 346, button: 358, leave: 350 };
+  const pan10 = () => mk('pan', 'pan_', PAN, 1, 1, 90, 704, 1, 'door', { abs: true, hidden: true });
+  const DOOR = [90, 704], PAN_SEAT = [600, 545];
   const choose = async (g, opts) => g.choice(opts.map((o) => ({ sk: o, fr: '' })), { noFr: true });
   const rank = (h) => (h.sprite ? (['predavac', 'vlakveduci', 'pan'].includes(h.id) ? 2.5 : 2) : h.top ? 3 : 1);   // ceux de la porte passent devant la loutre
   // la loutre respire : 4 s par souffle, elle expire pendant la seconde moitié (on lui prend le crayon à ce moment-là)
@@ -121,17 +122,22 @@
     chapter: 'ch10', title: { sk: 'Vlak do Bratislavy', fr: 'Le train pour Bratislava' }, tint: ['#f0c890', '#fff0d0'],
     bg: 'art/vlak_kupe.webp', worldW: 1747,
     player: 'fox', floor: [[30, 692], [540, 692], [560, 560], [1030, 560], [1045, 692], [1720, 692], [1720, 712], [30, 712]],
-    scale: { y0: 615, s0: 0.62, y1: 712, s1: 0.72 },
+    scale: SC,
     sprites: [gab10(), andrea10(), katka10(), mato10(), vydra10(), pan10(),
-      twoPose('predavac', 'predavac_a', 'predavac_b', 60, 698, 250, { min: 3, max: 6, hold: [1.5, 2.5] }, { hidden: true }),
-      twoPose('vlakveduci', 'sprievodca_a', 'sprievodca_b', 80, 698, 300, { min: 3, max: 5, hold: [1.2, 2] }, { hidden: true }),
-      twoPose('pletie', 'pletie_a', 'pletie_b', 1640, 612, 190, { min: 4, max: 8, hold: [1.5, 2.5] }, { face: -1 })],
+      twoPose('predavac', 'predavac_a', 'predavac_b', 80, 706, 330, { min: 3, max: 6, hold: [1.5, 2.5] }, { hidden: true }),
+      twoPose('vlakveduci', 'sprievodca_a', 'sprievodca_b', 90, 706, 390, { min: 3, max: 5, hold: [1.2, 2] }, { hidden: true }),
+      twoPose('pletie', 'pletie_a', 'pletie_b', 1690, 524, 240, { min: 4, max: 8, hold: [1.5, 2.5] }, { face: -1 })],
     ambient: [
-      { imgs: ['art/pohar_caj_a.png', 'art/pohar_caj_b.png'], fps: 3, x: 680, y: 362, w: 34 },
-      { imgs: ['art/popruh_a.png', 'art/popruh_b.png'], fps: 1.1, x: 370, y: 236, w: 78 },
+      { imgs: ['art/pohar_caj_a.png', 'art/pohar_caj_b.png'], fps: 3, x: 690, y: 380, w: 34 },
       { sweep: { area: [545, 80, 1035, 600], period: 11, a: 0.08 } }],
     // le paysage qui défile derrière la vitre (la bande tourne en boucle), et de temps en temps un poteau ou un bouleau tout près
     under(c, g, E) {
+      if (g.flag('tunel')) {   // la paroi du tunnel, et une lampe qui passe
+        c.fillStyle = '#14121c'; c.fillRect(0, 0, 1747, H);
+        const q = (g.time() % 1.6) / 1.6, lx = 1250 - q * 900, gr = c.createRadialGradient(lx, 170, 4, lx, 170, 120);
+        gr.addColorStop(0, 'rgba(255,214,140,.8)'); gr.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = gr; c.fillRect(lx - 120, 50, 240, 240);
+        return;
+      }
       const im = E.img('art/vlak_krajina.webp');
       if (!im || !im.naturalWidth) return;
       const s = 0.56, w = im.naturalWidth * s, h = im.naturalHeight * s, t = g.time();
@@ -143,18 +149,25 @@
     overlay(c, g, E) {
       // les deux offres sur la tablette
       if (g.flag('papers') && !g.flag('veta')) {
-        for (const [src, x] of [['art/item_studna.png', 712], ['art/item_stipendium.png', 822]]) { const im = E.img(src); if (im && im.naturalWidth) c.drawImage(im, x, 330, 52, 56); }
+        for (const [src, x] of [['art/item_studna.png', 712], ['art/item_stipendium.png', 822]]) { const im = E.img(src); if (im && im.naturalWidth) { c.save(); c.transform(1, 0, -0.35, 1, 0, 0); c.drawImage(im, x + 131, 357, 62, 26); c.restore(); } }
       }
       // la loutre respire (on ne la touche plus quand elle a été déplacée)
       g.pose('vydra', exhale(g) ? 'b' : null);
     },
     front(c, g, E) {
+      // la dame qui tricote est dans le compartiment voisin : le montant et le reflet de la vitre passent devant elle
+      const bg = E.img('art/vlak_kupe.webp');
+      if (bg && bg.naturalWidth) {
+        const k = bg.naturalWidth / 1747, kh = bg.naturalHeight / H, strip = (x0, x1, y0, y1) => c.drawImage(bg, x0 * k, y0 * kh, (x1 - x0) * k, (y1 - y0) * kh, x0, y0, x1 - x0, y1 - y0);
+        strip(1600, 1637, 0, H);
+        c.save(); c.globalAlpha = 0.3; strip(1480, 1600, 0, H); c.restore();
+      }
       // le crayon derrière l'oreille de la loutre, tant qu'on ne l'a pas pris
       if (g.flag('ceruzka')) return;
       const im = E.img('art/item_ceruzka.png'); if (!im || !im.naturalWidth) return;
-      c.save(); c.translate(104, 410 + (exhale(g) ? 2 : 0)); c.rotate(-0.25); c.drawImage(im, -34, -16, 68, 32); c.restore();
+      c.save(); c.translate(114, 384 + (exhale(g) ? 2 : 0)); c.rotate(-0.25); c.drawImage(im, -34, -16, 68, 32); c.restore();
     },
-    dim: (g) => (g.flag('noc') ? 0.35 : 0),
+    dim: (g) => (g.flag('tunel') ? 0.3 : 0),   // le tunnel : la lampe du compartiment reste allumée
     hotspots: [
       { id: 'okno', name: { sk: 'okno', fr: 'la fenêtre' }, poly: box(560, 90, 1025, 325),
         look: { sk: 'Kopce, polia, dedina s kostolíkom. Potom Váh a železný most. Slovensko beží za oknom.', fr: 'Des collines, des champs, un village avec une petite église. Puis le Váh et un pont de fer. La Slovaquie défile derrière la fenêtre.', words: [['kopec', 'la colline'], ['most', 'le pont']] } },
@@ -216,7 +229,7 @@
       if (g.flag('v0')) return;
       g.setFlag('v0');
       sit(g, 'read');
-      g.spawn('vlakveduci', 80, 698);
+      g.spawn('vlakveduci', 90, 706);
       g.fade(1); await g.animate(1500, (k) => g.fade(1 - k));
       await say(g, 'narrator', 'Sobota, jedna hodina. Vlak ide do Bratislavy. Doktorka spí medzi dvoma škatuľami.', 'Samedi, une heure. Le train roule vers Bratislava. La doctoresse dort entre deux boîtes.', [['vlak', 'le train']]);
       await say(g, 'vlakveduci', 'Lístky, prosím… Ďakujem. Šťastnú cestu.', 'Les billets, s\'il vous plaît… Merci. Bon voyage.', [['lístok', 'le billet']]);
@@ -264,7 +277,7 @@
     g.pose('andrea', 'paper');
     await say(g, 'andrea', 'Máte môj zápisník.', 'Vous avez mon carnet.');
     await say(g, 'pan', 'Mám tvoj zápisník. Je veľmi dobre urobený. Naši inžinieri to povedali tiež.', 'J\'ai ton carnet. Il est très bien fait. Nos ingénieurs l\'ont dit aussi.');
-    g.pose('pan', 'papers');
+    g.pose('pan', 'offer');
     g.setFlag('papers');
     await say(g, 'pan', 'Prvý papier. Studňa pre dedinu. Hlboká, nová, voda pre všetkých. Začíname v pondelok.', 'Premier papier. Un puits pour le village. Profond, neuf, de l\'eau pour tout le monde. On commence lundi.', [['studňa', 'le puits']]);
     g.addCard('ponuka_studna');
@@ -329,7 +342,7 @@
     await say(g, 'zuzana', 'Tak sa najprv najedzte. A potom budete vedieť.', 'Alors mangez d\'abord quelque chose. Et après, vous saurez.', [['najesť sa', 'manger (à sa faim)']]);
     g.addCard('babka_obe');
     g.setFlag('babka');
-    g.spawn('predavac', 60, 698);
+    g.spawn('predavac', 80, 706);
     g.sfx('pad');
     await say(g, 'predavac', 'Horalky! Káva, čaj, horalky!', 'Des horalky ! Café, thé, horalky !');
     await say(g, 'mato', 'S babkou sa nediskutuje.', 'Avec Babka, on ne discute pas.');
@@ -359,9 +372,10 @@
     await say(g, 'fox', 'Maťo, orechy od Jána. Rozlúskneš ich?', 'Maťo, les noix de Ján. Tu peux les casser ?', [['rozlúsknuť', 'casser (une noix)']]);
     await say(g, 'mato', 'Načo luskáčik?', 'Pourquoi un casse-noix ?');
     g.sfx('rez');
+    g.pose('mato', 'nut');
     await g.wait(700);
     await say(g, 'narrator', 'Krak. Krak. Krak. Medzi dvoma prstami, ako nič.', 'Crac. Crac. Crac. Entre deux doigts, comme si de rien n\'était.');
-    g.give('orech_puk'); g.setFlag('orechy_ok');
+    g.pose('mato', null); g.give('orech_puk'); g.setFlag('orechy_ok');
   }
 
   async function food(g, it) {
@@ -415,18 +429,18 @@
     if (r && !vst.miss && !g.flagv('veta_miss')) g.setFlag('veta_first');
     if (!r && vst.miss) g.setFlag('veta_miss', (g.flagv('veta_miss') || 0) + vst.miss);
     if (r && vst.miss) g.setFlag('veta_miss', (g.flagv('veta_miss') || 0) + vst.miss);
-    if (!r) { g.pose('mato', 'nut'); await say(g, 'mato', 'Ešte rozmýšľam.', 'Je réfléchis encore.'); return; }
+    if (!r) { g.pose('mato', null); await say(g, 'mato', 'Ešte rozmýšľam.', 'Je réfléchis encore.'); return; }
     g.take('ceruzka'); g.setFlag('veta'); g.addCard('veta');
     await say(g, 'mato', 'Nechceme zatvoriť budovu. Chceme znova otvoriť potok.', 'On ne veut pas fermer le bâtiment. On veut rouvrir le ruisseau.', [['znova otvoriť', 'rouvrir'], ['budova', 'le bâtiment']]);
     await say(g, 'fox', 'To je dobré.', 'C\'est bien.');
     await say(g, 'katka', 'To je veľmi dobré. Večer to čítaš ty.', 'C\'est très bien. C\'est toi qui le lis, ce soir.');
     await say(g, 'mato', 'Ja? Pred kamerami?', 'Moi ? Devant les caméras ?', [['kamera', 'la caméra']]);
     await say(g, 'katka', 'Si veľký. Bude ťa dobre vidieť.', 'Tu es grand. On te verra bien.');
-    g.pose('mato', 'nut');
-    await g.animate(1600, (k) => g.fade(k * 0.6));
-    g.setFlag('noc');
-    await g.animate(1200, (k) => g.fade(0.6 * (1 - k)));
-    await say(g, 'narrator', 'Ostatní spia. Vlak ide cez most. Andrea sa už nepozerá z okna.', 'Les autres dorment. Le train passe sur un pont. Andrea ne regarde plus la fenêtre.');
+    g.pose('mato', null);
+    await g.animate(900, (k) => g.fade(k * 0.6));
+    g.setFlag('tunel');
+    await g.animate(900, (k) => g.fade(0.6 * (1 - k)));
+    await say(g, 'narrator', 'Tunel. V kupé je zrazu tma a všetci stíchnu. Andrea sa už nepozerá z okna.', 'Un tunnel. Dans le compartiment, il fait noir tout à coup et tout le monde se tait. Andrea ne regarde plus la fenêtre.', [['tunel', 'le tunnel'], ['stíchnuť', 'se taire']]);
     await question(g);
   }
 

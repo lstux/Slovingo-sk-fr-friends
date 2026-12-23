@@ -53,7 +53,8 @@ AV["parts"] = [  # niveau 1 : grandes lignes
     ("Chapitres 5 à 6", "ok", "ruisseau, cuisine, site web, inondation, portail, tuyau"),
     ("Chapitre 7", "ok", "chantier, plan, panneau en carton, cabine, bon de livraison, silence des 20 km"),
     ("Chapitre 8", "ok", "fête devant le datacentre, hall (guide et agent), salle des pompes, Marek, derrière les arbres"),
-    ("Chapitres 9 à 12", "todo", "lac du haut, offre, voiture noire, cinq minutes"),
+    ("Chapitres 9 à 12", "ok", "lac du haut, offre, voiture noire, cinq minutes"),
+    ("Revue visuelle", "wip", "35 points relevés : réglages faits, cinq images à générer"),
     ("Épilogue", "todo", "le pommier"),
     ("Finitions du jeu entier", "todo", "sons, relecture slovaque, crédits, 🏰 final"),
 ]
@@ -76,7 +77,12 @@ AV["chapters"] = [  # niveau 2 : chaque partie, plus précis
 ]
 
 AV["now"] = [  # niveau 3 : maintenant — tâche > sous-tâche > action
-    ("Tâche en cours : épilogue et finitions", [
+    ("Tâche en cours : revue visuelle du jeu entier", [
+        ("R.1 Réglages", "ok", "Assises du train, eau de l'inondation, t-shirt d'Andrea, objets qui flottaient, panneaux vides, liserés de détourage, points d'arrêt de Gab (23 déc. 2026)."),
+        ("R.2 Cinq images", "wip", "Eric : générer les prompts 110 à 114 (sinistrés au sec, deux décors avec le bon château, personnages assis, Maťo au repos). Page « Zajko Friends · prompts et sons »."),
+        ("R.3 Intégration", "todo", "Claude : découper ces images et remplacer les solutions provisoires."),
+    ]),
+    ("Épilogue et finitions", [
         ("E.0 Chapitre 12", "ok", "Terminé et enchaîné après le ch. 11 : images, découpe (régie recadrée, cheveux de la présentatrice, poudre), ch12.js, jeu_ch12_test.js, docs (14 déc. 2026). Toute l'histoire est jouable du prologue à la terrasse."),
         ("E.1 Épilogue", "todo", "Claude : prompts et code de l'épilogue (si on le garde), ou une fin plus longue sur la terrasse."),
         ("E.2 Relecture slovaque", "todo", "Locutrice : relire les textes des ch. 8 à 12 (première écriture)."),
@@ -175,7 +181,15 @@ AV["sections"] = [
         test("h2", "Ch. 12 : le direct", "Neuf phrases de la directrice, neuf pièces dans l'ordre (ticket, registre, tranchée, copie, vidéo, bon de livraison, compteur, boîtes, papier jaune). Une erreur : *Prosím?* et quinze secondes de moins. À zéro : la météo, retour aux coulisses."),
         test("h3", "Ch. 12 : le témoin et la fin", "Chercher dans le public : le blaireau du quatuor est un leurre ; les quatre petits, puis leur père. Marek : *Ja.* Maťo lit la phrase (il bute s'il y avait eu des erreurs au ch. 10). La terrasse : trois cartes, Babka en visio, puis Andrea : *Sľubujem* (refusé), *Uvidíme*."),
     ]),
-    ("finitions", "10 · Finitions et son", "Ce qui concerne tout le jeu.", [
+    ("revue", "10 · Revue du 23 décembre", "Les réglages visuels à regarder en passant.", [
+        test("r1", "Le train (ch. 10)", "Tout le monde est assis sur les banquettes ; M. Sourire entre sans morceau de porte ; après la phrase de Maťo, le train passe dans un tunnel."),
+        test("r2", "L'inondation (ch. 6)", "L'eau monte aux chevilles à gauche, à la taille devant les maisons, sans bord net."),
+        test("r3", "Le t-shirt d'Andrea", "Vert vif dans toutes ses poses, du tram à la terrasse."),
+        test("r4", "La gorge (ch. 3)", "Gab reste accroché à l'échelle quand il parle ; la rambarde passe devant ceux qui traversent."),
+        test("r5", "Les roues du lac (ch. 9)", "Maťo monte sur le muret et tourne la première roue du décor ; l'eau sort de l'arche sans rectangle autour."),
+        test("r6", "Points d'arrêt", "Gab s'arrête à côté des personnages, plus devant ni derrière eux."),
+    ]),
+    ("finitions", "11 · Finitions et son", "Ce qui concerne tout le jeu.", [
         do("f0", "Lancer la session locale pour les sons", "Sur ton ordinateur, dans le dépôt, dis à ta session Claude Code locale : « Lis docs/Sons-session-locale.md et fais ce qui est à faire. » Elle prépare les candidats à écouter (ch. 7 et 8 en plus des ch. 4 à 6) ; tu choisis, puis elle livre les .ogg."),
         test("f1", "Ambiances et bruitages", "Après dépôt des .ogg : les ambiances changent à chaque scène (ch. 4 à 6), pas d'erreur 404 dans la console."),
         test("f2", "Voix", "La synthèse vocale lit les répliques slovaques (Chrome conseillé)."),
@@ -188,7 +202,7 @@ AV["trouble"] = [
     ("Le jeu affiche une ancienne version", "Recharger sans cache (Ctrl+Maj+R) ; le numéro de version est dans jeu.html."),
     ("Pas de son", "Cliquer d'abord dans le jeu (le navigateur bloque le son avant un geste) ; les fichiers manquants sont simplement ignorés."),
     ("Un test automatique échoue", "Relancer une fois : le test du ch. 3 est capricieux. Les 404 de sons sont filtrés."),
-    ("Une image est coupée ou mal découpée", "Le décor attendu est en webp 2160 × 720 ; relancer python3 tools/cut_v2.py chN depuis web-games/aventure."),
+    ("Une image est coupée ou mal découpée", "Après tools/cut_v2.py ou tools/make_sprites.py, relancer tools/retouches_v2.py (il corrige couleurs et liserés). Le décor attendu est en webp 2160 × 720 ; relancer python3 tools/cut_v2.py chN depuis web-games/aventure."),
 ]
 AV["limits"] = [
     "Les textes slovaques et français sont des premières écritures, jamais relues par une locutrice native.",
@@ -196,13 +210,14 @@ AV["limits"] = [
     "Pas encore fait dans le jeu : boîte aux lettres de la mairie, rideau qui ondule, linge de la bergerie, pluie animée dans les projecteurs (ch. 5-6).",
     "Les chapitres 1 à 12 sont jouables ; la fin annonce « l'épilogue arrive bientôt ».",
     "Ch. 12 : textes slovaques en première écriture ; les ambiances des coulisses, du plateau et de la nuit sont à chercher.",
-    "Ch. 11 : textes slovaques en première écriture ; le tram n° 9 reprend le décor du chapitre 1 (Bratislava de jour derrière les vitres).",
+    "Ch. 11 : textes slovaques en première écriture ; le tram n° 9 reprend l'intérieur du chapitre 1, avec le château de Bratislava par la vitre.",
     "Ch. 10 : textes slovaques en première écriture ; le couloir du décor est coupé (on commence à la porte vitrée) ; les sons du train sont ceux du prologue.",
-    "Ch. 9 : textes slovaques en première écriture ; le sprite de la source et l'arche de la galerie sont à ajuster à l'œil sur le décor.",
+    "Ch. 9 : textes slovaques en première écriture.",
     "Ch. 8 : la dernière scène (derrière les arbres) est une image fixe ; le monsieur au sourire n'y est qu'un regard hors champ, il n'est pas animé.",
     "Ch. 7 : pas de chrono de dix minutes (l'horloge est décorative) ; le bon de livraison est dessiné par le jeu sur l'image du papier.",
 ]
 AV["pending"] = [
+    "Images 110 à 114 de la revue : en attendant, Maťo reprend sa pose « cravate » sans la cravate, et la doctoresse reste debout devant son fauteuil.",
     "Idée du court-métrage pour le final 🏰 : à trancher à la fin du jeu.",
     "Retouche facultative de la flèche de la cathédrale sur 4 images du jardin.",
     "Sons : licences et crédits à renseigner, ch. 4 à 12 à déposer.",

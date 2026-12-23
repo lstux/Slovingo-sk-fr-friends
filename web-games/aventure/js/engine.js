@@ -313,6 +313,17 @@
     choose(opts, o) {
       return new Promise((resolve) => { this.choices = { opts, resolve, noFr: !!(o && o.noFr) }; });
     }
+    // le point d'arret le plus proche ou le joueur ne se retrouve ni devant ni derriere un autre personnage
+    freeSpot(pl, x, y) {
+      if (this.scene.freeWalk || this.scene.noShift) return [x, y];
+      const hw = pl.h * (pl.abs ? 1 : this.scaleAt(y)) * 0.15, ww = this.scene.worldW || W, fl = this.scene.floor;
+      const others = this.sprites.filter((s) => s !== pl && !s.hidden && !s.rigid && s.tx == null).map((s) => ({ s, r: this.spriteRect(s) })).filter(({ s, r }) => r.h > 110 && Math.abs(s.y - y) < 95);
+      const hit = (px) => others.some(({ s, r }) => Math.abs(px - s.x) < hw + r.w * 0.36);
+      if (!hit(x)) return [x, y];
+      const ok = (px) => px > 40 && px < ww - 40 && (!fl || pointInPoly([px, y], fl)) && !hit(px);
+      for (let d = 10; d <= 220; d += 10) for (const px of pl.x < x ? [x - d, x + d] : [x + d, x - d]) if (ok(px)) return [px, y];
+      return [x, y];
+    }
     walk(id, x, y) {
       const s = this.sprites.find((q) => q.id === id);
       if (!s) return Promise.resolve();
@@ -417,7 +428,7 @@
         }
         const it = this.selected;
         this.cancelAct = false;
-        if (fox && h.walk) await this.walk(fox.id, h.walk[0], h.walk[1]);
+        if (fox && h.walk) { const q = this.freeSpot(fox, h.walk[0], h.walk[1]); await this.walk(fox.id, q[0], q[1]); }
         if (this.cancelAct) { this.cancelAct = false; this.selected = null; return; }   // un declencheur a arrete la marche (gravier, cabas…)
         if (fox && h.faceDir !== undefined) fox.face = h.faceDir;
         else if (fox) { const poly = h.sprite ? this.spritePoly(h.sprite) : h.poly; if (poly) { const cx = poly.reduce((a, q) => a + q[0], 0) / poly.length; if (Math.abs(cx - fox.x) > 20) fox.face = cx > fox.x ? 1 : -1; } }
@@ -888,8 +899,17 @@
     drawToast() {
       const c = this.ctx, k = this.t - this.toast.t0, a = Math.min(1, k * 4, (3 - k) * 3);
       if (a <= 0) return;
+      if (this.panel) {   // un mini-jeu est ouvert : petit bandeau en bas a gauche, la consigne du haut reste lisible
+        c.save(); c.globalAlpha = a; c.textBaseline = 'top'; c.font = '700 18px system-ui, sans-serif';
+        let w1 = c.measureText(this.toast.sk).width; c.font = 'italic 15px system-ui, sans-serif'; if (this.showFr) w1 = Math.max(w1, c.measureText(this.toast.fr).width);
+        const h1 = this.showFr ? 56 : 36, y1 = H - h1 - 8;
+        c.fillStyle = 'rgba(30,20,10,.92)'; this.roundRect(10, y1, w1 + 28, h1, 10); c.fill();
+        c.font = '700 18px system-ui, sans-serif'; c.fillStyle = '#ffe08a'; c.fillText(this.toast.sk, 24, y1 + 8);
+        if (this.showFr) { c.font = 'italic 15px system-ui, sans-serif'; c.fillStyle = '#d9cfb8'; c.fillText(this.toast.fr, 24, y1 + 32); }
+        c.restore(); return;
+      }
       c.save(); c.globalAlpha = a; c.font = '700 26px system-ui, sans-serif';
-      const w = Math.max(c.measureText(this.toast.sk).width, 200) + 48, x = (W - w) / 2, y = this.panel ? 18 : H - 120;   // panneau ouvert : en haut
+      const w = Math.max(c.measureText(this.toast.sk).width, 200) + 48, x = (W - w) / 2, y = H - 120;
       c.fillStyle = 'rgba(30,20,10,.88)'; this.roundRect(x, y, w, this.showFr ? 78 : 50, 12); c.fill();
       c.fillStyle = '#ffe08a'; c.textBaseline = 'top'; c.fillText(this.toast.sk, x + 24, y + 10);
       if (this.showFr) { c.font = 'italic 20px system-ui, sans-serif'; c.fillStyle = '#d9cfb8'; c.fillText(this.toast.fr, x + 24, y + 46); }
@@ -1004,6 +1024,9 @@
         return;
       }
       if (!im || !im.naturalWidth) return;
+      if (s.shadow) {   // ombre au sol (une voiture) : { w, dy }
+        const q = this.ctx; q.save(); q.fillStyle = 'rgba(40,24,40,.32)'; q.beginPath(); q.ellipse(s.x, s.y + (s.shadow.dy || 0), s.shadow.w / 2, s.shadow.h || 14, 0, 0, 7); q.fill(); q.restore();
+      }
       const c = this.ctx, moving = s.tx !== null, ws = (s.climb && s.climbSheets && s.climbSheets[s.climb]) || s.walkSheet, wim = ws && this.img(ws.img);
       c.save();
       c.translate(s.x, s.y);
@@ -1017,6 +1040,9 @@
           c.rotate(Math.sin(ph) * 0.03);
           c.drawImage(wim, 0, 0, fw, wim.naturalHeight, -w / 2, -h - bob, w, h);
         } else c.drawImage(wim, f * fw, 0, fw, wim.naturalHeight, -w / 2, -h, w, h);
+      } else if (!moving && s.climb === 'hold' && s.climbSheets) {   // arrete sur une echelle : il reste accroche, meme quand il parle
+        const cs = s.climbSheets.up, q = this.img(cs.img);
+        if (q && q.naturalWidth) { const fw = q.naturalWidth / cs.frames, h = cs.h * this.kOf(s), w = fw / q.naturalHeight * h; c.drawImage(q, 0, 0, fw, q.naturalHeight, -w / 2, -h, w, h); }
       } else {
         let r = this.spriteRect(s), pim = im;
         const pose = !moving && s.pose && s.poses && s.poses[s.pose], pi = pose && this.img(pose.img);

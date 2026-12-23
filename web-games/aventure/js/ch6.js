@@ -90,7 +90,7 @@
     chapter: 'ch6', title: { sk: 'Dolná ulica', fr: 'La rue du bas' }, tint: ['#4a5a7a', '#a08060'],
     bg: 'art/povoden_ulica.webp', worldW: 2160,
     player: 'fox', floor: [[0, 575], [2160, 575], [2160, 712], [0, 712]], scale: { y0: 575, s0: 0.5, y1: 712, s1: 0.62 },
-    sprites: [gab(150, 650), andrea(50, 1, 640), mato(560, 660, 1, 'count'), katka(420, 668, -1, 'type'), hasic(265, 600),
+    sprites: [gab(150, 650), andrea(50, 1, 640), mato(560, 660, 1), katka(420, 668, -1, 'type'), hasic(265, 600),
       twoPose('kacica6', 'kacica6_a', 'kacica6_b', 640, 552, 130, { min: 2, max: 4, hold: [1.2, 2] }),
       twoPose('mys6', 'mys6_a', 'mys6_a', 1470, 545, 96, { min: 99, max: 99 }, { poses: { b: { img: 'art/mys6_a.png', h: 96 }, lend: { img: 'art/mys6_b.png', h: 96 } }, speed: 160 }),
       twoPose('zajace', 'zajace6_a', 'zajace6_a', 1920, 470, 100, { min: 99, max: 99 }),
@@ -102,14 +102,20 @@
       { img: 'art/plav_lopta.png', x: 0, y: 0, w: 50, cross: { from: [1000, 600], to: [2250, 610], dur: 34, every: 41 }, bob: { amp: 5, speed: 2.4 }, phase: 12 },
       { img: 'art/plav_stolicka.png', x: 0, y: 0, w: 70, cross: { from: [700, 690], to: [2250, 700], dur: 48, every: 57 }, bob: { amp: 3, speed: 1.6 }, phase: 25 }],
     front(c, g, E) {
-      // la bande d'eau devant les personnages : elle monte d'un cran a chaque voyage
-      const y = 615 - level(g) * 14;
-      const grd = c.createLinearGradient(0, y, 0, H);
-      grd.addColorStop(0, 'rgba(120,85,50,.72)'); grd.addColorStop(1, 'rgba(95,65,40,.85)');
-      c.fillStyle = grd;
-      c.beginPath(); c.moveTo(440, y + 30); c.lineTo(520, y);
-      for (let x = 520; x <= 2160; x += 40) c.lineTo(x, y + Math.sin(x / 60 + E.t * 2) * 2.5);
-      c.lineTo(2160, H); c.lineTo(440, H); c.closePath(); c.fill();
+      // chacun a les jambes dans l'eau : on repeint l'eau du decor sur le bas du corps. Aux chevilles pres du pompier,
+      // a la taille devant les maisons ; et l'eau monte d'un cran a chaque voyage de Mato.
+      const bg = E.img('art/povoden_ulica.webp'); if (!bg || !bg.naturalWidth) return;
+      const kx = bg.naturalWidth / 2160, ky = bg.naturalHeight / H;
+      for (const s of E.sprites.filter((q) => !q.hidden && ['fox', 'mato', 'katka', 'andrea', 'hasic'].includes(q.id)).sort((a, b) => a.y - b.y)) {
+        const h = E.spriteRect(s).h, d = 0.05 + 0.31 * Math.max(0, Math.min(1, (s.x - 430) / 520)) + 0.025 * level(g);
+        const w = h * (s.id === 'mato' ? 0.42 : 0.3), y = s.y - h * d + Math.sin(E.t * 2 + s.x) * 1.5, x0 = s.x - w - 14, x1 = s.x + w + 14;
+        c.save();
+        c.beginPath(); c.moveTo(x0, y); for (let x = x0; x <= x1; x += 8) c.lineTo(x, y + Math.sin(x / 13 + E.t * 3) * 1.6); c.lineTo(x1, s.y + 8); c.lineTo(x0, s.y + 8); c.closePath(); c.clip();
+        c.globalAlpha = 0.97; c.drawImage(bg, x0 * kx, (y - 4) * ky, (x1 - x0) * kx, (s.y + 12 - y) * ky, x0, y - 4, x1 - x0, s.y + 12 - y);
+        c.restore();
+        c.save(); c.strokeStyle = 'rgba(255,226,180,.65)'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(s.x, y + 3, w * 0.8, 5 + d * 8, 0, 0.1, Math.PI - 0.1); c.stroke();
+        c.strokeStyle = 'rgba(255,226,180,.3)'; c.beginPath(); c.ellipse(s.x, y + 5, w * 1.05, 9 + d * 10, 0, 0.25, Math.PI - 0.25); c.stroke(); c.restore();
+      }
       rain(c, E, 0, 2160, 0.32);
     },
     hotspots: [
@@ -191,7 +197,7 @@
       if (g.flag('p0')) { restoreHouses(g); return; }
       g.setFlag('p0');
       await say(g, 'narrator', 'Štvrtok večer. V údolí už rieka nie je rieka. Je to hnedé jazero a stúpa.', 'Jeudi soir. Dans la vallée, la rivière n\'est plus une rivière. C\'est un lac brun, et il monte.', [['rieka', 'la rivière'], ['jazero', 'le lac'], ['stúpať', 'monter']]);
-      await say(g, 'mato', 'Včera ani kvapka. Dnes priveľa.', 'Hier, pas une goutte. Aujourd\'hui, trop.', [['kvapka', 'la goutte'], ['priveľa', 'trop']]);
+      await say(g, 'mato', 'Na obed v potoku ani kvapka. Večer priveľa.', 'À midi, pas une goutte dans le ruisseau. Ce soir, trop.', [['kvapka', 'la goutte'], ['priveľa', 'trop']]);
       await say(g, 'fox', 'Počasie sa zbláznilo.', 'Le temps est devenu fou.', [['počasie', 'le temps (météo)']]);
       await say(g, 'katka', 'Počasie bolo vždy bláznivé. Teraz má internet.', 'Le temps a toujours été fou. Maintenant, il a internet.');
       g.pose('hasic', 'wave');
@@ -297,13 +303,13 @@
     chapter: 'ch6', title: { sk: 'Brána', fr: 'Le portail' }, tint: ['#20305a', '#506a9a'],
     bg: 'art/brana_parkovisko.webp', worldW: 2160,
     player: 'fox', floor: FLOOR_CLOSED, scale: { y0: 520, s0: 0.48, y1: 712, s1: 0.62 },
-    sprites: [gab(700, 640), andrea(590, 1, 632), mato(470, 652, 1, 'count'), katka(820, 662, -1, 'type'), strazca(980, 600),
+    sprites: [gab(700, 640), andrea(590, 1, 632), mato(470, 652, 1), katka(820, 662, -1, 'type'), strazca(980, 600),
       marek(2300, 640, -1, 'run', { hidden: true, speed: 520 }),
       twoPose('skupina', 'skupina6_a', 'skupina6_b', 160, 640, 190, { min: 99, max: 99 }),
       twoPose('jezkovia', 'jezkovia6_a', 'jezkovia6_b', 330, 650, 120, { min: 99, max: 99 }),
       twoPose('kacica6', 'kacica6_a', 'kacica6_b', 60, 600, 120, { min: 3, max: 5, hold: [1, 2] }),
-      twoPose('zajace', 'zajace6_a', 'zajace6_b', 1550, 545, 100, { min: 99, max: 99 }, { hidden: true }),
-      twoPose('mys6', 'mys6_a', 'mys6_b', 1960, 560, 92, { min: 99, max: 99 }, { hidden: true })],
+      twoPose('zajace', 'zajace6_a', 'zajace6_b', 1550, 545, 165, { min: 99, max: 99 }, { hidden: true }),
+      twoPose('mys6', 'mys6_a', 'mys6_b', 1960, 560, 125, { min: 99, max: 99 }, { hidden: true })],
     overlay(c, g, E) {
       // la grille du portail : elle coulisse vers la gauche, derriere le pilier
       if (g.flag('brana_open') && S.brana._openT == null) S.brana._openT = E.t;
@@ -382,7 +388,7 @@
       { id: 'zajace', sprite: 'zajace', name: { sk: 'zajace', fr: 'les lapins' }, walk: [1500, 600],
         onItem: { deka_m: (g) => blanket(g, 'zajace', 'deka_m'), deka_l: (g) => blanket(g, 'zajace', 'deka_l'), deka_s: (g) => blanket(g, 'zajace', 'deka_s') },
         async onUse(g) { await say(g, 'zajace', g.flag('d_zajace') ? 'Ďakujeme! Je nám teplo.' : 'Brrr! Sme traja a mokrí.', g.flag('d_zajace') ? 'Merci ! On a chaud.' : 'Brrr ! On est trois, et trempés.'); } },
-      { id: 'mys6', sprite: 'mys6', name: { sk: 'pani myš', fr: 'madame la souris' }, walk: [1880, 600],
+      { id: 'mys6', sprite: 'mys6', name: { sk: 'pani myš', fr: 'madame la souris' }, walk: [1830, 625],
         onItem: { deka_m: (g) => blanket(g, 'mys', 'deka_m'), deka_l: (g) => blanket(g, 'mys', 'deka_l'), deka_s: (g) => blanket(g, 'mys', 'deka_s'),
           meradlo: (g) => giveBack(g), teplomer: (g) => giveBack(g) },
         async onUse(g) {
@@ -423,8 +429,9 @@
   S.brana.hotspots.sort((a, b) => rank(a) - rank(b));
 
   function placeParking(g) {
-    const pos = { skupina: [1200, 560], jezkovia: [1320, 580], kacica6: [1060, 600], zajace: [1540, 560], mys6: [1960, 565], marek: [1120, 600], strazca: [980, 600] };
+    const pos = { skupina: [1200, 560], jezkovia: [1320, 580], kacica6: [1880, 602], zajace: [1530, 590], mys6: [1720, 596], marek: [1120, 600], strazca: [980, 600] };
     for (const [id, [x, y]] of Object.entries(pos)) { const s = g.sprite(id); if (s) { s.x = x; s.y = y; s.hidden = false; s.tx = null; } }
+    const hk = S.brana.hotspots.find((h) => h.id === 'kacica6'); if (hk) hk.walk = [1800, 625];
     const st = g.sprite('marek'); if (st) { st.face = -1; st.img = 'art/marek_tired.png'; }
     if (g.flag('d_jezkovia')) g.pose('jezkovia', 'b');
     if (g.flag('d_zajace')) g.pose('zajace', 'b');
@@ -517,7 +524,7 @@
     chapter: 'ch6', title: { sk: 'Za budovou', fr: 'Derrière le bâtiment' }, tint: ['#20305a', '#506a9a'],
     bg: 'art/za_budovou.webp', worldW: 2160,
     player: 'fox', floor: [[0, 575], [1760, 575], [1760, 712], [0, 712]], scale: { y0: 575, s0: 0.5, y1: 712, s1: 0.62 },
-    sprites: [gab(250, 660), andrea(140, 1, 650), mato(420, 668, 1, 'count'), katka(560, 670, 1, 'type')],
+    sprites: [gab(250, 660), andrea(140, 1, 650), mato(420, 668, 1), katka(560, 670, 1, 'type')],
     props: [{ img: 'art/item_meradlo.png', x: 1250, y: 610, w: 120, when: (g) => g.flag('meranie_rura') && !g.flag('video') }],
     ambient: [
       { imgs: ['art/rura_voda_a.png', 'art/rura_voda_b.png'], fps: 6, x: 1218, y: 535, w: 150, alpha: 0.85 },
@@ -779,10 +786,11 @@
             return;
           }
           if (!g.flag('labka')) {
+            await g.walk('fox', 1290, 652); g.spawn('fox', 1274, 588); g.face('fox', -1);   // accroupi au bord droit de la dalle
             g.setFlag('labka');
             g.pose('fox', 'pick');
             await say(g, 'narrator', 'Gab pritlačí labku do mäkkého betónu. Raz bude tvrdý. Labka zostane.', 'Gab appuie sa patte dans le béton mou. Un jour il sera dur. La patte restera.', [['labka', 'la patte'], ['tvrdý', 'dur']]);
-            g.pose('fox', null);
+            g.pose('fox', null); g.spawn('fox', 1290, 656);
             return;
           }
           await say(g, 'fox', 'Moja labka. Navždy.', 'Ma patte. Pour toujours.', [['navždy', 'pour toujours']]);

@@ -105,10 +105,10 @@
     chapter: 'ch7', title: { sk: 'Stavba', fr: 'Le chantier' }, tint: ['#7aa0c8', '#d0b878'],
     bg: 'art/stavba.webp', worldW: 2160,
     player: 'fox', floor: [[0, 545], [2160, 545], [2160, 712], [0, 712]], scale: { y0: 545, s0: 0.5, y1: 712, s1: 0.62 },
-    sprites: [gab(160, 650), andrea(60, 1, 640), mato(300, 664, 1, 'count'), katka(440, 668, -1, 'type'), chef(1010, 600), ferko(1880, 650),
-      twoPose('krt', 'krt7_a', 'krt7_b', 420, 580, 120, { min: 3, max: 6, hold: [1.5, 2.5] }),
+    sprites: [gab(160, 650), andrea(60, 1, 640), mato(300, 664, 1), katka(440, 668, -1, 'type'), chef(1010, 600), ferko(1880, 650),
+      twoPose('krt', 'krt7_a', 'krt7_b', 640, 596, 120, { min: 3, max: 6, hold: [1.5, 2.5] }),
       twoPose('kanec', 'kanec7_a', 'kanec7_b', 1560, 640, 140, { min: 5, max: 9, hold: [1.5, 2.5] }),
-      twoPose('datel', 'datel7_a', 'datel7_b', 250, 530, 105, { min: 1, max: 3, hold: [0.3, 0.7] })],
+      twoPose('datel', 'datel7_a', 'datel7_b', 560, 540, 105, { min: 1, max: 3, hold: [0.3, 0.7] })],
     ambient: [
       { imgs: ['art/prach7_a.png', 'art/prach7_b.png'], fps: 1.2, x: 1390, y: 585, w: 150 },
       { imgs: ['art/vlajka_a.png', 'art/vlajka_b.png'], fps: 2.5, x: 1130, y: 470, w: 56 },
@@ -149,11 +149,11 @@
         } },
       { id: 'bager', name: { sk: 'bager', fr: 'la pelleteuse' }, poly: box(1320, 175, 1620, 350),
         look: { sk: 'Bager stojí. Nikto v ňom nesedí. Nevykopal žiadny potok.', fr: 'La pelleteuse est à l\'arrêt. Personne dedans. Elle n\'a creusé aucun ruisseau.', words: [['bager', 'la pelleteuse']] } },
-      { id: 'krt', sprite: 'krt', name: { sk: 'krt', fr: 'la taupe' }, walk: [520, 640],
+      { id: 'krt', sprite: 'krt', name: { sk: 'krt', fr: 'la taupe' }, walk: [740, 640],
         async onUse(g) { await say(g, 'krt', 'Kopem, kopem. Nikto sa nepýta, čo kopem.', 'Je creuse, je creuse. Personne ne demande ce que je creuse.', [['kopať', 'creuser']]); } },
       { id: 'kanec', sprite: 'kanec', name: { sk: 'kanec na valci', fr: 'le sanglier sur le rouleau' }, walk: [1460, 668],
         async onUse(g) { await say(g, 'kanec', 'Valcujem. Zase. Cesta nikdy nie je hotová.', 'Je roule. Encore. Une route n\'est jamais finie.', [['valcovať', 'rouler (compacter)']]); } },
-      { id: 'datel', sprite: 'datel', name: { sk: 'ďateľ', fr: 'le pic-vert' }, walk: [330, 600],
+      { id: 'datel', sprite: 'datel', name: { sk: 'ďateľ', fr: 'le pic-vert' }, walk: [540, 600],
         look: { sk: 'Ďateľ klope na stĺp. Už tri hodiny. Stĺp sa nesťažuje.', fr: 'Le pic-vert frappe sur un poteau. Depuis trois heures. Le poteau ne se plaint pas.' } },
       { id: 'kamion', name: { sk: 'kamión', fr: 'le camion' }, poly: box(1690, 200, 2160, 480), walk: [1760, 650],
         look: { sk: 'Veľký kamión. Do kabíny sa dá vojsť len s dovolením.', fr: 'Un gros camion. On ne monte dans la cabine qu\'avec la permission du chauffeur.' } },
@@ -214,9 +214,9 @@
     g.pose('chef', 'point');
     await say(g, 'chef', 'Vidíte? Voda zo žriedla tečie na druhú stranu hrebeňa. My sme na tej druhej.', 'Vous voyez ? L\'eau de la source coule de l\'autre côté de la crête. Nous, on est de l\'autre côté.', [['druhá strana', 'l\'autre côté']]);
     g.pose('chef', null);
-    g.pose('mato', 'belly');
+    g.spawn('mato', 345, 545); g.pose('mato', 'belly');   // il s'assoit sur la pile de troncs
     await say(g, 'mato', 'Prepáčte.', 'Excusez-moi.', [['prepáčte', 'excusez-moi (vouvoiement)']]);
-    g.pose('mato', null);
+    g.pose('mato', null); g.spawn('mato', 300, 664);
     await say(g, 'chef', 'Nič sa nestalo. Aj ja by som povedal, že sme to my. Cesta, bager, hluk.', 'Pas de mal. Moi aussi, j\'aurais dit que c\'est nous. Une route, une pelleteuse, du bruit.');
     g.strikeCard('stavba'); g.addCard('plan_voda');
     await say(g, 'andrea', 'Potrebujeme do Banskej Štiavnice. Na kopec, ďaleko.', 'Il nous faut aller à Banská Štiavnica. Sur la colline, loin.');
@@ -319,11 +319,14 @@
     draw(c, st, E) {
       c.fillStyle = 'rgba(12,10,8,.95)'; c.fillRect(0, 0, W, H);
       drawImg(c, E, 'art/obj_dodak.png', 300, 60, 680, 640 * 0.95);
-      c.fillStyle = '#243040'; c.textAlign = 'left'; c.font = '700 26px system-ui';
-      c.fillText('ZELENÁ VLNA', 470, 180);
-      c.font = '24px system-ui'; c.fillText('Dodací list · júl, predvlani', 470, 215);
-      c.fillText('4 ks čerpadlo', 400, 345); c.fillText('200 l/s', 740, 345);
-      c.fillText('Prevzal: Ferko', 400, 440);
+      // le papier est penche : on ecrit dans son repere (origine : le coin haut gauche de la 1re ligne du tableau)
+      c.save(); c.translate(402, 352); c.rotate(-0.075); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+      c.fillStyle = '#f6f2e4'; c.font = '700 28px system-ui'; c.fillText('ZELENÁ VLNA', 4, -166);
+      c.fillStyle = '#243040'; c.font = '700 20px system-ui'; c.fillText('Dodací list · júl, predvlani', 4, -36);
+      c.font = '700 21px system-ui';
+      c.fillText('4 ks', 10, 27); c.fillText('čerpadlo', 90, 27); c.fillText('200 l/s', 348, 27);
+      c.font = 'italic 21px Georgia, serif'; c.fillText('Prevzal: Ferko', 90, 99);
+      c.restore();
       c.fillStyle = '#e8dcc0'; c.textAlign = 'center'; c.font = '18px system-ui'; c.fillText('Klikni, keď si to prečítaš.', W / 2, 700);
       c.textAlign = 'left';
     },

@@ -58,6 +58,12 @@ REFS = {
     '105': ['art/sources/gab_sheet_src.png', 'art/sources/andrea_sheet_src.png', 'art/sources/katka_sheet_src.png',
            'art/sources/mato_sheet_src.png'],
     '109': ['art/sources/babka_dedina_sheet_src.png'],
+    # retouches de la revue (23 dec. 2026)
+    '110': ['art/sources/figurants_ch6_src.png', 'art/sources/figurants_ch6b_src.png'],
+    '111': ['art/sources/plateau_wide_src.png', 'art/sources/televizia_wide_src.png'],
+    '112': ['art/sources/terasa_noc_src.png'],
+    '113': ['art/sources/vydrova_sheet_src.png', 'art/sources/katka_sheet_src.png', 'art/sources/marek_sheet_src.png', 'art/sources/figurants_ch12_src.png'],
+    '114': ['art/sources/mato_sheet_src.png'],
 }
 
 
