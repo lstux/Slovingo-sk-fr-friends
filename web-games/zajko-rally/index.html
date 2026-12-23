@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1b3340">
 <link rel="icon" href="data:,">
 <title>Zajko Rally — Cesta slobody</title>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-state="load">
 <canvas id="c"></canvas>
@@ -27,7 +27,7 @@
 <div id="count"></div>
 <nav id="touch">
   <div><button data-k="l" type="button" aria-label="Gauche">◀</button><button data-k="r" type="button" aria-label="Droite">▶</button></div>
-  <div><button data-k="h" type="button" class="hand">Frein<br>à main</button><button data-k="b" type="button" class="brake">Frein</button></div>
+  <div class="pedals"><button data-k="h" type="button" class="hand">Ručná<small>frein à main</small></button><button data-k="b" type="button" class="brake">Brzda<small>frein</small></button><button data-k="g" type="button" class="gas">Plyn<small>gaz</small></button></div>
 </nav>
 <div id="loading">Chargement…</div>
 <script>
@@ -44,9 +44,9 @@ addEventListener('error', function (e) {
   <p class="route">Cesta slobody<small>Štrbské Pleso → Tatranská Lomnica</small></p>
   <div class="modes" role="group" aria-label="Difficulté"><button type="button" data-mode="lahke">Ľahké<small>facile</small></button><button type="button" data-mode="normalne">Normálne<small>normal</small></button><button type="button" data-mode="tazke">Ťažké<small>difficile</small></button></div>
   <button id="go" class="big" type="button">Ideme!</button>
-  <button id="subs" class="link" type="button"></button>
+  <div class="opts"><button id="subs" class="link" type="button"></button><button id="auto" class="link" type="button"></button></div>
   <p id="best"></p>
-  <p class="help">Clavier : flèches, Espace pour le frein à main, P pour la pause. Au doigt, la voiture accélère toute seule.<br>Écoute Andrea : elle annonce chaque virage en slovaque.</p>
+  <p class="help">Pour déraper : tourne et touche le frein à main (« Ručná », ou Espace), puis garde les gaz. Contre-braque pour en sortir.<br> Clavier : flèches, P pour la pause.<br> Écoute Andrea : elle annonce chaque virage en slovaque.</p>
   <a class="link" href="../index.html">← Les jeux</a>
 </section>
 <section class="screen" id="pause" hidden><h2>Pauza</h2><button id="resume" class="big" type="button">Pokračovať<small>continuer</small></button><button id="restart" type="button" class="link">Recommencer</button><button data-title type="button" class="link">Menu</button></section>
@@ -56,6 +56,6 @@ addEventListener('error', function (e) {
   <p class="help">Ce qu'Andrea a dit (touche pour réécouter) :</p><div id="words"></div>
   <button data-title type="button" class="link">Menu</button>
 </section>
-<script type="module" src="js/main.js?v=1"></script>
+<script type="module" src="js/main.js?v=2"></script>
 </body>
 </html>

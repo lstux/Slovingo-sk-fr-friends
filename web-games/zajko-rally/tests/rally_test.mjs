@@ -16,6 +16,19 @@ for (const st of STAGES) {
     const r = run(st, m, (s) => bot(s)); check(r.s.done && !r.ev.reset, `${st.id} ${m} : robot ${r.t.toFixed(1)} s ${JSON.stringify(r.ev)}`);
     const n = run(st, m, () => ({ steer: 0, gas: 1, brake: 0, hand: 0 }), 90); check(n.ev.reset > (m === 'lahke' ? 0 : 2), `${st.id} ${m} : sans tourner le volant, on sort ${n.ev.reset || 0} fois en 90 s`);
   }
+  // le frein a main : le nez part vraiment en travers, la glisse se tient aux gaz, et contre-braquer l'arrete
+  for (const m in MODES) {
+    let most = 0, long = 0; const r = run(st, m, (s) => {
+      const i = bot(s, 1.35), n = t.notes.find((o) => o.level === 4 && s.s > o.s - 6 && s.s < o.s + 74);
+      if (s.drift) {
+        most = Math.max(most, Math.abs(s.slip)); long = Math.max(long, s.driftT);
+        const km = Math.min(.08, s.m.grip * 1.3 / (s.v * s.v + 1)), want = (t.at(t.K, s.s + 5) - .012 * s.d - .16 * s.phi - s.m.assist * .5 * t.at(t.K, s.s)) * s.drift;
+        i.steer = Math.max(-1, Math.min(1, 2 * want / km - 1)) * s.drift; i.gas = 1; i.brake = 0; if (!n) i.steer = -s.drift;
+      } else if (n && s.s < n.s + 30) { i.hand = 1; i.steer = n.dir; }
+      return i;
+    });
+    check(r.s.done && r.ev.drift >= 2 && most > .6 && long > 1 && (r.ev.reset || 0) < 2, `${st.id} ${m} : derapages ${r.ev.drift}, ${Math.round(most * 57)} degres, tenu ${long.toFixed(1)} s, ${r.t.toFixed(1)} s, sorties ${r.ev.reset || 0}`);
+  }
   if (process.argv[2]) for (const n of run(st, 'normalne', (s) => bot(s)).notes) console.log(n.join('\t'));
 }
 process.exit(ko ? 1 : 0);

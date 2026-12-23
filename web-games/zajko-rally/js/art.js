@@ -6,6 +6,9 @@ export const SHEETS = {
   miesta: ['patria', 'mostiky', 'hagy', 'grandhotel', 'elektricka', 'lanovka', 'kabinka', 'praha'],
   krajnica: ['rozcestnik', 'chata', 'zvodidlo', 'tyc', 'slama', 'sipka_l', 'sipka_p', 'lavicka'],
   divaci: ['kamzik', 'medved', 'svist', 'turisti', 'babka', 'orol', 'diviak', 'deti'],
+  okraj: ['stlpik', 'trava_a', 'trava_b', 'kamene', 'plot', 'krik', 'patnik', 'bodliak'],
+  smyk: ['l25', 'l55', 'p25', 'p55', 'skok', 'dopad', 'plyn', 'listie'],
+  efekty: ['prach_a', 'prach_b', 'prach_c', 'prach_d', 'strk', 'trava_let', 'iskry', 'listy'],
   auto: ['rovno', 'vlavo', 'smyk_l', 'vpravo', 'smyk_p', 'brzda', 'naraz', 'vyhra'],
 };
 export const WHERE = {}; for (const s in SHEETS) SHEETS[s].forEach((n, i) => { WHERE[n] = [s, i % 4, i >> 2]; });
@@ -79,6 +82,20 @@ const round = (c) => { ell(c, -40, -258, 18, 18, '#6a4a34'); ell(c, 40, -258, 18
 DRAW.kamzik = (c) => animal(c, '#a8763f', '#e6cfa6', '#d8372b', (q) => { q.lineWidth = 9; for (const x of [-16, 16]) { q.beginPath(); q.moveTo(x, -260); q.quadraticCurveTo(x, -318, x - 26, -308); q.stroke(); } q.lineWidth = 4; });
 DRAW.medved = (c) => animal(c, '#7a5236', '#b88b62', '#2b8a4b', round); DRAW.svist = (c) => animal(c, '#a88a62', '#e2cfa8', '#e0a52c', round); DRAW.turisti = (c) => animal(c, '#4f7fb5', '#e8c6a2', '#d8372b', () => {});
 DRAW.babka = (c) => animal(c, '#8c4a6e', '#f0ddc0', '#fff', round); DRAW.orol = (c) => animal(c, '#5f4632', '#d8b98a', '#3f6b3a', (q) => rect(q, -60, -266, 120, 14, '#5b6b3a')); DRAW.diviak = (c) => animal(c, '#5c4032', '#8fbf2f', '#d8372b', round); DRAW.deti = (c) => animal(c, '#e0c090', '#f3d84a', '#4a90c0', round);
+const blades = (c, n, w, h, cols) => { for (let i = 0; i < n; i++) { const x = (rnd(i * 3 + n) - .5) * w, t = (rnd(i + 40) - .5) * 90, y = -h * (.55 + rnd(i + 9) * .45); poly(c, [[x - 11, 0], [x + t, y], [x + 11, 0]], cols[i % cols.length]); } };
+DRAW.stlpik = (c) => { poly(c, [[-26, 0], [-26, -300], [26, -322], [26, 0]], '#f7f5ee', INK); poly(c, [[-26, -210], [26, -240], [26, -290], [-26, -262]], '#22262a'); rect(c, -9, -270, 18, 34, '#f08a24'); };
+DRAW.trava_a = (c) => blades(c, 26, 330, 260, ['#5f8f3e', '#7fae4c', '#96bf5a']); DRAW.trava_b = (c) => blades(c, 34, 440, 170, ['#a8a552', '#88a64a', '#c2b566']);
+DRAW.kamene = (c) => { ell(c, -90, -40, 90, 46, '#a3a8a4'); ell(c, 50, -58, 110, 62, '#b9beb8'); ell(c, 150, -26, 56, 28, '#8f9591'); };
+DRAW.plot = (c) => { for (const x of [-170, 85]) rect(c, x - 15, -250, 30, 250, '#8b6842'); for (const y of [-215, -120]) rect(c, -262, y, 524, 34, '#b08a58'); };
+DRAW.krik = (c) => { for (let i = 0; i < 7; i++) ell(c, -130 + i * 44, -70 - rnd(i + 4) * 70, 72, 62, i % 2 ? '#5b8a45' : '#719f52'); };
+DRAW.patnik = (c) => { c.beginPath(); c.roundRect(-70, -230, 140, 230, [70, 70, 0, 0]); c.fillStyle = '#d9d6ca'; c.fill(); c.stroke(); rect(c, -70, -70, 140, 26, '#c8322a'); };
+DRAW.bodliak = (c) => { blades(c, 12, 200, 150, ['#5f8f3e', '#7fae4c']); for (const [x, y] of [[-60, -230], [10, -290], [80, -210]]) { rect(c, x - 4, y, 8, -y, '#5f8f3e'); ell(c, x, y, 30, 26, '#8a5bb0'); } };
+DRAW.l25 = (c) => car(c, .72); DRAW.l55 = (c) => car(c, 1.35, { tilt: .05 }); DRAW.p25 = (c) => car(c, -.72); DRAW.p55 = (c) => car(c, -1.35, { tilt: -.05 });
+DRAW.skok = (c) => { c.translate(0, -26); car(c, 0); }; DRAW.dopad = (c) => { c.scale(1.05, .9); car(c, 0); }; DRAW.plyn = (c) => car(c, 0); DRAW.listie = (c) => { car(c, .1); for (let i = 0; i < 12; i++) ell(c, -110 + i * 20, -130 - rnd(i) * 110, 13, 8, i % 2 ? '#5b8a45' : '#3f6d50', i); };
+const cloud = (c, r, n, col) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28; c.beginPath(); c.arc(Math.cos(a) * r * .55, -170 + Math.sin(a) * r * .5, r * (.42 + rnd(i + n) * .18), 0, 7); c.fillStyle = col; c.fill(); } c.beginPath(); c.arc(0, -170, r * .6, 0, 7); c.fill(); };
+DRAW.prach_a = (c) => cloud(c, 60, 5, '#e6d3ab'); DRAW.prach_b = (c) => cloud(c, 95, 7, '#e6d6b4'); DRAW.prach_c = (c) => cloud(c, 130, 8, '#ebdfc4'); DRAW.prach_d = (c) => { for (const x of [-90, 0, 95]) { c.save(); c.translate(x, (x & 1) * 40); cloud(c, 48, 5, '#efe6d2'); c.restore(); } };
+const bits = (c, cols, n) => { for (let i = 0; i < n; i++) ell(c, (rnd(i + n) - .5) * 360, -30 - rnd(i * 5 + n) * 270, 8 + rnd(i) * 13, 6 + rnd(i + 2) * 8, cols[i % cols.length], i); };
+DRAW.strk = (c) => bits(c, ['#a08c6a', '#8d8a80'], 22); DRAW.trava_let = (c) => bits(c, ['#5f8f3e', '#7a5a38'], 20); DRAW.iskry = (c) => bits(c, ['#ffd35a', '#ff9a2e', '#fff3c0'], 18); DRAW.listy = (c) => bits(c, ['#3f6d50', '#6d9a45'], 18);
 DRAW.rovno = (c) => car(c, 0); DRAW.vlavo = (c) => car(c, .45); DRAW.smyk_l = (c) => car(c, 1); DRAW.vpravo = (c) => car(c, -.45); DRAW.smyk_p = (c) => car(c, -1);
 DRAW.brzda = (c) => car(c, 0, { brake: 1 }); DRAW.naraz = (c) => { car(c, .3, { tilt: .07 }); for (let i = 0; i < 4; i++) { c.fillStyle = '#ffe08a'; c.beginPath(); c.arc(-90 + i * 60, -262 + (i % 2) * 16, 11, 0, 7); c.fill(); c.stroke(); } }; DRAW.vyhra = (c) => { car(c, 0); c.lineWidth = 12; c.strokeStyle = '#ef7a26'; c.beginPath(); c.moveTo(-70, -160); c.lineTo(-110, -235); c.stroke(); c.strokeStyle = '#a5866a'; c.beginPath(); c.moveTo(74, -160); c.lineTo(116, -235); c.stroke(); };
 

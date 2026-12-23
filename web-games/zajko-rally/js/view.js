@@ -31,7 +31,7 @@ export class View {
     const [n, s, ...sh] = await Promise.all([loadPanorama('sever'), loadPanorama('juh'), ...names.map(loadSheet)]);
     names.forEach((k, i) => { this.tx[k] = tex(sh[i]); });
     this.obstacles = [];
-    this.horizon(n, s); this.nearest(); this.ground(); this.road(); this.lake(); this.scatter(); this.gates(); this.makeCar(); this.makeDust();
+    this.horizon(n, s); this.nearest(); this.ground(); this.road(); this.ribbons(sh, names); this.lake(); this.scatter(); this.gates(); this.makeCar(); this.makeDust(); this.makeSkids(); this.makeWind();
     this.camP = null; this.resize();
   }
   // ------------------------------------------------ l'horizon : deux demi-cylindres, nord et sud
@@ -85,6 +85,7 @@ export class View {
     const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512; const c = cv.getContext('2d');
     c.fillStyle = '#b49a72'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 1500; i++) { c.fillStyle = i % 2 ? '#c8b088' : '#97805c'; c.fillRect(rnd(i) * 512, rnd(i + 5000) * 512, 5, 4); }
     const E = 512 * (1 - HALF / 7) / 2; c.fillStyle = '#6a6f72'; c.fillRect(E, 0, 512 - 2 * E, 512); for (let i = 0; i < 1400; i++) { c.fillStyle = i % 2 ? '#747a7c' : '#606568'; c.fillRect(E + rnd(i + 9) * (512 - 2 * E - 6), rnd(i + 700) * 512, 6, 4); }
+    c.fillStyle = '#585d61'; c.fillRect(E + 40, 330, 150, 60); c.fillRect(290, 90, 120, 34); c.fillStyle = '#7d8385'; c.fillRect(E, 448, 512 - 2 * E, 9);
     c.fillStyle = '#f3efe2'; c.fillRect(E + 12, 0, 9, 512); c.fillRect(512 - E - 21, 0, 9, 512); c.fillRect(252, 40, 8, 230);
     const t = this.t, P = [], U = [], I = [], cols = [[-7.6, -.62, 0], [-7, -.12, 0], [7, -.12, 1], [7.6, -.62, 1]];
     for (let i = 0; i < t.N; i++) { const h = t.H[i], sx = -Math.sin(h), sz = -Math.cos(h); for (const [d, y, u] of cols) { P.push(t.X[i] - sx * d, t.Y[i] + y + .12, t.Z[i] - sz * d); U.push(u, i * STEP / 14); } }
@@ -109,6 +110,14 @@ export class View {
     }
     for (let s = 30; s < t.finish; s += 17) for (const side of [-1, 1]) { const q = rnd(s * 3.3 + side); if (q < .22) add('kvety', s, side * (9 + q * 20), 6); else if (q < .3) add('balvan', s, side * (9 + q * 9), 4.6, { hit: 1.6 }); else if (q < .42) add('kosodrevina', s, side * (9.6 + q * 8), 7.5); }
     for (let s = 24; s < t.finish; s += 34) add('tyc', s, (s / 34 | 0) % 2 ? 7.6 : -7.6, 2.2, { m: 5 });
+    // tout pres de la route : c'est ce qui defile vite qui donne la vitesse
+    const railed = (s, side) => t.rails.some((g) => g.side === side && s > g.a && s < g.b);
+    for (let s = 10; s < t.len - 20; s += 12) for (const side of [-1, 1]) if (!railed(s, side)) add('stlpik', s, side * 5.5, 2.7, { m: 4.9 });
+    for (let s = 5; s < t.len - 20; s += 2.2) for (const side of [-1, 1]) {
+      const q = rnd(s * 1.7 + side * 31), nm = q < .4 ? 'trava_a' : q < .74 ? 'trava_b' : q < .82 ? 'kamene' : q < .9 ? 'bodliak' : q < .96 ? 'krik' : 'trava_a';
+      add(nm, s + q, side * (7.5 + rnd(s + side * 7) * 3.4), { trava_a: 2.2, trava_b: 2.7, kamene: 1.7, bodliak: 2.2, krik: 2.9 }[nm], { m: 6.8 });
+    }
+    for (let s = 500; s < t.finish; s += 500) add('patnik', s, 6.4, 1.6, { m: 5.4 });
     // fleches dans les virages serres, glissieres cote vallee, bottes de paille
     t.notes.forEach((o, i) => {
       if (o.level >= 3) { const out = -o.dir; for (let k = 0; k < (o.level === 4 ? 5 : 3); k++) add(o.dir > 0 ? 'sipka_l' : 'sipka_p', o.s + 18 + k * 13, out * 9.4, 3.4, { m: 6, hit: 1.2 }); add('slama', o.s + 8, out * 9, 2.8, { m: 6, hit: 1.1 }); }
@@ -120,7 +129,7 @@ export class View {
     // un lot par planche et par troncon de 260 m : seul ce qui est devant nous est dessine
     const lots = {}; for (const p of put) { const [sh, cx, cy] = WHERE[p.name], k = sh + '|' + (p.s / 260 | 0); (lots[k] = lots[k] || []).push([p, cx, cy]); }
     this.mats = {}; const quad = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0);
-    for (const k in this.tx) this.mats[k] = new THREE.ShaderMaterial({ ...SPRITE, uniforms: { map: { value: this.tx[k] }, fog: { value: new THREE.Color(FOG) }, fogR: { value: new THREE.Vector2(FOG0, FOG1) }, cut: { value: k === 'auto' ? 0 : 7.6 } }, side: THREE.DoubleSide });
+    for (const k in this.tx) this.mats[k] = new THREE.ShaderMaterial({ ...SPRITE, uniforms: { map: { value: this.tx[k] }, fog: { value: new THREE.Color(FOG) }, fogR: { value: new THREE.Vector2(FOG0, FOG1) }, cut: { value: { stromy: 7.2, miesta: 7.2, krajnica: 3, divaci: 3 }[k] || 0 } }, side: THREE.DoubleSide });
     this.quad = quad; this.count = put.length;
     for (const k in lots) this.sc.add(this.batch(k.split('|')[0], lots[k]));
   }
@@ -140,28 +149,75 @@ export class View {
     }
   }
   makeCar() {
-    this.car = this.batch('auto', [[{ x: 0, y: 0, z: 0, w: 5.7 }, 0, 0]]); this.car.frustumCulled = false; this.car.renderOrder = 2; this.sc.add(this.car);
+    this.car = this.batch('auto', [[{ x: 0, y: 0, z: 0, w: 5.7 }, 0, 0]]); this.car2 = this.batch('smyk', [[{ x: 0, y: 0, z: 0, w: 5.7 }, 0, 0]]); for (const c of [this.car, this.car2]) { c.frustumCulled = false; c.renderOrder = 2; this.sc.add(c); }
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(1.5, 20), new THREE.MeshBasicMaterial({ color: 0x1c2420, transparent: true, opacity: .38, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); this.shadow.rotation.x = -Math.PI / 2; this.shadow.scale.set(1.05, .55, 1); this.sc.add(this.shadow);
   }
   makeDust() {
-    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'); const g = c.createRadialGradient(32, 32, 4, 32, 32, 30); g.addColorStop(0, '#e6d6b4'); g.addColorStop(1, '#e6d6b400'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); const m = tex(cv);
-    this.dust = Array.from({ length: 26 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: m, transparent: true, depthWrite: false, opacity: 0 })); s.life = 0; this.sc.add(s); return s; }); this.di = 0;
+    const im = this.tx.efekty.image, w = im.width / 4, h = im.height / 2; this.fx = SHEETS.efekty.map((_, i) => { const cv = document.createElement('canvas'); cv.width = 192; cv.height = 128; cv.getContext('2d').drawImage(im, (i % 4) * w, (i >> 2) * h, w, h, 0, 0, 192, 128); return tex(cv); });
+    this.dust = Array.from({ length: 44 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.fx[0], transparent: true, depthWrite: false, opacity: 0 })); s.life = 0; s.renderOrder = 1.5; this.sc.add(s); return s; });
+this.di = 0;
   }
-  puff(x, y, z, n = 1, size = 1) { for (let i = 0; i < n; i++) { const s = this.dust[this.di++ % this.dust.length]; s.position.set(x + (Math.random() - .5) * 1.8, y + .2, z + (Math.random() - .5) * 1.8); s.life = 1; s.sz = size; } }
+  puff(x, y, z, n = 1, size = 1, kind = 0) { for (let i = 0; i < n; i++) { const s = this.dust[this.di++ % this.dust.length]; s.position.set(x + (Math.random() - .5) * 1.8, y + .2, z + (Math.random() - .5) * 1.8); s.life = 1; s.sz = size; s.kind = kind; s.material.map = this.fx[kind]; } }
+  // glissieres et clotures : de vrais rubans le long de la route, avec la case de la planche repetee
+  ribbons(sh, names) {
+    const strip = (sheet, name, list, dist, high, per) => {
+      const im = sh[names.indexOf(sheet)], [, cx, cy] = WHERE[name], w = im.width / 4, h = im.height / 2, cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+      cv.getContext('2d').drawImage(im, cx * w + 6, cy * h + h * .16, w - 12, h * .84, 0, 0, 512, 256);
+      const m = new THREE.MeshBasicMaterial({ map: tex(cv, { wrapS: THREE.RepeatWrapping }), alphaTest: .5, side: THREE.DoubleSide }), t = this.t;
+      for (const g of list) for (let a = Math.max(4, g.a); a < g.b - 4; a += 120) {
+        const b = Math.min(g.b, a + 120), P = [], U = [], I = [], d = dist * g.side;
+        for (let s = a, i = 0; s <= b + .01; s += 2, i++) { const p = t.pos(s, d), y = dist < 9 ? p.y - .25 : this.height(p.x, p.z) - .1; P.push(p.x, y, p.z, p.x, y + high, p.z); U.push(s / per, 0, s / per, 1); if (i) { const k = i * 2; I.push(k - 2, k - 1, k, k - 1, k + 1, k); } }
+        const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); q.setIndex(I); this.sc.add(new THREE.Mesh(q, m));
+      }
+    };
+    strip('krajnica', 'zvodidlo', this.t.rails, 6.9, 1.9, 4); strip('okraj', 'plot', this.t.fences, 11.5, 1.35, 3.4);
+  }
+  // traces de pneus : un anneau de petits rectangles poses sur la route
+  makeSkids() {
+    const N = this.skN = 420, g = new THREE.BufferGeometry(), I = []; for (let i = 0; i < N; i++) I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2);
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 12), 3)); g.setIndex(I); this.skid = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x17191b, transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 })); this.skid.frustumCulled = false; this.skid.renderOrder = 1; this.sc.add(this.skid); this.ski = 0; this.skL = null;
+  }
+  trail(p, h, y) {
+    const w = [-.85, .85].map((o) => [p.x - Math.cos(h) * 1.1 - Math.sin(h) * o, y + .17, p.z + Math.sin(h) * 1.1 - Math.cos(h) * o]), nx = -Math.sin(p.h) * .15, nz = -Math.cos(p.h) * .15, A = this.skid.geometry.attributes.position;
+    if (this.skL && Math.hypot(w[0][0] - this.skL[0][0], w[0][2] - this.skL[0][2]) < 6) for (let k = 0; k < 2; k++) { const a = this.skL[k], b = w[k], o = (this.ski++ % this.skN) * 4; A.setXYZ(o, a[0] - nx, a[1], a[2] - nz); A.setXYZ(o + 1, a[0] + nx, a[1], a[2] + nz); A.setXYZ(o + 2, b[0] - nx, b[1], b[2] - nz); A.setXYZ(o + 3, b[0] + nx, b[1], b[2] + nz); A.needsUpdate = true; }
+    this.skL = w;
+  }
+  // filets d'air, sur les bords de l'image, a grande vitesse seulement
+  makeWind() {
+    const N = 46, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 6), 3)); this.air = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); this.air.frustumCulled = false; this.air.renderOrder = 5; this.cam.add(this.air); this.sc.add(this.cam);
+    this.airL = Array.from({ length: N }, (_, i) => ({ a: rnd(i) * 6.28, r: 3.2 + rnd(i + 60) * 5, z: -rnd(i + 9) * 60 }));
+  }
+  wind(v, k, dt) {
+    const A = this.air.geometry.attributes.position, o = clamp((k - .55) / .45, 0, 1); this.air.material.opacity = o * .42; this.air.visible = o > .02; if (!this.air.visible) return;
+    this.airL.forEach((l, i) => { l.z += v * 1.3 * dt; if (l.z > -3) { l.z = -45 - Math.random() * 25; l.a = Math.random() * 6.28; } const x = Math.cos(l.a) * l.r * Math.max(1, this.cam.aspect * .8), y = Math.sin(l.a) * l.r * .8 + .6; A.setXYZ(i * 2, x, y, l.z); A.setXYZ(i * 2 + 1, x, y, l.z - 1 - v * .09); }); A.needsUpdate = true;
+  }
+  sparks(x, y, z) { this.puff(x, y + .6, z, 5, .35, 6); }
   frame(sim, dt) {
     const t = this.t, p = t.pos(sim.s, sim.d), C = this.cam, y = sim.y + .02, shake = sim.crashT > .8 ? (Math.random() - .5) * .5 : sim.off && sim.v > 8 ? (Math.random() - .5) * .12 : 0;
     // la voiture : une image choisie selon l'angle, le freinage, le choc
-    const a = sim.slip * 1.2 + sim.steer * .16 + sim.psi * .55; let f = 0;
-    if (sim.done && sim.v < 9) f = 7; else if (sim.crashT > 0) f = 6; else if (a > .34) f = 2; else if (a > .09) f = 1; else if (a < -.34) f = 4; else if (a < -.09) f = 3; else if (sim.braking) f = 5;
-    const G = this.car.geometry.attributes; G.iPos.setXYZ(0, p.x, y + (sim.resetT > 0 ? 1.2 : 0) + (sim.off ? Math.random() * .08 : 0), p.z); G.iPos.needsUpdate = true; G.iCell.setXY(0, f % 4, f >> 2); G.iCell.needsUpdate = true;
-    this.car.visible = sim.resetT <= 0 || (sim.resetT * 8 | 0) % 2 === 0; this.shadow.position.set(p.x + Math.cos(p.h) * .5, t.at(t.Y, sim.s) + .2, p.z - Math.sin(p.h) * .5); this.shadow.rotation.z = p.h - Math.PI / 2;
-    if ((sim.off && sim.v > 5) || Math.abs(sim.slip) > .16) if (Math.random() < .7) this.puff(p.x - Math.cos(p.h) * 1.4, y, p.z + Math.sin(p.h) * 1.4, 1, .7 + sim.v * .03);
-    for (const s of this.dust) if (s.life > 0) { s.life -= dt * 1.5; s.position.y += dt * 1.1; const k = 1 - s.life; s.scale.setScalar((1 + k * 3.2) * s.sz); s.material.opacity = Math.max(0, s.life * .6); }
+    // (angle du nez par rapport a la camera ; case la plus proche parmi 0, 12, 25, 40 et 55 degres)
+    const yaw = p.h + sim.psi; let a = yaw - (this.camP ? this.camP.h : yaw); while (a > Math.PI) a -= 6.2832; while (a < -Math.PI) a += 6.2832; a += sim.steer * .1;
+    const n = Math.abs(a), L = a > 0; let sh = 0, f = 0;
+    if (sim.resets !== this.lastReset) { this.lastReset = sim.resets; this.leafT = sim.resets ? 2.6 : 0; } if (this.leafT > 0) this.leafT -= dt; if (this.wasAir && !sim.air) this.landT = .25; this.wasAir = sim.air; if (this.landT > 0) this.landT -= dt;
+    if (sim.done && sim.v < 9) f = 7; else if (sim.crashT > .3) f = 6; else if (n > .83) { sh = 1; f = L ? 1 : 3; } else if (n > .57) f = L ? 2 : 4; else if (n > .33) { sh = 1; f = L ? 0 : 2; } else if (n > .11) f = L ? 1 : 3;
+    else if (sim.air) { sh = 1; f = 4; } else if (this.landT > 0) { sh = 1; f = 5; } else if (this.leafT > 0) { sh = 1; f = 7; } else if (sim.braking) f = 5; else if (sim.running && !sim.done && sim.v < 14 && sim.v > 1) { sh = 1; f = 6; }
+    const car = sh ? this.car2 : this.car, G = car.geometry.attributes, show = sim.resetT <= 0 || (sim.resetT * 8 | 0) % 2 === 0;
+    G.iPos.setXYZ(0, p.x, y + (sim.resetT > 0 ? 1.2 : 0) + (sim.off ? Math.random() * .08 : 0), p.z); G.iPos.needsUpdate = true;
+    G.iCell.setXY(0, f % 4, f >> 2); G.iCell.needsUpdate = true;
+    this.car.visible = show && !sh; this.car2.visible = show && !!sh;
+    this.shadow.position.set(p.x + Math.cos(p.h) * .5, t.at(t.Y, sim.s) + .2, p.z - Math.sin(p.h) * .5); this.shadow.rotation.z = yaw - Math.PI / 2;
+    this.puffT = (this.puffT || 0) - dt; const go = this.puffT <= 0; if (go) this.puffT = .035;
+    const back0 = [p.x - Math.cos(yaw) * 1.5, y, p.z + Math.sin(yaw) * 1.5];
+    if (dt > 0 && sim.drift && !sim.air) { this.trail(p, yaw, t.at(t.Y, sim.s)); if (go) this.puff(...back0, 1, .55 + sim.v * .012); } else if (dt > 0) this.skL = null;
+    if (dt > 0 && sim.off && sim.v > 5 && go) { this.puff(...back0, 1, .6 + sim.v * .014); if (Math.random() < .4) this.puff(...back0, 1, .5, 5); }
+    for (const s of this.dust) if (s.life > 0) {
+      s.life -= dt * (s.kind ? 2.2 : 1.4); const k = 1 - s.life; s.position.y += dt * (s.kind ? 3 - k * 7 : 1.1); s.scale.set((1 + k * 2.2) * s.sz * 1.5, (1 + k * 2.2) * s.sz, 1); s.material.opacity = Math.max(0, Math.min(.8, s.life * 1.2)) * clamp((s.position.distanceTo(C.position) - 3) / 6, 0, 1); if (!s.kind) s.material.map = this.fx[Math.min(3, k * 4 | 0)];
+    }
     // la camera suit, un peu en retard
-    const h = p.h + sim.phi * .5 + clamp(t.at(t.K, sim.s + 14) * 7, -.3, .3), back = 8.4 + sim.v * .03, want = { x: p.x - Math.cos(h) * back, y: y + 3.7, z: p.z + Math.sin(h) * back };
+    const h = p.h + sim.phi * .5 + clamp(t.at(t.K, sim.s + 14) * 7, -.3, .3), sp = clamp(sim.v / sim.m.vmax, 0, 1.05), back = 8.8 - sp * 2.1, want = { x: p.x - Math.cos(h) * back, y: y + 3.5 - sp * .8, z: p.z + Math.sin(h) * back };
     if (!this.camP || Math.hypot(this.camP.x - want.x, this.camP.z - want.z) > 40) this.camP = { ...want, h }; const q = 1 - Math.exp(-dt * 9); let dh = h - this.camP.h; while (dh > Math.PI) dh -= 6.2832; while (dh < -Math.PI) dh += 6.2832; this.camP.h += dh * (1 - Math.exp(-dt * 5)); this.camP.y += (want.y - this.camP.y) * q;
-    const ch = this.camP.h; C.position.set(p.x - Math.cos(ch) * back, Math.max(this.camP.y, this.height(p.x - Math.cos(ch) * back, p.z + Math.sin(ch) * back) + 1.6) + shake, p.z + Math.sin(ch) * back);
-    C.lookAt(p.x + Math.cos(ch) * 12, y + 1.75 + shake * .5, p.z - Math.sin(ch) * 12); const fov = (C.aspect < .8 ? 74 : 56) + sim.v * .22; if (Math.abs(C.fov - fov) > .2) { C.fov += (fov - C.fov) * .1; C.updateProjectionMatrix(); }
-    this.sky.position.set(C.position.x, C.position.y - 6, C.position.z); this.sky.scale.y = C.aspect > 1 ? .8 : 1; this.r.render(this.sc, C);
+    const ch = this.camP.h; C.position.set(p.x - Math.cos(ch) * back, Math.max(this.camP.y, this.height(p.x - Math.cos(ch) * back, p.z + Math.sin(ch) * back) + 1.5) + shake + (sp > .7 ? (sp - .7) * .09 * Math.sin(sim.time * 47) : 0), p.z + Math.sin(ch) * back);
+    C.lookAt(p.x + Math.cos(ch) * 12, y + 1.6 + shake * .5, p.z - Math.sin(ch) * 12); const fov = (C.aspect < .8 ? 68 : 50) + 23 * sp ** 1.5; if (Math.abs(C.fov - fov) > .1) { C.fov += (fov - C.fov) * Math.min(1, dt * 5); C.updateProjectionMatrix(); }
+    this.sky.position.set(C.position.x, C.position.y - 6, C.position.z); this.sky.scale.y = C.aspect > 1 ? .8 : 1; this.wind(sim.v, sp, dt); this.r.render(this.sc, C);
   }
 }

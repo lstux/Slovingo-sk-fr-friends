@@ -26,9 +26,11 @@ export function buildTrack(stage) {
     X[i] = X[i - 1] + Math.cos(m) * STEP; Z[i] = Z[i - 1] - Math.sin(m) * STEP; Y[i] = Y[i - 1] + g[i - 1] * STEP;
     h += k[i - 1] * STEP; H[i] = h;
   }
-  const len = (N - 1) * STEP;
+  const len = (N - 1) * STEP, rails = [], fences = [];
+  segs.forEach(([l, deg], i) => { if (deg && turn(deg, l).level <= 2) rails.push({ a: starts[i] - 6, b: starts[i] + l + 10, side: deg > 0 ? -1 : 1 }); });
+  for (const [a, b] of stage.open) for (const side of [-1, 1]) fences.push({ a: a + 12, b: Math.min(b, len - 70), side });
   const lerp = (A, s) => { const f = Math.min(Math.max(s / STEP, 0), N - 1.001), i = f | 0; return A[i] + (A[i + 1] - A[i]) * (f - i); };
-  return { N, X, Y, Z, H, K, G, len, starts, finish: len - 60,
+  return { rails, fences, N, X, Y, Z, H, K, G, len, starts, finish: len - 60,
     at: (A, s) => lerp(A, s),
     pos(s, d = 0) { const a = lerp(H, s); return { x: lerp(X, s) - Math.sin(a) * d, y: lerp(Y, s), z: lerp(Z, s) - Math.cos(a) * d, h: a }; },
     notes: paceNotes(segs, starts, len - 60) };

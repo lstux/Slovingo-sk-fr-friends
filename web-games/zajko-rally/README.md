@@ -6,7 +6,9 @@ Le jeu de rallye du cours adulte (roadtrip) : Gab conduit, **Andrea annonce chaq
 
 - **On apprend en écoutant** : les annonces utilisent des mots de tous les jours. `Mierne doľava` (légèrement), `Doľava`, `Ostro doľava` (serré), `Pozor, vracák doľava` (épingle), et des distances (`Sto metrov, …`).
 - **Les sous-titres se retirent** : slovaque + français, slovaque seul, puis voix seule (ni texte ni flèche).
-- **Trois difficultés**, comme Zajko Run : Ľahké (aide au volant), Normálne, Ťažké. Au doigt, la voiture accélère toute seule.
+- **Trois difficultés**, comme Zajko Run : Ľahké (aide au volant), Normálne, Ťažké. Au doigt, on accélère soi-même (« Plyn ») ; l'accélération automatique est une option de l'écran titre. Les pouces peuvent glisser d'une pédale à l'autre.
+- **Dérapages** : tourner + frein à main (« Ručná ») lance la glisse, les gaz et le volant la tiennent, contre-braquer ou tout lâcher l'arrête. Bien fait, on gagne du temps dans les épingles.
+- **Vitesse ressentie** : caméra qui descend et s'élargit, bornes, herbes, clôtures et glissières tout près de la route, filets d'air, bruit du vent.
 - À l'arrivée : médaille, record, et la liste des phrases entendues, à réécouter.
 - **Des lieux réels et reconnaissables**, dans l'ordre de la vraie route. Licence artistique : les distances sont très raccourcies, et les Tatras sont tournées vers l'est pour rester devant nous (`turnSky`).
 
@@ -27,7 +29,7 @@ Tester : `python3 -m http.server` dans `web-games/`, puis `http://localhost:8000
 
 ## À faire
 
-- Images peintes (8 planches, `art/PROMPTS_tatry.md`).
+- Images peintes (11 cartes, `art/PROMPTS_tatry.md`).
 - **Slovaque à faire relire par un natif**, surtout `vracák` et `horizont` (jargon de rallye) et `Pomaly ďalej zájdeš`.
 - Essais sur un vrai téléphone : fluidité, taille des boutons, moment des annonces.
 - Spéciales suivantes envisagées, dans l'ordre du roadtrip : Bratislava, Trenčín et Bojnice, Orava, Spiš, Košice.

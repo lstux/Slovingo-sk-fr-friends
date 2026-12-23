@@ -3,7 +3,7 @@
 export const STAGES = [{
   id: 'tatry', name: 'Cesta slobody', region: 'Vysoké Tatry', from: 'Štrbské Pleso', to: 'Tatranská Lomnica',
   heading: 0, turnSky: .8,   // licence artistique : les Tatras sont tournees vers l'est, pour les avoir devant soi
-  gold: 155, silver: 180,
+  gold: 135, silver: 160,
   segs: [
     [170, 0, 0], [140, -25, 3], [100, 55, 4], [90, 0, 2], [85, -88, 0], [130, 0, 7], [110, 70, -6], [130, -60, -4],
     [170, 0, 0], [80, 155, 6], [120, 0, 8], [84, -160, 6], [140, 0, 3], [120, 35, 0], [110, -50, -3], [70, 45, 5],
