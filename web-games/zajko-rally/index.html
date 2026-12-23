@@ -30,6 +30,14 @@
   <div><button data-k="h" type="button" class="hand">Frein<br>à main</button><button data-k="b" type="button" class="brake">Frein</button></div>
 </nav>
 <div id="loading">Chargement…</div>
+<script>
+// sans 3D (ou si un fichier ne charge pas), le dire au lieu de charger sans fin
+addEventListener('error', function (e) {
+  if (window.__rally) return;
+  var m = String(e.message || '');
+  document.getElementById('loading').textContent = /webgl/i.test(m) ? "Ce navigateur n'affiche pas la 3D (WebGL) : essaie avec Chrome, Firefox ou Safari à jour." : "Le jeu n'a pas pu démarrer" + (m ? ' : ' + m : '. Recharge la page.');
+}, true);
+</script>
 <section class="screen" id="title" hidden>
   <p class="eyebrow">Vysoké Tatry · spéciale 1</p>
   <h1>Zajko <em>Rally</em></h1>
