@@ -1,8 +1,8 @@
 // Zajko Rally : ecrans, commandes, voix et sons. La conduite est dans sim.js, l'image dans view.js.
 import { STAGES } from './stages.js';
 import { buildTrack } from './track.js';
-import { Sim, bot, MODES } from './sim.js';
-import { View } from './view.js';
+import { Sim, bot, MODES } from './sim.js?v=4';
+import { View } from './view.js?v=4';
 
 const $ = (s) => document.querySelector(s), store = { get(k, d) { try { return JSON.parse(localStorage.getItem('zajkoRally:' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('zajkoRally:' + k, JSON.stringify(v)); } catch (e) { /* rien */ } } };
 const stage = STAGES[0], view = new View($('#c'));

@@ -16,6 +16,12 @@ for (const st of STAGES) {
     const r = run(st, m, (s) => bot(s)); check(r.s.done && !r.ev.reset, `${st.id} ${m} : robot ${r.t.toFixed(1)} s ${JSON.stringify(r.ev)}`);
     const n = run(st, m, () => ({ steer: 0, gas: 1, brake: 0, hand: 0 }), 90); check(n.ev.reset > (m === 'lahke' ? 0 : 2), `${st.id} ${m} : sans tourner le volant, on sort ${n.ev.reset || 0} fois en 90 s`);
   }
+  // au moment d'entrer dans un virage, la derniere annonce d'Andrea est bien celle de ce virage
+  for (const m in MODES) {
+    let said = null, k = 0, bad = [], least = 99; const at = new Map(); const turns = t.notes.filter((n) => n.level);
+    run(st, m, (s) => { if (!s.spy) { s.spy = s.emit; s.emit = (ty, d) => { if (ty === 'note') { said = d.note; if (!at.has(said.s)) at.set(said.s, s.time); } s.spy(ty, d); }; } while (k < turns.length && s.s >= turns[k].s) { const n = turns[k++]; if (!said || said.s !== n.s) bad.push(n.sk); else least = Math.min(least, s.time - at.get(n.s)); } return bot(s); });
+    check(!bad.length && least > 1, `${st.id} ${m} : ${turns.length} virages annonces a temps (au moins ${least.toFixed(1)} s avant) ${bad.join(' ')}`);
+  }
   // le frein a main : le nez part vraiment en travers, la glisse se tient aux gaz, et contre-braquer l'arrete
   for (const m in MODES) {
     let most = 0, long = 0; const r = run(st, m, (s) => {

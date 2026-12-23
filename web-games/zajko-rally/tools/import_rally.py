@@ -77,6 +77,19 @@ def flag(im):
     return im.convert("RGB")
 
 
+def vert(a):
+    """Le T-shirt d'Andrea, orange sur la retouche, redevient vert (deux petites zones seulement)."""
+    a = a.copy()
+    for x0, y0, x1, y1 in ((478, 425, 560, 505), (1105, 435, 1245, 532)):
+        z = a[y0:y1, x0:x1].astype(int)
+        r, g, b = z[..., 0], z[..., 1], z[..., 2]
+        m = (r > 195) & (r - g > 55) & (r - g < 125) & (g - b > 25)
+        l = z.sum(2) / 480
+        z[m] = np.clip(np.stack([62 * l, 165 * l, 100 * l], 2), 0, 255)[m]
+        a[y0:y1, x0:x1] = z
+    return a
+
+
 def sheet(name):
     im = Image.open(os.path.join(SRC, name + "_src.png")).convert("RGB")
     if name == "divaci":
@@ -87,12 +100,12 @@ def sheet(name):
     cells = [cut(name, a, i, own) for i in range(8)]
     out = Image.new("RGBA", (CW * 4, CH * 2), (34, 30, 34, 0))
     one = os.path.join(SRC, "auto_smyk_p_src.png")
-    if name == "auto" and os.path.exists(one):    # retouche : le derapage a droite, seul, ramene a la taille de celui de gauche
-        r = Image.open(one).convert("RGB")
-        ys, _ = np.where(key(np.asarray(r), np.zeros((r.height, r.width), bool))[..., 3] > 128)
-        f = (cells[2][4] - cells[2][3]) / (ys.max() + 1 - ys.min())
+    if name in ("auto", "smyk") and os.path.exists(one):   # retouche : les deux derapages a droite (40 degres a gauche de l'image, 55 a droite)
+        r = Image.fromarray(vert(np.asarray(Image.open(one).convert("RGB"))))
+        i, f, box = (4, .5, (0, 0, 712, r.height)) if name == "auto" else (3, .55, (712, 0, r.width, r.height))
+        r = r.crop(box)
         c = np.asarray(r.resize((round(r.width * f), round(r.height * f)), Image.LANCZOS))
-        cells[4] = cut("auto", c, 4, np.full(c.shape[:2], 4))
+        cells[i] = cut(name, c, i, np.full(c.shape[:2], i))
     for i, (c, x0, x1, y0, y1) in enumerate(cells):
         if (name, i) in FULL:
             x0, x1 = FULL[name, i]
@@ -169,7 +182,7 @@ def main():
     done = sorted(f[:-5] for f in os.listdir(OUT) if f.endswith(".webp"))
     p = os.path.join(ROOT, "js", "art.js")
     s = open(p, encoding="utf-8").read()
-    s = re.sub(r"export const PAINTED = \{[^}]*\};[^\n]*", "export const PAINTED = { " + ", ".join(f"{d}: 'art/tatry/{d}.webp'" for d in done) + " };   // ecrit par tools/import_rally.py", s, count=1)
+    s = re.sub(r"export const PAINTED = \{[^}]*\};[^\n]*", "export const PAINTED = { " + ", ".join(f"{d}: 'art/tatry/{d}.webp" + ("?v=2" if d in ("auto", "smyk") else "") + "'" for d in done) + " };   // ecrit par tools/import_rally.py", s, count=1)
     open(p, "w", encoding="utf-8").write(s)
     print("peint :", ", ".join(done))
 

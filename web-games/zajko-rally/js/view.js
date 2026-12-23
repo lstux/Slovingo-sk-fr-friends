@@ -1,14 +1,13 @@
 // L'image : une route en 3D, un horizon peint et des decors en images plates tournees vers la camera.
 import * as THREE from '../vendor/three.module.min.js';
 import { STEP, HALF } from './track.js';
-import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js';
+import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js?v=4';
 THREE.ColorManagement.enabled = false;
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const FOG = 0xa9cfe6, FOG0 = 130, FOG1 = 620;
 const tex = (src, o = {}) => { const t = new THREE.Texture(src); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; Object.assign(t, o); t.needsUpdate = true; return t; };
 
-const PRAVO = false;   // les derapages serres a droite (cases p55 et smyk_p) attendent leur retouche : Gab et Andrea y sont inverses
 const SPRITE = {
   uniforms: null,
   vertexShader: `attribute vec3 iPos; attribute vec2 iSize; attribute vec2 iCell; varying vec2 vUv; varying float vFog;
@@ -201,7 +200,7 @@ this.di = 0;
     const n = Math.abs(a), L = a > 0; let sh = 0, f = 0;
     if (sim.resets !== this.lastReset) { this.lastReset = sim.resets; this.leafT = sim.resets ? 2.6 : 0; } if (this.leafT > 0) this.leafT -= dt; if (this.wasAir && !sim.air) this.landT = .25; this.wasAir = sim.air; if (this.landT > 0) this.landT -= dt;
     if (sim.done && sim.v < 9) f = 7; else if (sim.crashT > .3) f = 6; else if (!PAINTED.smyk) f = n > .46 ? L ? 2 : 4 : n > .11 ? L ? 1 : 3 : sim.braking ? 5 : 0;   // en attendant la planche des derapages
-    else if (n > .83) { sh = 1; f = L ? 1 : PRAVO ? 3 : 2; } else if (n > .57) { if (L || PRAVO) f = L ? 2 : 4; else { sh = 1; f = 2; } } else if (n > .33) { sh = 1; f = L ? 0 : 2; } else if (n > .11) f = L ? 1 : 3;
+    else if (n > .83) { sh = 1; f = L ? 1 : 3; } else if (n > .57) f = L ? 2 : 4; else if (n > .33) { sh = 1; f = L ? 0 : 2; } else if (n > .11) f = L ? 1 : 3;
     else if (sim.air) { sh = 1; f = 4; } else if (this.landT > 0) { sh = 1; f = 5; } else if (this.leafT > 0) { sh = 1; f = 7; } else if (sim.braking) f = 5; else if (sim.running && !sim.done && sim.v < 14 && sim.v > 1) { sh = 1; f = 6; }
     const car = sh ? this.car2 : this.car, G = car.geometry.attributes, show = sim.resetT <= 0 || (sim.resetT * 8 | 0) % 2 === 0;
     G.iPos.setXYZ(0, p.x, y + (sim.resetT > 0 ? 1.2 : 0) + (sim.off ? Math.random() * .08 : 0), p.z); G.iPos.needsUpdate = true;

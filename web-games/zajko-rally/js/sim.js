@@ -102,9 +102,11 @@ export class Sim {
     const notes = t.notes;
     while (this.note < notes.length && !this.done) {
       const n = notes[this.note], gap = n.s - this.s;
-      if (n.far && !n.saidFar && gap < n.far.m + 12 && gap > n.far.m - 45) { n.saidFar = true; this.emit('note', { note: { ...n, sk: n.far.sk, fr: n.far.fr } }); break; }
-      const lead = n.level ? Math.max(38, this.v * 2.7) : this.v * 1.1 + 8;
-      if (gap < lead) { if (gap > -5 && !(n.saidFar && n.level < 4 && gap > 25)) this.emit('note', { note: n }); this.note++; } else break;
+      if (n.far && !n.saidFar && !(notes[this.note - 1]?.level && this.s < notes[this.note - 1].s + 10) && gap < n.far.m + 12 && gap > n.far.m - 45) { n.saidFar = true; this.emit('note', { note: { ...n, sk: n.far.sk, fr: n.far.fr } }); break; }
+      // jamais le virage suivant avant d'etre entre dans celui-ci : la derniere annonce est toujours la bonne
+      const prev = notes[this.note - 1]; if (prev && prev.level && this.s < prev.s + 10) break;
+      const lead = !n.level ? this.v * 1.1 + 8 : n.saidFar ? Math.max(26, this.v * 1.4) : Math.max(38, this.v * 2.7);
+      if (gap < lead) { if (gap > -5) this.emit('note', { note: n }); this.note++; } else break;
     }
     if (!this.done && this.s >= t.finish) { this.done = true; this.emit('finish', { time: this.time }); }
   }
