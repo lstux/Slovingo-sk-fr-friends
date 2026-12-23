@@ -1,24 +1,41 @@
 #!/usr/bin/env python3
-"""Integre les images peintes : art/sources/*_src.png -> art/tatry/*.webp, puis met a jour PAINTED dans js/art.js.
+"""Integre les images peintes : art/sources/*_src.png -> art/<dossier>/*.webp, puis met a jour PAINTED dans js/art.js.
 
-    python3 tools/import_rally.py            (tout ce qui est present dans art/sources)
+    python3 tools/import_rally.py            (les images nouvelles ou changees de art/sources)
+    python3 tools/import_rally.py ke_miesta  (seulement celles-la) ; --all pour tout refaire
 
+Dossiers : art/tatry (premiere speciale et planches communes), art/ba, bo, or, sp, ke, po (une par speciale), art/dielna (l'atelier).
 Planches : fond magenta retire (avec la couleur des bords recalculee), chaque case recadree, posee en bas et centree
-dans une case de 512 x 341. Panoramas : les deux bords sont raccordes entre nord et sud.
+dans une case de 512 x 341. Les rubans (FULL, STRIP) sont etires d'un bord a l'autre de leur case.
+Panoramas : les deux bords sont raccordes entre les deux moities d'une paire (une moitie seule est posee telle quelle).
 """
 import os
 import re
+import sys
+import zlib
 
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC, OUT = os.path.join(ROOT, "art", "sources"), os.path.join(ROOT, "art", "tatry")
+SRC, ART = os.path.join(ROOT, "art", "sources"), os.path.join(ROOT, "art")
 CW, CH = 512, 341
 FULL = {("krajnica", 2): (1207, 1718), ("okraj", 4): (66, 481)}   # rubans : du milieu d'un poteau au milieu d'un autre (px source)
-SAME = {"auto", "smyk", "efekty"}                 # la meme echelle dans toutes les cases
+STRIP = {("ba_okolie", 0), ("ba_okolie", 1), ("ba_okolie", 2), ("bo_okolie", 0), ("bo_okolie", 1), ("bo_okolie", 2), ("or_okolie", 0),
+         ("sp_okolie", 0), ("sp_okolie", 1), ("ke_okolie", 0), ("ke_okolie", 1), ("po_okolie", 0)}   # facades, champs, parapet : la case entiere
+PAIRS = [("sever", "juh")] + [(i + "_a", i + "_b") for i in ("ba", "bo", "or", "sp", "ke", "po")]
+PLAIN = {"titul": (1536, 1024), "garaz": (1024, 1536)}   # images pleines
+SAME = {"auto", "smyk", "efekty", "jazvec"}                 # la meme echelle dans toutes les cases
 VIOLET = {("stromy", 7), ("okraj", 7)} | {("divaci", i) for i in range(8)}   # vraies couleurs roses ou violettes : a garder
+
+
+def out(name):
+    """Le fichier webp d'une image."""
+    n = name.replace("panorama_", "")
+    d = n[:2] if n[2:3] == "_" and n[:2] in ("ba", "bo", "or", "sp", "ke", "po") else "dielna" if n in ("jazvec", "garaz", "tovar_a", "tovar_b", "doplnky") else "tatry"
+    os.makedirs(os.path.join(ART, d), exist_ok=True)
+    return os.path.join(ART, d, name + ".webp")
 
 
 def key(a, keep):
@@ -53,6 +70,10 @@ def owners(a):
         if st[j, 4] > 25:                         # les poussieres de moins de 25 pixels sont jetees
             to[j] = min(3, int(ce[j][0] // w)) + 4 * min(1, int(ce[j][1] // h))
     own = to[lab]
+    col = np.minimum(3, np.arange(a.shape[1]) // w)[None] + 4 * np.minimum(1, np.arange(a.shape[0]) // h)[:, None]
+    for j in range(1, n):                         # deux dessins voisins qui se touchent : on coupe a la limite des cases
+        if to[j] >= 0 and (st[j, 2] > 1.3 * w or st[j, 3] > 1.3 * h):
+            own = np.where(lab == j, col, own)
     d = cv2.dilate((own + 1).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(int) - 1
     return np.where(own < 0, d, own)
 
@@ -98,7 +119,7 @@ def sheet(name):
     w = a.shape[1] // 4
     own = owners(a)
     cells = [cut(name, a, i, own) for i in range(8)]
-    out = Image.new("RGBA", (CW * 4, CH * 2), (34, 30, 34, 0))
+    im = Image.new("RGBA", (CW * 4, CH * 2), (34, 30, 34, 0))
     one = os.path.join(SRC, "auto_smyk_p_src.png")
     if name in ("auto", "smyk") and os.path.exists(one):   # retouche : les deux derapages a droite (40 degres a gauche de l'image, 55 a droite)
         r = Image.fromarray(vert(np.asarray(Image.open(one).convert("RGB"))))
@@ -107,11 +128,16 @@ def sheet(name):
         c = np.asarray(r.resize((round(r.width * f), round(r.height * f)), Image.LANCZOS))
         cells[i] = cut(name, c, i, np.full(c.shape[:2], i))
     for i, (c, x0, x1, y0, y1) in enumerate(cells):
+        if (name, i) in STRIP:                    # les 16 % du haut de la case ne sont pas utilises par le ruban (view.js)
+            e = max(2, round((x1 - x0) * .012))
+            q = Image.fromarray(c[y0:y1, x0 + e:x1 - e]).resize((CW, round(CH * .84) - 1), Image.LANCZOS)
+            im.paste(q, (i % 4 * CW, (i // 4 + 1) * CH - q.height))
+            continue
         if (name, i) in FULL:
             x0, x1 = FULL[name, i]
             part = Image.fromarray(c[y0:y1, x0:x1])
             q = part.resize((CW, min(284, round((y1 - y0) * CW / (x1 - x0)))), Image.LANCZOS)
-            out.paste(q, (i % 4 * CW, (i // 4 + 1) * CH - q.height))
+            im.paste(q, (i % 4 * CW, (i // 4 + 1) * CH - q.height))
             continue
         part = Image.fromarray(c[y0:y1, x0:x1])
         k = CW / w if name in SAME else min((CW - 14) / (x1 - x0), (CH - 8) / (y1 - y0))
@@ -125,25 +151,27 @@ def sheet(name):
         up = 26 if (name, i) == ("smyk", 4) else (CH - q.height) // 2 if name == "efekty" else 0
         cell = Image.new("RGBA", (CW, CH), (34, 30, 34, 0))
         cell.paste(q, (round(CW / 2 - cx * k), CH - 3 - up - q.height))
-        out.paste(cell, (i % 4 * CW, i // 4 * CH))
-    out.save(os.path.join(OUT, name + ".webp"), quality=90, method=6, exact=True)
+        im.paste(cell, (i % 4 * CW, i // 4 * CH))
+    im.save(out(name), quality=90, method=6, exact=True)
 
 
 def ridge(a, x):
     """Hauteur de la crete dans la colonne x : la premiere ligne nettement plus sombre que le ciel."""
-    col = a[:, x].astype(int)
-    for y in range(int(a.shape[0] * .45), a.shape[0]):
-        if col[y].sum() < col[y - 6].sum() - 110:
+    col = a[:, max(0, x - 3):x + 4].astype(int).mean(1).sum(1)
+    h = a.shape[0]
+    T = min(110, max(18, .35 * (col[int(h * .4):int(h * .6)].mean() - col[int(h * .74):int(h * .85)].mean())))   # moins de contraste la nuit et dans la brume
+    for y in range(int(h * .45), h):
+        if col[y] < col[y - 6] - T:
             return y
-    return int(a.shape[0] * .72)
+    return int(h * .72)
 
 
-def panoramas():
-    P = {k: np.asarray(Image.open(os.path.join(SRC, f"panorama_{k}_src.png")).convert("RGB").resize((2172, 724), Image.LANCZOS)) for k in ("sever", "juh")}
+def panoramas(p, q):
+    P = {k: np.asarray(Image.open(os.path.join(SRC, f"panorama_{k}_src.png")).convert("RGB").resize((2172, 724), Image.LANCZOS)) for k in (p, q)}
     H, W = 724, 2172
     N, B = 320, 150                               # largeur du raccord : hauteur, puis couleur
     fixed = {}
-    for k, o in (("sever", "juh"), ("juh", "sever")):
+    for k, o in ((p, q), (q, p)):
         a, b = P[k], P[o]
         r = a.copy()
         for side in (0, 1):                       # le bord gauche de l'un touche le bord droit de l'autre
@@ -152,39 +180,51 @@ def panoramas():
             for i in range(N):
                 x = i if side == 0 else W - 1 - i
                 f = .5 + .5 * np.cos(np.pi * i / N)
-                d = (goal - ridge(a, x_a)) * f
+                d = np.clip(goal - ridge(a, x_a), -80, 80) * f
                 ys = np.clip(np.arange(H) - d * np.clip(np.arange(H) / 400, 0, 1) * np.clip((H - np.arange(H)) / 120, 0, 1), 0, H - 1)
                 y0 = ys.astype(int)
                 t = (ys - y0)[:, None]
                 r[:, x] = a[y0, x] * (1 - t) + a[np.minimum(y0 + 1, H - 1), x] * t
         fixed[k] = r
-    for k, o in (("sever", "juh"), ("juh", "sever")):
+    for k, o in ((p, q), (q, p)):
         a, b = fixed[k].astype(np.float32), fixed[o].astype(np.float32)
         r = a.copy()
         for i in range(B):
             f = .5 * (.5 + .5 * np.cos(np.pi * i / B))
             r[:, i] = a[:, i] * (1 - f) + b[:, W - 1 - i] * f
             r[:, W - 1 - i] = a[:, W - 1 - i] * (1 - f) + b[:, i] * f
-        Image.fromarray(r.astype(np.uint8)).save(os.path.join(OUT, f"panorama_{k}.webp"), quality=88, method=6)
-    print("bleu du haut", ["#%02x%02x%02x" % tuple(int(v) for v in P[k][:4].mean((0, 1))) for k in P])
+        Image.fromarray(r.astype(np.uint8)).save(out("panorama_" + k), quality=88, method=6)
+    print("ciel tout en haut (world.sky dans js/stages.js)", ["#%02x%02x%02x" % tuple(int(v) for v in P[k][:4].mean((0, 1))) for k in P])
 
 
 def main():
-    os.makedirs(OUT, exist_ok=True)
+    args = [x for x in sys.argv[1:] if x != "--all"]
     names = sorted(f[:-8] for f in os.listdir(SRC) if f.endswith("_src.png") and f != "auto_smyk_p_src.png")
-    if {"panorama_sever", "panorama_juh"} <= set(names):
-        panoramas()
-    for n in names:
-        if not n.startswith(("panorama", "titul")):
+    src = lambda n: os.path.join(SRC, n + "_src.png")
+    todo = [n for n in names if n in args] if args else names if "--all" in sys.argv else [n for n in names if not os.path.exists(out(n)) or os.path.getmtime(src(n)) > os.path.getmtime(out(n))]
+    for p, q in PAIRS:
+        have = [k for k in (p, q) if "panorama_" + k in names]
+        if any("panorama_" + k in todo for k in have):
+            if len(have) == 2:
+                panoramas(p, q)
+            else:
+                Image.open(src("panorama_" + have[0])).convert("RGB").resize((2172, 724), Image.LANCZOS).save(out("panorama_" + have[0]), quality=88, method=6)
+    for n in todo:
+        if n in PLAIN:
+            Image.open(src(n)).convert("RGB").resize(PLAIN[n], Image.LANCZOS).save(out(n), quality=86, method=6)
+        elif not n.startswith("panorama"):
             sheet(n)
-        elif n == "titul":
-            Image.open(os.path.join(SRC, "titul_src.png")).convert("RGB").resize((1536, 1024), Image.LANCZOS).save(os.path.join(OUT, "titul.webp"), quality=86, method=6)
-    done = sorted(f[:-5] for f in os.listdir(OUT) if f.endswith(".webp"))
+    done = {}
+    for d in sorted(os.listdir(ART)):
+        if d not in ("sources", "refs", "portraits") and os.path.isdir(os.path.join(ART, d)):
+            for f in sorted(os.listdir(os.path.join(ART, d))):
+                if f.endswith(".webp"):           # h : change avec le contenu, pour que le telephone ne garde pas l'ancienne image
+                    done[f[:-5]] = f"art/{d}/{f}?h={zlib.crc32(open(os.path.join(ART, d, f), 'rb').read()):08x}"
     p = os.path.join(ROOT, "js", "art.js")
     s = open(p, encoding="utf-8").read()
-    s = re.sub(r"export const PAINTED = \{[^}]*\};[^\n]*", "export const PAINTED = { " + ", ".join(f"{d}: 'art/tatry/{d}.webp" + ("?v=2" if d in ("auto", "smyk") else "") + "'" for d in done) + " };   // ecrit par tools/import_rally.py", s, count=1)
+    s = re.sub(r"export const PAINTED = \{[^}]*\};[^\n]*", "export const PAINTED = { " + ", ".join(f"{k}: '{v}'" for k, v in done.items()) + " };   // ecrit par tools/import_rally.py", s, count=1)
     open(p, "w", encoding="utf-8").write(s)
-    print("peint :", ", ".join(done))
+    print("importe :", ", ".join(todo) or "rien de nouveau")
 
 
 if __name__ == "__main__":

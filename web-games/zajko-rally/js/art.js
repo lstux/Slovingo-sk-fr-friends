@@ -1,7 +1,7 @@
 // Les images. Chaque planche est une grille 4 x 2 (cases 512 x 341) ; tant que l'image peinte n'est pas la
 // (chemin ajoute a PAINTED), un dessin provisoire est trace ici.
-import { SKETCH, skyline } from './docasne.js?v=8';
-export const PAINTED = { auto: 'art/tatry/auto.webp?v=2', divaci: 'art/tatry/divaci.webp', efekty: 'art/tatry/efekty.webp', krajnica: 'art/tatry/krajnica.webp', miesta: 'art/tatry/miesta.webp', okraj: 'art/tatry/okraj.webp', panorama_juh: 'art/tatry/panorama_juh.webp', panorama_sever: 'art/tatry/panorama_sever.webp', smyk: 'art/tatry/smyk.webp?v=2', stromy: 'art/tatry/stromy.webp', titul: 'art/tatry/titul.webp' };   // ecrit par tools/import_rally.py
+import { SKETCH, skyline } from './docasne.js?v=9';
+export const PAINTED = { auto: 'art/tatry/auto.webp?h=b7aa44ce', divaci: 'art/tatry/divaci.webp?h=9ffd8b24', efekty: 'art/tatry/efekty.webp?h=beff2e55', krajnica: 'art/tatry/krajnica.webp?h=821e6249', miesta: 'art/tatry/miesta.webp?h=cfa48987', okraj: 'art/tatry/okraj.webp?h=072e05b9', panorama_juh: 'art/tatry/panorama_juh.webp?h=3bdd3eed', panorama_sever: 'art/tatry/panorama_sever.webp?h=4337d8e0', smyk: 'art/tatry/smyk.webp?h=ea11f5ae', stromy: 'art/tatry/stromy.webp?h=94c7a7a6', titul: 'art/tatry/titul.webp?h=c5a9bbb6' };   // ecrit par tools/import_rally.py
 export const SHEETS = {
   stromy: ['smrek_a', 'smrek_b', 'smrek_c', 'kosodrevina', 'suchy', 'jarabina', 'balvan', 'kvety'],
   miesta: ['patria', 'mostiky', 'hagy', 'grandhotel', 'elektricka', 'lanovka', 'kabinka', 'praha'],

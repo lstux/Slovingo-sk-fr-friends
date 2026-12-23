@@ -241,22 +241,28 @@ INTRO = """Zajko Rally, les images de la première spéciale : la Cesta slobody,
 • Les photos de référence viennent de Wikimedia Commons (auteurs : art/refs/CREDITS.md)."""
 
 
-def main():
-    for i, c in enumerate(CARDS, 1):
-        c["n"] = i
-    out = ["# Zajko Rally : prompts des images (Vysoké Tatry)", "", "*Généré par `tools/prompts.py` : modifier le script, pas ce fichier.*", "", INTRO, ""]
-    for c in CARDS:
-        out += [f"## {c['n']}. {c['title']} : `art/sources/{c['file']}` ({c['kind']})", "", f"**À joindre** : `art/refs/{c['ref']:02d}.jpg` ([lien direct]({RAW}{c['ref']:02d}.jpg)). {c['attach']}", "", "```", c["prompt"], "```", "", "À vérifier : " + c["check"], ""]
-    open(os.path.join(ROOT, "art", "PROMPTS_tatry.md"), "w", encoding="utf-8").write("\n".join(out))
-    if len(sys.argv) > 1:
+def refname(r):
+    return f"{r:02d}" if isinstance(r, int) else r
+
+
+def write(ident, title, intro, cards, page=None):
+    """art/PROMPTS_<ident>.md et, si page est donne, la page de suivi autonome."""
+    cards = [dict(c, n=i) for i, c in enumerate(cards, 1)]
+    out = [f"# Zajko Rally : prompts des images ({title})", "", "*Généré par `tools/prompts.py` et `tools/prompts_specialy.py` : modifier le script, pas ce fichier.*", "", intro, ""]
+    for c in cards:
+        r = refname(c["ref"])
+        out += [f"## {c['n']}. {c['title']} : `art/sources/{c['file']}` ({c['kind']})", "", f"**À joindre** : `art/refs/{r}.jpg` ([lien direct]({RAW}{r}.jpg)). {c['attach']}", "", "```", c["prompt"], "```", "", "À vérifier : " + c["check"], ""]
+    open(os.path.join(ROOT, "art", f"PROMPTS_{ident}.md"), "w", encoding="utf-8").write("\n".join(out))
+    if page:
         refs = {}
-        for r in sorted({c["ref"] for c in CARDS}):
-            im = Image.open(os.path.join(ROOT, "art", "refs", f"{r:02d}.jpg")); im.thumbnail((640, 640)); b = io.BytesIO(); im.save(b, "JPEG", quality=62)
-            refs[r] = {"url": f"{RAW}{r:02d}.jpg", "img": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()}
-        data = {"title": "Zajko Rally · Vysoké Tatry", "intro": INTRO, "cards": CARDS, "refs": refs, "state": {"chat": "", "done": {}, "notes": {}, "open": 1}}
-        open(sys.argv[1], "w", encoding="utf-8").write(open(TPL, encoding="utf-8").read().replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")))
-    print(len(CARDS), "cartes")
+        for r in {c["ref"] for c in cards}:
+            im = Image.open(os.path.join(ROOT, "art", "refs", refname(r) + ".jpg")); im.thumbnail((640, 640)); b = io.BytesIO(); im.save(b, "JPEG", quality=62)
+            refs[r] = {"url": f"{RAW}{refname(r)}.jpg", "img": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()}
+        data = {"title": "Zajko Rally · " + title, "intro": intro, "cards": cards, "refs": refs, "state": {"chat": "", "done": {}, "notes": {}, "open": 1}}
+        t = open(TPL, encoding="utf-8").read().replace("Zajko Run · prompts des images", f"Zajko Rally · {title}").replace("du jeu de plateforme Zajko Run", f"du jeu de rallye Zajko Rally ({title})")
+        open(page, "w", encoding="utf-8").write(t.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")))
+    print(ident, len(cards), "cartes")
 
 
 if __name__ == "__main__":
-    main()
+    write("tatry", "Vysoké Tatry", INTRO, CARDS, sys.argv[1] if len(sys.argv) > 1 else None)

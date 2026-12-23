@@ -1,7 +1,7 @@
 // L'atelier de Majster Jazvec : accessoires de tuning familial. Un par emplacement ; chacun multiplie des reglages de la voiture (TUNE, sim.js).
 // Monnaie : les sisky (sg. siska : pomme de pin, et aussi beignet). Slovaque a faire relire par un natif.
-import { TUNE } from './sim.js?v=8';
-import { PAINTED } from './art.js?v=8';
+import { TUNE } from './sim.js?v=9';
+import { PAINTED } from './art.js?v=9';
 export const SLOTS = { strecha: ['Strecha', 'le toit'], vnutro: ['Vnútro', 'l\'intérieur'], zadok: ['Zadok', 'l\'arrière'], motor: ['Motor a kolesá', 'moteur et roues'] };
 // [emplacement, emoji provisoire, prix, nom sk, nom fr, effets, boniment sk, boniment fr, case de « doplnky » visible sur la voiture]
 const I = {
@@ -49,7 +49,7 @@ export function garage({ root, store, speak, changed }) {
       L.append(h, row);
     }
   }
-  return { on, open() { draw(); say(HELLO[Math.random() * HELLO.length | 0], 0); }, earn(k) { coins += k; save(); return coins; }, get coins() { return coins; } };
+  return { on, open() { if (PAINTED.garaz) root.style.background = `linear-gradient(#17262ecc, #17262eb0), url(${PAINTED.garaz}) center / cover fixed`; draw(); say(HELLO[Math.random() * HELLO.length | 0], 0); }, earn(k) { coins += k; save(); return coins; }, get coins() { return coins; } };
 }
 
 // Page d'essai : un curseur par reglage, pour trouver les bonnes valeurs au telephone.

@@ -1,6 +1,6 @@
 # Zajko Rally : prompts des images (Vysoké Tatry)
 
-*Généré par `tools/prompts.py` : modifier le script, pas ce fichier.*
+*Généré par `tools/prompts.py` et `tools/prompts_specialy.py` : modifier le script, pas ce fichier.*
 
 Zajko Rally, les images de la première spéciale : la Cesta slobody, dans les Hautes Tatras.
 
