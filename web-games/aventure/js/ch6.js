@@ -197,6 +197,7 @@
       if (g.flag('p0')) { restoreHouses(g); return; }
       g.setFlag('p0');
       await say(g, 'narrator', 'Štvrtok večer. V údolí už rieka nie je rieka. Je to hnedé jazero a stúpa.', 'Jeudi soir. Dans la vallée, la rivière n\'est plus une rivière. C\'est un lac brun, et il monte.', [['rieka', 'la rivière'], ['jazero', 'le lac'], ['stúpať', 'monter']]);
+      g.pose('mato', 'strach');
       await say(g, 'mato', 'Na obed v potoku ani kvapka. Večer priveľa.', 'À midi, pas une goutte dans le ruisseau. Ce soir, trop.', [['kvapka', 'la goutte'], ['priveľa', 'trop']]);
       await say(g, 'fox', 'Počasie sa zbláznilo.', 'Le temps est devenu fou.', [['počasie', 'le temps (météo)']]);
       await say(g, 'katka', 'Počasie bolo vždy bláznivé. Teraz má internet.', 'Le temps a toujours été fou. Maintenant, il a internet.');
@@ -306,10 +307,10 @@
     sprites: [gab(700, 640), andrea(590, 1, 632), mato(470, 652, 1), katka(820, 662, -1, 'type'), strazca(980, 600),
       marek(2300, 640, -1, 'run', { hidden: true, speed: 520 }),
       twoPose('skupina', 'skupina6_a', 'skupina6_b', 160, 640, 190, { min: 99, max: 99 }),
-      twoPose('jezkovia', 'jezkovia6_a', 'jezkovia6_b', 330, 650, 120, { min: 99, max: 99 }),
-      twoPose('kacica6', 'kacica6_a', 'kacica6_b', 60, 600, 120, { min: 3, max: 5, hold: [1, 2] }),
-      twoPose('zajace', 'zajace6_a', 'zajace6_b', 1550, 545, 165, { min: 99, max: 99 }, { hidden: true }),
-      twoPose('mys6', 'mys6_a', 'mys6_b', 1960, 560, 125, { min: 99, max: 99 }, { hidden: true })],
+      twoPose('jezkovia', 'jezkovia6_c', 'jezkovia6_d', 345, 656, 185, { min: 999, max: 999 }),
+      twoPose('kacica6', 'kacica6_c', 'kacica6_d', 60, 600, 165, { min: 999, max: 999 }),
+      twoPose('zajace', 'zajace6_c', 'zajace6_d', 1550, 545, 240, { min: 999, max: 999 }, { hidden: true }),
+      twoPose('mys6', 'mys6_c', 'mys6_d', 1960, 560, 165, { min: 999, max: 999 }, { hidden: true })],
     overlay(c, g, E) {
       // la grille du portail : elle coulisse vers la gauche, derriere le pilier
       if (g.flag('brana_open') && S.brana._openT == null) S.brana._openT = E.t;
@@ -429,12 +430,14 @@
   S.brana.hotspots.sort((a, b) => rank(a) - rank(b));
 
   function placeParking(g) {
-    const pos = { skupina: [1200, 560], jezkovia: [1320, 580], kacica6: [1880, 602], zajace: [1530, 590], mys6: [1720, 596], marek: [1120, 600], strazca: [980, 600] };
+    const pos = { skupina: [1235, 566], jezkovia: [1400, 604], kacica6: [1915, 604], zajace: [1595, 600], mys6: [1785, 606], marek: [1092, 602], strazca: [980, 600] };
     for (const [id, [x, y]] of Object.entries(pos)) { const s = g.sprite(id); if (s) { s.x = x; s.y = y; s.hidden = false; s.tx = null; } }
     const hk = S.brana.hotspots.find((h) => h.id === 'kacica6'); if (hk) hk.walk = [1800, 625];
     const st = g.sprite('marek'); if (st) { st.face = -1; st.img = 'art/marek_tired.png'; }
     if (g.flag('d_jezkovia')) g.pose('jezkovia', 'b');
     if (g.flag('d_zajace')) g.pose('zajace', 'b');
+    if (g.flag('d_mys')) g.pose('mys6', 'b');
+    if (g.flag('deky_done')) g.pose('kacica6', 'b');
     g.pose('skupina', 'b');
   }
   async function openGate(g) {
@@ -484,10 +487,10 @@
       return;
     }
     g.take(it); g.setFlag('d_' + who);
-    if (who !== 'mys') g.pose(who, 'b');
+    g.pose(who === 'mys' ? 'mys6' : who, 'b');
     await say(g, who === 'jezkovia' ? 'jezko' : who, who === 'mys' ? 'Malá deka pre malú myš. Presne.' : who === 'zajace' ? 'Veľká deka pre troch. Ďakujeme!' : 'Stredná. Presne pre nás. Ďakujeme.', who === 'mys' ? 'Une petite couverture pour une petite souris. Pile.' : who === 'zajace' ? 'Une grande couverture pour trois. Merci !' : 'La moyenne. Pile pour nous. Merci.');
     if (['zajace', 'jezkovia', 'mys'].every((q) => g.flag('d_' + q))) {
-      g.setFlag('deky_done');
+      g.setFlag('deky_done'); g.pose('kacica6', 'b');   // il restait une couverture pour la cane
       await say(g, 'fox', 'Je milý.', 'Il est gentil.', [['milý', 'gentil']]);
       await say(g, 'andrea', 'Áno.', 'Oui.');
       await say(g, 'fox', 'Povedala si „áno“, ako keby to bol problém.', 'Tu as dit « oui » comme si c\'était un problème.');
@@ -504,7 +507,7 @@
     g.pose('mys6', 'b');
     await say(g, 'mys', 'Môj teplomer! Vrátili ste mi ho. Ste dobrí chlapci.', 'Mon thermomètre ! Vous me l\'avez rendu. Vous êtes de bons garçons.');
     await say(g, 'andrea', 'A dievčatá.', 'Et de bonnes filles.');
-    g.pose('mys6', null);
+    g.pose('mys6', g.flag('d_mys') ? 'b' : null);
   }
   async function leaveNight(g) {
     if (!g.flag('teplomer_spat')) {

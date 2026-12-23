@@ -86,11 +86,11 @@ const srv = http.createServer((q, r) => {
   for (let i = 0; i < 9; i++) { await click(...tl(i)); await pg.waitForTimeout(150); }
   await idle('apres direct'); s = await st(); if (!s.flags.hladaj) await fail('hladaj ' + JSON.stringify(s.flags));
   await shot('c3_publikum');
-  await clickW(1265, 600, 'Marek trop tot');
+  await clickW(1320, 545, 'Marek trop tot');
   await idle('m0');
-  await clickW(1070, 610, 'les petits');
+  await clickW(1102, 600, 'les petits');
   await idle('m1');
-  await clickW(1265, 600, 'Marek');
+  await clickW(1320, 545, 'Marek');
   await until((q) => q.sc === 'hr_terasa', 'terrasse', 15000);
   // ---------------------------------------------------------------- 3. la terrasse
   for (let i = 0; i < 40; i++) { const q = await st(); if (q.panel && q.panel !== 'map') { await shot('c4_babka'); await click(640, 400); break; } if (q.dlg) await click(640, 600); await pg.waitForTimeout(120); }

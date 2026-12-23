@@ -39,6 +39,8 @@
   const mato12 = (x, y, face, pose) => { const s = mato(x, y, face, pose); Object.assign(s.poses, { sandwich: { img: 'art/mato_sandwich.png', h: 319 * MK }, read: { img: 'art/mato_read.png', h: 349 * MK } }); return s; };
   const katka12 = (x, y, face, pose) => { const s = katka(x, y, face, pose || 'type'); Object.assign(s.poses, { plug: { img: 'art/katka_plug.png', h: 238 * KK } }); return s; };
   const vydra = (x, y, face, hh) => mk('vydra', 'vydra_', { arms: 350, point: 349, read: 357, sad: 322 }, 350, hh || 180, x, y, face, 'arms', { abs: true });
+  // assis dans un fauteuil du plateau (planche 113)
+  const sedi = (id, x, y, h, face, im, k) => ({ id, img: `art/${im.a}.png`, x, y, h: h * (k || 1), abs: true, face, poses: Object.fromEntries(Object.entries(im).filter(([q]) => q !== 'a').map(([q, n]) => [q, { img: `art/${n}.png`, h: h * (k || 1) }])) });
   const riad = (x, y, hh) => mk('riaditelka', 'riad_', { drop: 352, talk: 352, stop: 352, shock: 352 }, 352, hh, x, y, 1, 'talk', { abs: true });
   const moder = (x, y, hh, base, extra) => mk('moderatorka', 'moderatorka_', { cam: 352, sorry: 328, mic: 352, shrug: 355 }, 352, hh, x, y, 1, base || 'cam', Object.assign({ abs: true }, extra || {}));
   const choose = async (g, opts) => g.choice(opts.map((o) => ({ sk: o, fr: '' })), { noFr: true });
@@ -307,11 +309,12 @@
     chapter: 'ch12', title: { sk: 'Naživo z hradu', fr: 'En direct du château' }, tint: ['#f0a8c8', '#fff0d0'],
     bg: 'art/plateau.webp', worldW: 2160,
     player: 'fox', floor: [[480, 450], [1730, 450], [1730, 500], [480, 500]], scale: { y0: 450, s0: 0.36, y1: 500, s1: 0.4 },
-    sprites: [Object.assign(gab12(1146, 474), { pose: 'sit', face: -1 }), Object.assign(andrea12(1016, -1, 474), { img: 'art/andrea2_look.png', h: 429 }),   // assis dans leurs fauteuils ; ils se levent pour parler
-      mato12(1350, 474, -1), katka12(780, 476, 1, 'type'), vydra(900, 470, 1, 150),
+    sprites: [Object.assign(gab12(1238, 478), { face: -1 }), Object.assign(andrea12(1016, -1, 474), { img: 'art/andrea2_look.png', h: 429 }),   // assis dans leurs fauteuils ; ils se levent pour parler
+      mato12(1418, 476, -1),
+      sedi('katka', 1146, 474, 150, -1, { a: 'katka_sedi', point: 'katka_sedi_point' }, 330 / 340), sedi('vydra', 884, 474, 158, 1, { a: 'vydra_sedi', talk: 'vydra_sedi_talk' }),
       riad(600, 470, 200), moder(700, 472, 195, 'cam'),
-      { id: 'mladi', img: 'art/mladi_a.png', x: 1070, y: 642, h: 100, abs: true, face: 1, poses: { b: { img: 'art/mladi_b.png', h: 100 } } },
-      { id: 'marek', img: 'art/marek_sedi.png', x: 1265, y: 646, h: 140, abs: true, face: 1, poses: { up: { img: 'art/marek_vstane.png', h: 175 } } },
+      { id: 'mladi', img: 'art/mladi_zad_a.png', x: 1102, y: 652, h: 148, abs: true, face: 1, still: true, poses: { b: { img: 'art/mladi_zad_b.png', h: 148 } } },
+      { id: 'marek', img: 'art/marek_zad.png', x: 1320, y: 676, h: 190, abs: true, face: 1, poses: { up: { img: 'art/marek_zad_up.png', h: 222 } } },
       { id: 'kvapka', img: 'art/obj_kvapka.png', x: 640, y: 440, h: 40, abs: true, face: 1, hidden: true },
       { id: 'sendvic', img: 'art/item_sendvic.png', x: 1325, y: 425, h: 34, abs: true, face: 1, hidden: true }],
     ambient: [
@@ -325,6 +328,14 @@
       c.save(); c.fillStyle = 'rgba(30,40,60,.9)'; c.fillRect(1452, 135, 272, 152);
       c.fillStyle = '#fff'; c.font = '34px system-ui'; c.textAlign = 'center'; c.fillText(cd.icon || '', 1484, 222);
       c.font = '600 17px system-ui'; c.textAlign = 'left'; wrap(c, cd.sk, 1512, 178, 204, 22); c.restore();
+    },
+    front(c, g, E) {
+      // les spectateurs sont vus de dos : le dossier de leur chaise passe devant eux
+      for (const x of [972, 1060, 1147, 1233, 1317]) {
+        const p = (d) => { c.beginPath(); c.moveTo(x - 41 + d, 662 - d); c.lineTo(x - 38 + d, 610); c.quadraticCurveTo(x - 36 + d, 580 + d, x, 580 + d); c.quadraticCurveTo(x + 36 - d, 580 + d, x + 38 - d, 610); c.lineTo(x + 41 - d, 662 - d); c.closePath(); };
+        p(0); c.fillStyle = '#eaa820'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#3a2410'; c.stroke();
+        p(7); c.fillStyle = '#d3921a'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(90,56,10,.7)'; c.stroke();
+      }
     },
     hotspots: [
       { id: 'obrazovka', top: true, name: { sk: 'veľká obrazovka', fr: 'le grand écran' }, poly: box(1440, 120, 1735, 300),
@@ -401,7 +412,9 @@
     await say(g, 'vydra', 'Tridsať rokov som pracovala pre potok. Nie pre vás. Nie pre nich. Pre potok.', 'Pendant trente ans, j\'ai travaillé pour le ruisseau. Pas pour vous. Pas pour eux. Pour le ruisseau.');
     await say(g, 'riaditelka', 'A ten žltý papier? Kto ho videl? Nikto.', 'Et ce papier jaune ? Qui l\'a vu ? Personne.');
     g.pose('riaditelka', 'talk');
+    g.pose('katka', 'point');
     await say(g, 'katka', 'Na tabuli je ešte jedno prázdne miesto. „Niekto zvnútra.“ Gab, pozri sa do publika.', 'Au tableau, il reste une case vide. « Quelqu\'un de l\'intérieur. » Gab, regarde dans le public.', [['zvnútra', 'de l\'intérieur']]);
+    g.pose('katka', null);
     g.setFlag('hladaj');
   }
 

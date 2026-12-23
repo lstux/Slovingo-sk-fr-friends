@@ -1917,4 +1917,4 @@ IMPORTANT: no pure green on the character (his shirt is dark olive green and ora
 
 ## Après la génération (retouches)
 
-Me renvoyer les cinq images ; je les découpe et je les mets à la place des solutions provisoires.
+Fait le 23 déc. 2026 : `python3 tools/cut_v2.py retouches`. Le plateau (111) était un peu plus petit que l'ancien : le script le recale dessus.

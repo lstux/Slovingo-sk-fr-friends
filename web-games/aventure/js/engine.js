@@ -317,7 +317,7 @@
     freeSpot(pl, x, y) {
       if (this.scene.freeWalk || this.scene.noShift) return [x, y];
       const hw = pl.h * (pl.abs ? 1 : this.scaleAt(y)) * 0.15, ww = this.scene.worldW || W, fl = this.scene.floor;
-      const others = this.sprites.filter((s) => s !== pl && !s.hidden && !s.rigid && s.tx == null).map((s) => ({ s, r: this.spriteRect(s) })).filter(({ s, r }) => r.h > 110 && Math.abs(s.y - y) < 95);
+      const others = this.sprites.filter((s) => s !== pl && !s.hidden && !s.rigid && s.tx == null).map((s) => ({ s, r: this.bodyRect(s) })).filter(({ s, r }) => r.h > 110 && Math.abs(s.y - y) < 95);
       const hit = (px) => others.some(({ s, r }) => Math.abs(px - s.x) < hw + r.w * 0.36);
       if (!hit(x)) return [x, y];
       const ok = (px) => px > 40 && px < ww - 40 && (!fl || pointInPoly([px, y], fl)) && !hit(px);
@@ -353,7 +353,7 @@
     spritePoly(id) {
       const s = this.sprites.find((q) => q.id === id);
       if (!s || s.hidden) return null;
-      const r = this.spriteRect(s);
+      const r = this.bodyRect(s);
       return [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]];
     }
     scaleAt(y) {
@@ -363,6 +363,11 @@
       return sc.s0 + t * (sc.s1 - sc.s0);
     }
     kOf(s) { return s.abs ? 1 : this.scaleAt(s.y); }
+    // certaines images ont de grandes marges vides (poses a superposer) : s.marges = { re, k } dit quelles images et quelle part de la largeur est occupee
+    bodyRect(s) {
+      const r = this.spriteRect(s), m = s.marges;
+      return m && s.img && m.re.test(s.img) ? { x: s.x - r.w * m.k / 2, y: r.y, w: r.w * m.k, h: r.h } : r;
+    }
     spriteRect(s) {
       const im = this.img(s.img), k = this.kOf(s), h = s.h * k;
       const w = im && im.naturalHeight ? (im.naturalWidth / im.naturalHeight) * h : h * 0.5;
