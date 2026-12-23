@@ -1918,3 +1918,58 @@ IMPORTANT: no pure green on the character (his shirt is dark olive green and ora
 ## Après la génération (retouches)
 
 Fait le 23 déc. 2026 : `python3 tools/cut_v2.py retouches`. Le plateau (111) était un peu plus petit que l'ancien : le script le recale dessus.
+
+# Épilogue « Le pommier » (23 déc. 2026)
+
+**Trois images** pour la dernière scène : mardi matin, sous le pommier, au lendemain du tram. **Une nouvelle conversation ChatGPT**, dans l'ordre 115 → 117. Texte : `docs/Histoire-v2.md`, « Epilóg — Jabloň ».
+
+- **Pas de nouveau décor** : on reprend le jardin du matin du chapitre 2 (`rano_wide`). C'est voulu : c'est le même matin, et le joueur doit le reconnaître.
+- La planche 115 est sur **fond magenta**, pas vert : le t-shirt d'Andrea est vert vif, et le fond vert le rendait à moitié transparent.
+- « 0 litrov? » et les détails du téléphone sont écrits par le jeu : **aucun texte** sur les images.
+
+## 115. Le réveil : `sources/epilog_sheet_src.png` (planche de poses, fond MAGENTA)
+
+**Nouvelle conversation. À joindre (une seule image)** : `sources/refs/115.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/115.jpg)) : 1 = Gab, 2 = Andrea, 3 = les deux sous le pommier, pour les poses au sol.
+
+```
+The attached reference sheet contains numbered images: 1 the fox Gab, 2 the hare Andrea, 3 both of them sitting in the grass. Draw EXACTLY the same two characters (same faces, same clothes, same colours, same style; Andrea wears a bright grass-green t-shirt, denim shorts, a yellow shoulder bag and red sneakers; Gab wears a blue hoodie, dark trousers and white and blue sneakers). Create a pose sheet: 3:1 format (3072x1024 pixels), 4 columns x 2 rows of equal cells, ONE character per cell, full body, both characters at the same scale in all the cells, everybody resting on the same baseline near the bottom of each cell, nothing touching the cell borders, no cell borders drawn, pure MAGENTA #FF00FF background (not green like the reference sheet), no shadows on the ground, no grass, no tree, no text. Do not copy the numbers or the dark bands of the sheet.
+Row 1, the fox Gab, WITHOUT his backpack, facing RIGHT:
+1 lying on his back on the ground, fast asleep, head on the left, feet on the right, mouth slightly open, one hand on his belly;
+2 just woken up with a start: sitting on the ground, legs stretched out in front of him, eyes wide open, one arm reaching forward, shouting;
+3 sitting cross-legged on the ground, telling a story, both hands open, excited;
+4 sitting cross-legged on the ground, holding a small tram ticket up in front of his eyes, puzzled, scratching his head with the other hand.
+Row 2, the hare Andrea, facing LEFT (towards the fox):
+5 standing, holding out a glass of water that is exactly half full, the other hand on her hip, amused;
+6 sitting cross-legged on the ground, silent and thoughtful, eyes turned away and looking up, no smile, hands on her ankles;
+7 sitting cross-legged on the ground, holding out her phone to show its screen, serious (the screen is plain light grey);
+8 sitting cross-legged on the ground, frowning, one eyebrow raised, suspicious.
+IMPORTANT: no magenta and no pink outline on the characters.
+```
+
+À vérifier : Gab **sans sac à dos** et tourné à droite, Andrea tournée à **gauche**, le t-shirt **vert vif**, le verre à **moitié** plein, une seule personne par case.
+
+## 116. Le ticket, de près : `sources/listok_panel_src.png` (image de panneau 16:9)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/116.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/116.jpg)) : 1 = le ticket dans la scène, 2 = Gab, pour sa main.
+
+```
+Close-up illustration for a 2D point-and-click adventure game, 16:9. First-person view from above, in the morning light under an apple tree: the orange hand of the fox (blue hoodie sleeve, same fingers as in image 2 of the attached reference sheet) enters from the bottom left corner and holds, by one corner, the BACK of a small paper tram ticket. The ticket is large and fills the middle of the image (about 60 percent of the width), almost horizontal, seen flat from the front: cream-coloured paper, slightly crumpled, serrated short edges, a coral-red strip at its right end, one small punched hole. The cream part is completely EMPTY: no writing, no lines, no signature, no print (the game writes on it). Background, soft and blurred: green grass, dappled sunlight, one small green apple. Do not copy the numbers or the dark bands of the sheet.
+Style: same clean 2D hand-drawn animated-film style (not 3D): clean ink outlines, flat colours with soft cel shading. Landscape 16:9 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : le ticket **vide** (rien d'écrit), presque droit, assez grand, une seule main orange avec une manche bleue.
+
+## 117. La photo sur le téléphone : `sources/mobil_potok_panel_src.png` (image de panneau 16:9)
+
+**À la suite. À joindre (une seule image)** : `sources/refs/117.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/aventure/art/sources/refs/117.jpg)) : 1 = le village avec le ruisseau à sec, 2 = Andrea, pour sa main.
+
+```
+Close-up illustration for a 2D point-and-click adventure game, 16:9. The beige-brown hand of the hare (bare arm, no sleeve, same fingers as in image 2 of the attached reference sheet) enters from the bottom right corner and holds a smartphone in LANDSCAPE position. The phone is very large, fills about 75 percent of the width, seen flat from the front, thin black frame, rounded corners. Its screen shows ONE full-screen photo: the dry stream of the village of image 1, seen from the stream bed: white and pale grey stones, the same small old stone arch bridge in the middle, dry yellow grass on the banks, NO water at all, not a single puddle, nobody, hard summer light. The photo is drawn in the same style, with slightly faded colours. No icons and no buttons on the screen. Behind the phone, soft and blurred: green grass and dappled morning sunlight under an apple tree. Do not copy the numbers or the dark bands of the sheet.
+Style: same clean 2D hand-drawn animated-film style (not 3D): clean ink outlines, flat colours with soft cel shading. Landscape 16:9 format. No text, no letters, no numbers, no watermark.
+```
+
+À vérifier : **pas une goutte d'eau**, le même petit pont de pierre qu'au village, aucune icône sur l'écran, une main beige sans manche.
+
+## Après la génération (épilogue)
+
+Me renvoyer les trois images ; je les découpe et je code la scène.

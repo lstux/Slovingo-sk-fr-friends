@@ -20,6 +20,7 @@ CHAPTERS = {
     'ch11': ('Chapitre 11 · La voiture noire (la télévision, le tram n° 9)', range(92, 100), '# Chapitre 11 '),
     'ch12': ('Chapitre 12 · Cinq minutes (le château)', range(100, 110), '# Chapitre 12 '),
     'ch11-12': ('Chapitres 11 et 12 · La voiture noire, Cinq minutes', range(92, 110), '# Chapitre 11 '),
+    'epilogue': ('Épilogue · Le pommier · 3 images', range(115, 118), '# Épilogue « Le pommier »'),
     'retouches': ('Retouches de la revue · 5 images', range(110, 115), '# Retouches de la revue '),
     'ch8': ('Chapitre 8 · Portes ouvertes (le datacentre)', range(63, 73), '# Chapitre 8 '),
 }

@@ -64,6 +64,10 @@ REFS = {
     '112': ['art/sources/terasa_noc_src.png'],
     '113': ['art/sources/vydrova_sheet_src.png', 'art/sources/katka_sheet_src.png', 'art/sources/marek_sheet_src.png', 'art/sources/figurants_ch12_src.png'],
     '114': ['art/sources/mato_sheet_src.png'],
+    # epilogue « Le pommier »
+    '115': ['art/sources/gab_sheet_src.png', 'art/sources/andrea_sheet_src.png', 'img/illus_13_sen.jpg'],
+    '116': ['img/illus_13_listok.jpg', 'art/sources/gab_sheet_src.png'],
+    '117': ['art/sources/dedina_potok_wide_src.png', 'art/sources/andrea_sheet_src.png'],
 }
 
 
