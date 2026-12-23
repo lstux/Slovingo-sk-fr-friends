@@ -1,43 +1,53 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-  <meta name="theme-color" content="#17251f">
-  <title>Zajko Rally — prototype 3D</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1b3340">
+<link rel="icon" href="data:,">
+<title>Zajko Rally — Cesta slobody</title>
+<link rel="stylesheet" href="style.css?v=1">
 </head>
-<body>
-  <main id="game">
-    <div id="hud">
-      <div class="brand">ZAJKO <b>RALLY</b><small>prototype 3D · spéciale 01</small></div>
-      <div class="readout"><strong id="speed">000</strong><span>km/h</span></div>
-      <div class="readout"><strong id="time">00:00.0</strong><span>temps</span></div>
-    </div>
-    <div id="canvas-wrap"></div>
-    <section id="co-driver" aria-live="polite">
-      <div class="hare" aria-hidden="true"><svg viewBox="0 0 72 82" role="presentation"><path d="M22 39C9 21 9 2 17 2c10 0 14 22 17 34M49 38C60 16 58 1 50 2c-9 1-12 22-14 34" fill="#9a927e" stroke="#ded5bd" stroke-width="2.2"/><path d="M19 29C15 16 16 8 19 8c5 0 8 15 10 25M49 29c6-13 6-21 2-21-5 0-8 15-10 25" fill="#c98783"/><path d="M14 54c0-17 10-28 23-28s23 11 23 28c0 14-10 23-23 23S14 68 14 54Z" fill="#9a927e" stroke="#ded5bd" stroke-width="2.2"/><path d="M35 30c-2 9-5 14-8 20 5-2 8-2 11-1" fill="#e1d7c0"/><ellipse cx="27" cy="52" rx="2.2" ry="2.8" fill="#282b28"/><ellipse cx="47" cy="52" rx="2.2" ry="2.8" fill="#282b28"/><path d="M34 59q2-3 5 0q-2 5-5 0" fill="#5b4844"/><path d="M31 65q5 4 11 0" fill="none" stroke="#433b35" stroke-width="1.5" stroke-linecap="round"/><path d="M17 44l4-2m-5 7 5-1m31-4 4 2m-3 5 4 1" stroke="#c8b99a" stroke-width="1.4" stroke-linecap="round"/></svg></div>
-      <div class="callout"><small>ANDREA · COPILOTE</small><strong id="note">Pripravený?</strong><span id="translation">Prêt ?</span></div>
-      <button id="voice" title="Activer ou couper la voix">🔊</button>
-    </section>
-    <div id="message">WASD / flèches · Espace : frein à main</div>
-    <div id="touch">
-      <button data-control="left">◀</button>
-      <button data-control="brake">FREIN</button>
-      <button data-control="right">▶</button>
-      <button data-control="gas">GAZ</button>
-    </div>
-    <div id="start-screen">
-      <div class="intro">
-        <p class="eyebrow">SLOVAKIA · MOUNTAIN STAGE</p>
-        <h1>Zajko <em>Rally</em></h1>
-        <p>Une première spéciale dans les forêts slovaques.<br>Andrea est au carnet. À toi de conduire !</p>
-        <button id="start">DÉMARRER LA SPÉCIALE</button>
-        <small>Prototype graphique — première spéciale forestière</small>
-      </div>
-    </div>
-  </main>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.min.js"></script>
-  <script src="game.js"></script>
+<body data-state="load">
+<canvas id="c"></canvas>
+<header id="hud">
+  <div class="gauge"><strong id="speed">0</strong><span>km/h</span></div>
+  <div id="bar"><i></i></div>
+  <div class="gauge"><strong id="time">0:00.0</strong></div>
+  <button id="snd" type="button" aria-label="Son"></button>
+  <button id="pauseBtn" type="button" aria-label="Pause">⏸</button>
+</header>
+<div id="place"></div>
+<section id="note" aria-live="polite" data-level="0">
+  <img id="face" src="art/portraits/andrea-content.webp" alt="Andrea">
+  <div id="icon"></div>
+  <div class="txt"><strong id="sk"></strong><span id="fr"></span></div>
+</section>
+<div id="chat"></div>
+<div id="count"></div>
+<nav id="touch">
+  <div><button data-k="l" type="button" aria-label="Gauche">◀</button><button data-k="r" type="button" aria-label="Droite">▶</button></div>
+  <div><button data-k="h" type="button" class="hand">Frein<br>à main</button><button data-k="b" type="button" class="brake">Frein</button></div>
+</nav>
+<div id="loading">Chargement…</div>
+<section class="screen" id="title" hidden>
+  <p class="eyebrow">Vysoké Tatry · spéciale 1</p>
+  <h1>Zajko <em>Rally</em></h1>
+  <p class="route">Cesta slobody<small>Štrbské Pleso → Tatranská Lomnica</small></p>
+  <div class="modes" role="group" aria-label="Difficulté"><button type="button" data-mode="lahke">Ľahké<small>facile</small></button><button type="button" data-mode="normalne">Normálne<small>normal</small></button><button type="button" data-mode="tazke">Ťažké<small>difficile</small></button></div>
+  <button id="go" class="big" type="button">Ideme!</button>
+  <button id="subs" class="link" type="button"></button>
+  <p id="best"></p>
+  <p class="help">Clavier : flèches, Espace pour le frein à main, P pour la pause. Au doigt, la voiture accélère toute seule.<br>Écoute Andrea : elle annonce chaque virage en slovaque.</p>
+  <a class="link" href="../index.html">← Les jeux</a>
+</section>
+<section class="screen" id="pause" hidden><h2>Pauza</h2><button id="resume" class="big" type="button">Pokračovať<small>continuer</small></button><button id="restart" type="button" class="link">Recommencer</button><button data-title type="button" class="link">Menu</button></section>
+<section class="screen" id="end" hidden>
+  <div id="medal"></div><h2 id="endSk"></h2><p id="endFr"></p><p id="endTime"></p><p id="endInfo"></p>
+  <button id="again" class="big" type="button">Ešte raz!<small>encore une fois</small></button>
+  <p class="help">Ce qu'Andrea a dit (touche pour réécouter) :</p><div id="words"></div>
+  <button data-title type="button" class="link">Menu</button>
+</section>
+<script type="module" src="js/main.js?v=1"></script>
 </body>
 </html>
