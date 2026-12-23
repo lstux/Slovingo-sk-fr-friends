@@ -27,8 +27,8 @@ THEMES = {
     "udolie": {"check": "spr_rozcestnik", "decor": "spr_lavicka", "under": ((0x3c, 0x30, 0x22), (0x22, 0x1c, 0x16))},
     "tatry": {"check": "spr_rozcestnik", "decor": "spr_hory", "under": ((0x30, 0x34, 0x3a), (0x18, 0x1a, 0x20))},
     "povoden": {"share": "udolie", "check": "spr_rozcestnik", "decor": "spr_lavicka", "under": ((0x3c, 0x30, 0x22), (0x22, 0x1c, 0x16))},
-    "bratislava": {"share": "kosice", "share_mid": "kosice", "check": "spr_zastavka", "decor": "spr_lavicka", "under": ((0x28, 0x24, 0x2C), (0x14, 0x12, 0x18))},
-    "hrad": {"share": "kosice", "share_mid": "kosice", "check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x18, 0x1C, 0x30), (0x0C, 0x0E, 0x18))},
+    "bratislava": {"check": "spr_zastavka", "decor": "spr_lavicka", "under": ((0x28, 0x24, 0x2C), (0x14, 0x12, 0x18))},
+    "hrad": {"far_night": "bratislava", "check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x18, 0x1C, 0x30), (0x0C, 0x0E, 0x18))},
     "cerpadla": {"share": "data", "check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x1c, 0x24, 0x30), (0x0c, 0x10, 0x18))},
     "data": {"check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x1c, 0x24, 0x30), (0x0c, 0x10, 0x18))},
 }
@@ -85,6 +85,7 @@ class Out:
     def __init__(self):
         self.data = []    # tableaux (fichier .inc)
         self.decl = []    # declarations (fichier .h)
+        self.info = {}    # nom -> (largeur, hauteur, palette, reflet)
 
     def bytes_array(self, name, data, typ="uint8_t", per_line=24):
         vals = list(data)
@@ -101,12 +102,27 @@ class Out:
         if mirror:
             idx = idx[:, : w // 2].copy()
             w //= 2
+        self.info[name] = (w, h, pal, mirror)
         self.bytes_array(f"{name}_px", idx.flatten())
         self.bytes_array(f"{name}_pal", [0] + [rgb565(*c) for c in pal], "uint16_t", 12)
         tail = ", 1" if mirror else ""
         self.data.append(f"const Image8 {name} = {{ {w}, {h}, {name}_pal, {name}_px{tail} }};\n")
         self.decl.append(f"extern const Image8 {name};")
         return w, h
+
+    def night(self, name, src):
+        """Version de nuit d'une image deja ecrite : memes pixels, palette bleu nuit, lumieres gardees."""
+        w, h, pal, mirror = self.info[src]
+        out = []
+        for r, g, b in pal:
+            if r > 235 and g > 185 and b < 150:      # fenetres et lampadaires
+                out.append((r, g, b))
+                continue
+            k = (0.30 * r + 0.55 * g + 0.15 * b) / 255
+            out.append(tuple(int(lo + (hi - lo) * min(1.0, k * 1.15)) for lo, hi in ((6, 74), (8, 92), (26, 158))))
+        self.bytes_array(f"{name}_pal", [0] + [rgb565(*c) for c in out], "uint16_t", 12)
+        self.data.append(f"const Image8 {name} = {{ {w}, {h}, {name}_pal, {src}_px{', 1' if mirror else ''} }};\n")
+        self.decl.append(f"extern const Image8 {name};")
 
     def sheet(self, name, path):
         m = re.search(r"_(\d+)x(\d+)\.png$", path)
@@ -192,6 +208,10 @@ def parse_level(path):
                                                      for h, r in zip(hard, rows)]]):
         n = sum(c not in " .#x=B?^XHu~|S" for r in layer for c in r)
         assert n <= MAX_SPAWNS, f"{name} : {n} objets, maximum {MAX_SPAWNS}"
+    # on reapparait au depart et aux points de passage : il faut un sol dessous
+    for y, r in enumerate(rows[:-1]):
+        for x, c in enumerate(r):
+            assert c not in "SC" or rows[y + 1][x] in "#=xXB?", f"{name} : '{c}' au-dessus du vide (colonne {x}, ligne {y})"
     return meta, rows, hard
 
 
@@ -208,7 +228,10 @@ def main():
         o.sheet(name, p)
     for th, cfg in THEMES.items():
         sh = cfg.get("share")   # fond lointain et blocs partages avec un autre theme (economise de la flash)
-        if not sh:
+        fn = cfg.get("far_night")   # meme fond qu'un autre theme, la nuit : seule la palette change (0,5 Ko)
+        if fn:
+            o.night(f"{th}_far", f"{fn}_far")
+        elif not sh:
             o.image(f"{th}_far", Image.open(os.path.join(ART, th, "far.png")), loop=True)
         sm = cfg.get("share_mid")   # plan moyen partage aussi (themes encore provisoires)
         if not sm:

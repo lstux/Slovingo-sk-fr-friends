@@ -2452,7 +2452,8 @@ void Game::drawEntity(Band& b, const Entity& e) {
     case E_PIGEON:
       {
         const Sheet& bird = levelIndex_ >= 10 ? spr_racek : spr_holub;   // monde 6 : mouettes
-        if (e.state == 0) b.frame(bird, (e.timer / 10) % 2, sx - 7, sy - 8, e.vx < 0);
+        static const uint8_t GULL[4] = { 0, 1, 3, 1 };   // ailes hautes, milieu, basses, milieu (2 : assommee)
+        if (e.state == 0) b.frame(bird, levelIndex_ >= 10 ? GULL[(e.timer / 7) % 4] : (e.timer / 10) % 2, sx - 7, sy - 8, e.vx < 0);
         else b.frame(bird, 2, sx - 7, sy - 8, e.vx < 0);
       }
       break;
@@ -2551,8 +2552,8 @@ void Game::drawEntity(Band& b, const Entity& e) {
       break;
     }
     case E_CHASER:
-      if (e.mode) b.frame(spr_usmev, (e.timer / 5) % 2, sx - 6, sy - 8, false);
-      else b.frame(spr_usmev, 0, sx - 6, sy - 8, false);
+      if (e.mode) b.frame(spr_usmev, (e.timer / 5) % 2, sx - 14, sy - 8, false);
+      else b.frame(spr_usmev, 0, sx - 14, sy - 8, false);
       break;
     case E_ROBOT:
       b.frame(spr_robot, (e.state / 6) % 2, sx - 4, sy - 2, e.dir < 0);

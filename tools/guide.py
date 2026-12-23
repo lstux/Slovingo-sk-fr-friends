@@ -227,7 +227,7 @@ RUN["parts"] = [
     ("Firmware ODROID-GO", "ok", "8 niveaux, renard et Andrea, sauvegarde, sons"),
     ("Version web", "ok", "portage identique au firmware, comparé par les tests"),
     ("Conception v2 « Circuit fermé »", "ok", "docs/Run-conception.md : 6 mondes de 2 niveaux, validée le 20 déc."),
-    ("Réécriture des niveaux et des images", "wip", "mondes 1 à 6 codés ; mondes 1 à 5 peints, monde 6 en images provisoires (prompts prêts) ; même moteur, rendu console et rendu web fin"),
+    ("Réécriture des niveaux et des images", "wip", "mondes 1 à 6 codés et peints ; même moteur, rendu console et rendu web fin"),
     ("Finitions", "todo", "tactile, sons de la version web, équilibrage"),
 ]
 
@@ -242,18 +242,18 @@ RUN["chapters"] = [
     ("Niveau 4-2 · Povodeň", "ok", "nouveau, tout en hauteur : l'eau monte, Maťo nous lance, cinq canetons ; Marek à l'arrivée", "compare_run.sh"),
     ("Niveau 5-1 · Deň otvorených dverí", "wip", "nouveau : caméras dont le faisceau nous renvoie au point de passage, baies serveur pour se cacher, robots aspirateurs, drones ; l'hôtesse à l'arrivée", "compare_run.sh"),
     ("Niveau 5-2 · Čerpadlá", "wip", "nouveau : jets de vapeur coupés par les vannes, rafales, colonnes d'air, puis la fuite (aspiration continue vers la gauche) ; Marek à l'arrivée", "compare_run.sh"),
-    ("Niveau 6-1 · Deviatka", "wip", "nouveau : toits de tram avec trous, fils électriques, mouettes, le monsieur au sourire qui nous court après ; Gab à l'arrivée. Images provisoires", "compare_run.sh"),
-    ("Niveau 6-2 · Päť minút", "wip", "nouveau : course contre la montre (5 minutes, compte à rebours), vent, eau, vapeur, plateforme mobile, projecteurs ; Gab à l'arrivée. Images provisoires", "compare_run.sh"),
+    ("Niveau 6-1 · Deviatka", "wip", "nouveau : toits de tram avec trous, fils électriques, mouettes, le monsieur au sourire qui nous court après ; Gab à l'arrivée. Images peintes", "compare_run.sh"),
+    ("Niveau 6-2 · Päť minút", "wip", "nouveau : course contre la montre (5 minutes, compte à rebours), vent, eau, vapeur, plateforme mobile, projecteurs ; Gab à l'arrivée. Images peintes", "compare_run.sh"),
 ]
 
 RUN["now"] = [
     ("Tâche en cours : réécrire le jeu sur « Circuit fermé »", [
         ("R.1 Relire la conception", "ok", "Décisions en section 11 de docs/Run-conception.md."),
         ("R.2 Niveau 1-1, images actuelles", "ok", "Claude : tram, trottinette, pigeons plongeurs, mode Ťažké, rapport de difficulté."),
-        ("R.2b Images peintes", "wip", "Mondes 1 à 4 importés (ch. 4 le 21 déc.) ; Monde 5 importé le 22 déc. ; monde 6 (6 cartes) à générer (tracker HTML), puis importer."),
+        ("R.2b Images peintes", "ok", "Mondes 1 à 6 importés (monde 6 le 23 déc. 2026)."),
     ]),
     ("Ensuite", [
-        ("R.3 Faire jouer les mondes 1 à 5", "todo", "Bouton « Rapport » de la page d'essai. Cible : 3 à 5 minutes à la première réussite, et quelques morts."),
+        ("R.3 Faire jouer les mondes 1 à 6", "todo", "Bouton « Rapport » de la page d'essai. Cible : 3 à 5 minutes à la première réussite, et quelques morts."),
         ("R.4 Essai graphique", "todo", "Le 1-1 en peint, sur le web et sur la vraie console, puis décider de la suite."),
     ]),
 ]
@@ -323,10 +323,11 @@ RUN["limits"] = [
     "Le firmware n'a pas été revu depuis l'arrivée de la v2 du point & click.",
 ]
 RUN["pending"] = [
+    "6-1 : perdre une vie après chacun des 3 points de passage et vérifier qu'on repart bien d'un toit (deux étaient au-dessus d'un trou jusqu'au 23 déc.).",
+    "5-1 et 5-2 : les pièces à conviction (bon de livraison, photo du manomètre) étaient invisibles jusqu'au 23 déc. : vérifier qu'on les voit.",
     "Difficulté : le mode Ľahké (facile) est réglé au jugé et vérifié seulement par le solveur ; la sauvegarde ne garde pas de records en facile.",
     "Mondes 1 à 6 : chronos en or (75, 85, 100, 100, 100, 95, 100, 80, 70 et 80 s) et difficulté à régler après les premiers rapports.",
     "Niveau 1-1 : jamais essayé sur la vraie console. Mondes 5 et 6 : difficulté jugée seulement par le solveur (6-1 et 6-2 : environ 25 s pour la machine ; le 6-2 a 300 s de chrono).",
-    "Monde 6 : images provisoires (décors teintés partageant ceux de Košice et du data center, pour tenir dans la flash ; mouette, projecteur, monsieur au sourire, Gab, preuves). Flash Arduino vers 97 % : les décors peints du monde 6 demanderont de la place.",
     "Tableau d'enquête (Tabuľa) à faire avec le monde 1.",
     "Zajko Quest (esp32/zajko-quest, chapitres 1 à 3) : même question, hors de ce guide pour l'instant.",
     "Textes slovaques du jeu à faire relire.",

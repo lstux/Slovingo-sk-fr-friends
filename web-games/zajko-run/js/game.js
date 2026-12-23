@@ -2671,7 +2671,7 @@
           break;
         case E_PIGEON:
           const bird = this.levelIndex_ >= 10 ? A.spr_racek : A.spr_holub;   // monde 6 : mouettes
-          if (e.state === 0) b.frame(bird, ((e.timer / 10) | 0) % 2, sx - 7, sy - 8, e.vx < 0);
+          if (e.state === 0) b.frame(bird, this.levelIndex_ >= 10 ? [0, 1, 3, 1][((e.timer / 7) | 0) % 4] : ((e.timer / 10) | 0) % 2, sx - 7, sy - 8, e.vx < 0);
           else b.frame(bird, 2, sx - 7, sy - 8, e.vx < 0);
           break;
         case E_DIVER: {
@@ -2773,8 +2773,8 @@
           break;
         }
         case E_CHASER:
-          if (e.mode) b.frame(A.spr_usmev, ((e.timer / 5) | 0) % 2, sx - 6, sy - 8, false);
-          else b.frame(A.spr_usmev, 0, sx - 6, sy - 8, false);
+          if (e.mode) b.frame(A.spr_usmev, ((e.timer / 5) | 0) % 2, sx - 14, sy - 8, false);
+          else b.frame(A.spr_usmev, 0, sx - 14, sy - 8, false);
           break;
         case E_ROBOT:
           b.frame(A.spr_robot, ((e.state / 6) | 0) % 2, sx - 4, sy - 2, e.dir < 0);

@@ -1,6 +1,6 @@
 # Zajko Run : conception v2, « Circuit fermé »
 
-*20 décembre 2026. Validée par Eric. Le moteur reste, le contenu est réécrit. Les mondes 1 à 4 sont codés, avec des images provisoires. Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
+*20 décembre 2026. Validée par Eric. Le moteur reste, le contenu est réécrit. Les 6 mondes sont codés et peints (23 déc.). Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
 
 ## 1. En bref
 
@@ -381,7 +381,7 @@ Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les no
 
 **Images** : peintes et importées le 22 déc. (`art/sources/data_*_src.png`, cartes dans `art/PROMPTS_monde5.md`). La salle des serveurs et la salle des pompes (thème `cerpadla`, qui partage le fond et les blocs de `data`) sont chacune une moitié et son reflet, pour la flash. Le 5-2 a son propre Marek en veste grise (`marek2`). Les deux niveaux n'ont plus la teinte du soir (`light: 0`).
 
-**Moteur** : `E_CAMERA`, `E_ROBOT`, vent `dir = -2`, sprites `baie` (rocher des niveaux 5+), `dron`, `kamera`, `robot`, `hotesse`. Les preuves ont maintenant 10 images (`dokaz_16x16`) : 8 et 9 sont provisoires.
+**Moteur** : `E_CAMERA`, `E_ROBOT`, vent `dir = -2`, sprites `baie` (rocher des niveaux 5+), `dron`, `kamera`, `robot`, `hotesse`. Les preuves ont 12 images (`dokaz_16x16`), toutes peintes.
 
 ## 18. Le monde 6, tel qu'il est codé
 
@@ -391,7 +391,9 @@ Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les no
 
 **Vérifié** : parcours sans coup dans les deux modes (environ 25 s pour la machine) ; web et C++ identiques (`compare_run.sh`).
 
-**Images** : provisoires. Les thèmes `bratislava` et `hrad` partagent le fond lointain, le plan moyen et les blocs de `kosice` (`share` / `share_mid` dans `tools/build_assets.py`) : la flash Arduino est à environ 97 %. Retirer ces clés quand les images peintes arrivent (et prévoir de la place). Les 6 cartes de prompts sont dans `art/PROMPTS_monde6.md`. L'arrêt de tram (`zastavka`) a maintenant deux images (normal et activé).
+**Images** : peintes et importées le 23 déc. (`art/sources/bratislava_*_src.png`, `hrad_mid_src.png`). Le ciel de nuit du 6-2 est celui du 6-1 avec une autre palette (`far_night` dans `tools/build_assets.py`) : 0,5 Ko au lieu de 170. L'arbre coupé au bord des deux décors est complété par son reflet, pour que l'image boucle. Les blocs du 6-2 sont en pierre de château. La mouette bat des ailes en 3 images (+ 1 assommée), le monsieur au sourire est en 48×48. Les deux niveaux sont en `light: 0`. L'arrêt de tram (`zastavka`) a deux images (normal et activé).
+
+**Points de passage** : `build_assets.py` refuse maintenant un départ ou un point de passage au-dessus du vide (deux étaient mal placés dans le 6-1).
 
 **Moteur** : `E_CHASER`, `LevelDef.limit`, `timeOut()`, `resetChasers()` ; sprites `usmev`, `racek` (niveaux 6+), `projektor` (6-2) ; preuves 10 (carnet vert) et 11 (boîtes).
 

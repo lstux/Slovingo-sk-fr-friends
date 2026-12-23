@@ -7,7 +7,7 @@ tip: Päť minút! Ideme hore.
 theme: hrad
 music: 4
 npc: gab
-light: 1
+light: 0
 weather: 0
 limit: 300
 gold: 240
