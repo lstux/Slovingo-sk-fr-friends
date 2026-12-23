@@ -1,11 +1,11 @@
 // L'image : une route en 3D, un horizon peint et des decors en images plates tournees vers la camera.
 import * as THREE from '../vendor/three.module.min.js';
 import { STEP, HALF } from './track.js';
-import { SHEETS, WHERE, loadSheet, loadPanorama } from './art.js';
+import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js';
 THREE.ColorManagement.enabled = false;
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const FOG = 0xcfe0e4, FOG0 = 130, FOG1 = 620;
+const FOG = 0xa9cfe6, FOG0 = 130, FOG1 = 620;
 const tex = (src, o = {}) => { const t = new THREE.Texture(src); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; Object.assign(t, o); t.needsUpdate = true; return t; };
 
 const SPRITE = {
@@ -26,7 +26,7 @@ export class View {
   }
   resize() { const w = this.r.domElement.clientWidth || innerWidth, h = this.r.domElement.clientHeight || innerHeight; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
   async load(stage, track) {
-    const sc = this.sc = new THREE.Scene(); this.t = track; this.stage = stage; sc.fog = new THREE.Fog(FOG, FOG0, FOG1); sc.background = new THREE.Color(0x6fb2e2);
+    const sc = this.sc = new THREE.Scene(); this.t = track; this.stage = stage; sc.fog = new THREE.Fog(FOG, FOG0, FOG1); sc.background = new THREE.Color(0x5bb2ff);
     this.tx = {}; const names = Object.keys(SHEETS);
     const [n, s, ...sh] = await Promise.all([loadPanorama('sever'), loadPanorama('juh'), ...names.map(loadSheet)]);
     names.forEach((k, i) => { this.tx[k] = tex(sh[i]); });
@@ -149,7 +149,7 @@ export class View {
     }
   }
   makeCar() {
-    this.car = this.batch('auto', [[{ x: 0, y: 0, z: 0, w: 5.7 }, 0, 0]]); this.car2 = this.batch('smyk', [[{ x: 0, y: 0, z: 0, w: 5.7 }, 0, 0]]); for (const c of [this.car, this.car2]) { c.frustumCulled = false; c.renderOrder = 2; this.sc.add(c); }
+    this.car = this.batch('auto', [[{ x: 0, y: 0, z: 0, w: 5.2 }, 0, 0]]); this.car2 = this.batch('smyk', [[{ x: 0, y: 0, z: 0, w: 5.2 }, 0, 0]]); for (const c of [this.car, this.car2]) { c.frustumCulled = false; c.renderOrder = 2; this.sc.add(c); }
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(1.5, 20), new THREE.MeshBasicMaterial({ color: 0x1c2420, transparent: true, opacity: .38, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); this.shadow.rotation.x = -Math.PI / 2; this.shadow.scale.set(1.05, .55, 1); this.sc.add(this.shadow);
   }
   makeDust() {
@@ -199,7 +199,8 @@ this.di = 0;
     const yaw = p.h + sim.psi; let a = yaw - (this.camP ? this.camP.h : yaw); while (a > Math.PI) a -= 6.2832; while (a < -Math.PI) a += 6.2832; a += sim.steer * .1;
     const n = Math.abs(a), L = a > 0; let sh = 0, f = 0;
     if (sim.resets !== this.lastReset) { this.lastReset = sim.resets; this.leafT = sim.resets ? 2.6 : 0; } if (this.leafT > 0) this.leafT -= dt; if (this.wasAir && !sim.air) this.landT = .25; this.wasAir = sim.air; if (this.landT > 0) this.landT -= dt;
-    if (sim.done && sim.v < 9) f = 7; else if (sim.crashT > .3) f = 6; else if (n > .83) { sh = 1; f = L ? 1 : 3; } else if (n > .57) f = L ? 2 : 4; else if (n > .33) { sh = 1; f = L ? 0 : 2; } else if (n > .11) f = L ? 1 : 3;
+    if (sim.done && sim.v < 9) f = 7; else if (sim.crashT > .3) f = 6; else if (!PAINTED.smyk) f = n > .46 ? L ? 2 : 4 : n > .11 ? L ? 1 : 3 : sim.braking ? 5 : 0;   // en attendant la planche des derapages
+    else if (n > .83) { sh = 1; f = L ? 1 : 3; } else if (n > .57) f = L ? 2 : 4; else if (n > .33) { sh = 1; f = L ? 0 : 2; } else if (n > .11) f = L ? 1 : 3;
     else if (sim.air) { sh = 1; f = 4; } else if (this.landT > 0) { sh = 1; f = 5; } else if (this.leafT > 0) { sh = 1; f = 7; } else if (sim.braking) f = 5; else if (sim.running && !sim.done && sim.v < 14 && sim.v > 1) { sh = 1; f = 6; }
     const car = sh ? this.car2 : this.car, G = car.geometry.attributes, show = sim.resetT <= 0 || (sim.resetT * 8 | 0) % 2 === 0;
     G.iPos.setXYZ(0, p.x, y + (sim.resetT > 0 ? 1.2 : 0) + (sim.off ? Math.random() * .08 : 0), p.z); G.iPos.needsUpdate = true;
@@ -218,6 +219,6 @@ this.di = 0;
     if (!this.camP || Math.hypot(this.camP.x - want.x, this.camP.z - want.z) > 40) this.camP = { ...want, h }; const q = 1 - Math.exp(-dt * 9); let dh = h - this.camP.h; while (dh > Math.PI) dh -= 6.2832; while (dh < -Math.PI) dh += 6.2832; this.camP.h += dh * (1 - Math.exp(-dt * 5)); this.camP.y += (want.y - this.camP.y) * q;
     const ch = this.camP.h; C.position.set(p.x - Math.cos(ch) * back, Math.max(this.camP.y, this.height(p.x - Math.cos(ch) * back, p.z + Math.sin(ch) * back) + 1.5) + shake + (sp > .7 ? (sp - .7) * .09 * Math.sin(sim.time * 47) : 0), p.z + Math.sin(ch) * back);
     C.lookAt(p.x + Math.cos(ch) * 12, y + 1.6 + shake * .5, p.z - Math.sin(ch) * 12); const fov = (C.aspect < .8 ? 68 : 50) + 23 * sp ** 1.5; if (Math.abs(C.fov - fov) > .1) { C.fov += (fov - C.fov) * Math.min(1, dt * 5); C.updateProjectionMatrix(); }
-    this.sky.position.set(C.position.x, C.position.y - 6, C.position.z); this.sky.scale.y = C.aspect > 1 ? .8 : 1; this.wind(sim.v, sp, dt); this.r.render(this.sc, C);
+    this.sky.position.set(C.position.x, C.position.y - 6, C.position.z); this.sky.scale.y = C.aspect > 1 ? 1.08 : 1.3; this.wind(sim.v, sp, dt); this.r.render(this.sc, C);
   }
 }

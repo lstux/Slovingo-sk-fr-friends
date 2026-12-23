@@ -1,6 +1,6 @@
 // Les images. Chaque planche est une grille 4 x 2 (cases 512 x 341) ; tant que l'image peinte n'est pas la
 // (chemin ajoute a PAINTED), un dessin provisoire est trace ici.
-export const PAINTED = {};   // ex. { stromy: 'art/tatry/stromy.webp' }
+export const PAINTED = { auto: 'art/tatry/auto.webp', panorama_juh: 'art/tatry/panorama_juh.webp', panorama_sever: 'art/tatry/panorama_sever.webp' };   // ecrit par tools/import_rally.py
 export const SHEETS = {
   stromy: ['smrek_a', 'smrek_b', 'smrek_c', 'kosodrevina', 'suchy', 'jarabina', 'balvan', 'kvety'],
   miesta: ['patria', 'mostiky', 'hagy', 'grandhotel', 'elektricka', 'lanovka', 'kabinka', 'praha'],
@@ -99,8 +99,9 @@ DRAW.strk = (c) => bits(c, ['#a08c6a', '#8d8a80'], 22); DRAW.trava_let = (c) => 
 DRAW.rovno = (c) => car(c, 0); DRAW.vlavo = (c) => car(c, .45); DRAW.smyk_l = (c) => car(c, 1); DRAW.vpravo = (c) => car(c, -.45); DRAW.smyk_p = (c) => car(c, -1);
 DRAW.brzda = (c) => car(c, 0, { brake: 1 }); DRAW.naraz = (c) => { car(c, .3, { tilt: .07 }); for (let i = 0; i < 4; i++) { c.fillStyle = '#ffe08a'; c.beginPath(); c.arc(-90 + i * 60, -262 + (i % 2) * 16, 11, 0, 7); c.fill(); c.stroke(); } }; DRAW.vyhra = (c) => { car(c, 0); c.lineWidth = 12; c.strokeStyle = '#ef7a26'; c.beginPath(); c.moveTo(-70, -160); c.lineTo(-110, -235); c.stroke(); c.strokeStyle = '#a5866a'; c.beginPath(); c.moveTo(74, -160); c.lineTo(116, -235); c.stroke(); };
 
+const load = (src) => new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ko(new Error('image ' + src)); im.src = src; });
 export async function loadSheet(name) {
-  if (PAINTED[name]) { const im = new Image(); im.src = PAINTED[name]; await im.decode(); return im; }
+  if (PAINTED[name]) return load(PAINTED[name]);
   const cv = document.createElement('canvas'); cv.width = CW * 4; cv.height = CH * 2; const c = cv.getContext('2d');
   SHEETS[name].forEach((n, i) => {
     c.save(); c.beginPath(); c.rect((i % 4) * CW, (i >> 2) * CH, CW, CH); c.clip();
@@ -114,7 +115,7 @@ export async function loadSheet(name) {
 const RIDGE = [[0, .1], [.04, .16], [.09, .2], [.13, .3], [.155, .36], [.175, .3], [.22, .22], [.27, .27], [.31, .33], [.345, .3], [.38, .36], [.41, .31], [.45, .35], [.48, .4], [.51, .43], [.54, .37], [.58, .32], [.62, .37], [.66, .38], [.7, .31], [.74, .33], [.78, .37], [.815, .44], [.84, .38], [.865, .4], [.9, .31], [.94, .22], [1, .1]];
 const SOUTH = [[0, .1], [.1, .12], [.2, .15], [.3, .19], [.42, .17], [.52, .2], [.63, .24], [.7, .21], [.8, .16], [.9, .12], [1, .1]];
 export async function loadPanorama(which) {
-  const key = 'panorama_' + which; if (PAINTED[key]) { const im = new Image(); im.src = PAINTED[key]; await im.decode(); return im; }
+  const key = 'panorama_' + which; if (PAINTED[key]) return load(PAINTED[key]);
   const W = 2048, H = 683, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), hz = H * .75;
   const sky = c.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, '#6fb2e2'); sky.addColorStop(1, '#dcebf0'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
   c.fillStyle = '#ffffffcc'; for (let i = 0; i < 9; i++) { const x = rnd(i + 7) * W, y = 60 + rnd(i + 70) * 180; for (let j = 0; j < 5; j++) { c.beginPath(); c.ellipse(x + j * 34 - 60, y + (j % 2) * 9, 48, 18, 0, 0, 7); c.fill(); } }

@@ -22,6 +22,7 @@ Le jeu de rallye du cours adulte (roadtrip) : Gab conduit, **Andrea annonce chaq
 | `js/view.js` | la 3D (Three.js 0.170, copié dans `vendor/`, pas de CDN) |
 | `js/art.js` | les planches d'images ; un dessin provisoire remplace chaque image pas encore peinte |
 | `js/main.js` | écrans, commandes, voix, sons |
+| `tools/import_rally.py` | intègre les images peintes : `art/sources/` vers `art/tatry/` |
 | `tools/prompts.py` | les prompts ChatGPT (`art/PROMPTS_tatry.md` et la page de suivi) |
 | `tests/rally_test.mjs` | `node web-games/zajko-rally/tests/rally_test.mjs` : la spéciale se termine dans les trois modes, et il faut vraiment tourner le volant |
 
@@ -33,4 +34,5 @@ Tester : `python3 -m http.server` dans `web-games/`, puis `http://localhost:8000
 - **Slovaque à faire relire par un natif**, surtout `vracák` et `horizont` (jargon de rallye) et `Pomaly ďalej zájdeš`.
 - Essais sur un vrai téléphone : fluidité, taille des boutons, moment des annonces.
 - Spéciales suivantes envisagées, dans l'ordre du roadtrip : Bratislava, Trenčín et Bojnice, Orava, Spiš, Košice.
+- Idée d'Eric, pour plus tard : un **atelier de tuning familial**, parodie des jeux du genre (coffre de toit aérodynamique, siège enfant en carbone, balle de tennis sur l'attache-remorque…).
 - Lien depuis la page des jeux et le château du cours adulte, quand le jeu sera fusionné.

@@ -159,7 +159,7 @@ Leave the top third of the image quiet (sky), the title will be written there by
 6 LANDING, straight from behind: the car squashed on its springs, wheels spread, ears and cap falling down;
 7 ACCELERATING hard, straight from behind: the back of the car low, the nose up, everybody pressed into the seats, ears blown backwards;
 8 back from the forest, straight from behind: spruce branches and leaves stuck on the boot and between the seats, a small bird sitting on Andrea's ear, Gab embarrassed.
-Do not simply mirror the cells: Gab always stays on the left and Andrea on the right. No smoke and no dust: the game adds them.
+VERY IMPORTANT, Slovak cars have the steering wheel on the LEFT: in ALL the cells, also in cells 3 and 4 where the car turns right, Gab the fox and Hugo the cub are the two on the LEFT, Andrea the hare and little Lola the two on the RIGHT. Never mirror a cell. No smoke and no dust: the game adds them.
 
 {GAME} {MAG}
 
@@ -202,10 +202,22 @@ Cells 1 to 4 are the four steps of ONE puff of golden-beige road dust, like in a
 
 {STYLE}""",
   check="une **marge vide** autour de chaque dessin, une poussière **opaque** (pas de dégradé vers le magenta), 1 à 4 qui **grossit puis se défait**."),
+ dict(g=G3, title="Retouche : le dérapage à droite", file="auto_smyk_p_src.png", kind="une seule voiture 3:2, fond magenta", ref=8,
+  attach="trois cases de ta planche de la carte 3 : 1 et 2 sont parfaites, dans la 3 Gab et Andrea ont échangé leurs places.",
+  prompt=f"""The attached sheet shows three drawings of the same car. Drawings 1 and 2 are correct. Drawing 3 (the car sliding hard to the RIGHT) has a mistake: the characters are mirrored, the driver sits on the wrong side. {REF}
+
+Redraw ONLY drawing 3, corrected: one single car, large, centred, in 3:2 format (1536x1024 pixels), with a margin all around. Same car, same style, same thick outlines, same camera height, same angle: turned about 40 degrees to the right, we see its right side with the door and both right wheels, the body leaning.
+The seats must be as in drawing 2: in FRONT, Gab the adult fox (blue hoodie) at the wheel on the LEFT and Andrea the adult hare (green T-shirt, long ears with dark tips) on the RIGHT, next to the door that we see; on the BACK seat, Hugo the fox cub (red cap) on the LEFT and Lola the little hare on the RIGHT. Ears and cap blown to the left by the wind.
+No smoke, no dust and no speed lines.
+
+{MAG}
+
+{STYLE}""",
+  check="Gab et Hugo à **gauche**, Andrea et Lola à **droite**, on voit le côté **droit** de la voiture, pas de fumée."),
 ]
 INTRO = """Zajko Rally, les images de la première spéciale : la Cesta slobody, dans les Hautes Tatras.
 
-• 11 cartes. Les 3 premières changent déjà tout : commence par elles, puis la 9 (les dérapages, la suite de la voiture). Le jeu tourne avec des dessins provisoires en attendant le reste.
+• 12 cartes. Les 3 premières changent déjà tout : commence par elles, puis la 9 (les dérapages, la suite de la voiture). Le jeu tourne avec des dessins provisoires en attendant le reste.
 • Une seule conversation ChatGPT, dans l'ordre : les deux panoramas doivent aller ensemble.
 • Une image de référence à joindre par carte : le bouton « Ouvrir la référence » l'affiche en entier.
 • Fond magenta partout, sauf les panoramas et le titre.
