@@ -24,6 +24,7 @@ Le jeu de rallye du cours adulte (roadtrip) : Gab conduit, **Andrea annonce chaq
 | `js/main.js` | écrans, commandes, voix, sons |
 | `tools/import_rally.py` | intègre les images peintes : `art/sources/` vers `art/tatry/` |
 | `tools/prompts.py` | les prompts ChatGPT (`art/PROMPTS_tatry.md` et la page de suivi) |
+| `tools/version.py` | **à lancer avant chaque mise en ligne** : change le numéro de version partout |
 | `tests/rally_test.mjs` | `node web-games/zajko-rally/tests/rally_test.mjs` : la spéciale se termine dans les trois modes, et il faut vraiment tourner le volant |
 
 Tester : `python3 -m http.server` dans `web-games/`, puis `http://localhost:8000/zajko-rally/`.
