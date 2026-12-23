@@ -250,7 +250,7 @@ RUN["now"] = [
     ("Tâche en cours : réécrire le jeu sur « Circuit fermé »", [
         ("R.1 Relire la conception", "ok", "Décisions en section 11 de docs/Run-conception.md."),
         ("R.2 Niveau 1-1, images actuelles", "ok", "Claude : tram, trottinette, pigeons plongeurs, mode Ťažké, rapport de difficulté."),
-        ("R.2c Revue complète", "wip", "Lisibilité, poses, bugs corrigés le 23 déc. 2026 ; restent 2 planches de retouches à générer (art/PROMPTS_retouches.md)."),
+        ("R.2c Revue complète", "ok", "Lisibilité, poses, bugs et 2 planches de retouches, le 23 déc. 2026."),
         ("R.2b Images peintes", "ok", "Mondes 1 à 6 importés (monde 6 le 23 déc. 2026)."),
     ]),
     ("Ensuite", [

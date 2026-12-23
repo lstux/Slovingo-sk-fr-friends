@@ -2695,7 +2695,7 @@
           if (e.mode && ((frame_ / 6) | 0) % 2) b.text(A.fonts.font_big, SCREEN_W - 36, sy - 22, '‹‹!', YELLOW, BLACK);
           break;
         case E_SCOOTER:
-          b.frame(A.spr_kolobezka, e.state ? 2 : ((e.timer / 6) | 0) % 2, sx - 11, sy - 18, false);
+          b.frame(A.spr_kolobezka, e.state ? 2 : e.timer < 45 ? 3 : ((e.timer / 6) | 0) % 2, sx - 11, sy - 18, false);
           break;
         case E_FROG:
           b.frame(A.spr_zaba, e.state ? 2 : (e.vy !== 0 ? 1 : 0), sx - 6, sy - 12, e.dir < 0);
@@ -2756,7 +2756,7 @@
           break;
         }
         case E_RAVEN:
-          b.frame(A.spr_krkavec, e.state ? 1 : (e.mode ? 1 + ((frame_ / 6) | 0) % 2 : 0), sx - 5, sy - 8, e.dir < 0);
+          b.frame(A.spr_krkavec, e.state ? 3 : (e.mode || this.lvl_.kindAt((ifloor(e.x) + 11) >> 4, (ifloor(e.y) + e.h) >> 4) === K_AIR ? 1 + ((frame_ / 6) | 0) % 2 : 0), sx - 5, sy - 8, e.dir < 0);
           break;
         case E_UPDRAFT: {
           // colonne d'air : deux files d'images peintes empilees, qui ondulent
@@ -2793,7 +2793,7 @@
           b.fillRect(sx + (e.dir < 0 ? -4 : 16), sy - 2, 4, 3, 0xFFF0);   // la flamme au bout de la torche levee
           break;
         case E_BOULDER:
-          b.frame(this.levelIndex_ >= 8 ? A.spr_baie : A.spr_balvan, 0, sx - 4, sy);
+          b.frame(this.levelIndex_ >= 11 ? A.spr_zahon : this.levelIndex_ >= 8 ? A.spr_baie : A.spr_balvan, 0, sx - 4, sy);
           break;
         case E_LOG:
           b.frame(A.spr_klada, ((e.timer / 5) | 0) % 4, sx - 3, sy - 3, e.vx > 0);

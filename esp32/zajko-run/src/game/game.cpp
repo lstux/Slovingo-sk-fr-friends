@@ -2477,7 +2477,7 @@ void Game::drawEntity(Band& b, const Entity& e) {
       if (e.mode && (frame_ / 6) % 2) b.text(font_big, SCREEN_W - 36, sy - 22, "‹‹!", YELLOW, BLACK);
       break;
     case E_SCOOTER:
-      b.frame(spr_kolobezka, e.state ? 2 : (e.timer / 6) % 2, sx - 11, sy - 18, false);
+      b.frame(spr_kolobezka, e.state ? 2 : e.timer < 45 ? 3 : (e.timer / 6) % 2, sx - 11, sy - 18, false);
       break;
     case E_FROG:
       b.frame(spr_zaba, e.state ? 2 : (e.vy != 0 ? 1 : 0), sx - 6, sy - 12, e.dir < 0);
@@ -2536,7 +2536,7 @@ void Game::drawEntity(Band& b, const Entity& e) {
       break;
     }
     case E_RAVEN:
-      b.frame(spr_krkavec, e.state ? 1 : (e.mode ? 1 + (frame_ / 6) % 2 : 0), sx - 5, sy - 8, e.dir < 0);
+      b.frame(spr_krkavec, e.state ? 3 : (e.mode || lvl_.kindAt((ifloor(e.x) + 11) >> 4, (ifloor(e.y) + e.h) >> 4) == K_AIR ? 1 + (frame_ / 6) % 2 : 0), sx - 5, sy - 8, e.dir < 0);
       break;
     case E_UPDRAFT:
       // colonne d'air : deux files d'images peintes empilees, qui ondulent
@@ -2571,7 +2571,7 @@ void Game::drawEntity(Band& b, const Entity& e) {
       b.fillRect(sx + (e.dir < 0 ? -4 : 16), sy - 2, 4, 3, 0xFFF0);   // la flamme au bout de la torche levee
       break;
     case E_BOULDER:
-      b.frame(levelIndex_ >= 8 ? spr_baie : spr_balvan, 0, sx - 4, sy);
+      b.frame(levelIndex_ >= 11 ? spr_zahon : levelIndex_ >= 8 ? spr_baie : spr_balvan, 0, sx - 4, sy);
       break;
     case E_LOG:
       b.frame(spr_klada, (e.timer / 5) % 4, sx - 3, sy - 3, e.vx > 0);

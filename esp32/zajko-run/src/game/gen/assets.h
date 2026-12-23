@@ -119,6 +119,8 @@ extern const Image8 img_spr_vzduch;
 extern const Sheet spr_vzduch;
 extern const Image8 img_spr_zaba;
 extern const Sheet spr_zaba;
+extern const Image8 img_spr_zahon;
+extern const Sheet spr_zahon;
 extern const Image8 img_spr_zastavka;
 extern const Sheet spr_zastavka;
 extern const Image8 img_spr_fox;

@@ -197,6 +197,48 @@ def tiles():
         t.save(p)
 
 
+def biggest(f, keep=0.15):
+    """Ne garde que les gros morceaux (retire traits de vitesse et spirales trop petits)."""
+    import cv2
+    a = np.array(f)
+    n, lab, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 0).astype("uint8"))
+    big = st[1:, 4].max()
+    for i in range(1, n):
+        if st[i][4] < big * keep:
+            a[lab == i] = 0
+    return Image.fromarray(a)
+
+
+def retouches():
+    """Les deux planches du 23 dec. : coursier sanglier ; corbeau, rocher, bac du chateau, cable."""
+    a = np.array(Image.open(os.path.join(S, "kolobezka_v2_src.png")).convert("RGBA"))
+    q = a.astype(int)   # veste vert citron sur fond vert : on n'enleve que le vert franc
+    a[(q[..., 1] - q[..., 0] > 60) & (q[..., 1] - q[..., 2] > 60)] = 0
+    g = I.grid_frames(Image.fromarray(a), 2, 4)
+    fr = [biggest(g[0]), g[1], biggest(g[2], 0.03), g[3]]
+    k = 0.118
+    c = [cell(scaled(f, k if i < 3 else 46 / I.crop_alpha(f).width), 48, 48) for i, f in enumerate(fr)]
+    sheet("kolobezka", [c[0], c[1], c[3], c[2]])   # roule, saute, assomme, sonne
+    r = grid("retouches_src.png")
+    t = grid("tatry_ennemis_src.png")
+    k = 30 / I.crop_alpha(r[0]).width
+    up, down = (cell(scaled(t[i], 30 / I.crop_alpha(t[i]).width), 32, 32, 3) for i in (4, 5))
+    sheet("krkavec", [cell(scaled(r[0], k), 32, 32), up, down, cell(scaled(r[1], k), 32, 32)])
+    for name, i in (("balvan", 2), ("zahon", 3)):
+        im = I.crop_alpha(r[i]).resize((40, 32), Image.LANCZOS)
+        sheet(name, [I.quantize_rgba(hard(im), 48)])
+    p = os.path.join(ROOT, "art", "bratislava", "tiles.png")
+    b = Image.open(p).convert("RGBA")
+    raw = load("retouches_src.png")
+    for i, x0 in ((22, 112), (23, 654)):
+        w = hard(raw.crop((x0, 484, x0 + 322, 640)).resize((16, 15), Image.LANCZOS), 110)
+        z = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        z.paste(w, (0, 1))
+        z = I.outline(z)
+        b.paste(z, ((i % 8) * 16, (i // 8) * 16))
+    b.save(p)
+
+
 def crumbs(path, w, h):
     """Retire les petits traits detaches (fumee, traits de mouvement) devenus des gribouillis a cette taille."""
     import cv2
@@ -213,7 +255,7 @@ def crumbs(path, w, h):
     Image.fromarray(im).save(path)
 
 
-birds(), objects(), train(), tiles()
+birds(), objects(), train(), tiles(), retouches()
 crumbs(os.path.join(O, "gazda_48x48.png"), 48, 48)
 # Andrea : traits de mouvement colles au dessin (repos 3, victoire 2)
 _p = os.path.join(ROOT, "art", "sprites", "rabbit_48x48.png")

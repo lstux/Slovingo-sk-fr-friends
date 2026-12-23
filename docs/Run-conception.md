@@ -418,4 +418,4 @@ Normal et Ťažké sont inchangés. Vérifié : un parcours sans aucun coup en f
 
 **Règles.** De retour à un point de passage, rien ne nous blesse tant qu'on n'a pas bougé (`still_`) ; l'eau et la boue continuent. La réplique de fin s'affiche sous les pieds, le panneau des résultats ne la cache plus. 6-2 : la terrasse finale a un sol. 5-2 : le jet pris dans un bloc est posé dessus.
 
-**Reste à peindre** : 2 planches, `art/PROMPTS_retouches.md` (coursier sanglier en trottinette ; corbeau posé, rocher, cachette du château, fil électrique).
+**Retouches peintes** (23 déc., `art/PROMPTS_retouches.md`) : le coursier est un sanglier (il sonne en arrivant), corbeau posé et assommé, rocher du 3-2, bac de pierre (`zahon`) pour se cacher dans le 6-2, câble électrique.
