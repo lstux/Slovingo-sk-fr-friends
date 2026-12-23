@@ -1,7 +1,7 @@
 // L'image : une route en 3D, un horizon peint et des decors en images plates tournees vers la camera.
 import * as THREE from '../vendor/three.module.min.js';
-import { STEP, HALF } from './track.js?v=5';
-import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js?v=5';
+import { STEP, HALF } from './track.js?v=6';
+import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js?v=6';
 THREE.ColorManagement.enabled = false;
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -104,7 +104,8 @@ export class View {
     let n = 0;
     for (let s = 6; s < t.len - 6; s += 2.4) for (const side of [-1, 1]) {
       const open = this.isOpen(s), bands = open ? [[40, 90, side > 0 ? .1 : .35], [90, 190, side > 0 ? .3 : .6]] : [[9.5, 26, .5], [26, 70, .75], [70, 190, .8]];
-      for (const [a, b, pr] of bands) { n++; if (rnd(n) > pr) continue; const d = side * mix(a, b, rnd(n + .3)), q = rnd(n + .6), ss = s + rnd(n + .8) * 2.4, near = Math.abs(d) < 15;
+      for (const [a, b, pr] of bands) { n++; if (rnd(n) > pr) continue; const d = side * mix(a, b, rnd(n + .3)); if (Math.abs(d) < 30 && t.notes.some((o) => o.level >= 3 && o.dir === side && s > o.s - 62 && s < o.s + 85)) continue;   // l'interieur des virages serres reste degage, pour voir la sortie
+        const q = rnd(n + .6), ss = s + rnd(n + .8) * 2.4, near = Math.abs(d) < 15;
         const name = q < .42 ? 'smrek_a' : q < .74 ? 'smrek_b' : q < .87 ? 'smrek_c' : q < .93 ? 'suchy' : 'jarabina', w = { smrek_a: 21, smrek_b: 23, smrek_c: 13, suchy: 15, jarabina: 12 }[name] * (.8 + rnd(n + .9) * .45);
         add(name, ss, d, w, near ? { hit: .7 } : {}); }
     }
@@ -129,7 +130,7 @@ export class View {
     // un lot par planche et par troncon de 260 m : seul ce qui est devant nous est dessine
     const lots = {}; for (const p of put) { const [sh, cx, cy] = WHERE[p.name], k = sh + '|' + (p.s / 260 | 0); (lots[k] = lots[k] || []).push([p, cx, cy]); }
     this.mats = {}; const quad = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0);
-    for (const k in this.tx) this.mats[k] = new THREE.ShaderMaterial({ ...SPRITE, uniforms: { map: { value: this.tx[k] }, fog: { value: new THREE.Color(FOG) }, fogR: { value: new THREE.Vector2(FOG0, FOG1) }, cut: { value: { stromy: 7.2, miesta: 7.2, krajnica: 3, divaci: 3 }[k] || 0 } }, side: THREE.DoubleSide });
+    for (const k in this.tx) this.mats[k] = new THREE.ShaderMaterial({ ...SPRITE, uniforms: { map: { value: this.tx[k] }, fog: { value: new THREE.Color(FOG) }, fogR: { value: new THREE.Vector2(FOG0, FOG1) }, cut: { value: { stromy: 9.2, miesta: 9.2, krajnica: 3, divaci: 3 }[k] || 0 } }, side: THREE.DoubleSide });
     this.quad = quad; this.count = put.length;
     for (const k in lots) this.sc.add(this.batch(k.split('|')[0], lots[k]));
   }
@@ -149,7 +150,7 @@ export class View {
     }
   }
   makeCar() {
-    this.car = this.batch('auto', [[{ x: 0, y: 0, z: 0, w: 5.2 }, 0, 0]]); this.car2 = this.batch('smyk', [[{ x: 0, y: 0, z: 0, w: 5.2 }, 0, 0]]); for (const c of [this.car, this.car2]) { c.frustumCulled = false; c.renderOrder = 2; this.sc.add(c); }
+    this.car = this.batch('auto', [[{ x: 0, y: 0, z: 0, w: 4.5 }, 0, 0]]); this.car2 = this.batch('smyk', [[{ x: 0, y: 0, z: 0, w: 4.5 }, 0, 0]]); for (const c of [this.car, this.car2]) { c.frustumCulled = false; c.renderOrder = 2; this.sc.add(c); }
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(1.5, 20), new THREE.MeshBasicMaterial({ color: 0x1c2420, transparent: true, opacity: .38, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); this.shadow.rotation.x = -Math.PI / 2; this.shadow.scale.set(1.05, .55, 1); this.sc.add(this.shadow);
   }
   makeDust() {
@@ -215,10 +216,10 @@ this.di = 0;
       s.life -= dt * (s.kind ? 2.2 : 1.4); const k = 1 - s.life; s.position.y += dt * (s.kind ? 3 - k * 7 : 1.1); s.scale.set((1.7 + k * 1.6) * s.sz * 1.5, (1.7 + k * 1.6) * s.sz, 1); s.material.opacity = Math.max(0, Math.min(.8, s.life * 1.2)) * clamp((s.position.distanceTo(C.position) - 3) / 6, 0, 1); if (!s.kind) s.material.map = this.fx[Math.min(3, k * 4 | 0)];
     }
     // la camera suit, un peu en retard
-    const h = p.h + sim.phi * .5 + clamp(t.at(t.K, sim.s + 14) * 7, -.3, .3), sp = clamp(sim.v / sim.m.vmax, 0, 1.05), back = 8.8 - sp * 2.1, want = { x: p.x - Math.cos(h) * back, y: y + 3.5 - sp * .8, z: p.z + Math.sin(h) * back };
+    const h = p.h + sim.phi * .5 + clamp(t.at(t.K, sim.s + 14) * 7, -.3, .3), sp = clamp(sim.v / sim.m.vmax, 0, 1.05), back = 9.4 - sp * 1.5, want = { x: p.x - Math.cos(h) * back, y: y + 5.5 - sp * .5, z: p.z + Math.sin(h) * back };
     if (!this.camP || Math.hypot(this.camP.x - want.x, this.camP.z - want.z) > 40) this.camP = { ...want, h }; const q = 1 - Math.exp(-dt * 9); let dh = h - this.camP.h; while (dh > Math.PI) dh -= 6.2832; while (dh < -Math.PI) dh += 6.2832; this.camP.h += dh * (1 - Math.exp(-dt * 5)); this.camP.y += (want.y - this.camP.y) * q;
     const ch = this.camP.h; C.position.set(p.x - Math.cos(ch) * back, Math.max(this.camP.y, this.height(p.x - Math.cos(ch) * back, p.z + Math.sin(ch) * back) + 1.5) + shake + (sp > .7 ? (sp - .7) * .09 * Math.sin(sim.time * 47) : 0), p.z + Math.sin(ch) * back);
-    C.lookAt(p.x + Math.cos(ch) * 12, y + 1.6 + shake * .5, p.z - Math.sin(ch) * 12); const fov = (C.aspect < .8 ? 68 : 50) + 23 * sp ** 1.5; if (Math.abs(C.fov - fov) > .1) { C.fov += (fov - C.fov) * Math.min(1, dt * 5); C.updateProjectionMatrix(); }
+    const ah = C.aspect < .8 ? .5 : 1.9; C.lookAt(p.x + Math.cos(ch) * 14, y + ah + shake * .5, p.z - Math.sin(ch) * 14);   // assez haut pour voir la route par-dessus les oreilles d'Andrea const fov = (C.aspect < .8 ? 68 : 50) + 23 * sp ** 1.5; if (Math.abs(C.fov - fov) > .1) { C.fov += (fov - C.fov) * Math.min(1, dt * 5); C.updateProjectionMatrix(); }
     this.sky.position.set(C.position.x, C.position.y - 6, C.position.z); this.sky.scale.y = C.aspect > 1 ? 1.08 : 1.3; this.wind(sim.v, sp, dt); this.r.render(this.sc, C);
   }
 }
