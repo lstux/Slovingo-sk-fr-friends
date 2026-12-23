@@ -1,6 +1,6 @@
 // Les images. Chaque planche est une grille 4 x 2 (cases 512 x 341) ; tant que l'image peinte n'est pas la
 // (chemin ajoute a PAINTED), un dessin provisoire est trace ici.
-export const PAINTED = { auto: 'art/tatry/auto.webp', panorama_juh: 'art/tatry/panorama_juh.webp', panorama_sever: 'art/tatry/panorama_sever.webp' };   // ecrit par tools/import_rally.py
+export const PAINTED = { auto: 'art/tatry/auto.webp', divaci: 'art/tatry/divaci.webp', efekty: 'art/tatry/efekty.webp', krajnica: 'art/tatry/krajnica.webp', miesta: 'art/tatry/miesta.webp', okraj: 'art/tatry/okraj.webp', panorama_juh: 'art/tatry/panorama_juh.webp', panorama_sever: 'art/tatry/panorama_sever.webp', smyk: 'art/tatry/smyk.webp', stromy: 'art/tatry/stromy.webp', titul: 'art/tatry/titul.webp' };   // ecrit par tools/import_rally.py
 export const SHEETS = {
   stromy: ['smrek_a', 'smrek_b', 'smrek_c', 'kosodrevina', 'suchy', 'jarabina', 'balvan', 'kvety'],
   miesta: ['patria', 'mostiky', 'hagy', 'grandhotel', 'elektricka', 'lanovka', 'kabinka', 'praha'],

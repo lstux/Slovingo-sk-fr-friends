@@ -24,7 +24,7 @@ export const STAGES = [{
     { art: 'chata', s: 1090, d: 26, w: 15 }, { art: 'chata', s: 2260, d: -24, w: 15 },
     { art: 'hagy', s: 1560, d: 70, w: 60 },
     { art: 'grandhotel', s: 2900, d: 42, w: 46 }, { art: 'elektricka', s: 2790, d: -17, w: 24 }, { art: 'lanovka', s: 2965, d: 24, w: 18 },
-    { art: 'kabinka', s: 3640, d: 30, w: 14 }, { art: 'praha', s: 3790, d: 75, w: 52 },
+    { art: 'kabinka', s: 3640, d: 34, w: 17, y: 9 }, { art: 'praha', s: 3790, d: 75, w: 52 },
   ],
   // portions ouvertes (prairies) : peu d'arbres, pour voir la montagne
   open: [[0, 330], [780, 1000], [1430, 1660], [1960, 2140], [2660, 3010], [3080, 3300], [3520, 3900]],

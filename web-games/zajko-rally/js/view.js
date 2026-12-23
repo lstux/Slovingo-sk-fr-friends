@@ -8,6 +8,7 @@ const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b 
 const FOG = 0xa9cfe6, FOG0 = 130, FOG1 = 620;
 const tex = (src, o = {}) => { const t = new THREE.Texture(src); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; Object.assign(t, o); t.needsUpdate = true; return t; };
 
+const PRAVO = false;   // les derapages serres a droite (cases p55 et smyk_p) attendent leur retouche : Gab et Andrea y sont inverses
 const SPRITE = {
   uniforms: null,
   vertexShader: `attribute vec3 iPos; attribute vec2 iSize; attribute vec2 iCell; varying vec2 vUv; varying float vFog;
@@ -108,14 +109,14 @@ export class View {
         const name = q < .42 ? 'smrek_a' : q < .74 ? 'smrek_b' : q < .87 ? 'smrek_c' : q < .93 ? 'suchy' : 'jarabina', w = { smrek_a: 21, smrek_b: 23, smrek_c: 13, suchy: 15, jarabina: 12 }[name] * (.8 + rnd(n + .9) * .45);
         add(name, ss, d, w, near ? { hit: .7 } : {}); }
     }
-    for (let s = 30; s < t.finish; s += 17) for (const side of [-1, 1]) { const q = rnd(s * 3.3 + side); if (q < .22) add('kvety', s, side * (9 + q * 20), 6); else if (q < .3) add('balvan', s, side * (9 + q * 9), 4.6, { hit: 1.6 }); else if (q < .42) add('kosodrevina', s, side * (9.6 + q * 8), 7.5); }
+    for (let s = 30; s < t.finish; s += 17) for (const side of [-1, 1]) { const q = rnd(s * 3.3 + side); if (q < .22) add('kvety', s, side * (9 + q * 20), 3.2); else if (q < .3) add('balvan', s, side * (9 + q * 9), 4.6, { hit: 1.6 }); else if (q < .42) add('kosodrevina', s, side * (9.6 + q * 8), 7.5); }
     for (let s = 24; s < t.finish; s += 34) add('tyc', s, (s / 34 | 0) % 2 ? 7.6 : -7.6, 2.2, { m: 5 });
     // tout pres de la route : c'est ce qui defile vite qui donne la vitesse
     const railed = (s, side) => t.rails.some((g) => g.side === side && s > g.a && s < g.b);
-    for (let s = 10; s < t.len - 20; s += 12) for (const side of [-1, 1]) if (!railed(s, side)) add('stlpik', s, side * 5.5, 2.7, { m: 4.9 });
+    for (let s = 10; s < t.len - 20; s += 12) for (const side of [-1, 1]) if (!railed(s, side)) add('stlpik', s, side * 5.5, 2.2, { m: 4.9 });
     for (let s = 5; s < t.len - 20; s += 2.2) for (const side of [-1, 1]) {
       const q = rnd(s * 1.7 + side * 31), nm = q < .4 ? 'trava_a' : q < .74 ? 'trava_b' : q < .82 ? 'kamene' : q < .9 ? 'bodliak' : q < .96 ? 'krik' : 'trava_a';
-      add(nm, s + q, side * (7.5 + rnd(s + side * 7) * 3.4), { trava_a: 2.2, trava_b: 2.7, kamene: 1.7, bodliak: 2.2, krik: 2.9 }[nm], { m: 6.8 });
+      add(nm, s + q, side * (7.5 + rnd(s + side * 7) * 3.4), { trava_a: 1.5, trava_b: 1.8, kamene: 1.7, bodliak: 1.5, krik: 2.3 }[nm], { m: 6.8 });
     }
     for (let s = 500; s < t.finish; s += 500) add('patnik', s, 6.4, 1.6, { m: 5.4 });
     // fleches dans les virages serres, glissieres cote vallee, bottes de paille
@@ -125,7 +126,7 @@ export class View {
     });
     for (let k = 0; k < 7; k++) { add(['deti', 'babka', 'orol', 'kamzik', 'medved', 'turisti', 'svist'][k], t.finish - 12 + k * 3.2, 9.6, 3.6, { m: 7 }); add(['svist', 'diviak', 'turisti', 'medved', 'kamzik', 'orol', 'deti'][k], t.finish - 14 + k * 3.4, -9.6, 3.6, { m: 7 }); }
     for (const p of st.places) add('rozcestnik', p.s, -9, 5, { m: 6, hit: .5 });
-    for (const l of st.landmarks) add(l.art, l.s, l.d, l.w, { force: true });
+    for (const l of st.landmarks) add(l.art, l.s, l.d, l.w, { force: true, y: l.y });
     // un lot par planche et par troncon de 260 m : seul ce qui est devant nous est dessine
     const lots = {}; for (const p of put) { const [sh, cx, cy] = WHERE[p.name], k = sh + '|' + (p.s / 260 | 0); (lots[k] = lots[k] || []).push([p, cx, cy]); }
     this.mats = {}; const quad = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0);
@@ -200,7 +201,7 @@ this.di = 0;
     const n = Math.abs(a), L = a > 0; let sh = 0, f = 0;
     if (sim.resets !== this.lastReset) { this.lastReset = sim.resets; this.leafT = sim.resets ? 2.6 : 0; } if (this.leafT > 0) this.leafT -= dt; if (this.wasAir && !sim.air) this.landT = .25; this.wasAir = sim.air; if (this.landT > 0) this.landT -= dt;
     if (sim.done && sim.v < 9) f = 7; else if (sim.crashT > .3) f = 6; else if (!PAINTED.smyk) f = n > .46 ? L ? 2 : 4 : n > .11 ? L ? 1 : 3 : sim.braking ? 5 : 0;   // en attendant la planche des derapages
-    else if (n > .83) { sh = 1; f = L ? 1 : 3; } else if (n > .57) f = L ? 2 : 4; else if (n > .33) { sh = 1; f = L ? 0 : 2; } else if (n > .11) f = L ? 1 : 3;
+    else if (n > .83) { sh = 1; f = L ? 1 : PRAVO ? 3 : 2; } else if (n > .57) { if (L || PRAVO) f = L ? 2 : 4; else { sh = 1; f = 2; } } else if (n > .33) { sh = 1; f = L ? 0 : 2; } else if (n > .11) f = L ? 1 : 3;
     else if (sim.air) { sh = 1; f = 4; } else if (this.landT > 0) { sh = 1; f = 5; } else if (this.leafT > 0) { sh = 1; f = 7; } else if (sim.braking) f = 5; else if (sim.running && !sim.done && sim.v < 14 && sim.v > 1) { sh = 1; f = 6; }
     const car = sh ? this.car2 : this.car, G = car.geometry.attributes, show = sim.resetT <= 0 || (sim.resetT * 8 | 0) % 2 === 0;
     G.iPos.setXYZ(0, p.x, y + (sim.resetT > 0 ? 1.2 : 0) + (sim.off ? Math.random() * .08 : 0), p.z); G.iPos.needsUpdate = true;
@@ -212,7 +213,7 @@ this.di = 0;
     if (dt > 0 && sim.drift && !sim.air) { this.trail(p, yaw, t.at(t.Y, sim.s)); if (go) this.puff(...back0, 1, .55 + sim.v * .012); } else if (dt > 0) this.skL = null;
     if (dt > 0 && sim.off && sim.v > 5 && go) { this.puff(...back0, 1, .6 + sim.v * .014); if (Math.random() < .4) this.puff(...back0, 1, .5, 5); }
     for (const s of this.dust) if (s.life > 0) {
-      s.life -= dt * (s.kind ? 2.2 : 1.4); const k = 1 - s.life; s.position.y += dt * (s.kind ? 3 - k * 7 : 1.1); s.scale.set((1 + k * 2.2) * s.sz * 1.5, (1 + k * 2.2) * s.sz, 1); s.material.opacity = Math.max(0, Math.min(.8, s.life * 1.2)) * clamp((s.position.distanceTo(C.position) - 3) / 6, 0, 1); if (!s.kind) s.material.map = this.fx[Math.min(3, k * 4 | 0)];
+      s.life -= dt * (s.kind ? 2.2 : 1.4); const k = 1 - s.life; s.position.y += dt * (s.kind ? 3 - k * 7 : 1.1); s.scale.set((1.7 + k * 1.6) * s.sz * 1.5, (1.7 + k * 1.6) * s.sz, 1); s.material.opacity = Math.max(0, Math.min(.8, s.life * 1.2)) * clamp((s.position.distanceTo(C.position) - 3) / 6, 0, 1); if (!s.kind) s.material.map = this.fx[Math.min(3, k * 4 | 0)];
     }
     // la camera suit, un peu en retard
     const h = p.h + sim.phi * .5 + clamp(t.at(t.K, sim.s + 14) * 7, -.3, .3), sp = clamp(sim.v / sim.m.vmax, 0, 1.05), back = 8.8 - sp * 2.1, want = { x: p.x - Math.cos(h) * back, y: y + 3.5 - sp * .8, z: p.z + Math.sin(h) * back };

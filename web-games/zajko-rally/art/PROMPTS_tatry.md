@@ -4,7 +4,7 @@
 
 Zajko Rally, les images de la première spéciale : la Cesta slobody, dans les Hautes Tatras.
 
-• 12 cartes. Les 3 premières changent déjà tout : commence par elles, puis la 9 (les dérapages, la suite de la voiture). Le jeu tourne avec des dessins provisoires en attendant le reste.
+• 13 cartes. Les 3 premières changent déjà tout : commence par elles, puis la 9 (les dérapages, la suite de la voiture). Le jeu tourne avec des dessins provisoires en attendant le reste.
 • Une seule conversation ChatGPT, dans l'ordre : les deux panoramas doivent aller ensemble.
 • Une image de référence à joindre par carte : le bouton « Ouvrir la référence » l'affiche en entier.
 • Fond magenta partout, sauf les panoramas et le titre.
@@ -270,3 +270,25 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art, not a p
 ```
 
 À vérifier : Gab et Hugo à **gauche**, Andrea et Lola à **droite**, on voit le côté **droit** de la voiture, pas de fumée.
+
+## 13. Retouche 2 : les deux dérapages à droite : `art/sources/auto_smyk_p_src.png` (deux voitures côte à côte, 3:2, fond magenta)
+
+**À joindre** : `art/refs/09.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/zajko-rally/art/refs/09.jpg)). la bonne voiture de ta planche de dérapages, où tout le monde est à sa place. À faire dans une NOUVELLE conversation, pour que ChatGPT oublie les versions inversées.
+
+```
+The attached drawing is the model: a light blue convertible seen from behind, turning to the right. Look carefully at the seats. We see the RIGHT side of the car, so the seats on the right are the ones NEAR us, next to the door that we see:
+- Andrea the brown hare and Lola the little cream hare sit on the side of the VISIBLE door, near us;
+- Gab the big fox (blue hoodie, he holds the wheel) and Hugo the fox cub (red cap) sit on the FAR side of the car, away from the visible door.
+
+Draw this same car twice, side by side, in 3:2 format (1536x1024 pixels), with the same style, the same thick outlines, the same colours and the same size, turned MORE to the right than in the model:
+LEFT drawing: turned about 40 degrees to the right, the body leaning, long ears blown to the left by the wind.
+RIGHT drawing: turned about 55 degrees to the right, we see almost the whole right side with the door and both right wheels, long ears blown to the left.
+In both drawings the big hare is between us and the big fox: she is nearer to us, just behind the visible door, and she hides a part of him. The fox is never next to the visible door.
+The two cars do not touch each other. No smoke, no dust, no speed lines.
+
+Background: one flat, uniform pure magenta colour (#FF00FF) everywhere, also in the gaps between branches and behind windows you can see through; no gradient, no ground, no shadows on the ground. Do not use magenta or pink on the drawings.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art, not a photo): clean ink outlines, flat colours with soft cel shading, warm clear summer light. No text, no letters, no numbers, no logos, no watermark.
+```
+
+À vérifier : la **hase** est du côté de la **portière visible**, et le renard derrière elle, du côté caché. Deux angles différents, deux voitures qui ne se touchent pas.
