@@ -1,7 +1,7 @@
 // L'image : une route en 3D, un horizon peint et des decors en images plates tournees vers la camera.
 import * as THREE from '../vendor/three.module.min.js';
-import { STEP, HALF } from './track.js?v=9';
-import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js?v=9';
+import { STEP, HALF } from './track.js?v=10';
+import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js?v=10';
 THREE.ColorManagement.enabled = false;
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -81,7 +81,7 @@ export class View {
     const R = this.w.relief || [.17, 44, -.17, -20], side = north > 0 ? (R[1] > 0 ? Math.min(north * R[0], R[1]) : Math.max(north * R[0], R[1])) : (R[3] > 0 ? Math.min(-north * R[2], R[3]) : Math.max(-north * R[2], R[3])), b = sm(this.isCity(q.i * STEP) ? 26 : 13, 60, q.d);
     let h = t.Y[q.i] - .55 + (side + wav) * b;
     const L = this.stage.lake && this.lakeP; if (L) { const e = Math.hypot(x - L.x, z - L.z); h = mix(L.y - 2.5, h, sm(L.r, L.r + 34, e)); }
-    for (const m of this.hills) { const e = Math.hypot(x - m.x, z - m.z); if (e < m.r) h = Math.max(h, h + m.h * (1 - sm(Math.min(m.top, m.r * .5), m.r, e))); }
+    for (const m of this.hills) { const e = Math.hypot(x - m.x, z - m.z); if (e < m.r) h += m.h * (1 - sm(Math.min(m.top, m.r * .5), m.r, e)) * sm(12, 50, q.d); }
     if (this.stage.water) { const s = q.i * STEP, a = t.H[q.i], d = -(x - t.X[q.i]) * Math.sin(a) - (z - t.Z[q.i]) * Math.cos(a); for (const w of this.stage.water) if (s > w.a - 40 && s < w.b + 40 && d * w.side > 0) h = mix(h, t.Y[q.i] - 4.5, sm(w.d0 - 7, w.d0, q.d) * (1 - sm(w.d1, w.d1 + 25, q.d)) * sm(w.a - 40, w.a, s) * (1 - sm(w.b, w.b + 40, s))); }
     return h;
   }
@@ -261,7 +261,8 @@ this.di = 0;
     const h = p.h + sim.phi * .5 + clamp(t.at(t.K, sim.s + 14) * 7, -.3, .3), sp = clamp(sim.v / sim.m.vmax, 0, 1.05), back = 9.4 - sp * 1.5, want = { x: p.x - Math.cos(h) * back, y: y + 5.5 - sp * .5, z: p.z + Math.sin(h) * back };
     if (!this.camP || Math.hypot(this.camP.x - want.x, this.camP.z - want.z) > 40) this.camP = { ...want, h }; const q = 1 - Math.exp(-dt * 9); let dh = h - this.camP.h; while (dh > Math.PI) dh -= 6.2832; while (dh < -Math.PI) dh += 6.2832; this.camP.h += dh * (1 - Math.exp(-dt * 5)); this.camP.y += (want.y - this.camP.y) * q;
     const ch = this.camP.h; C.position.set(p.x - Math.cos(ch) * back, Math.max(this.camP.y, this.height(p.x - Math.cos(ch) * back, p.z + Math.sin(ch) * back) + 1.5) + shake + (sp > .7 ? (sp - .7) * .09 * Math.sin(sim.time * 47) : 0), p.z + Math.sin(ch) * back);
-    const ah = C.aspect < .8 ? .5 : 1.9; C.lookAt(p.x + Math.cos(ch) * 14, y + ah + shake * .5, p.z - Math.sin(ch) * 14);   // assez haut pour voir la route par-dessus les oreilles d'Andrea const fov = (C.aspect < .8 ? 68 : 50) + 23 * sp ** 1.5; if (Math.abs(C.fov - fov) > .1) { C.fov += (fov - C.fov) * Math.min(1, dt * 5); C.updateProjectionMatrix(); }
+    const ah = C.aspect < .8 ? .5 : 1.9; C.lookAt(p.x + Math.cos(ch) * 14, y + ah + shake * .5, p.z - Math.sin(ch) * 14);   // assez haut pour voir la route par-dessus les oreilles d'Andrea
+    const fov = (C.aspect < .8 ? 68 : 50) + 23 * sp ** 1.5; if (Math.abs(C.fov - fov) > .1) { C.fov += (fov - C.fov) * Math.min(1, dt * 5); C.updateProjectionMatrix(); }
     this.sky.position.set(C.position.x, C.position.y - 6, C.position.z); this.sky.scale.y = C.aspect > 1 ? 1.08 : 1.3; this.wind(sim.v, sp, dt); this.fall(sim.v, dt); this.r.render(this.sc, C);
   }
 }
