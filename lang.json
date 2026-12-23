@@ -42,7 +42,8 @@
     "series": "Séries",
     "dialog": "Dialogues",
     "vocabulary": "Vocabulaire",
-    "annex": "Annexes"
+    "annex": "Annexes",
+    "credits": "Générique"
   },
   "subgroups": {
     "kosice": "Košice",
@@ -114,6 +115,9 @@
     "playback_speed_native": "Vitesse de lecture ({lang})",
     "all_sheets": "Toutes les fiches",
     "map_castle_soon": "Le grand final approche.",
+    "map_final_reached": "Bravo ! Tu as suivi toute l'histoire !",
+    "credits_pause": "Pause",
+    "credits_resume": "Reprendre",
     "map_close": "Fermer",
     "map_completed": "terminé",
     "map_continue": "Continuer",

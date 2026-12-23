@@ -134,7 +134,7 @@ Faites d'après `docs/Prompts-illustrations.md`, avec les planches de personnage
 | `20_Vocabulary_29_krajiny-jazyky.md` | `vocabulary/29_krajiny-jazyky.jpg` | Illustration générée avec ChatGPT, sans photo de référence | Image générée (pas de photo source) |
 | `20_Vocabulary_30_vzdelanie-veda.md` | `vocabulary/30_vzdelanie-veda.jpg` | Illustration générée avec ChatGPT, sans photo de référence | Image générée (pas de photo source) |
 | (mascottes, interface) | `mascots/fox-*.png`, `mascots/hare-*.png` (8 portraits), `mascots/duo-walk.png` | Illustrations générées avec ChatGPT, sans photo de référence | Image générée (pas de photo source) | — |
-| `90_Annex_01_zajko-run.md`, `90_Annex_02_zajko-quest.md` | `jeux/*.jpg` (captures des jeux) | Captures d'écran de Zajko Run et Zajko Quest (`web-games/`) | — | — |
+| `90_Annex_01_zajko-run.md`, `99_Credits_02_zajko-quest.md` | `jeux/*.jpg` (captures des jeux) | Captures d'écran de Zajko Run et Zajko Quest (`web-games/`) | — | — |
 
 ## Images de style (bandeaux de thème)
 
