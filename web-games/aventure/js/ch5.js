@@ -52,11 +52,11 @@
     poses: Object.fromEntries(Object.entries(poses).map(([k, h]) => [k, { img: `art/${prefix}${k}.png`, h: h * hh / ref }])),
   }, extra || {});
   // hauteurs natives des images (tools/cut_v2.py ch5) ; les planches regardent vers la droite
-  const MATO = { idle: 352, count: 344, scratch: 349, pull: 319, listen: 223, shh: 345, eat: 356, cheer: 352, belly: 342 };
+  const MATO = { idle: 348, blink: 348, kuk: 348, talk: 348, sluch: 348, strach: 348, smiech: 348, palec: 348, count: 344, scratch: 349, pull: 319, listen: 223, shh: 345, eat: 356, cheer: 352, belly: 342 };
   const KATKA = { type: 345, film: 346, call: 351, point: 351, silent: 346, show: 348, charge: 280, stunned: 350 };
   const ZUZ = { stir: 348, spoon: 347, ladle: 343, back: 345, laugh: 357, glass: 357, arms: 357, wave: 356 };
   const STAR = { open: 352, phone: 348, thumb: 350, pat: 329, walk: 351, wipe: 351, shake: 352, car: 335 };
-  const mato = (x, y, face, pose, extra) => mk('mato', 'mato_', MATO, 350, 500, x, y, face, pose || 'idle', extra);
+  const mato = (x, y, face, pose, extra) => mk('mato', 'mato_', MATO, 350, 500, x, y, face, pose || 'idle', Object.assign({ marges: { re: /mato_(idle|blink|kuk|talk|sluch|strach|smiech|palec)\.png/, k: 0.62 } }, !pose || pose === 'idle' ? { alt: { pose: 'blink', min: 2.5, max: 6, hold: [0.12, 0.2] } } : {}, extra || {}));
   const katka = (x, y, face, pose, extra) => mk('katka', 'katka_', KATKA, 348, 420, x, y, face, pose || 'type', extra);
   const zuzana = (x, y, face) => mk('zuzana', 'zuz_', ZUZ, 355, 450, x, y, face, 'ladle', { alt: { pose: 'laugh', min: 5, max: 9, hold: [2, 3] } });
   const starosta = (x, y) => mk('starosta', 'starosta_', STAR, 350, 470, x, y, -1, 'open', { hidden: true });

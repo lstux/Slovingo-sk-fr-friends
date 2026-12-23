@@ -54,8 +54,8 @@ AV["parts"] = [  # niveau 1 : grandes lignes
     ("Chapitre 7", "ok", "chantier, plan, panneau en carton, cabine, bon de livraison, silence des 20 km"),
     ("Chapitre 8", "ok", "fête devant le datacentre, hall (guide et agent), salle des pompes, Marek, derrière les arbres"),
     ("Chapitres 9 à 12", "ok", "lac du haut, offre, voiture noire, cinq minutes"),
-    ("Revue visuelle", "wip", "35 points relevés : réglages faits, cinq images à générer"),
-    ("Épilogue", "todo", "le pommier"),
+    ("Revue visuelle", "ok", "35 points relevés et corrigés, cinq nouvelles images intégrées"),
+    ("Épilogue", "wip", "le pommier : trois images à générer, puis le code"),
     ("Finitions du jeu entier", "todo", "sons, relecture slovaque, crédits, 🏰 final"),
 ]
 
@@ -73,18 +73,19 @@ AV["chapters"] = [  # niveau 2 : chaque partie, plus précis
     ("Ch. 10 · L'offre", "ok", "le train : message de maman, le monsieur et ses deux offres, Babka, horalky et noix, crayon de la loutre, la phrase, la question d'Andrea", "jeu_ch10_test.js"),
     ("Ch. 11 · La voiture noire", "ok", "parvis de la télé : portier, boîtes, rédactrice (trois pièces), la voiture, le bras de Katka, la diversion à deux jauges ; le tram n° 9 : composter, le contrôle, le carnet et le papier jaune", "jeu_ch11_test.js"),
     ("Ch. 12 · Cinq minutes", "ok", "coulisses (houppette, liste : vidéo, boîtes, carnet ; le trac), le direct (neuf pièces contre neuf phrases, cinq minutes), Marek dans le public, la phrase de Maťo, la terrasse de nuit (Babka, Uvidíme)", "jeu_ch12_test.js"),
-    ("Épilogue · Le pommier", "todo", "jardin du matin, le ticket « 0 litrov? »", ""),
+    ("Épilogue · Le pommier", "wip", "jardin du matin, le rêve, le ticket « 0 litrov? », la question d'Andrea", ""),
 ]
 
 AV["now"] = [  # niveau 3 : maintenant — tâche > sous-tâche > action
-    ("Tâche en cours : revue visuelle du jeu entier", [
+    ("Revue visuelle du jeu entier (terminée)", [
         ("R.1 Réglages", "ok", "Assises du train, eau de l'inondation, t-shirt d'Andrea, objets qui flottaient, panneaux vides, liserés de détourage, points d'arrêt de Gab (23 déc. 2026)."),
-        ("R.2 Cinq images", "wip", "Eric : générer les prompts 110 à 114 (sinistrés au sec, deux décors avec le bon château, personnages assis, Maťo au repos). Page « Zajko Friends · prompts et sons »."),
-        ("R.3 Intégration", "todo", "Claude : découper ces images et remplacer les solutions provisoires."),
+        ("R.2 Cinq images", "ok", "Images 110 à 114 générées par Eric, découpées (python3 tools/cut_v2.py retouches) et intégrées (23 déc. 2026)."),
     ]),
-    ("Épilogue et finitions", [
+    ("Tâche en cours : épilogue et finitions", [
         ("E.0 Chapitre 12", "ok", "Terminé et enchaîné après le ch. 11 : images, découpe (régie recadrée, cheveux de la présentatrice, poudre), ch12.js, jeu_ch12_test.js, docs (14 déc. 2026). Toute l'histoire est jouable du prologue à la terrasse."),
-        ("E.1 Épilogue", "todo", "Claude : prompts et code de l'épilogue (si on le garde), ou une fin plus longue sur la terrasse."),
+        ("E.1 Épilogue : prompts", "ok", "Eric a dit oui le 23 déc. 2026 ; prompts 115 à 117 écrits (planche du réveil, ticket, photo sur le téléphone). Le décor est celui du matin du ch. 2."),
+        ("E.1b Épilogue : images", "wip", "Eric : générer 115 à 117 (page de suivi), puis les envoyer à Claude."),
+        ("E.1c Épilogue : code", "todo", "Claude : découpe, scène, test, puis enchaînement après la terrasse."),
         ("E.2 Relecture slovaque", "todo", "Locutrice : relire les textes des ch. 8 à 12 (première écriture)."),
     ]),
     ("Ensuite : l'épilogue et les finitions", [
@@ -187,6 +188,9 @@ AV["sections"] = [
         test("r3", "Le t-shirt d'Andrea", "Vert vif dans toutes ses poses, du tram à la terrasse."),
         test("r4", "La gorge (ch. 3)", "Gab reste accroché à l'échelle quand il parle ; la rambarde passe devant ceux qui traversent."),
         test("r5", "Les roues du lac (ch. 9)", "Maťo monte sur le muret et tourne la première roue du décor ; l'eau sort de l'arche sans rectangle autour."),
+        test("r7", "Le parking (ch. 6)", "Les sinistrés grelottent, puis sourient sous leur couverture ; la souris et la cane aussi."),
+        test("r8", "Le plateau télé (ch. 12)", "La doctoresse, Andrea et Katka sont assises ; Marek et ses petits sont vus de dos ; le château est le vrai : rectangulaire, blanc, une tour à chaque coin, le même au coucher du soleil et de nuit."),
+        test("r9", "Maťo", "Mains dans les poches, il cligne des yeux et tend la main quand il parle."),
         test("r6", "Points d'arrêt", "Gab s'arrête à côté des personnages, plus devant ni derrière eux."),
     ]),
     ("finitions", "11 · Finitions et son", "Ce qui concerne tout le jeu.", [
@@ -217,7 +221,6 @@ AV["limits"] = [
     "Ch. 7 : pas de chrono de dix minutes (l'horloge est décorative) ; le bon de livraison est dessiné par le jeu sur l'image du papier.",
 ]
 AV["pending"] = [
-    "Images 110 à 114 de la revue : en attendant, Maťo reprend sa pose « cravate » sans la cravate, et la doctoresse reste debout devant son fauteuil.",
     "Idée du court-métrage pour le final 🏰 : à trancher à la fin du jeu.",
     "Retouche facultative de la flèche de la cathédrale sur 4 images du jardin.",
     "Sons : licences et crédits à renseigner, ch. 4 à 12 à déposer.",

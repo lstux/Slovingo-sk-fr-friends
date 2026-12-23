@@ -756,9 +756,52 @@ def chapter12():
     pair(cm[6], cm[7], 'girlanda_a', 'girlanda_b', 140)
 
 
+def retouches():
+    """Images 110 a 114 (revue du 23 dec. 2026) : sinistres au sec, plateau et terrasse avec le bon chateau, assis et de dos, Mato au repos."""
+    import cv2
+    # le plateau redessine est un peu plus petit que l'ancien : on le recale dessus (les fauteuils et les chaises ne bougent pas dans le jeu)
+    old = cv2.resize(cv2.imread(os.path.join(SRC, 'plateau_wide_src.png')), (2160, 720), interpolation=cv2.INTER_AREA)
+    for new_src, ref, out in [('plateau_wide_v2_src.png', old, 'plateau.webp'), ('terasa_noc_v2_src.png', None, 'terasa_noc.webp')]:
+        new = cv2.resize(cv2.imread(os.path.join(SRC, new_src)), (2160, 720), interpolation=cv2.INTER_AREA)
+        if ref is not None:
+            g = lambda q: cv2.GaussianBlur(cv2.cvtColor(q, cv2.COLOR_BGR2GRAY), (0, 0), 2)
+            mask = np.zeros((720, 2160), np.uint8); mask[320:, :] = 255          # on compare la scene, pas le chateau
+            cc, m = cv2.findTransformECC(g(ref), g(new), np.array([[.98, 0, 0], [0, .98, 0]], np.float32), cv2.MOTION_AFFINE, (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-7), mask, 5)
+            print('recalage', round(float(cc), 4), m.round(3).tolist())
+            new = cv2.warpAffine(new, m, (2160, 720), flags=cv2.INTER_LANCZOS4 | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+        cv2.imwrite(os.path.join(ART, out), new, [cv2.IMWRITE_WEBP_QUALITY, 88])
+    # les sinistres : _c = au sec mais geles, _d = au chaud sous la couverture
+    c = cells(os.path.join(SRC, 'sinistres_sheet_src.png'), 4, 2)
+    for i, n in enumerate(['zajace6', 'mys6', 'jezkovia6', 'kacica6']):
+        pair(c[i], c[i + 4], n + '_c', n + '_d', 340)
+    # le plateau : la doctoresse et Katka assises, Marek et ses petits de dos
+    c = cells(os.path.join(SRC, 'assis_ch12_sheet_src.png'), 4, 2)
+    pair(c[0], c[1], 'vydra_sedi', 'vydra_sedi_talk', 340)
+    pair(c[2], c[3], 'katka_sedi', 'katka_sedi_point', 340)
+    single(c[4], 'marek_zad', 340)
+    single(c[5], 'marek_zad_up', 340)
+    pair(c[6], c[7], 'mladi_zad_a', 'mladi_zad_b', 300)
+    # Mato : toutes les poses dans le meme cadre, centre sur ses pieds, pour passer de l'une a l'autre sans sauter
+    c = cells(os.path.join(SRC, 'mato_idle_sheet_src.png'), 4, 2)
+    for cell, n in zip(c, ['idle', 'blink', 'kuk', 'talk', 'sluch', 'strach', 'smiech', 'palec']):
+        a = np.asarray(cell)[..., 3] > 60
+        bot = np.nonzero(a.sum(1) > 8)[0].max(); feet = np.nonzero(a[bot - 25:bot].any(0))[0]; cx = (feet.min() + feet.max()) // 2
+        box = Image.new('RGBA', (340, 348)); box.paste(cell.crop((cx - 170, bot - 345, cx + 170, bot + 3)), (0, 0)); save(box, 'mato_' + n)
+    # derniers restes de vert sur les bords (franges des couvertures, petits traits) ; Mato a une vraie chemise verte : 1 pixel seulement
+    names = [n + q for n in ('zajace6', 'mys6', 'jezkovia6', 'kacica6') for q in ('_c', '_d')] + ['vydra_sedi', 'vydra_sedi_talk', 'katka_sedi', 'katka_sedi_point',
+             'marek_zad', 'marek_zad_up', 'mladi_zad_a', 'mladi_zad_b'] + ['mato_' + n for n in ('idle', 'blink', 'kuk', 'talk', 'sluch', 'strach', 'smiech', 'palec')]
+    for n in names:
+        p = os.path.join(ART, n + '.png'); a = np.asarray(Image.open(p)).copy().astype(int); k = 3 if n.startswith('mato') else 13
+        near = cv2.dilate((a[..., 3] < 200).astype(np.uint8), np.ones((k, k), np.uint8)) > 0
+        mx = np.maximum(a[..., 0], a[..., 2]); m = (a[..., 3] > 0) & (a[..., 1] > mx) & (near | (mx > 170))
+        a[..., 1] = np.where(m, mx, a[..., 1]); Image.fromarray(a.astype(np.uint8), 'RGBA').save(p)
+
+
 if __name__ == '__main__':
     import sys
-    if 'ch12' in sys.argv:
+    if 'retouches' in sys.argv:
+        retouches()
+    elif 'ch12' in sys.argv:
         chapter12()
     elif 'ch11' in sys.argv:
         chapter11()

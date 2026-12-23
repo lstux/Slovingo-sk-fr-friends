@@ -172,16 +172,6 @@ def galerie():
 
 
 
-def mato_debout():
-    """Maťo debout et détendu : sa pose à la cravate (chapitre 11), sans la cravate. C'est sa pose par défaut."""
-    a = rd('mato_tie.png'); h = hsv(a); H, W = a.shape[:2]
-    red = (a[..., 3] > 0) & ((h[..., 0] > 168) | (h[..., 0] < 4)) & (h[..., 1] > 130)
-    red[:int(H * .25)] = 0; red[int(H * .62):] = 0; red[:, :int(W * .35)] = 0; red[:, int(W * .85):] = 0
-    m = cv2.dilate(red.astype(np.uint8), np.ones((7, 7), np.uint8))
-    o = a.copy(); o[..., :3] = cv2.inpaint(a[..., :3], m * 255, 5, cv2.INPAINT_TELEA)
-    wr('mato_idle.png', o); print('mato_idle', o.shape, int(red.sum()))
-
-
 def tram_bratislava():
     """Le tram 9 : par les vitres, le château de Bratislava à la place de la cathédrale de Košice."""
     t = rd('tram_wide.webp')[..., :3].copy(); p = cv2.resize(rd('tv_parvis.webp')[..., :3], (2160, 720), interpolation=cv2.INTER_AREA)
@@ -221,4 +211,4 @@ if __name__ == '__main__':
         opaque(n + '.png')
     rambarde()
     galerie()
-    mato_debout(); tram_bratislava()
+    tram_bratislava()
