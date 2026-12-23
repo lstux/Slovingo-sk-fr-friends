@@ -8,7 +8,7 @@
   const { SCREEN_W, SCREEN_H, textWidth,
     BTN_UP, BTN_DOWN, BTN_LEFT, BTN_RIGHT, BTN_A, BTN_B, BTN_START, BTN_SELECT, BTN_VOLUME } = C;
   const { TILE, T_EMPTY, T_BLOCK, T_BONUS, T_BONUS_USED, T_LADDER, T_WATER_TOP, T_WATER, T_WATER_TOP2, T_CRUMBLE,
-    T_CRUMBLE_HIT, T_SECRET, T_HIDDEN, T_PLATE, T_GATE, K_AIR, K_SOLID, K_ONEWAY, K_HAZARD, K_LADDER, K_WATER, Level, kind } = R;
+    T_CRUMBLE_HIT, T_SECRET, T_HIDDEN, T_PLATE, T_GATE, T_SPIKES, K_AIR, K_SOLID, K_ONEWAY, K_HAZARD, K_LADDER, K_WATER, Level, kind } = R;
 
   // Les nombres a virgule du firmware sont des float 32 bits : on arrondit chaque operation avec
   // f() = Math.fround, pour que la physique donne exactement les memes valeurs que sur la console.
@@ -215,6 +215,7 @@
       this.volumeShow_ = 0;
       this.holdA_ = false;
       this.respawn_ = false;
+      this.still_ = false;
       this.storage_ = null;
       this.save_ = new SaveData();
       this.sel_ = 0;          // niveau choisi sur l'ecran titre
@@ -489,6 +490,7 @@
       this.gateX_ = -1;
       this.setGates(false);
       this.respawn_ = false;
+      this.still_ = !fresh;
       this.proof_ = false;
       for (const sr of this.secrets_) { sr.revealed = false; sr.t0 = 0; sr.ox = 0; sr.oy = 0; }
       this.secretsFound_ = 0;
@@ -714,6 +716,7 @@
       this.state_ = S_INTRO;
       this.stateTime_ = 0;
       this.respawn_ = true;
+      this.still_ = true;
     }
 
     loseBoth() {   // les deux personnages sont pris : pas de relais
@@ -773,6 +776,10 @@
     updatePlayer(inp) {
       const p = this.p_;
       this.holdDown_ = inp.down(BTN_DOWN);
+      if (this.still_) {   // de retour au point de passage : rien ne nous touche tant qu'on n'a pas bouge
+        if (inp.held & (BTN_LEFT | BTN_RIGHT | BTN_UP | BTN_DOWN | BTN_A)) this.still_ = false;
+        else p.invuln = 60;
+      }
       if (p.climbing || this.tryStartClimb(inp)) {
         if (p.invuln > 0) p.invuln--;
         this.updateClimb(inp);
@@ -2617,6 +2624,7 @@
               }
             }
           }
+          if (t === T_SPIKES && this.lvl_.at(tx, ty + 1) === T_EMPTY) t = 22 + ((frame_ / 5) | 0) % 2;   // en l'air : un fil electrique
           b.blit(ts, (t % 8) * TILE, ((t / 8) | 0) * TILE, TILE, TILE, tx * TILE - cx + dx, dy);
         }
       }
@@ -2671,12 +2679,13 @@
           break;
         case E_PIGEON:
           const bird = this.levelIndex_ >= 10 ? A.spr_racek : A.spr_holub;   // monde 6 : mouettes
-          if (e.state === 0) b.frame(bird, this.levelIndex_ >= 10 ? [0, 1, 3, 1][((e.timer / 7) | 0) % 4] : ((e.timer / 10) | 0) % 2, sx - 7, sy - 8, e.vx < 0);
+          if (e.state === 0) b.frame(bird, [0, 1, 3, 1][((e.timer / 7) | 0) % 4], sx - 7, sy - 8, e.vx < 0);
           else b.frame(bird, 2, sx - 7, sy - 8, e.vx < 0);
           break;
         case E_DIVER: {
           // 0 perche, 1-2 vol, 3 plongeon, 4 assomme
-          const n = e.state ? 4 : (e.mode === 0 ? 0 : (e.mode === 2 ? 3 : 1 + ((frame_ / 5) | 0) % 2));
+          let n = e.state ? 4 : (e.mode === 0 ? 0 : (e.mode === 2 ? 3 : 1 + ((frame_ / 5) | 0) % 2));
+          if (e.mode === 1 && !e.state && this.levelIndex_ < 8) n = 5;   // le pigeon se redresse : il va plonger
           const shake = e.mode === 1 && !e.state ? (((e.timer / 2) | 0) % 2 ? 1 : -1) : 0;
           b.frame(this.levelIndex_ >= 8 ? A.spr_dron : A.spr_letec, n, sx + shake - 7, sy - 8, e.dir < 0);
           break;
@@ -2811,7 +2820,7 @@
           if (Math.abs(f(this.p_.x - e.x)) < 90) {
             const w = textWidth(small, tip) + 12, half = (w / 2) | 0;
             let bx = sx + 8 - half;
-            const by = sy - 24 < 18 ? 18 : sy - 24;   // toujours lisible : dans l'ecran, sous le score
+            const by = sy - 48 < 18 ? 18 : sy - 48;   // toujours lisible : dans l'ecran, sous le score
             if (bx > SCREEN_W - w - 2) bx = SCREEN_W - w - 2;
             if (bx < 2) bx = 2;
             b.fillRect(bx, by, w, 18, WHITE);
@@ -2824,13 +2833,13 @@
           if (((e.timer / 10) | 0) % 4 === 0) b.fillRect(sx + 13, sy - 2, 2, 2, WHITE);
           break;
         case E_WASP:
-          b.frame(A.spr_osa, ((frame_ / 3) | 0) % 2, sx - 5, sy - 8, e.dir < 0);
+          b.frame(A.spr_osa, e.state ? 2 : ((frame_ / 3) | 0) % 2, sx - 5, sy - 8, e.dir < 0);
           break;
         case E_SPRING:
           b.frame(A.spr_pruzina, e.timer > 0 ? 1 : 0, sx - 1, sy - 6);
           break;
         case E_CHECK:
-          b.frame(lvl.def.theme.check, e.state ? 1 : 0, sx, sy);
+          b.frame(lvl.def.theme.check, e.state ? 1 : 0, sx + 8 - (lvl.def.theme.check.fw >> 1), sy);
           break;
         case E_GOAL: {
           const cleared = this.state_ === S_CLEAR;
@@ -2848,16 +2857,16 @@
             if (!this.duo()) b.frame(rabbit, row * rabbit.cols + f, sx, sy, true);
             b.frame(lvl.def.npc, cleared && this.stateTime_ > 40 ? ((this.stateTime_ / 20) | 0) % 2 : 0, sx + 26, sy);
           } else if (this.duo()) {
-            b.frame(lvl.def.theme.check, 1, sx + 36, sy);   // un simple poteau : ils sont deja deux
+            b.frame(lvl.def.theme.check, 1, sx + 44 - (lvl.def.theme.check.fw >> 1), sy);   // un simple poteau : ils sont deja deux
           } else {
             // Andrea attend a l'arret de tram
-            b.frame(A.spr_zastavka, 0, sx, sy);
+            b.frame(A.spr_zastavka, 0, sx - 4, sy);
             b.frame(rabbit, row * rabbit.cols + f, sx + 20, sy, true);
           }
           break;
         }
         case E_PLATFORM:
-          b.frame(A.spr_platforma, 0, sx, sy);
+          b.frame(this.levelIndex_ >= 2 && this.levelIndex_ < 8 ? A.spr_plosina : A.spr_platforma, 0, sx, sy);   // en bois a la campagne
           break;
         case E_JET: {
           // buse au sol, colonne d'eau au-dessus (image 0 eteint, 1 crachote, 2-3 plein)
@@ -2992,7 +3001,7 @@
       const s = clock(secs);
       b.text(small, SCREEN_W - 8 - textWidth(small, s), 3, s, lowTime && ((this.frame_ / 15) | 0) % 2 ? YELLOW : WHITE, SHADOW);
       const name = this.lvl_.def.name;
-      b.text(small, SCREEN_W - 52 - textWidth(small, name), 3, name, 0xC618, SHADOW);
+      b.text(small, SCREEN_W - 52 - textWidth(small, name), 3, name, WHITE, SHADOW);
     }
 
     centerText(b, f, y, s, c, shadow) {
@@ -3093,11 +3102,14 @@
                 ay = Math.trunc(this.p_.y) - Math.trunc(this.camY_) + 18;
                 ax = bx + w - 8;
               }
+              const feet = Math.trunc(e.y) - Math.trunc(this.camY_) + 48;
+              const below = !this.train_ && feet + 26 <= SCREEN_H;   // sous les pieds : le panneau des resultats ne la cache pas
+              if (below) ay = feet + 7;
               b.fillRect(bx, ay, w, 18, WHITE);
               b.fillRect(bx - 1, ay + 1, 1, 16, WHITE);
               b.fillRect(bx + w, ay + 1, 1, 16, WHITE);
-              b.fillRect(ax - 3, ay + 18, 7, 2, WHITE);
-              b.fillRect(ax - 1, ay + 20, 3, 2, WHITE);
+              b.fillRect(ax - 3, below ? ay - 2 : ay + 18, 7, 2, WHITE);
+              b.fillRect(ax - 1, below ? ay - 4 : ay + 20, 3, 2, WHITE);
               b.text(F.font_small, bx + 6, ay + 3, hint, DARKBLUE, -1);
             }
           }

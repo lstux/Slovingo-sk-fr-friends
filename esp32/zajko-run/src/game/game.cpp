@@ -297,6 +297,7 @@ void Game::startLevel(int index, bool fresh) {
   gateX_ = -1;
   setGates(false);
   respawn_ = false;
+  still_ = !fresh;
   proof_ = false;
   memset(secrets_, 0, sizeof(secrets_));
   secretsFound_ = 0;
@@ -520,6 +521,7 @@ void Game::respawnAtCheck(int hp) {
   state_ = S_INTRO;
   stateTime_ = 0;
   respawn_ = true;
+  still_ = true;
 }
 
 void Game::loseBoth() {
@@ -579,6 +581,10 @@ void Game::updatePlay(const Input& in) {
 void Game::updatePlayer(const Input& in) {
   Player& p = p_;
   holdDown_ = in.down(BTN_DOWN);
+  if (still_) {   // de retour au point de passage : rien ne nous touche tant qu'on n'a pas bouge
+    if (in.held & (BTN_LEFT | BTN_RIGHT | BTN_UP | BTN_DOWN | BTN_A)) still_ = false;
+    else p.invuln = 60;
+  }
   if (p.climbing || tryStartClimb(in)) {
     if (p.invuln > 0) p.invuln--;
     updateClimb(in);
@@ -2399,6 +2405,7 @@ void Game::drawWorld(Band& b) {
             dx = (crumbles_[i].t / 2) % 2 ? 1 : -1;         // ... et ca tremble
           }
       }
+      if (t == T_SPIKES && lvl_.at(tx, ty + 1) == T_EMPTY) t = 22 + (frame_ / 5) % 2;   // en l'air : un fil electrique
       b.blit(ts, (t % 8) * TILE, (t / 8) * TILE, TILE, TILE, tx * TILE - cx + dx, dy);
     }
   }
@@ -2452,14 +2459,15 @@ void Game::drawEntity(Band& b, const Entity& e) {
     case E_PIGEON:
       {
         const Sheet& bird = levelIndex_ >= 10 ? spr_racek : spr_holub;   // monde 6 : mouettes
-        static const uint8_t GULL[4] = { 0, 1, 3, 1 };   // ailes hautes, milieu, basses, milieu (2 : assommee)
-        if (e.state == 0) b.frame(bird, levelIndex_ >= 10 ? GULL[(e.timer / 7) % 4] : (e.timer / 10) % 2, sx - 7, sy - 8, e.vx < 0);
+        static const uint8_t WALK[4] = { 0, 1, 3, 1 };   // pas ou battement d'ailes (2 : assomme)
+        if (e.state == 0) b.frame(bird, WALK[(e.timer / 7) % 4], sx - 7, sy - 8, e.vx < 0);
         else b.frame(bird, 2, sx - 7, sy - 8, e.vx < 0);
       }
       break;
     case E_DIVER: {
       // 0 perche, 1-2 vol, 3 plongeon, 4 assomme
       int f = e.state ? 4 : (e.mode == 0 ? 0 : (e.mode == 2 ? 3 : 1 + (frame_ / 5) % 2));
+      if (e.mode == 1 && !e.state && levelIndex_ < 8) f = 5;   // le pigeon se redresse : il va plonger
       if (e.mode == 1 && !e.state) sx += (e.timer / 2) % 2 ? 1 : -1;
       b.frame(levelIndex_ >= 8 ? spr_dron : spr_letec, f, sx - 7, sy - 8, e.dir < 0);
       break;
@@ -2588,7 +2596,7 @@ void Game::drawEntity(Band& b, const Entity& e) {
       b.text(font_small, sx + 6, sy, "!", WHITE, -1);
       if (fabsf(p_.x - e.x) < 90) {
         int w = textWidth(font_small, lvl_.def->tip) + 12;
-        int bx = sx + 8 - w / 2, by = sy - 24 < 18 ? 18 : sy - 24;   // toujours lisible : dans l'ecran, sous le score
+        int bx = sx + 8 - w / 2, by = sy - 48 < 18 ? 18 : sy - 48;   // toujours lisible : dans l'ecran, sous le score
         if (bx > SCREEN_W - w - 2) bx = SCREEN_W - w - 2;
         if (bx < 2) bx = 2;
         b.fillRect(bx, by, w, 18, WHITE);
@@ -2601,13 +2609,13 @@ void Game::drawEntity(Band& b, const Entity& e) {
       if ((e.timer / 10) % 4 == 0) b.fillRect(sx + 13, sy - 2, 2, 2, WHITE);
       break;
     case E_WASP:
-      b.frame(spr_osa, (frame_ / 3) % 2, sx - 5, sy - 8, e.dir < 0);
+      b.frame(spr_osa, e.state ? 2 : (frame_ / 3) % 2, sx - 5, sy - 8, e.dir < 0);
       break;
     case E_SPRING:
       b.frame(spr_pruzina, e.timer > 0 ? 1 : 0, sx - 1, sy - 6);
       break;
     case E_CHECK:
-      b.frame(*lvl_.def->theme->check, e.state ? 1 : 0, sx, sy);
+      b.frame(*lvl_.def->theme->check, e.state ? 1 : 0, sx + 8 - lvl_.def->theme->check->fw / 2, sy);
       break;
     case E_GOAL: {
       bool cleared = state_ == S_CLEAR;
@@ -2624,16 +2632,16 @@ void Game::drawEntity(Band& b, const Entity& e) {
         if (!duo()) b.frame(spr_rabbit, row * spr_rabbit.cols + f, sx, sy, true);
         b.frame(*lvl_.def->npc, cleared && stateTime_ > 40 ? (stateTime_ / 20) % 2 : 0, sx + 26, sy);
       } else if (duo()) {
-        b.frame(*lvl_.def->theme->check, 1, sx + 36, sy);   // un simple poteau : ils sont deja deux
+        b.frame(*lvl_.def->theme->check, 1, sx + 44 - lvl_.def->theme->check->fw / 2, sy);   // un simple poteau : ils sont deja deux
       } else {
         // Andrea attend a l'arret de tram
-        b.frame(spr_zastavka, 0, sx, sy);
+        b.frame(spr_zastavka, 0, sx - 4, sy);
         b.frame(spr_rabbit, row * spr_rabbit.cols + f, sx + 20, sy, true);
       }
       break;
     }
     case E_PLATFORM:
-      b.frame(spr_platforma, 0, sx, sy);
+      b.frame(levelIndex_ >= 2 && levelIndex_ < 8 ? spr_plosina : spr_platforma, 0, sx, sy);   // en bois a la campagne
       break;
     case E_JET: {
       // buse au sol, colonne d'eau au-dessus (image 0 eteint, 1 crachote, 2-3 plein)
@@ -2771,7 +2779,7 @@ void Game::drawHud(Band& b) {
   snprintf(s, sizeof s, "%d:%02d", secs / 60, secs % 60);
   b.text(font_small, SCREEN_W - 8 - textWidth(font_small, s), 3, s, lowTime && (frame_ / 15) % 2 ? YELLOW : WHITE, SHADOW);
   const char* name = lvl_.def->name;
-  b.text(font_small, SCREEN_W - 52 - textWidth(font_small, name), 3, name, 0xC618, SHADOW);
+  b.text(font_small, SCREEN_W - 52 - textWidth(font_small, name), 3, name, WHITE, SHADOW);
 }
 
 void Game::centerText(Band& b, const Font& f, int y, const char* s, uint16_t c, int shadow) {
@@ -2873,11 +2881,14 @@ void Game::drawOverlay(Band& b) {
             ay = (int)p_.y - (int)camY_ + 18;
             ax = bx + w - 8;
           }
+          int feet = (int)ent_[i].y - (int)camY_ + 48;
+          bool below = !train_ && feet + 26 <= SCREEN_H;   // sous les pieds : le panneau des resultats ne la cache pas
+          if (below) ay = feet + 7;
           b.fillRect(bx, ay, w, 18, WHITE);
           b.fillRect(bx - 1, ay + 1, 1, 16, WHITE);
           b.fillRect(bx + w, ay + 1, 1, 16, WHITE);
-          b.fillRect(ax - 3, ay + 18, 7, 2, WHITE);
-          b.fillRect(ax - 1, ay + 20, 3, 2, WHITE);
+          b.fillRect(ax - 3, below ? ay - 2 : ay + 18, 7, 2, WHITE);
+          b.fillRect(ax - 1, below ? ay - 4 : ay + 20, 3, 2, WHITE);
           b.text(font_small, bx + 6, ay + 3, hint, DARKBLUE, -1);
         }
       }

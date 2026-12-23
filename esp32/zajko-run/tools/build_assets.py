@@ -32,6 +32,39 @@ THEMES = {
     "cerpadla": {"share": "data", "check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x1c, 0x24, 0x30), (0x0c, 0x10, 0x18))},
     "data": {"check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x1c, 0x24, 0x30), (0x0c, 0x10, 0x18))},
 }
+# Lisibilite : un voile de brume sur le plan moyen (moins de couleur, melange au ciel), pour que les objets du
+# jeu ressortent ; blocs et corniches assombris la ou ils avaient la couleur des facades.
+HAZE = 0.38
+HAZE_COLOR = {"hrad": (40, 52, 100)}   # sinon : la couleur moyenne du fond lointain a l'horizon
+DARK_TILES = {"kosice": (0.78, 0.66, 0.60), "sucho": (0.78, 0.66, 0.60)}
+DARK_INDEX = (7, 10, 11, 12, 18, 19)
+SPIKE_OUTLINE = ("raj", "udolie", "tatry", "data", "bratislava", "hrad")
+
+
+def hazy(th, far):
+    m = np.array(Image.open(os.path.join(ART, th, "mid.png")).convert("RGBA")).astype(float)
+    f = np.array(Image.open(os.path.join(ART, far, "far.png")).convert("RGB")).astype(float)
+    haze = np.array(HAZE_COLOR.get(th) or f[110:190].reshape(-1, 3).mean(0), float)
+    c = m[..., :3] * 0.75 + m[..., :3].mean(-1, keepdims=True) * 0.25
+    m[..., :3] = c * (1 - HAZE) + haze * HAZE
+    return Image.fromarray(m.clip(0, 255).astype(np.uint8))
+
+
+def readable_tiles(th):
+    t = np.array(Image.open(os.path.join(ART, th, "tiles.png")).convert("RGBA"))
+    if th in DARK_TILES:
+        for i in DARK_INDEX:
+            y, x = i // 8 * 16, i % 8 * 16
+            t[y:y + 16, x:x + 16, :3] = (t[y:y + 16, x:x + 16, :3] * np.array(DARK_TILES[th])).astype(np.uint8)
+    if th in SPIKE_OUTLINE:   # piques : contour sombre
+        s = t[16:32, 80:96]
+        op = s[..., 3] > 0
+        near = np.zeros_like(op)
+        near[1:] |= op[:-1]; near[:-1] |= op[1:]; near[:, 1:] |= op[:, :-1]; near[:, :-1] |= op[:, 1:]
+        s[near & ~op] = (24, 22, 34, 255)
+    return Image.fromarray(t)
+
+
 FONTS = [
     # nom, fichier, taille, seuil
     ("font_small", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 10, 110),
@@ -235,9 +268,9 @@ def main():
             o.image(f"{th}_far", Image.open(os.path.join(ART, th, "far.png")), loop=True)
         sm = cfg.get("share_mid")   # plan moyen partage aussi (themes encore provisoires)
         if not sm:
-            o.image(f"{th}_mid", Image.open(os.path.join(ART, th, "mid.png")), loop=True)
+            o.image(f"{th}_mid", hazy(th, sh or fn or th), loop=True)
         if not sh:
-            o.image(f"{th}_tiles", Image.open(os.path.join(ART, th, "tiles.png")))
+            o.image(f"{th}_tiles", readable_tiles(th))
         fa, ti = (sh or th) + "_far", (sh or th) + "_tiles"
         u1, u2 = (rgb565(*c) for c in cfg["under"])
         o.data.append(f"const Theme theme_{th} = {{ &{fa}, &{(sm or th)}_mid, &{ti}, &{cfg['check']}, "

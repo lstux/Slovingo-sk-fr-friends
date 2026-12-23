@@ -36,6 +36,7 @@ REFS = {
  44: ["marek.png", "marek_point.png", "marek_phone.png", "katka.png"],
  45: ["rue_wide.webp", "st_mesto.webp"], 46: ["terasa_noc.webp"],
  47: ["holub_a.png", "holub_b.png", "holuby_a.png"],
+ 49: ["@nepriatelia_src.png"], 50: ["@tatry_ennemis_src.png"],
  48: ["pan_idle.png", "pan_walk.png", "gab_idle.png", "gab_laugh.png", "item_zapisnik_z.png", "obj_skatula.png"],
 }
 
@@ -316,13 +317,45 @@ C6 = [
   prompt=f"{CHARREF}{GRID} {CHAR}\n1 and 2: the SMILING MAN of the adventure, in his grey suit, running toward the right with a big fixed smile, arms swinging: 1 and 2 are the two steps of the run, so that they loop. No torch.\n3 and 4: GAB of the adventure: 3 standing, relaxed; 4 laughing with one arm raised.\n5 a small GREEN NOTEBOOK, closed, seen from the front, with an elastic band, no text (evidence);\n6 a small CARDBOARD BOX of old measurements, with a little label and no readable text (evidence);\n7 and 8: leave empty.\n\n{SMALL} {GREEN}\n\n{STYLE}",
   check="le monsieur **reconnaissable en course**, Gab **identique à celui du point & click**, le carnet et la boîte **sans texte lisible**."),
 ]
-WORLDS = {2: (G2, C2, "Slovenský raj", "Marcher, sauter, grimper : le monde 2 dans le Paradis slovaque, de jour (2-1) puis le soir (2-2)."),
+C7 = [
+ dict(title="Le coursier en trottinette", file="kolobezka_v2_src.png", kind="planche 4×2, fond vert", ref=49,
+  attach="1 = la planche actuelle du renard en trottinette (rangée du haut : les poses et la trottinette seulement, PAS l'animal).",
+  prompt=f"""Use the attached sheet only for the POSES of its top row, the scooter and the drawing style. Do NOT draw a fox: the hero of the game is a fox and the player confuses them. Do not copy the numbers or the dark bands of the reference sheet. {GRID} Full body, seen exactly from the SIDE, facing LEFT, always at the SAME scale, the wheels on the same baseline near the bottom of each cell.
+The character: a young WILD BOAR food courier, stocky, dark brown bristly fur, pink-beige snout, small tusks, a round bright RED helmet, a lime GREEN jacket, black trousers, a big square WHITE delivery bag with no logo on his back. He must look very different from a fox: no orange fur, no bushy tail, no blue clothes, no yellow bag.
+1 riding an electric kick scooter very fast, crouched over the handlebar, determined;
+2 the same, the scooter jumping over a bump, both wheels off the ground;
+3 ringing his bell, mouth wide open, shouting;
+4 fallen on his bottom, dazed, little spirals above his head, the scooter lying next to him, all in one compact drawing;
+5 to 8: leave empty.
+
+{SMALL} {GREEN}
+
+{STYLE}""",
+  check="un **sanglier**, sans rien de roux ni de bleu ; casque rouge ; tourné vers la **gauche** ; cases 5 à 8 vides."),
+ dict(title="Corbeau posé, cachettes et fil électrique", file="retouches_src.png", kind="planche 4×2, fond magenta", ref=50,
+  attach="1 = la planche des Tatras (rangée du bas : le corbeau, pour garder exactement le même).",
+  prompt=f"""The attached sheet shows a black raven in its bottom row: draw EXACTLY the same raven for cells 1 and 2. Ignore the other drawings. Do not copy the numbers or the dark bands of the reference sheet. {GRID} Everything is seen exactly from the side, standing on the same baseline near the bottom of each cell.
+1 the RAVEN perched, standing on its two feet, wings folded along the body, head slightly tilted, watching, facing right, with a thin lighter blue-grey edge so that it reads against a dark mountain;
+2 the same RAVEN knocked out, lying on its back, feet in the air, eyes as spirals;
+3 a big mountain ROCK to hide behind, wider than tall (5:4), irregular angular granite block in grey with two or three flat faces, a little moss on top, NOT round, no pattern of cells;
+4 a castle garden STONE PLANTER to hide behind, wider than tall (5:4), pale carved stone box with a dense trimmed green hedge on top;
+5 a short piece of thick black electric CABLE, perfectly horizontal, crossing the whole width of the cell, with a bright yellow and white electric ARC crackling above it;
+6 the same cable at the same place, the electric arc in another shape, so that 5 and 6 loop;
+7 and 8: leave empty.
+
+{SMALL} {MAG}
+
+{STYLE}""",
+  check="le corbeau **ailes repliées** ; le rocher **anguleux**, pas rond ; le câble **bien horizontal** et à la même hauteur en 5 et 6 ; cases 7 et 8 vides."),
+]
+WORLDS = {7: ("Retouches", C7, "Retouches", "Deux planches seulement, après la revue du 23 décembre : tout le reste était déjà peint ou se corrige dans le jeu."),
+          2: (G2, C2, "Slovenský raj", "Marcher, sauter, grimper : le monde 2 dans le Paradis slovaque, de jour (2-1) puis le soir (2-2)."),
           3: (G3, C3, "Vysoké Tatry", "Le monde 3 : les Tatras, de jour (3-1) puis la nuit d'orage (3-2). La nuit et les éclairs sont dessinés par le jeu."),
           4: (G4, C4, "Údolie", "Le monde 4 : le village de la vallée, sécheresse (4-1) puis crue (4-2). L'eau animée est un objet à part."),
           5: (G5, C5, "Datacentrum", "Le monde 5 : le data center, journée portes ouvertes (5-1) puis salle des pompes (5-2). Les faisceaux des caméras et les jets de vapeur sont dessinés par le jeu."),
           6: (G6, C6, "Bratislava", "Le monde 6 : Bratislava, sur les toits des trams au crépuscule (6-1) puis la course contre la montre jusqu'au château (6-2). Le compte à rebours, les fils du tram et les faisceaux des projecteurs sont dessinés par le jeu.")}
 
-INTRO = """Zajko Run, nouvelles images du monde {n} ({name}). Conception : docs/Run-conception.md.
+INTRO = """Zajko Run, nouvelles images : {what}. Conception : docs/Run-conception.md.
 
 • {desc}
 • Une seule conversation ChatGPT pour tout le monde, dans l'ordre des numéros ; le style du monde 1 sert de modèle (garde la même conversation que le monde 1 si tu peux).
@@ -336,18 +369,18 @@ def build(n):
     g, cards, name, desc = WORLDS[n]
     for i, c in enumerate(cards, 1):
         c["n"], c["g"] = i, g
-    return g, cards, name, INTRO.format(n=n, name=name, desc=desc)
+    return g, cards, name, INTRO.format(what="retouches" if n == 7 else f"monde {n} ({name})", desc=desc)
 
 
 def md(n):
     g, cards, name, intro = build(n)
-    out = [f"# Zajko Run : prompts des images du monde {n} ({name})", "",
+    out = ["# Zajko Run : prompts des retouches" if n == 7 else f"# Zajko Run : prompts des images du monde {n} ({name})", "",
            "*Généré par `tools/prompts_worlds.py` : modifier le script, pas ce fichier.*", "", intro, ""]
     for c in cards:
         out += [f"## {c['n']}. {c['title']} : `art/sources/{c['file']}` ({c['kind']})", "",
                 f"**À joindre** : `art/refs/{c['ref']:02d}.jpg` ([lien direct]({RAW}{c['ref']:02d}.jpg)). " + c["attach"], "",
                 "```", c["prompt"], "```", "", "À vérifier : " + c["check"], ""]
-    open(os.path.join(ROOT, "art", f"PROMPTS_monde{n}.md"), "w", encoding="utf-8").write("\n".join(out))
+    open(os.path.join(ROOT, "art", "PROMPTS_retouches.md" if n == 7 else f"PROMPTS_monde{n}.md"), "w", encoding="utf-8").write("\n".join(out))
 
 
 def page(n, path):
@@ -358,7 +391,7 @@ def page(n, path):
         im.thumbnail((640, 640))
         b = io.BytesIO(); im.save(b, "JPEG", quality=60)
         refs[r] = {"url": f"{RAW}{r:02d}.jpg", "img": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()}
-    data = {"title": f"Zajko Run · images du monde {n}", "intro": intro, "cards": cards, "refs": refs,
+    data = {"title": "Zajko Run · retouches" if n == 7 else f"Zajko Run · images du monde {n}", "intro": intro, "cards": cards, "refs": refs,
             "state": {"chat": "", "done": {}, "notes": {}, "open": 1}}
     t = open(os.path.join(ROOT, "tools", "prompts_v2.html"), encoding="utf-8").read()
     open(path, "w", encoding="utf-8").write(t.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")))
@@ -366,7 +399,8 @@ def page(n, path):
 
 if __name__ == "__main__":
     for r, f in REFS.items():
-        mkref(r, f)
+        if not os.path.exists(os.path.join(ROOT, "art", "refs", f"{r:02d}.jpg")):
+            mkref(r, f)
     for n in WORLDS:
         md(n)
         if len(sys.argv) > 1:

@@ -410,3 +410,12 @@ Choix sur l'écran titre, haut / bas : **Ľahké** (facile), **Normálne**, **Ť
 
 Normal et Ťažké sont inchangés. Vérifié : un parcours sans aucun coup en facile pour les 12 niveaux (`web-games/tests/parcours_N-M_facile.txt`, `build/solve LEVEL 2 BEAM -1 0`), web et C++ identiques (`--facile` dans `sim` et `sim_run.js`).
 
+## 20. Revue complète du 23 décembre 2026
+
+**Lisibilité.** Les plans moyens étaient aussi vifs et cernés que les objets. `build_assets.py` leur applique un voile (`HAZE` 38 %, couleur de l'horizon) sans toucher aux PNG, assombrit blocs et corniches des mondes 1-1 et 1-2 (`DARK_TILES`) et cerne les piques. Les piques du monde 1 sont redessinées (un tapis entier était presque invisible sous le tram du 1-1). Le 4-2 n'a plus la teinte du soir.
+
+**Poses.** `tools/import_retouches.py` rebranche des images déjà peintes mais jamais utilisées : pigeon (marche à 3 temps, alerte, vol, piqué, assommé), guêpe assommée, arrêt de tram, passerelle en bois (`plosina`, mondes 2 à 4). Il redécoupe aussi le train et les jets de vapeur, et dessine l'eau, les échelles et les fils électriques (blocs 22 et 23 : une pique `^` sans rien dessous s'affiche en fil).
+
+**Règles.** De retour à un point de passage, rien ne nous blesse tant qu'on n'a pas bougé (`still_`) ; l'eau et la boue continuent. La réplique de fin s'affiche sous les pieds, le panneau des résultats ne la cache plus. 6-2 : la terrasse finale a un sol. 5-2 : le jet pris dans un bloc est posé dessus.
+
+**Reste à peindre** : 2 planches, `art/PROMPTS_retouches.md` (coursier sanglier en trottinette ; corbeau posé, rocher, cachette du château, fil électrique).

@@ -85,6 +85,8 @@ extern const Image8 img_spr_pan;
 extern const Sheet spr_pan;
 extern const Image8 img_spr_platforma;
 extern const Sheet spr_platforma;
+extern const Image8 img_spr_plosina;
+extern const Sheet spr_plosina;
 extern const Image8 img_spr_plt;
 extern const Sheet spr_plt;
 extern const Image8 img_spr_poklop;

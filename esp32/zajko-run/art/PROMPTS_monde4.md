@@ -2,7 +2,7 @@
 
 *Généré par `tools/prompts_worlds.py` : modifier le script, pas ce fichier.*
 
-Zajko Run, nouvelles images du monde 4 (Údolie). Conception : docs/Run-conception.md.
+Zajko Run, nouvelles images : monde 4 (Údolie). Conception : docs/Run-conception.md.
 
 • Le monde 4 : le village de la vallée, sécheresse (4-1) puis crue (4-2). L'eau animée est un objet à part.
 • Une seule conversation ChatGPT pour tout le monde, dans l'ordre des numéros ; le style du monde 1 sert de modèle (garde la même conversation que le monde 1 si tu peux).

@@ -10,7 +10,7 @@ theme: povoden
 music: 3
 npc: marek
 weather: 3
-light: 1
+light: 0
 flood: 1
 gold: 80
 next: Deň otvorených dverí

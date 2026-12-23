@@ -96,7 +96,7 @@ def lvl52():
     g.put(24, FL - 1, 'J'); g.put(16, FL - 1, 'v'); g.put(30, FL - 1, 'o'); g.put(40, FL - 1, '2')
     # B : ventilateurs qui soufflent par rafales vers la gauche, colonne d'air pour monter
     hole(g, 52, 56); plat(g, 51, 57, FL - 3); g.put(46, FL - 1, 'z'); g.put(54, FL - 5, 'o')
-    g.rect(62, FL - 2, 70, FL - 1); g.put(66, FL - 1, 'J'); g.put(60, FL - 1, 'v'); g.put(72, FL - 1, 'J')
+    g.rect(62, FL - 2, 70, FL - 1); g.put(66, FL - 3, 'J'); g.put(60, FL - 1, 'v'); g.put(72, FL - 1, 'J')
     g.put(78, FL - 1, 'C')
     # C : tuyaux en hauteur, colonnes d'air
     g.rect(84, FL - 4, 92, FL - 1); g.put(88, FL - 5, 'o'); g.put(96, FL - 1, 'y'); plat(g, 98, 104, FL - 9)

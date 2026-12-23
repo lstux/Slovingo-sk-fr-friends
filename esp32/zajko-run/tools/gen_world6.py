@@ -78,7 +78,7 @@ def lvl62():
     # 4 : le tram, une passerelle mobile sur le vide (252-300)
     hole(g, 256, 284); g.rect(256, FL - 6, 256, FL - 6, ' ')
     g.put(254, FL - 6, '|'); g.put(255, FL - 6, 'M'); g.put(285, FL - 6, '|')
-    g.rect(286, FL - 6, 300, FL - 1)
+    g.rect(286, FL - 6, W - 1, FL - 1)                                                    # la terrasse va jusqu'au bout
     g.put(264, 8, 'q'); g.put(276, 9, 'q'); g.put(290, FL - 7, 'C')
     # la terrasse : projecteurs et boites de la doktorka (300-335)
     g.put(304, 3, '1'); g.put(310, FL - 7, 'Q'); g.put(316, 3, '1'); g.put(322, FL - 7, 'Q'); g.put(326, FL - 8, 'D')

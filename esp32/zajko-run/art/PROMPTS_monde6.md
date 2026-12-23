@@ -2,7 +2,7 @@
 
 *Généré par `tools/prompts_worlds.py` : modifier le script, pas ce fichier.*
 
-Zajko Run, nouvelles images du monde 6 (Bratislava). Conception : docs/Run-conception.md.
+Zajko Run, nouvelles images : monde 6 (Bratislava). Conception : docs/Run-conception.md.
 
 • Le monde 6 : Bratislava, sur les toits des trams au crépuscule (6-1) puis la course contre la montre jusqu'au château (6-2). Le compte à rebours, les fils du tram et les faisceaux des projecteurs sont dessinés par le jeu.
 • Une seule conversation ChatGPT pour tout le monde, dans l'ordre des numéros ; le style du monde 1 sert de modèle (garde la même conversation que le monde 1 si tu peux).

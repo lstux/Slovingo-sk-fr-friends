@@ -2,7 +2,7 @@
 
 *Généré par `tools/prompts_worlds.py` : modifier le script, pas ce fichier.*
 
-Zajko Run, nouvelles images du monde 3 (Vysoké Tatry). Conception : docs/Run-conception.md.
+Zajko Run, nouvelles images : monde 3 (Vysoké Tatry). Conception : docs/Run-conception.md.
 
 • Le monde 3 : les Tatras, de jour (3-1) puis la nuit d'orage (3-2). La nuit et les éclairs sont dessinés par le jeu.
 • Une seule conversation ChatGPT pour tout le monde, dans l'ordre des numéros ; le style du monde 1 sert de modèle (garde la même conversation que le monde 1 si tu peux).

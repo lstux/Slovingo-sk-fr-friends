@@ -250,6 +250,7 @@ RUN["now"] = [
     ("Tâche en cours : réécrire le jeu sur « Circuit fermé »", [
         ("R.1 Relire la conception", "ok", "Décisions en section 11 de docs/Run-conception.md."),
         ("R.2 Niveau 1-1, images actuelles", "ok", "Claude : tram, trottinette, pigeons plongeurs, mode Ťažké, rapport de difficulté."),
+        ("R.2c Revue complète", "wip", "Lisibilité, poses, bugs corrigés le 23 déc. 2026 ; restent 2 planches de retouches à générer (art/PROMPTS_retouches.md)."),
         ("R.2b Images peintes", "ok", "Mondes 1 à 6 importés (monde 6 le 23 déc. 2026)."),
     ]),
     ("Ensuite", [
@@ -323,6 +324,8 @@ RUN["limits"] = [
     "Le firmware n'a pas été revu depuis l'arrivée de la v2 du point & click.",
 ]
 RUN["pending"] = [
+    "Voile sur les décors (23 déc.) : les objets ressortent-ils bien sur la vraie console, dont l'écran est moins contrasté ?",
+    "Réapparition : rester immobile à un point de passage (3-1, 4-1), on clignote et rien ne nous touche ; bouger, la partie reprend.",
     "6-1 : perdre une vie après chacun des 3 points de passage et vérifier qu'on repart bien d'un toit (deux étaient au-dessus d'un trou jusqu'au 23 déc.).",
     "5-1 et 5-2 : les pièces à conviction (bon de livraison, photo du manomètre) étaient invisibles jusqu'au 23 déc. : vérifier qu'on les voit.",
     "Difficulté : le mode Ľahké (facile) est réglé au jugé et vérifié seulement par le solveur ; la sauvegarde ne garde pas de records en facile.",

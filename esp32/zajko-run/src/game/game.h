@@ -217,6 +217,7 @@ class Game {
   int volumeShow_ = 0;
   bool holdA_ = false;
   bool respawn_ = false;
+  bool still_ = false;    // reapparu et pas encore bouge : protege
   Storage* storage_ = nullptr;
   SaveData save_;
   int sel_ = 0;          // niveau choisi sur l'ecran titre
