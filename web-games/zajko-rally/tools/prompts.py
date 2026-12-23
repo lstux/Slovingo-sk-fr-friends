@@ -9,6 +9,7 @@ import base64
 import io
 import json
 import os
+import re
 import sys
 
 from PIL import Image
@@ -260,6 +261,7 @@ def write(ident, title, intro, cards, page=None):
             refs[r] = {"url": f"{RAW}{refname(r)}.jpg", "img": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()}
         data = {"title": "Zajko Rally · " + title, "intro": intro, "cards": cards, "refs": refs, "state": {"chat": "", "done": {}, "notes": {}, "open": 1}}
         t = open(TPL, encoding="utf-8").read().replace("Zajko Run · prompts des images", f"Zajko Rally · {title}").replace("du jeu de plateforme Zajko Run", f"du jeu de rallye Zajko Rally ({title})")
+        t = re.sub(r"ed < essai\.length \? .*? \+ '\)'(?=\)\)\);)", "done + ' sur ' + cards.length + ' images générées.'", t, count=1)   # compteur simple, sans l'etape « essai »
         open(page, "w", encoding="utf-8").write(t.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")))
     print(ident, len(cards), "cartes")
 
