@@ -62,9 +62,9 @@ const srv = http.createServer((q, r) => {
   await idle('intro'); s = await st();
   if (!s.cards.includes('lietadlo') || !s.cards.includes('ponuka_studna') || !s.flags.pan_sit) await fail('intro ' + JSON.stringify(s));
   await shot('a0_kupe');
-  picks = [2]; await useW(500, 520, 'signer', 700);
-  picks = [0]; await useW(500, 520, 'vymenou', 700);
-  picks = [1]; await useW(500, 520, 'inak', 700);
+  picks = [2]; await useW(590, 400, 'signer', 700);
+  picks = [0]; await useW(590, 400, 'vymenou', 700);
+  picks = [1]; await useW(590, 400, 'inak', 700);
   s = await st(); if (!s.flags.pan_gone || !s.cards.includes('inak')) await fail('pan ' + JSON.stringify(s.flags));
   await idle('avant loutre'); await near(330); await shot('a1b_loutre');
   // ---------------------------------------------------------------- 2. Babka (la prise), manger
@@ -73,16 +73,16 @@ const srv = http.createServer((q, r) => {
   await shot('a1_vendeur');
   picks = [1, 2, 0]; await useW(60, 650, 'vendeur', 200);
   s = await st(); if (!s.items.includes('horalky')) await fail('horalky ' + JSON.stringify(s.items));
-  await useW(345, 520, 'Mato noix', 420); s = await st(); if (!s.items.includes('orech_puk')) await fail('noix ' + JSON.stringify(s.items));
+  await useW(385, 430, 'Mato noix', 420); s = await st(); if (!s.items.includes('orech_puk')) await fail('noix ' + JSON.stringify(s.items));
   await itemW('horalky', 790, 370, 'horalky', 790);
   await itemW('orech_puk', 790, 370, 'noix', 790);
   s = await st(); if (!s.flags.najedli || !s.cards.includes('mato_tak')) await fail('najedli ' + JSON.stringify(s.flags));
   // ---------------------------------------------------------------- 3. le crayon de la loutre (quand elle expire)
-  await useW(165, 470, 'loutre (vue)', 330); await shot('a2_loutre');
+  await useW(215, 500, 'loutre (vue)', 330); await shot('a2_loutre');
   for (let i = 0; i < 12; i++) {
     s = await st(); if (s.flags.ceruzka) break;
     await pg.waitForFunction(() => (__zajka.t % 4) > 2.3 && (__zajka.t % 4) < 3.6);
-    await useW(165, 470, 'loutre', 330);
+    await useW(215, 500, 'loutre', 330);
   }
   s = await st(); if (!s.items.includes('ceruzka')) await fail('crayon ' + JSON.stringify(s.items));
   await shot('a2_crayon');

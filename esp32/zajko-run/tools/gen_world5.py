@@ -25,7 +25,7 @@ name: {name}
 subtitle: {sub}
 hint: {hint}
 tip: {tip}
-theme: data
+theme: {"cerpadla" if num == "5-2" else "data"}
 music: 4
 {extra}gold: {gold}
 next: {nxt}
@@ -84,7 +84,7 @@ def lvl51():
     for x, c in ((20, '2'), (104, '2'), (142, '2'), (200, 'q'), (150, '1'), (180, '1')):
         hd.put(x, FL - 1 if c == '2' else (3 if c == '1' else 8), c)
     txt = head("5-1", "Deň otvorených dverí", "Dátacentrum · Deň", "Skúsme to.",
-               "Kamera ťa vidí! Skry sa za skriňu.", "npc: hotesse\nlight: 1\nweather: 0\n", "Čerpadlá", 70)
+               "Kamera ťa vidí! Skry sa za skriňu.", "npc: hotesse\nlight: 0\nweather: 0\n", "Čerpadlá", 70)
     return txt + g.text() + "\n--- tazke\n" + hd.text() + "\n"
 
 # ---------------------------------------------------------------- 5-2
@@ -96,7 +96,7 @@ def lvl52():
     g.put(24, FL - 1, 'J'); g.put(16, FL - 1, 'v'); g.put(30, FL - 1, 'o'); g.put(40, FL - 1, '2')
     # B : ventilateurs qui soufflent par rafales vers la gauche, colonne d'air pour monter
     hole(g, 52, 56); plat(g, 51, 57, FL - 3); g.put(46, FL - 1, 'z'); g.put(54, FL - 5, 'o')
-    g.rect(62, FL - 2, 70, FL - 1); g.put(66, FL - 1, 'J'); g.put(60, FL - 1, 'v'); g.put(72, FL - 1, 'J')
+    g.rect(62, FL - 2, 70, FL - 1); g.put(66, FL - 3, 'J'); g.put(60, FL - 1, 'v'); g.put(72, FL - 1, 'J')
     g.put(78, FL - 1, 'C')
     # C : tuyaux en hauteur, colonnes d'air
     g.rect(84, FL - 4, 92, FL - 1); g.put(88, FL - 5, 'o'); g.put(96, FL - 1, 'y'); plat(g, 98, 104, FL - 9)
@@ -114,9 +114,10 @@ def lvl52():
     for x, c in ((30, 'J'), (130, 'J'), (180, '2'), (232, 'J')):
         hd.put(x, FL - 1, c)
     txt = head("5-2", "Čerpadlá", "Dátacentrum · Noc", "Počúvaj.",
-               "Zatoč vanou. Prúd sa zastaví.", "npc: marek\nlight: 1\nweather: 0\n", "Bratislava", 80)
+               "Zatoč vanou. Prúd sa zastaví.", "npc: marek2\nlight: 0\nweather: 0\n", "Bratislava", 80)
     return txt + g.text() + "\n--- tazke\n" + hd.text() + "\n"
 
-for fn, t in (("5-1_datacentrum.txt", lvl51()), ("5-2_cerpadla.txt", lvl52())):
+if __name__ == "__main__":
+  for fn, t in (("5-1_datacentrum.txt", lvl51()), ("5-2_cerpadla.txt", lvl52())):
     open(os.path.join(ROOT, "levels", fn), "w").write(t)
-print("ok")
+  print("ok")

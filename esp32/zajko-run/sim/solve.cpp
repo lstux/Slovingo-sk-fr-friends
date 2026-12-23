@@ -18,12 +18,12 @@
 struct Node { int parent; uint8_t act; };
 struct St { std::unique_ptr<Game> g; Input in; int node; float score; };
 int main(int c, char** v) {
-  int level = atoi(v[1]); bool hard = atoi(v[2]); int beam = atoi(v[3]);
+  int level = atoi(v[1]); int mode = atoi(v[2]); bool hard = mode == 1; int beam = atoi(v[3]);
   float x0 = atof(v[4]), y0 = atof(v[5]); bool piece = c > 6 && !strcmp(v[6], "piece");
   bool walk = getenv("WALK");
   static Audio audio;
   auto g = std::make_unique<Game>();
-  g->selectLevel(level - 1); g->begin(&audio, nullptr); g->selectLevel(level - 1); g->selectHard(hard);
+  g->selectLevel(level - 1); g->begin(&audio, nullptr); g->selectLevel(level - 1); g->selectHard(hard); if (mode == 2) g->selectEasy(true);
   Input in; std::vector<uint16_t> pre;
   auto step = [&](Game& gg, Input& i, uint16_t b) { i.update(b); gg.step(i); };
   step(*g, in, 0); pre.push_back(0); step(*g, in, BTN_START); pre.push_back(BTN_START);

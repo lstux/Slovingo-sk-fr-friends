@@ -53,7 +53,8 @@ AV["parts"] = [  # niveau 1 : grandes lignes
     ("Chapitres 5 à 6", "ok", "ruisseau, cuisine, site web, inondation, portail, tuyau"),
     ("Chapitre 7", "ok", "chantier, plan, panneau en carton, cabine, bon de livraison, silence des 20 km"),
     ("Chapitre 8", "ok", "fête devant le datacentre, hall (guide et agent), salle des pompes, Marek, derrière les arbres"),
-    ("Chapitres 9 à 12", "todo", "lac du haut, offre, voiture noire, cinq minutes"),
+    ("Chapitres 9 à 12", "ok", "lac du haut, offre, voiture noire, cinq minutes"),
+    ("Revue visuelle", "wip", "35 points relevés : réglages faits, cinq images à générer"),
     ("Épilogue", "todo", "le pommier"),
     ("Finitions du jeu entier", "todo", "sons, relecture slovaque, crédits, 🏰 final"),
 ]
@@ -76,7 +77,12 @@ AV["chapters"] = [  # niveau 2 : chaque partie, plus précis
 ]
 
 AV["now"] = [  # niveau 3 : maintenant — tâche > sous-tâche > action
-    ("Tâche en cours : épilogue et finitions", [
+    ("Tâche en cours : revue visuelle du jeu entier", [
+        ("R.1 Réglages", "ok", "Assises du train, eau de l'inondation, t-shirt d'Andrea, objets qui flottaient, panneaux vides, liserés de détourage, points d'arrêt de Gab (23 déc. 2026)."),
+        ("R.2 Cinq images", "wip", "Eric : générer les prompts 110 à 114 (sinistrés au sec, deux décors avec le bon château, personnages assis, Maťo au repos). Page « Zajko Friends · prompts et sons »."),
+        ("R.3 Intégration", "todo", "Claude : découper ces images et remplacer les solutions provisoires."),
+    ]),
+    ("Épilogue et finitions", [
         ("E.0 Chapitre 12", "ok", "Terminé et enchaîné après le ch. 11 : images, découpe (régie recadrée, cheveux de la présentatrice, poudre), ch12.js, jeu_ch12_test.js, docs (14 déc. 2026). Toute l'histoire est jouable du prologue à la terrasse."),
         ("E.1 Épilogue", "todo", "Claude : prompts et code de l'épilogue (si on le garde), ou une fin plus longue sur la terrasse."),
         ("E.2 Relecture slovaque", "todo", "Locutrice : relire les textes des ch. 8 à 12 (première écriture)."),
@@ -175,7 +181,15 @@ AV["sections"] = [
         test("h2", "Ch. 12 : le direct", "Neuf phrases de la directrice, neuf pièces dans l'ordre (ticket, registre, tranchée, copie, vidéo, bon de livraison, compteur, boîtes, papier jaune). Une erreur : *Prosím?* et quinze secondes de moins. À zéro : la météo, retour aux coulisses."),
         test("h3", "Ch. 12 : le témoin et la fin", "Chercher dans le public : le blaireau du quatuor est un leurre ; les quatre petits, puis leur père. Marek : *Ja.* Maťo lit la phrase (il bute s'il y avait eu des erreurs au ch. 10). La terrasse : trois cartes, Babka en visio, puis Andrea : *Sľubujem* (refusé), *Uvidíme*."),
     ]),
-    ("finitions", "10 · Finitions et son", "Ce qui concerne tout le jeu.", [
+    ("revue", "10 · Revue du 23 décembre", "Les réglages visuels à regarder en passant.", [
+        test("r1", "Le train (ch. 10)", "Tout le monde est assis sur les banquettes ; M. Sourire entre sans morceau de porte ; après la phrase de Maťo, le train passe dans un tunnel."),
+        test("r2", "L'inondation (ch. 6)", "L'eau monte aux chevilles à gauche, à la taille devant les maisons, sans bord net."),
+        test("r3", "Le t-shirt d'Andrea", "Vert vif dans toutes ses poses, du tram à la terrasse."),
+        test("r4", "La gorge (ch. 3)", "Gab reste accroché à l'échelle quand il parle ; la rambarde passe devant ceux qui traversent."),
+        test("r5", "Les roues du lac (ch. 9)", "Maťo monte sur le muret et tourne la première roue du décor ; l'eau sort de l'arche sans rectangle autour."),
+        test("r6", "Points d'arrêt", "Gab s'arrête à côté des personnages, plus devant ni derrière eux."),
+    ]),
+    ("finitions", "11 · Finitions et son", "Ce qui concerne tout le jeu.", [
         do("f0", "Lancer la session locale pour les sons", "Sur ton ordinateur, dans le dépôt, dis à ta session Claude Code locale : « Lis docs/Sons-session-locale.md et fais ce qui est à faire. » Elle prépare les candidats à écouter (ch. 7 et 8 en plus des ch. 4 à 6) ; tu choisis, puis elle livre les .ogg."),
         test("f1", "Ambiances et bruitages", "Après dépôt des .ogg : les ambiances changent à chaque scène (ch. 4 à 6), pas d'erreur 404 dans la console."),
         test("f2", "Voix", "La synthèse vocale lit les répliques slovaques (Chrome conseillé)."),
@@ -188,7 +202,7 @@ AV["trouble"] = [
     ("Le jeu affiche une ancienne version", "Recharger sans cache (Ctrl+Maj+R) ; le numéro de version est dans jeu.html."),
     ("Pas de son", "Cliquer d'abord dans le jeu (le navigateur bloque le son avant un geste) ; les fichiers manquants sont simplement ignorés."),
     ("Un test automatique échoue", "Relancer une fois : le test du ch. 3 est capricieux. Les 404 de sons sont filtrés."),
-    ("Une image est coupée ou mal découpée", "Le décor attendu est en webp 2160 × 720 ; relancer python3 tools/cut_v2.py chN depuis web-games/aventure."),
+    ("Une image est coupée ou mal découpée", "Après tools/cut_v2.py ou tools/make_sprites.py, relancer tools/retouches_v2.py (il corrige couleurs et liserés). Le décor attendu est en webp 2160 × 720 ; relancer python3 tools/cut_v2.py chN depuis web-games/aventure."),
 ]
 AV["limits"] = [
     "Les textes slovaques et français sont des premières écritures, jamais relues par une locutrice native.",
@@ -196,13 +210,14 @@ AV["limits"] = [
     "Pas encore fait dans le jeu : boîte aux lettres de la mairie, rideau qui ondule, linge de la bergerie, pluie animée dans les projecteurs (ch. 5-6).",
     "Les chapitres 1 à 12 sont jouables ; la fin annonce « l'épilogue arrive bientôt ».",
     "Ch. 12 : textes slovaques en première écriture ; les ambiances des coulisses, du plateau et de la nuit sont à chercher.",
-    "Ch. 11 : textes slovaques en première écriture ; le tram n° 9 reprend le décor du chapitre 1 (Bratislava de jour derrière les vitres).",
+    "Ch. 11 : textes slovaques en première écriture ; le tram n° 9 reprend l'intérieur du chapitre 1, avec le château de Bratislava par la vitre.",
     "Ch. 10 : textes slovaques en première écriture ; le couloir du décor est coupé (on commence à la porte vitrée) ; les sons du train sont ceux du prologue.",
-    "Ch. 9 : textes slovaques en première écriture ; le sprite de la source et l'arche de la galerie sont à ajuster à l'œil sur le décor.",
+    "Ch. 9 : textes slovaques en première écriture.",
     "Ch. 8 : la dernière scène (derrière les arbres) est une image fixe ; le monsieur au sourire n'y est qu'un regard hors champ, il n'est pas animé.",
     "Ch. 7 : pas de chrono de dix minutes (l'horloge est décorative) ; le bon de livraison est dessiné par le jeu sur l'image du papier.",
 ]
 AV["pending"] = [
+    "Images 110 à 114 de la revue : en attendant, Maťo reprend sa pose « cravate » sans la cravate, et la doctoresse reste debout devant son fauteuil.",
     "Idée du court-métrage pour le final 🏰 : à trancher à la fin du jeu.",
     "Retouche facultative de la flèche de la cathédrale sur 4 images du jardin.",
     "Sons : licences et crédits à renseigner, ch. 4 à 12 à déposer.",
@@ -227,7 +242,7 @@ RUN["parts"] = [
     ("Firmware ODROID-GO", "ok", "8 niveaux, renard et Andrea, sauvegarde, sons"),
     ("Version web", "ok", "portage identique au firmware, comparé par les tests"),
     ("Conception v2 « Circuit fermé »", "ok", "docs/Run-conception.md : 6 mondes de 2 niveaux, validée le 20 déc."),
-    ("Réécriture des niveaux et des images", "wip", "mondes 1 à 5 codés (monde 6 à faire) ; mondes 1 à 4 peints, monde 5 en images provisoires (prompts prêts) ; même moteur, rendu console et rendu web fin"),
+    ("Réécriture des niveaux et des images", "wip", "mondes 1 à 6 codés et peints ; même moteur, rendu console et rendu web fin"),
     ("Finitions", "todo", "tactile, sons de la version web, équilibrage"),
 ]
 
@@ -240,19 +255,21 @@ RUN["chapters"] = [
     ("Niveau 3-2 · Búrka", "ok", "nouveau, la nuit : éclairs, lampe du monsieur au sourire, coulée de boue ; arrivée « Uvidíme. »", "compare_run.sh"),
     ("Niveau 4-1 · Suchý potok", "ok", "nouveau : moutons, coqs, plaques OPTIKA, courant dans les tuyaux, vanne et grilles ; Katka à l'arrivée", "compare_run.sh"),
     ("Niveau 4-2 · Povodeň", "ok", "nouveau, tout en hauteur : l'eau monte, Maťo nous lance, cinq canetons ; Marek à l'arrivée", "compare_run.sh"),
-    ("Niveau 5-1 · Deň otvorených dverí", "wip", "nouveau : caméras dont le faisceau nous renvoie au point de passage, baies serveur pour se cacher, robots aspirateurs, drones ; l'hôtesse à l'arrivée. Images provisoires", "compare_run.sh"),
-    ("Niveau 5-2 · Čerpadlá", "wip", "nouveau : jets de vapeur coupés par les vannes, rafales, colonnes d'air, puis la fuite (aspiration continue vers la gauche) ; Marek à l'arrivée. Images provisoires", "compare_run.sh"),
-    ("Monde 6", "todo", "voir docs/Run-conception.md", ""),
+    ("Niveau 5-1 · Deň otvorených dverí", "wip", "nouveau : caméras dont le faisceau nous renvoie au point de passage, baies serveur pour se cacher, robots aspirateurs, drones ; l'hôtesse à l'arrivée", "compare_run.sh"),
+    ("Niveau 5-2 · Čerpadlá", "wip", "nouveau : jets de vapeur coupés par les vannes, rafales, colonnes d'air, puis la fuite (aspiration continue vers la gauche) ; Marek à l'arrivée", "compare_run.sh"),
+    ("Niveau 6-1 · Deviatka", "wip", "nouveau : toits de tram avec trous, fils électriques, mouettes, le monsieur au sourire qui nous court après ; Gab à l'arrivée. Images peintes", "compare_run.sh"),
+    ("Niveau 6-2 · Päť minút", "wip", "nouveau : course contre la montre (5 minutes, compte à rebours), vent, eau, vapeur, plateforme mobile, projecteurs ; Gab à l'arrivée. Images peintes", "compare_run.sh"),
 ]
 
 RUN["now"] = [
     ("Tâche en cours : réécrire le jeu sur « Circuit fermé »", [
         ("R.1 Relire la conception", "ok", "Décisions en section 11 de docs/Run-conception.md."),
         ("R.2 Niveau 1-1, images actuelles", "ok", "Claude : tram, trottinette, pigeons plongeurs, mode Ťažké, rapport de difficulté."),
-        ("R.2b Images peintes", "wip", "Mondes 1 à 4 importés (ch. 4 le 21 déc.) ; monde 5 : 7 cartes à générer (tracker HTML), puis importer ; ensuite le code du monde 6."),
+        ("R.2c Revue complète", "ok", "Lisibilité, poses, bugs et 2 planches de retouches, le 23 déc. 2026."),
+        ("R.2b Images peintes", "ok", "Mondes 1 à 6 importés (monde 6 le 23 déc. 2026)."),
     ]),
     ("Ensuite", [
-        ("R.3 Faire jouer les mondes 1 à 5", "todo", "Bouton « Rapport » de la page d'essai. Cible : 3 à 5 minutes à la première réussite, et quelques morts."),
+        ("R.3 Faire jouer les mondes 1 à 6", "todo", "Bouton « Rapport » de la page d'essai. Cible : 3 à 5 minutes à la première réussite, et quelques morts."),
         ("R.4 Essai graphique", "todo", "Le 1-1 en peint, sur le web et sur la vraie console, puis décider de la suite."),
     ]),
 ]
@@ -286,6 +303,9 @@ RUN["sections"] = [
         test("n8c", "Niveau 4-1 · la pièce", "Les captures de Katka : sortir du deuxième tuyau et revenir vers la gauche, par-dessus les murs."),
         test("n10", "Niveau 5-1 · les caméras", "Le faisceau est-il lisible ? Pris : « Zamknuté! » et retour au point de passage. Derrière une baie serveur, la caméra ne voit rien. Robots : ne pas sauter dessus, les enjamber."),
         test("n10b", "Niveau 5-2 · vannes et fuite", "Une vanne coupe les jets un moment. À la fin, l'aspiration tire vers la gauche sans arrêt : y a-t-il assez de place pour se rattraper ?"),
+        test("n0", "Difficulté · Ľahké / Normálne / Ťažké", "Écran titre : haut / bas change la difficulté (Ťažké seulement après le niveau fini en normal). Facile, c'est : 4 cœurs, pigeons qui préviennent 1 s et visent tout droit, bêtes et pièges environ 25 % plus lents, chrono du 6-2 x1,5, aucun record enregistré. Le 1-1 en facile est-il passable pour un débutant ?"),
+        test("n11", "Niveau 6-1 · le monsieur au sourire", "Il attend qu'on soit loin devant puis court derrière nous : « Úsmev! » s'il nous rattrape (retour au point de passage). Se sent-on pressé sans être injuste ? Mouettes et fils sur les toits de tram."),
+        test("n11b", "Niveau 6-2 · le chrono", "Compte à rebours en haut à droite (jaune clignotant sous 30 s) ; à zéro : « Čas! », une vie perdue, retour au début. Projecteurs : se cacher derrière les baies. 5 minutes, est-ce trop large ?"),
         test("n9", "Niveau 4-2 · l'eau monte", "Presse-t-elle sans décourager ? Elle repart plus bas au point de passage."),
         test("n9b", "Niveau 4-2 · Maťo et les canetons", "Maťo lance plus haut si on tient A. Les canetons suivent en file, le bilan affiche « Káčatká : n/5 »."),
         test("n6", "Passages secrets", "Faux murs (on les traverse) et blocs cachés (invisibles, révélés par en dessous) : au moins un par niveau doit être trouvable."),
@@ -319,9 +339,13 @@ RUN["limits"] = [
     "Le firmware n'a pas été revu depuis l'arrivée de la v2 du point & click.",
 ]
 RUN["pending"] = [
-    "Mondes 1 à 5 : chronos en or (75, 85, 100, 100, 100, 95, 100, 80, 70 et 80 s) et difficulté à régler après les premiers rapports.",
-    "Niveau 1-1 : jamais essayé sur la vraie console. Monde 5 : difficulté jugée seulement par le solveur.",
-    "Monde 5 : images provisoires (décor 1-2 teinté, robot, caméra, drone, hôtesse) ; la preuve 5-1 et 5-2 reprend des images existantes.",
+    "Voile sur les décors (23 déc.) : les objets ressortent-ils bien sur la vraie console, dont l'écran est moins contrasté ?",
+    "Réapparition : rester immobile à un point de passage (3-1, 4-1), on clignote et rien ne nous touche ; bouger, la partie reprend.",
+    "6-1 : perdre une vie après chacun des 3 points de passage et vérifier qu'on repart bien d'un toit (deux étaient au-dessus d'un trou jusqu'au 23 déc.).",
+    "5-1 et 5-2 : les pièces à conviction (bon de livraison, photo du manomètre) étaient invisibles jusqu'au 23 déc. : vérifier qu'on les voit.",
+    "Difficulté : le mode Ľahké (facile) est réglé au jugé et vérifié seulement par le solveur ; la sauvegarde ne garde pas de records en facile.",
+    "Mondes 1 à 6 : chronos en or (75, 85, 100, 100, 100, 95, 100, 80, 70 et 80 s) et difficulté à régler après les premiers rapports.",
+    "Niveau 1-1 : jamais essayé sur la vraie console. Mondes 5 et 6 : difficulté jugée seulement par le solveur (6-1 et 6-2 : environ 25 s pour la machine ; le 6-2 a 300 s de chrono).",
     "Tableau d'enquête (Tabuľa) à faire avec le monde 1.",
     "Zajko Quest (esp32/zajko-quest, chapitres 1 à 3) : même question, hors de ce guide pour l'instant.",
     "Textes slovaques du jeu à faire relire.",

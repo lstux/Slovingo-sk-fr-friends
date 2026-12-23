@@ -27,8 +27,44 @@ THEMES = {
     "udolie": {"check": "spr_rozcestnik", "decor": "spr_lavicka", "under": ((0x3c, 0x30, 0x22), (0x22, 0x1c, 0x16))},
     "tatry": {"check": "spr_rozcestnik", "decor": "spr_hory", "under": ((0x30, 0x34, 0x3a), (0x18, 0x1a, 0x20))},
     "povoden": {"share": "udolie", "check": "spr_rozcestnik", "decor": "spr_lavicka", "under": ((0x3c, 0x30, 0x22), (0x22, 0x1c, 0x16))},
+    "bratislava": {"check": "spr_zastavka", "decor": "spr_lavicka", "under": ((0x28, 0x24, 0x2C), (0x14, 0x12, 0x18))},
+    "hrad": {"far_night": "bratislava", "check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x18, 0x1C, 0x30), (0x0C, 0x0E, 0x18))},
+    "cerpadla": {"share": "data", "check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x1c, 0x24, 0x30), (0x0c, 0x10, 0x18))},
     "data": {"check": "spr_lampa", "decor": "spr_lavicka", "under": ((0x1c, 0x24, 0x30), (0x0c, 0x10, 0x18))},
 }
+# Lisibilite : un voile de brume sur le plan moyen (moins de couleur, melange au ciel), pour que les objets du
+# jeu ressortent ; blocs et corniches assombris la ou ils avaient la couleur des facades.
+HAZE = 0.38
+HAZE_COLOR = {"hrad": (40, 52, 100)}   # sinon : la couleur moyenne du fond lointain a l'horizon
+DARK_TILES = {"kosice": (0.78, 0.66, 0.60), "sucho": (0.78, 0.66, 0.60)}
+DARK_INDEX = (7, 10, 11, 12, 18, 19)
+SPIKE_OUTLINE = ("raj", "udolie", "tatry", "data", "bratislava", "hrad")
+
+
+def hazy(th, far):
+    m = np.array(Image.open(os.path.join(ART, th, "mid.png")).convert("RGBA")).astype(float)
+    f = np.array(Image.open(os.path.join(ART, far, "far.png")).convert("RGB")).astype(float)
+    haze = np.array(HAZE_COLOR.get(th) or f[110:190].reshape(-1, 3).mean(0), float)
+    c = m[..., :3] * 0.75 + m[..., :3].mean(-1, keepdims=True) * 0.25
+    m[..., :3] = c * (1 - HAZE) + haze * HAZE
+    return Image.fromarray(m.clip(0, 255).astype(np.uint8))
+
+
+def readable_tiles(th):
+    t = np.array(Image.open(os.path.join(ART, th, "tiles.png")).convert("RGBA"))
+    if th in DARK_TILES:
+        for i in DARK_INDEX:
+            y, x = i // 8 * 16, i % 8 * 16
+            t[y:y + 16, x:x + 16, :3] = (t[y:y + 16, x:x + 16, :3] * np.array(DARK_TILES[th])).astype(np.uint8)
+    if th in SPIKE_OUTLINE:   # piques : contour sombre
+        s = t[16:32, 80:96]
+        op = s[..., 3] > 0
+        near = np.zeros_like(op)
+        near[1:] |= op[:-1]; near[:-1] |= op[1:]; near[:, 1:] |= op[:, :-1]; near[:, :-1] |= op[:, 1:]
+        s[near & ~op] = (24, 22, 34, 255)
+    return Image.fromarray(t)
+
+
 FONTS = [
     # nom, fichier, taille, seuil
     ("font_small", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 10, 110),
@@ -82,6 +118,7 @@ class Out:
     def __init__(self):
         self.data = []    # tableaux (fichier .inc)
         self.decl = []    # declarations (fichier .h)
+        self.info = {}    # nom -> (largeur, hauteur, palette, reflet)
 
     def bytes_array(self, name, data, typ="uint8_t", per_line=24):
         vals = list(data)
@@ -98,12 +135,27 @@ class Out:
         if mirror:
             idx = idx[:, : w // 2].copy()
             w //= 2
+        self.info[name] = (w, h, pal, mirror)
         self.bytes_array(f"{name}_px", idx.flatten())
         self.bytes_array(f"{name}_pal", [0] + [rgb565(*c) for c in pal], "uint16_t", 12)
         tail = ", 1" if mirror else ""
         self.data.append(f"const Image8 {name} = {{ {w}, {h}, {name}_pal, {name}_px{tail} }};\n")
         self.decl.append(f"extern const Image8 {name};")
         return w, h
+
+    def night(self, name, src):
+        """Version de nuit d'une image deja ecrite : memes pixels, palette bleu nuit, lumieres gardees."""
+        w, h, pal, mirror = self.info[src]
+        out = []
+        for r, g, b in pal:
+            if r > 235 and g > 185 and b < 150:      # fenetres et lampadaires
+                out.append((r, g, b))
+                continue
+            k = (0.30 * r + 0.55 * g + 0.15 * b) / 255
+            out.append(tuple(int(lo + (hi - lo) * min(1.0, k * 1.15)) for lo, hi in ((6, 74), (8, 92), (26, 158))))
+        self.bytes_array(f"{name}_pal", [0] + [rgb565(*c) for c in out], "uint16_t", 12)
+        self.data.append(f"const Image8 {name} = {{ {w}, {h}, {name}_pal, {src}_px{', 1' if mirror else ''} }};\n")
+        self.decl.append(f"extern const Image8 {name};")
 
     def sheet(self, name, path):
         m = re.search(r"_(\d+)x(\d+)\.png$", path)
@@ -189,6 +241,10 @@ def parse_level(path):
                                                      for h, r in zip(hard, rows)]]):
         n = sum(c not in " .#x=B?^XHu~|S" for r in layer for c in r)
         assert n <= MAX_SPAWNS, f"{name} : {n} objets, maximum {MAX_SPAWNS}"
+    # on reapparait au depart et aux points de passage : il faut un sol dessous
+    for y, r in enumerate(rows[:-1]):
+        for x, c in enumerate(r):
+            assert c not in "SC" or rows[y + 1][x] in "#=xXB?", f"{name} : '{c}' au-dessus du vide (colonne {x}, ligne {y})"
     return meta, rows, hard
 
 
@@ -205,14 +261,19 @@ def main():
         o.sheet(name, p)
     for th, cfg in THEMES.items():
         sh = cfg.get("share")   # fond lointain et blocs partages avec un autre theme (economise de la flash)
-        if not sh:
+        fn = cfg.get("far_night")   # meme fond qu'un autre theme, la nuit : seule la palette change (0,5 Ko)
+        if fn:
+            o.night(f"{th}_far", f"{fn}_far")
+        elif not sh:
             o.image(f"{th}_far", Image.open(os.path.join(ART, th, "far.png")), loop=True)
-        o.image(f"{th}_mid", Image.open(os.path.join(ART, th, "mid.png")), loop=True)
+        sm = cfg.get("share_mid")   # plan moyen partage aussi (themes encore provisoires)
+        if not sm:
+            o.image(f"{th}_mid", hazy(th, sh or fn or th), loop=True)
         if not sh:
-            o.image(f"{th}_tiles", Image.open(os.path.join(ART, th, "tiles.png")))
+            o.image(f"{th}_tiles", readable_tiles(th))
         fa, ti = (sh or th) + "_far", (sh or th) + "_tiles"
         u1, u2 = (rgb565(*c) for c in cfg["under"])
-        o.data.append(f"const Theme theme_{th} = {{ &{fa}, &{th}_mid, &{ti}, &{cfg['check']}, "
+        o.data.append(f"const Theme theme_{th} = {{ &{fa}, &{(sm or th)}_mid, &{ti}, &{cfg['check']}, "
                       f"&{cfg['decor']}, {u1}, {u2} }};\n")
         o.decl.append(f"extern const Theme theme_{th};")
     for name, ttf, size, thr in FONTS:
@@ -233,7 +294,7 @@ def main():
             f"{('&spr_' + meta['npc']) if meta.get('npc') else 'nullptr'}, {int(meta.get('weather', 0))}, "
             f"{c_str(meta.get('next', ''))}, "
             f"{len(rows[0])}, {len(rows)}, {lid}_rows, "
-            f"{lid + '_hard' if hard is not None else 'nullptr'}, {int(meta.get('light', 0))}, {c_str(meta.get('tip', ''))}, {int(meta.get('gold', 0))}, {int(meta.get('cave', 0))}, {int(meta.get('flood', 0))} }};\n")
+            f"{lid + '_hard' if hard is not None else 'nullptr'}, {int(meta.get('light', 0))}, {c_str(meta.get('tip', ''))}, {int(meta.get('gold', 0))}, {int(meta.get('cave', 0))}, {int(meta.get('flood', 0))}, {int(meta.get('limit', 0))} }};\n")
         levels.append(lid)
     o.data.append("const LevelDef* const ALL_LEVELS[] = { " + ", ".join(f"&level_{l}" for l in levels) + " };\n")
     o.data.append(f"const int NUM_LEVELS = {len(levels)};\n")

@@ -155,7 +155,7 @@
     props: [
       { img: 'art/obj_oznacovac2.png', x: 1945, y: 392, w: 46 },                                          // le composteur du fond
       { img: 'art/obj_taska.png', x: BAG_X + 30, y: 668, w: 112, when: (g) => !g.flag('babka_ok') },      // le cabas, dans l'allee
-      { img: 'art/obj_taska.png', x: 1655, y: 540, w: 86, when: (g) => g.flag('babka_ok') },              // ... puis sur le siege d'a cote
+      { img: 'art/obj_taska.png', x: 1668, y: 588, w: 86, when: (g) => g.flag('babka_ok') },              // ... puis par terre, contre ses pieds
       { img: 'art/item_listok.png', x: 1086, y: 608, w: 28, when: (g) => !g.flag('babka_listok') },      // le ticket de la babicka, sous la chaussure du lynx
     ],
     ambient: [
@@ -859,6 +859,13 @@
           { img: 'art/obj_fotoautomat.png', x: 235, y: 598, w: 250 },
           { img: 'art/obj_kiosk.png', x: 680, y: 598, w: 430 },
         ],
+        // le tableau des arrivees, au-dessus du kiosque (l'horloge peinte indique 2 h 10)
+        overlay(c) {
+          c.save(); c.textBaseline = 'middle'; c.font = '700 19px ui-monospace, monospace';
+          c.fillStyle = '#ffd36a'; c.fillText('PRÍCHODY', 648, 171);
+          [['13:52', 'Bratislava'], ['14:05', 'Viedeň'], ['14:24', 'Prešov']].forEach(([h, v], i) => { const y = 197 + i * 26; c.fillStyle = '#ffe9b0'; c.fillText(h, 551, y); c.fillText(v, 648, y); });
+          c.restore();
+        },
         ambient: [
           { img: 'art/amb_para.png', x: 120, y: 330, w: 50, alpha: 0.7, puff: { w1: 170, life: 4, every: 1.4, rise: 110, drift: 40 } },   // la vapeur de la loco, derriere la vitre
           { sweep: { area: [1220, 120, 2160, 560], period: 11, a: 0.12 } },
@@ -1278,6 +1285,7 @@
                 g.restart();
                 return;
               }
+              g.spawn('fox', 1022, 592); g.face('fox', 1);   // adossé au tronc, sur la racine
               g.pose('fox', 'sit');
               await say(g, 'andrea', 'Dobrú noc, Gab.', 'Bonne nuit, Gab.');
               for (;;) {
@@ -1391,7 +1399,7 @@
         chapter: 'ch2', title: { sk: 'Ráno v záhrade', fr: 'Le matin dans le jardin' }, tint: ['#e8c57a', '#cdb577'],
         bg: 'art/rano_wide.webp', worldW: 2160,
         player: 'fox', floor: [[0, 590], [2160, 590], [2160, 712], [0, 712]], scale: { y0: 590, s0: 0.5, y1: 712, s1: 0.6 },
-        sprites: [gab(1040, 640), andrea(1240, -1, 640)],
+        sprites: [gab(1022, 592), andrea(1200, -1, 640)],
         props: [
           { img: 'art/obj_vedro.png', x: 1690, y: 604, w: 56 },
           { img: 'art/obj_kohutik.png', x: 1800, y: 606, w: 52 },
@@ -1528,7 +1536,7 @@
         ],
         props: [
           { img: 'art/obj_pero_retiazka.png', x: 1400, y: 432, w: 46 },
-          { img: 'art/obj_dosier.png', x: 1215, y: 440, w: 120, when: (g) => g.flag('dossier_found') },
+          { img: 'art/obj_dosier.png', x: 1280, y: 440, w: 108, when: (g) => g.flag('dossier_found') },
         ],
         ambient: [
           { imgs: ['art/amb_ventilator_1.png', 'art/amb_ventilator_2.png', 'art/amb_ventilator_3.png'], fps: 9, x: 1210, y: 196, w: 280 },   // le ventilateur peint est retire du decor (tools/cut_v2.py)
@@ -1619,8 +1627,8 @@
         player: 'fox', floor: [[0, 625], [2160, 625], [2160, 712], [0, 712]], scale: { y0: 625, s0: 0.55, y1: 712, s1: 0.62 },
         sprites: [gab(1420, 650), Object.assign(andrea(330, 1, 660), { pose: 'whisper' })],
         extraSprites: {
-          auto: { img: 'art/obj_auto.png', x: 2500, y: 548, h: 290, face: -1, rigid: true, still: true, speed: 520, hidden: true },
-          pan: Object.assign(panSprite(1840, 645), { face: 1, alt: { pose: 'watch', min: 2.2, max: 3.6, hold: [1.8, 2.6], faceOn: -1, faceOff: 1 } }),
+          auto: { img: 'art/obj_auto.png', x: 2500, y: 590, h: 330, face: -1, rigid: true, shadow: { w: 400, dy: -8 }, still: true, speed: 520, hidden: true },
+          pan: Object.assign(panSprite(1775, 645), { face: 1, alt: { pose: 'watch', min: 2.2, max: 3.6, hold: [1.8, 2.6], faceOn: -1, faceOff: 1 } }),
         },
         triggers: [
           // traverser la place quand le monsieur regarde : il te voit
@@ -1675,13 +1683,13 @@
             { sk: 'Keď sa otočí k autu, klikni pri mne. Keď sa otočí k nám, zastav.', fr: 'Quand il se tourne vers sa voiture, clique près de moi. Quand il se tourne vers nous, arrête-toi.' } ] },
         ],
         async onEnter(g) {
-          if (g.flag('nam0')) { if (g.flag('pan_here')) { g.spawn('auto', 1950, 548); g.spawn('pan', 1840, 645); } return; }
+          if (g.flag('nam0')) { if (g.flag('pan_here')) { g.spawn('auto', 1925, 590); g.spawn('pan', 1775, 645); } return; }
           g.setFlag('nam0');
           await say(g, 'narrator', 'Vonku. Andrea čaká za prázdnou fontánou.', 'Dehors. Andrea attend derrière la fontaine vide.');
           await say(g, 'fox', 'Andrea! Mám to!', 'Andrea ! Je l\'ai !');
-          g.sfx('voiture_arrive'); g.spawn('auto', 2500, 548);
-          await g.walk('auto', 1950, 548);
-          g.sfx('portiere'); g.spawn('pan', 1840, 645); g.face('pan', 1);
+          g.sfx('voiture_arrive'); g.spawn('auto', 2500, 590);
+          await g.walk('auto', 1925, 590);
+          g.sfx('portiere'); g.spawn('pan', 1775, 645); g.face('pan', 1);
           g.setFlag('pan_here');
           await say(g, 'narrator', 'Pred úradom zastane čierne auto. Vystúpi pán v obleku. Usmieva sa na slnko, na dvere, na všetkých.', 'Une voiture noire s\'arrête devant le bureau. Un monsieur en costume en descend. Il sourit au soleil, à la porte, à tout le monde.', [['oblek', 'le costume']]);
           await say(g, 'andrea', '(potichu) Gab! Poď sem. Ale nech ťa nevidí!', '(tout bas) Gab ! Viens ici. Mais qu\'il ne te voie pas !', [['vidieť', 'voir']]);
@@ -1801,7 +1809,7 @@
         sprites: [gab(150, 665), andrea(270, -1, 655), zahradnik(560, 660, -1)],
         extraSprites: {
           pan: panSprite(1900, 645),
-          auto: { img: 'art/obj_auto.png', x: 1950, y: 548, h: 290, face: 1, hidden: true },
+          auto: { img: 'art/obj_auto.png', x: 1925, y: 590, h: 330, face: 1, still: true, rigid: true, shadow: { w: 400, dy: -8 }, hidden: true },
         },
         props: [
           { img: 'art/obj_rebrik.png', x: 135, y: 590, w: 150, when: (g) => !g.has('rebrik') },
@@ -1826,7 +1834,7 @@
               await say(g, 'zahradnik', 'Odišla na západ. Hľadá vodu. Ako vy.', 'Elle est partie vers l\'ouest. Elle cherche de l\'eau. Comme vous.');
               await say(g, 'andrea', 'Pozri, posledná strana: „Ďalšie meranie: Slovenský raj.“', 'Regarde, la dernière page : « Prochaine mesure : Paradis slovaque. »');
               g.setFlag('car');
-              g.sfx('voiture_arrive'); g.camTo(1700); g.spawn('auto', 1950, 548); await g.sleep(900);
+              g.sfx('voiture_arrive'); g.camTo(1700); g.spawn('auto', 1925, 590); await g.sleep(900);
               await say(g, 'narrator', 'Čierne auto zastavuje pri parkovisku.', 'Une voiture noire s\'arrête sur le parking.', [['auto', 'la voiture']]);
               g.camTo(null);
               await say(g, 'andrea', 'Rýchlo! Schovaj zápisník!', 'Vite ! Cache le carnet !', [['schovať', 'cacher']]);

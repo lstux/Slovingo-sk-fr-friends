@@ -131,7 +131,7 @@ const srv = http.createServer((q, r) => {
   await click(1112 - (await pg.evaluate(() => __zajka.cam)), 420);
   await until((q) => q.panel === 'custom', 'panneau du registre');
   await pg.waitForTimeout(300); await shot('37_registre');
-  const row = (y) => { const i = y - 1995, pg2 = i < 16 ? 0 : 1, k = i < 16 ? i : i - 16; return [[150, 690][pg2] + 100, 150 + 34 + k * 29 + 14]; };
+  const row = (y) => { const i = y - 1995, pg2 = i < 16 ? 0 : 1, k = i < 16 ? i : i - 16; return [[212, 676][pg2] + 100, 136 + 30 + k * 23 + 11]; };
   await click(...row(2007));                             // un ete sec, pas tres sec : Andrea commente
   await until((q) => !q.dlg && q.panel === 'custom', 'commentaire ete sec');
   for (const y of [2003, 2015, 2018, 2025]) { await click(...row(y)); await pg.waitForTimeout(120); }

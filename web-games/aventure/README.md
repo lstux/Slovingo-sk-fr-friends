@@ -22,7 +22,7 @@ Les lignes slovaques et françaises sont une première écriture, à relire.
 `jeu.html` + `js/game.js` (donnees `ZG_DATA`) : prologue, chapitre 1 et chapitre 2 de Zajko Quest, decors provisoires (sauf le tram).
 Le moteur (`js/engine.js`) gere en plus : menu de sujets lie au Slovnik (`topics` + `need`), combinaison de deux objets (`combos`),
 indices par Andrea (`hints`, `helpers`), carnet de la loutre (`notebook`), carte du voyage entre chapitres (`chapters`, `showMap`).
-Conception : `docs/Jeu-conception.md`. Test : `node web-games/tests/jeu_test.js`.
+Conception : `docs/Jeu-conception.md`. Test : `node web-games/tests/jeu_v2_test.js` (prologue, ch. 1 et 2), puis `jeu_ch3_test.js` à `jeu_ch12_test.js`.
 
 
 ## Décors plus larges que l'écran (caméra qui défile)
@@ -32,7 +32,7 @@ Le moteur gère une **caméra** : une scène peut avoir `worldW` (largeur du dé
 joueur et s'arrête aux bords, les coordonnées des zones, du sol et des sprites sont celles du décor entier, l'interface reste fixe.
 Une scène sans `worldW` se comporte comme avant. **Déclencheurs** : `scene.triggers` (`{ x: [x0, x1], when(g), run(g) }`) lancent une
 histoire quand le joueur, au repos, est dans une bande du décor (ex. : la rencontre avec Andrea au fond du tram).
-Tests : `node web-games/tests/tram_test.js` (et `jeu_test.js` pour la partie complète).
+Tests : `node web-games/tests/jeu_v2_test.js`.
 
 ## Ouverture (cinématique) : scène `uvod`
 

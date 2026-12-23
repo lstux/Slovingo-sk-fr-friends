@@ -2,7 +2,7 @@
 
 *Généré par `tools/prompts_worlds.py` : modifier le script, pas ce fichier.*
 
-Zajko Run, nouvelles images du monde 2 (Slovenský raj). Conception : docs/Run-conception.md.
+Zajko Run, nouvelles images : monde 2 (Slovenský raj). Conception : docs/Run-conception.md.
 
 • Marcher, sauter, grimper : le monde 2 dans le Paradis slovaque, de jour (2-1) puis le soir (2-2).
 • Une seule conversation ChatGPT pour tout le monde, dans l'ordre des numéros ; le style du monde 1 sert de modèle (garde la même conversation que le monde 1 si tu peux).

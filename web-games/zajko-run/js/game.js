@@ -8,7 +8,7 @@
   const { SCREEN_W, SCREEN_H, textWidth,
     BTN_UP, BTN_DOWN, BTN_LEFT, BTN_RIGHT, BTN_A, BTN_B, BTN_START, BTN_SELECT, BTN_VOLUME } = C;
   const { TILE, T_EMPTY, T_BLOCK, T_BONUS, T_BONUS_USED, T_LADDER, T_WATER_TOP, T_WATER, T_WATER_TOP2, T_CRUMBLE,
-    T_CRUMBLE_HIT, T_SECRET, T_HIDDEN, T_PLATE, T_GATE, K_AIR, K_SOLID, K_ONEWAY, K_HAZARD, K_LADDER, K_WATER, Level, kind } = R;
+    T_CRUMBLE_HIT, T_SECRET, T_HIDDEN, T_PLATE, T_GATE, T_SPIKES, K_AIR, K_SOLID, K_ONEWAY, K_HAZARD, K_LADDER, K_WATER, Level, kind } = R;
 
   // Les nombres a virgule du firmware sont des float 32 bits : on arrondit chaque operation avec
   // f() = Math.fround, pour que la physique donne exactement les memes valeurs que sur la console.
@@ -54,6 +54,7 @@
   const RAVEN_ACC = 0.0625, RAVEN_V = 1.875, UPDRAFT_W = 80, UPDRAFT_H = 208;
   const TORCH_HALF = 24, TORCH_GRACE = 12, TORCH_RANGE = 120, TORCH_W = f(0.0161107);
   // monde 5 : cameras, robots aspirateurs
+  const CHASER_V = f(2.3), CHASER_V_HARD = f(2.6);
   const CAM_PERIOD = 360, CAM_GRACE = 14, CAM_RANGE = 96, CAM_HALF = 13, CAM_W = f(0.0174533), ROBOT_V = 0.5, ROBOT_V_HARD = 0.75;
   const MUD_V = 2.5, MUD_V_HARD = 2.75, MUD_V_FAR = 3.25, HALO = 76, F10w = f(0.1);
   // monde 4 : moutons, coqs, tuyaux, vannes, canetons, Mato, crue
@@ -114,7 +115,7 @@
     E_FLOW = 44,        // courant au fond du tuyau (dir : son sens)
     E_DUCK = 45,        // caneton (mode : 0 attend, 1 nous suit ; state : sa place dans la file)
     E_MATO = 46,        // Mato et sa planche : il nous lance vers le haut
-    E_TIP = 27, E_CAMERA = 47, E_ROBOT = 48;         // panneau : montre le conseil du niveau quand on s'approche
+    E_TIP = 27, E_CAMERA = 47, E_ROBOT = 48, E_CHASER = 49;         // panneau : montre le conseil du niveau quand on s'approche
 
   const S_TITLE = 0, S_INTRO = 1, S_PLAY = 2, S_PAUSE = 3, S_DYING = 4, S_CLEAR = 5, S_GAMEOVER = 6, S_END = 7;
 
@@ -132,6 +133,7 @@
       this.magic = SAVE_MAGIC;
       this.version = SAVE_VERSION;
       this.unlocked = 1;
+      this.pad0 = 0;                          // dernier choix : 1 facile, 2 normal
       // premier indice : 0 normal, 1 Tazke
       this.bestTime = [zeros(), zeros()];     // en secondes, 0 = jamais termine
       this.bestHearts = [zeros(), zeros()];
@@ -142,7 +144,7 @@
       const d = new SaveData();
       if (o && typeof o === 'object') {
         d.magic = o.magic; d.version = o.version; d.unlocked = o.unlocked | 0;
-        d.proofs = o.proofs | 0;
+        d.proofs = o.proofs | 0; d.pad0 = o.pad0 | 0;
         for (const k of ['bestTime', 'bestHearts', 'bestSecrets'])
           for (let m = 0; m < 2; m++)
             for (let i = 0; i < MAX_SAVED; i++) d[k][m][i] = (o[k] && o[k][m] && o[k][m][i]) | 0;
@@ -213,6 +215,7 @@
       this.volumeShow_ = 0;
       this.holdA_ = false;
       this.respawn_ = false;
+      this.still_ = false;
       this.storage_ = null;
       this.save_ = new SaveData();
       this.sel_ = 0;          // niveau choisi sur l'ecran titre
@@ -232,6 +235,7 @@
       this.mudStart_ = this.mudEnd_ = this.mudX_ = 0;
       this.mudOn_ = this.mudDone_ = this.dawn_ = false;
       this.caught_ = false;                  // pris dans la lampe
+      this.timeUp_ = false;                  // chrono a zero
       this.floodY_ = this.floodEnd_ = 0;     // surface de l'eau, niveau ou elle s'arrete
       this.floodOn_ = this.holdDown_ = false;
       this.ducks_ = 0;                       // canetons qui nous suivent
@@ -243,6 +247,7 @@
       this.trainV_ = this.trainMove_ = this.trainStart_ = 0;
       this.trainTail_ = this.trainHead_ = -1;   // derniere voiture, locomotive
       this.hard_ = false;     // mode Tazke
+      this.easy_ = false;     // mode facile (aucun record enregistre)
       this.proof_ = false;    // piece a conviction ramassee dans ce niveau
       this.crumbles_ = [];    // { tx, ty, t }
       this.ncrumbles_ = 0;
@@ -278,10 +283,23 @@
 
     selectCharacter(rabbit) { this.rabbit_ = rabbit; }   // simulateur : Andrea (true) ou le renard (avant le debut)
     selectLevel(i) { this.sel_ = i; }                    // simulateur : niveau choisi sur l'ecran titre
-    selectHard(h) { this.hard_ = h; }                    // simulateur : mode Tazke (apres begin)
+    selectHard(h) { this.hard_ = h; this.easy_ = false; }
+    selectEasy(e) { this.easy_ = e; this.hard_ = false; }
+    applySavedDiff() { this.easy_ = this.save_.pad0 !== 2; }   // plateformes : dernier choix, ou facile la premiere fois (apres begin)
+    easy() { return this.easy_; }                    // simulateur : mode Tazke (apres begin)
     hard() { return this.hard_; }
     proof() { return this.proof_; }
-    maxHp() { return this.hard_ ? 2 : 3; }
+    maxHp() { return this.hard_ ? 2 : this.easy_ ? 4 : 3; }
+    pk(normal, hard, easy) { return this.hard_ ? hard : this.easy_ ? easy : normal; }
+    limitSec() { return this.easy_ ? ((this.lvl_.def.limit * 3 / 2) | 0) : this.lvl_.def.limit; }
+    setDiff(d) {   // 0 facile, 1 normal, 2 Tazke
+      this.hard_ = d === 2;
+      this.easy_ = d === 0;
+      if (d < 2 && this.save_.pad0 !== (d === 0 ? 1 : 2)) {
+        this.save_.pad0 = d === 0 ? 1 : 2;
+        if (this.storage_) this.storage_.save(this.save_);
+      }
+    }
     hasHard(i) { return !!this.ALL_LEVELS[i].hardRows; }   // le mode Tazke existe pour ce niveau
     hardOpen(i) { return this.hasHard(i) && i < MAX_SAVED && this.save_.bestTime[0][i] > 0; }   // ... et il est debloque
     frameCount() { return this.frame_; }
@@ -299,9 +317,9 @@
       const secs = (this.levelTime_ / 60) | 0;
       const m = this.hard_ ? 1 : 0;
       if (i < MAX_SAVED) {
-        if (s.bestTime[m][i] === 0 || secs < s.bestTime[m][i]) s.bestTime[m][i] = secs;
-        if (this.levelHearts_ > s.bestHearts[m][i]) s.bestHearts[m][i] = this.levelHearts_ > 255 ? 255 : this.levelHearts_;
-        if (this.secretsFound_ > s.bestSecrets[m][i]) s.bestSecrets[m][i] = this.secretsFound_;
+        if (!this.easy_ && (s.bestTime[m][i] === 0 || secs < s.bestTime[m][i])) s.bestTime[m][i] = secs;
+        if (!this.easy_ && this.levelHearts_ > s.bestHearts[m][i]) s.bestHearts[m][i] = this.levelHearts_ > 255 ? 255 : this.levelHearts_;
+        if (!this.easy_ && this.secretsFound_ > s.bestSecrets[m][i]) s.bestSecrets[m][i] = this.secretsFound_;
         if (this.proof_) s.proofs |= 1 << i;
       }
       if (i + 2 > s.unlocked) s.unlocked = i + 2 > this.NUM_LEVELS ? this.NUM_LEVELS : i + 2;
@@ -343,7 +361,7 @@
       this.trainV_ = this.trainMove_ = this.trainStart_ = 0;
       this.trainTail_ = this.trainHead_ = -1;
       this.mudStart_ = this.mudEnd_ = this.mudX_ = 0;
-      this.mudOn_ = this.mudDone_ = this.dawn_ = this.caught_ = false;
+      this.mudOn_ = this.mudDone_ = this.dawn_ = this.caught_ = this.timeUp_ = false;
       this.loot_ = 0;
       this.nent_ = 0;
       const ent = this.ent_;
@@ -393,6 +411,7 @@
             ent[k].timer = (s.tx * 37) % CAM_PERIOD;
             break;
           }
+          case '3': k = this.spawn(E_CHASER, tx, ty + TILE - 40); ent[k].w = 20; ent[k].h = 40; ent[k].baseX = tx; ent[k].dir = 1; break;   // attend qu'on soit loin devant
           case '2': k = this.spawn(E_ROBOT, tx - 4, ty + 2); ent[k].w = 24; ent[k].h = 14; ent[k].dir = -1; break;
           case '<': k = this.spawn(E_WIND, tx, ty + TILE - WIND_H); ent[k].w = WIND_W; ent[k].h = WIND_H; ent[k].dir = -2; break;   // aspiration sans arret vers la gauche
           case 'a': k = this.spawn(E_GOAT, tx - 4, ty - 12); ent[k].w = 26; ent[k].h = 28; ent[k].dir = -1; break;
@@ -428,7 +447,7 @@
           case 'q': k = this.spawn(E_DIVER, tx - 9, ty - 8); ent[k].w = 34; ent[k].h = 24; ent[k].dir = -1; break;
           case 'K':
             k = this.spawn(E_SCOOTSPAWN, tx, ty);
-            ent[k].timer = (this.hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD) - SCOOT_BELL - 20;   // la premiere arrive vite
+            ent[k].timer = (this.pk(SCOOT_PERIOD, SCOOT_PERIOD_HARD, 270)) - SCOOT_BELL - 20;   // la premiere arrive vite
             break;
           case 'W':   // le train, de la derniere voiture a la locomotive ; l'arrivee est sur la locomotive
             this.train_ = true;
@@ -451,7 +470,7 @@
             ent[k].timer = (s.tx * 13) % FROG_WAIT;
             break;
           }
-          case 'L': k = this.spawn(E_LOGSPAWN, tx, ty); ent[k].timer = (this.hard_ ? LOG_PERIOD_HARD : LOG_PERIOD) - 30; break;
+          case 'L': k = this.spawn(E_LOGSPAWN, tx, ty); ent[k].timer = (this.pk(LOG_PERIOD, LOG_PERIOD_HARD, 220)) - 30; break;
           case 'n': k = this.spawn(E_BAT, tx - 2, ty); ent[k].w = 20; ent[k].h = 16; break;
           case 'c': k = this.spawn(E_BEAVER, tx, ty + TILE - 34); ent[k].w = 26; ent[k].h = 34; ent[k].timer = (s.tx * 29) % BEAVER_PERIOD; break;
           case 'U': k = this.spawn(E_RAFT, tx, ty + TILE - 2); ent[k].w = RAFT_W; ent[k].h = 14; break;
@@ -471,6 +490,7 @@
       this.gateX_ = -1;
       this.setGates(false);
       this.respawn_ = false;
+      this.still_ = !fresh;
       this.proof_ = false;
       for (const sr of this.secrets_) { sr.revealed = false; sr.t0 = 0; sr.ox = 0; sr.oy = 0; }
       this.secretsFound_ = 0;
@@ -555,7 +575,7 @@
       p.animTime = p.animFrame = 0;
       p.invuln = onDeath ? 60 : 0;   // pas de coup immediat sur la meme bete
       this.rabbit_ = !this.rabbit_;
-      if (onDeath) this.compDown_ = this.hard_ ? 30000 : Game.REVIVE_FRAMES;   // Tazke : il attend le point de passage
+      if (onDeath) this.compDown_ = this.hard_ ? 30000 : this.easy_ ? ((Game.REVIVE_FRAMES / 3) | 0) : Game.REVIVE_FRAMES;   // Tazke : il attend le point de passage
       this.audio_.play(SFX_BUMP);
     }
 
@@ -585,8 +605,11 @@
               this.audio_.play(SFX_BUMP);
             }
           }
-          if ((inp.hit(BTN_UP) || inp.hit(BTN_DOWN)) && this.hardOpen(this.sel_)) {
-            this.hard_ = !this.hard_;
+          if (inp.hit(BTN_UP) || inp.hit(BTN_DOWN)) {   // haut / bas : facile, normal, Tazke (si ouvert)
+            let d = (this.hard_ ? 2 : this.easy_ ? 0 : 1) + (inp.hit(BTN_DOWN) ? 1 : -1);
+            if (d < 0) d = this.hardOpen(this.sel_) ? 2 : 1;
+            if (d > 2 || (d === 2 && !this.hardOpen(this.sel_))) d = 0;
+            this.setDiff(d);
             this.audio_.play(SFX_BUMP);
           }
           if (inp.hit(BTN_START) || inp.hit(BTN_A)) {
@@ -637,6 +660,11 @@
               this.state_ = S_GAMEOVER;
               this.stateTime_ = 0;
               this.audio_.play(SFX_GAMEOVER);
+            } else if (this.timeUp_) {   // le chrono est a zero : on recommence le niveau
+              this.compHp_ = this.maxHp();
+              this.startLevel(this.levelIndex_, true);
+              this.state_ = S_INTRO;
+              this.stateTime_ = 0;
             } else {
               this.compHp_ = this.maxHp();
               this.respawnAtCheck(this.maxHp());
@@ -682,11 +710,13 @@
       this.p_.invuln = INVULN;
       this.compDown_ = 0;
       this.resetTrain();
+      this.resetChasers();
       this.resetTrail();
       this.updateCamera(true);
       this.state_ = S_INTRO;
       this.stateTime_ = 0;
       this.respawn_ = true;
+      this.still_ = true;
     }
 
     loseBoth() {   // les deux personnages sont pris : pas de relais
@@ -695,8 +725,27 @@
       this.switched_ = true;
     }
 
+    timeOut() {   // plus de temps : une vie de moins, meme avec l'autre personnage debout
+      if (this.state_ !== S_PLAY) return;
+      this.timeUp_ = true;
+      this.fx(E_TEXT, f(this.p_.x - 8), f(this.p_.y - 18), 'Čas!');
+      this.state_ = S_DYING;
+      this.stateTime_ = 0;
+      this.p_.vy = -6.5;
+      this.p_.vx = 0;
+      this.p_.anim = A_HURT;
+      this.p_.riding = -1;
+      this.p_.climbing = false;
+      this.audio_.music(-1);
+      this.audio_.play(SFX_DIE);
+    }
+
     updatePlay(inp) {
       this.levelTime_++;
+      if (this.lvl_.def.limit && this.levelTime_ >= this.limitSec() * 60 && this.state_ === S_PLAY) {
+        this.timeOut();
+        return;
+      }
       this.switched_ = false;
       this.updatePlayer(inp);
       this.recordTrail();
@@ -727,6 +776,10 @@
     updatePlayer(inp) {
       const p = this.p_;
       this.holdDown_ = inp.down(BTN_DOWN);
+      if (this.still_) {   // de retour au point de passage : rien ne nous touche tant qu'on n'a pas bouge
+        if (inp.held & (BTN_LEFT | BTN_RIGHT | BTN_UP | BTN_DOWN | BTN_A)) this.still_ = false;
+        else p.invuln = 60;
+      }
       if (p.climbing || this.tryStartClimb(inp)) {
         if (p.invuln > 0) p.invuln--;
         this.updateClimb(inp);
@@ -1108,7 +1161,7 @@
         this.fx(E_TEXT, f(p.x - 16), f(p.y - 20), 'Bahno!');
         return;
       }
-      let v = this.hard_ ? MUD_V_HARD : MUD_V;
+      let v = this.pk(MUD_V, MUD_V_HARD, 2.0);
       if (f(p.x - this.mudX_) > 220) v = MUD_V_FAR;   // jamais tres loin derriere
       this.mudX_ = f(this.mudX_ + v);
       if (this.frame_ % 40 === 0) this.shake_ = 3;
@@ -1134,7 +1187,7 @@
         this.fx(E_TEXT, f(p.x - 24), f(p.y - 20), 'Voda stúpa!');
         return;
       }
-      let v = this.hard_ ? FLOOD_V_HARD : FLOOD_V;
+      let v = this.pk(FLOOD_V, FLOOD_V_HARD, 0.3125);
       if (f(this.floodY_ - feet) > FLOOD_GAP) v = FLOOD_V_FAR;   // jamais tres loin dessous
       this.floodY_ = f(this.floodY_ - v);
       if (this.floodY_ < this.floodEnd_) this.floodY_ = this.floodEnd_;
@@ -1202,6 +1255,17 @@
       return e.type === E_WAGON ? this.trainMove_ : (e.type === E_RAFT ? e.vx : 0);
     }
 
+    resetChasers() {   // le monsieur repart derriere le point de passage
+      for (let i = 0; i < this.nent_; i++) {
+        const e = this.ent_[i];
+        if (e.type !== E_CHASER) continue;
+        e.mode = this.checkX_ > e.baseX + 220 ? 1 : 0;
+        e.x = e.mode ? f(this.checkX_ - 200) : e.baseX;
+        e.y = f((e.mode ? this.checkY_ : e.y + e.h) - e.h);
+        e.timer = 0;
+      }
+    }
+
     resetTrain() {   // et les troncs du torrent
       if (this.gateT_ > 0) {
         this.gateT_ = 0;
@@ -1241,7 +1305,7 @@
         this.audio_.play(SFX_BELL);
         this.fx(E_TEXT, f(p.x - 16), f(p.y - 20), 'Vlak!');
       }
-      const top = this.hard_ ? TRAIN_V_HARD : TRAIN_V;
+      const top = this.pk(TRAIN_V, TRAIN_V_HARD, 2.0);
       this.trainV_ = f(this.trainV_ + TRAIN_ACC);
       if (this.trainV_ > top) this.trainV_ = top;
       // au bout de la voie, il s'arrete
@@ -1448,13 +1512,13 @@
               }
               break;
             }
-            const dv = this.hard_ ? DIVE_V_HARD : DIVE_V;
+            const dv = this.pk(DIVE_V, DIVE_V_HARD, 2.25);
             const gap = f(p.x - f(e.x + 10));
             if (e.mode === 0) {          // perche : guette le renard qui approche par dessous
               if (e.timer > 0) e.timer--;
-              else if (Math.abs(gap) < DIVE_SEE && f(p.y + Game.PH) > f(f(e.y + e.h) + 8) && f(p.y - e.y) < 200) {
+              else if (Math.abs(gap) < this.pk(DIVE_SEE, DIVE_SEE, 70) && f(p.y + Game.PH) > f(f(e.y + e.h) + 8) && f(p.y - e.y) < 200) {
                 e.mode = 1;
-                e.timer = this.hard_ ? DIVE_ALERT_HARD : DIVE_ALERT;
+                e.timer = this.pk(DIVE_ALERT, DIVE_ALERT_HARD, 60);
                 e.dir = gap < 0 ? -1 : 1;
                 this.fx(E_TEXT, f(e.x + 14), f(e.y - 16), '!');
               }
@@ -1463,7 +1527,7 @@
                 let dy = f(f(f(p.y + Game.PH) - e.h) - e.y);
                 if (dy < 16) dy = 16;
                 const n = Math.trunc(f(dy / dv));
-                let aim = f(gap + f(p.vx * ((n / 2) | 0)));
+                let aim = this.easy_ ? gap : f(gap + f(p.vx * ((n / 2) | 0)));
                 if (aim > 130) aim = 130;
                 if (aim < -130) aim = -130;
                 e.vx = f(aim / n);
@@ -1500,7 +1564,7 @@
             break;
           }
           case E_FROG: {
-            const wait = this.hard_ ? FROG_WAIT_HARD : FROG_WAIT;
+            const wait = this.pk(FROG_WAIT, FROG_WAIT_HARD, 75);
             if (e.state) {
               if (--e.timer <= 0) {
                 this.fx(E_SPARK, e.x, f(e.y - 4));
@@ -1571,7 +1635,7 @@
             const gap = f(p.x - e.x);
             const near = Math.abs(gap) < 110 && Math.abs(gap) > 6 && Math.abs(f(f(p.y + Game.PH) - f(e.y + e.h))) < 40;
             if (near) e.dir = gap < 0 ? -1 : 1;
-            const nx = f(e.x + (near ? (this.hard_ ? 1.75 : 1.25) : 0.5) * e.dir);
+            const nx = f(e.x + (near ? (this.pk(1.25, 1.75, 1.0)) : 0.5) * e.dir);
             const ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
             const under = lvl.kindAt(ftx, fty + 1), front = lvl.kindAt(ftx, fty);
             if (front === K_SOLID || front === K_HAZARD || lvl.mark(ftx, fty) || (under !== K_SOLID && under !== K_ONEWAY)) {
@@ -1594,7 +1658,7 @@
             if (e.mode === 0) {
               if (++e.timer > 40 && Math.abs(gap) < 150 && Math.abs(dy) < 70) {
                 e.mode = 1;
-                e.timer = this.hard_ ? 16 : 26;
+                e.timer = this.pk(26, 16, 36);
                 e.dir = gap < 0 ? -1 : 1;
                 this.fx(E_TEXT, f(e.x - 12), f(e.y - 14), 'Kikirikí!');
               }
@@ -1606,7 +1670,7 @@
             } else {
               if (e.vy === 0 && e.timer % 40 === 0) e.dir = gap < 0 ? -1 : 1;
               if (e.vy === 0 && dy < -24 && Math.abs(gap) < 64) e.vy = -4.75;   // il saute quand on saute
-              const nx = f(e.x + (this.hard_ ? ROOSTER_V_HARD : ROOSTER_V) * e.dir);
+              const nx = f(e.x + (this.pk(ROOSTER_V, ROOSTER_V_HARD, 1.5)) * e.dir);
               const ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
               const under = lvl.kindAt(ftx, fty + 1), front = lvl.kindAt(ftx, fty);
               const wall = front === K_SOLID || front === K_HAZARD || lvl.mark(ftx, fty);
@@ -1665,7 +1729,7 @@
               e.timer++;
               if (Math.abs(gap) < 175 && Math.abs(f(f(p.y + Game.PH) - f(e.y + e.h))) < 44 && e.timer > 45) {
                 e.mode = 1;
-                e.timer = this.hard_ ? GOAT_PAW_HARD : GOAT_PAW;
+                e.timer = this.pk(GOAT_PAW, GOAT_PAW_HARD, 40);
                 e.dir = gap < 0 ? -1 : 1;
                 this.fx(E_TEXT, f(e.x + 10), f(e.y - 14), '!');
               }
@@ -1675,7 +1739,7 @@
                 e.timer = 90;
               }
             } else {
-              const nx = f(e.x + (this.hard_ ? GOAT_V_HARD : GOAT_V) * e.dir);
+              const nx = f(e.x + (this.pk(GOAT_V, GOAT_V_HARD, 2.5)) * e.dir);
               const ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
               const under = lvl.kindAt(ftx, fty + 1), front = lvl.kindAt(ftx, fty);
               const stop = front === K_SOLID || front === K_HAZARD || lvl.mark(ftx, fty) ||
@@ -1753,7 +1817,7 @@
               e.mode = 0;
             } else {
               if (e.mode === 0) this.fx(E_TEXT, f(p.x + 2), f(p.y - 18), '!');
-              if (++e.mode >= (this.hard_ ? TORCH_GRACE - 4 : TORCH_GRACE)) {
+              if (++e.mode >= (this.pk(TORCH_GRACE, TORCH_GRACE - 4, TORCH_GRACE + 8))) {
                 e.mode = 0;
                 this.caught_ = true;
                 this.fx(E_TEXT, f(e.x - 24), f(e.y - 14), 'Baguette!');
@@ -1779,7 +1843,7 @@
               e.mode = 0;
             } else {
               if (e.mode === 0) this.fx(E_TEXT, f(p.x + 2), f(p.y - 18), '!');
-              if (++e.mode >= (this.hard_ ? CAM_GRACE - 4 : CAM_GRACE)) {
+              if (++e.mode >= (this.pk(CAM_GRACE, CAM_GRACE - 4, CAM_GRACE + 10))) {
                 e.mode = 0;
                 this.caught_ = true;
                 this.fx(E_TEXT, f(e.x - 24), f(e.y + 20), 'Zamknuté!');
@@ -1787,8 +1851,21 @@
             }
             break;
           }
+          case E_CHASER: {
+            const px0 = f(p.x + (Game.PW >> 1));
+            if (e.mode === 0 && px0 > f(e.baseX + 220)) e.mode = 1;
+            if (e.mode === 0) break;
+            e.x = f(e.x + (this.pk(CHASER_V, CHASER_V_HARD, 1.875)));
+            e.timer++;
+            if (p.onGround && e.x < p.x) e.y = f(f(p.y + Game.PH) - e.h);
+            if (this.state_ === S_PLAY && overlap(f(p.x + 2), f(p.y + 2), Game.PW - 4, Game.PH - 2, f(e.x + 3), f(e.y + 2), e.w - 6, e.h - 2)) {
+              this.caught_ = true;
+              this.fx(E_TEXT, f(e.x - 6), f(e.y - 12), 'Úsmev!');
+            }
+            break;
+          }
           case E_ROBOT: {
-            const nx = f(e.x + (this.hard_ ? ROBOT_V_HARD : ROBOT_V) * e.dir);
+            const nx = f(e.x + (this.pk(ROBOT_V, ROBOT_V_HARD, 0.375)) * e.dir);
             const ftx = (e.dir < 0 ? ifloor(nx) : ifloor(nx) + e.w - 1) >> 4, fty = (ifloor(e.y) + e.h - 1) >> 4;
             const under = lvl.kindAt(ftx, fty + 1), front = lvl.kindAt(ftx, fty);
             if (front === K_SOLID || front === K_HAZARD || lvl.mark(ftx, fty) || (under !== K_SOLID && under !== K_ONEWAY)) {
@@ -1801,14 +1878,14 @@
           }
           case E_LOGSPAWN: {
             if (Math.abs(f(p.x - e.x)) > 340) break;
-            if (++e.timer < (this.hard_ ? LOG_PERIOD_HARD : LOG_PERIOD)) break;
+            if (++e.timer < (this.pk(LOG_PERIOD, LOG_PERIOD_HARD, 220))) break;
             e.timer = 0;
             const wallLeft = lvl.kindAt((Math.trunc(e.x) >> 4) - 1, Math.trunc(e.y) >> 4) === K_SOLID;
             const k = this.spawn(E_LOG, e.x - 1, e.y - 2);
             if (k >= 0) {
               ent[k].w = 18;
               ent[k].h = 18;
-              ent[k].vx = (this.hard_ ? LOG_V_HARD : LOG_V) * (wallLeft ? 1 : -1);
+              ent[k].vx = (this.pk(LOG_V, LOG_V_HARD, 1.25)) * (wallLeft ? 1 : -1);
             }
             break;
           }
@@ -1846,13 +1923,13 @@
             }
             if (e.mode === 0) {
               if (e.timer > 0) e.timer--;
-              else if (f(e.x - p.x) < (this.hard_ ? 190 : 150) && e.x > f(p.x - 20)) {
+              else if (f(e.x - p.x) < (this.pk(150, 190, 110)) && e.x > f(p.x - 20)) {
                 e.mode = 1;
                 e.timer = 0;
               }
             } else {
               e.timer++;
-              e.x = f(e.x - (this.hard_ ? 2.0 : 1.5));
+              e.x = f(e.x - (this.pk(1.5, 2.0, 1.0)));
               e.y = f(f(e.baseY + 30) - f(f(Math.cos(f(e.timer * F005))) * 30));   // elle plonge, puis remonte, en douceur
               if (e.x < f(this.camX_ - 50)) {   // loin derriere : elle retourne se pendre
                 e.x = e.baseX;
@@ -1891,7 +1968,7 @@
               }
               break;
             }
-            let dx = this.hard_ ? RAFT_V_HARD : RAFT_V;
+            let dx = this.pk(RAFT_V, RAFT_V_HARD, 1.625);
             const ltx = ifloor(f(f(e.x + e.w) + dx)) >> 4, lty = (ifloor(e.y) + 8) >> 4;
             if (e.mode === 2 || lvl.mark(ltx, lty) || lvl.kindAt(ltx, lty) === K_SOLID) {
               e.mode = 2;        // l'autre rive
@@ -1924,7 +2001,7 @@
           }
           case E_SCOOTSPAWN: {
             if (p.x < e.x || p.x > e.x + SCOOT_ZONE) break;
-            const period = this.hard_ ? SCOOT_PERIOD_HARD : SCOOT_PERIOD;
+            const period = this.pk(SCOOT_PERIOD, SCOOT_PERIOD_HARD, 270);
             e.timer++;
             if (e.timer === period - SCOOT_BELL) {   // la sonnette previent
               this.audio_.play(SFX_BELL);
@@ -1939,7 +2016,7 @@
               if (k >= 0) {
                 ent[k].w = 26;
                 ent[k].h = 30;
-                ent[k].vx = this.hard_ ? -SCOOT_V_HARD : -SCOOT_V;
+                ent[k].vx = this.pk(-SCOOT_V, -SCOOT_V_HARD, -1.75);
                 ent[k].dir = -1;
               }
             }
@@ -2150,7 +2227,7 @@
             break;
           case E_VALVE:
             if (this.gateT_ === 0 && overlap(px, py, PW, PH, e.x, e.y, e.w, e.h)) {
-              this.gateT_ = this.hard_ ? GATE_OPEN_HARD : GATE_OPEN;
+              this.gateT_ = this.pk(GATE_OPEN, GATE_OPEN_HARD, 340);
               this.gateX_ = e.x;
               this.setGates(true);
               this.audio_.play(SFX_CHECK);
@@ -2547,6 +2624,7 @@
               }
             }
           }
+          if (t === T_SPIKES && this.lvl_.at(tx, ty + 1) === T_EMPTY) t = 22 + ((frame_ / 5) | 0) % 2;   // en l'air : un fil electrique
           b.blit(ts, (t % 8) * TILE, ((t / 8) | 0) * TILE, TILE, TILE, tx * TILE - cx + dx, dy);
         }
       }
@@ -2600,12 +2678,14 @@
           b.frame(A.spr_medovnik, ((frame_ / 4) | 0) % 4, sx - 2, sy - 2);
           break;
         case E_PIGEON:
-          if (e.state === 0) b.frame(A.spr_holub, ((e.timer / 10) | 0) % 2, sx - 7, sy - 8, e.vx < 0);
-          else b.frame(A.spr_holub, 2, sx - 7, sy - 8, e.vx < 0);
+          const bird = this.levelIndex_ >= 10 ? A.spr_racek : A.spr_holub;   // monde 6 : mouettes
+          if (e.state === 0) b.frame(bird, [0, 1, 3, 1][((e.timer / 7) | 0) % 4], sx - 7, sy - 8, e.vx < 0);
+          else b.frame(bird, 2, sx - 7, sy - 8, e.vx < 0);
           break;
         case E_DIVER: {
           // 0 perche, 1-2 vol, 3 plongeon, 4 assomme
-          const n = e.state ? 4 : (e.mode === 0 ? 0 : (e.mode === 2 ? 3 : 1 + ((frame_ / 5) | 0) % 2));
+          let n = e.state ? 4 : (e.mode === 0 ? 0 : (e.mode === 2 ? 3 : 1 + ((frame_ / 5) | 0) % 2));
+          if (e.mode === 1 && !e.state && this.levelIndex_ < 8) n = 5;   // le pigeon se redresse : il va plonger
           const shake = e.mode === 1 && !e.state ? (((e.timer / 2) | 0) % 2 ? 1 : -1) : 0;
           b.frame(this.levelIndex_ >= 8 ? A.spr_dron : A.spr_letec, n, sx + shake - 7, sy - 8, e.dir < 0);
           break;
@@ -2615,7 +2695,7 @@
           if (e.mode && ((frame_ / 6) | 0) % 2) b.text(A.fonts.font_big, SCREEN_W - 36, sy - 22, '‹‹!', YELLOW, BLACK);
           break;
         case E_SCOOTER:
-          b.frame(A.spr_kolobezka, e.state ? 2 : ((e.timer / 6) | 0) % 2, sx - 11, sy - 18, false);
+          b.frame(A.spr_kolobezka, e.state ? 2 : e.timer < 45 ? 3 : ((e.timer / 6) | 0) % 2, sx - 11, sy - 18, false);
           break;
         case E_FROG:
           b.frame(A.spr_zaba, e.state ? 2 : (e.vy !== 0 ? 1 : 0), sx - 6, sy - 12, e.dir < 0);
@@ -2676,7 +2756,7 @@
           break;
         }
         case E_RAVEN:
-          b.frame(A.spr_krkavec, e.state ? 1 : (e.mode ? 1 + ((frame_ / 6) | 0) % 2 : 0), sx - 5, sy - 8, e.dir < 0);
+          b.frame(A.spr_krkavec, e.state ? 3 : (e.mode || this.lvl_.kindAt((ifloor(e.x) + 11) >> 4, (ifloor(e.y) + e.h) >> 4) === K_AIR ? 1 + ((frame_ / 6) | 0) % 2 : 0), sx - 5, sy - 8, e.dir < 0);
           break;
         case E_UPDRAFT: {
           // colonne d'air : deux files d'images peintes empilees, qui ondulent
@@ -2698,9 +2778,13 @@
             for (let x = c - hw; x <= c + hw; x++)
               if (x >= 0 && x < SCREEN_W) { const v = b.buf[row + x]; b.buf[row + x] = v - ((v >> 2) & 0x39E7) + 0x39E7; }
           }
-          b.frame(A.spr_kamera, e.mode ? 1 : 0, ifloor(e.baseX) + ox - 8, sy, false);
+          b.frame(this.levelIndex_ >= 11 ? A.spr_projektor : A.spr_kamera, e.mode ? 1 : 0, ifloor(e.baseX) + ox - 8, sy, false);
           break;
         }
+        case E_CHASER:
+          if (e.mode) b.frame(A.spr_usmev, ((e.timer / 5) | 0) % 2, sx - 14, sy - 8, false);
+          else b.frame(A.spr_usmev, 0, sx - 14, sy - 8, false);
+          break;
         case E_ROBOT:
           b.frame(A.spr_robot, ((e.state / 6) | 0) % 2, sx - 4, sy - 2, e.dir < 0);
           break;
@@ -2709,7 +2793,7 @@
           b.fillRect(sx + (e.dir < 0 ? -4 : 16), sy - 2, 4, 3, 0xFFF0);   // la flamme au bout de la torche levee
           break;
         case E_BOULDER:
-          b.frame(this.levelIndex_ >= 8 ? A.spr_baie : A.spr_balvan, 0, sx - 4, sy);
+          b.frame(this.levelIndex_ >= 11 ? A.spr_zahon : this.levelIndex_ >= 8 ? A.spr_baie : A.spr_balvan, 0, sx - 4, sy);
           break;
         case E_LOG:
           b.frame(A.spr_klada, ((e.timer / 5) | 0) % 4, sx - 3, sy - 3, e.vx > 0);
@@ -2736,7 +2820,7 @@
           if (Math.abs(f(this.p_.x - e.x)) < 90) {
             const w = textWidth(small, tip) + 12, half = (w / 2) | 0;
             let bx = sx + 8 - half;
-            const by = sy - 24 < 18 ? 18 : sy - 24;   // toujours lisible : dans l'ecran, sous le score
+            const by = sy - 48 < 18 ? 18 : sy - 48;   // toujours lisible : dans l'ecran, sous le score
             if (bx > SCREEN_W - w - 2) bx = SCREEN_W - w - 2;
             if (bx < 2) bx = 2;
             b.fillRect(bx, by, w, 18, WHITE);
@@ -2749,13 +2833,13 @@
           if (((e.timer / 10) | 0) % 4 === 0) b.fillRect(sx + 13, sy - 2, 2, 2, WHITE);
           break;
         case E_WASP:
-          b.frame(A.spr_osa, ((frame_ / 3) | 0) % 2, sx - 5, sy - 8, e.dir < 0);
+          b.frame(A.spr_osa, e.state ? 2 : ((frame_ / 3) | 0) % 2, sx - 5, sy - 8, e.dir < 0);
           break;
         case E_SPRING:
           b.frame(A.spr_pruzina, e.timer > 0 ? 1 : 0, sx - 1, sy - 6);
           break;
         case E_CHECK:
-          b.frame(lvl.def.theme.check, e.state ? 1 : 0, sx, sy);
+          b.frame(lvl.def.theme.check, e.state ? 1 : 0, sx + 8 - (lvl.def.theme.check.fw >> 1), sy);
           break;
         case E_GOAL: {
           const cleared = this.state_ === S_CLEAR;
@@ -2773,16 +2857,16 @@
             if (!this.duo()) b.frame(rabbit, row * rabbit.cols + f, sx, sy, true);
             b.frame(lvl.def.npc, cleared && this.stateTime_ > 40 ? ((this.stateTime_ / 20) | 0) % 2 : 0, sx + 26, sy);
           } else if (this.duo()) {
-            b.frame(lvl.def.theme.check, 1, sx + 36, sy);   // un simple poteau : ils sont deja deux
+            b.frame(lvl.def.theme.check, 1, sx + 44 - (lvl.def.theme.check.fw >> 1), sy);   // un simple poteau : ils sont deja deux
           } else {
             // Andrea attend a l'arret de tram
-            b.frame(A.spr_zastavka, 0, sx, sy);
+            b.frame(A.spr_zastavka, 0, sx - 4, sy);
             b.frame(rabbit, row * rabbit.cols + f, sx + 20, sy, true);
           }
           break;
         }
         case E_PLATFORM:
-          b.frame(A.spr_platforma, 0, sx, sy);
+          b.frame(this.levelIndex_ >= 2 && this.levelIndex_ < 8 ? A.spr_plosina : A.spr_platforma, 0, sx, sy);   // en bois a la campagne
           break;
         case E_JET: {
           // buse au sol, colonne d'eau au-dessus (image 0 eteint, 1 crachote, 2-3 plein)
@@ -2907,11 +2991,17 @@
       b.frame(A.spr_hud, 3, 88, 6);
       if (this.proof_) b.frame(A.spr_dokaz, this.levelIndex_ % A.spr_dokaz.cols, 122, 2);
       b.text(small, 98, 3, `×${this.lives_}`, WHITE, SHADOW);
-      const secs = (this.levelTime_ / 60) | 0;
+      let secs = (this.levelTime_ / 60) | 0;
+      let lowTime = false;
+      if (this.lvl_.def.limit) {   // chrono a rebours
+        secs = this.limitSec() - (((this.levelTime_ + 59) / 60) | 0);
+        if (secs < 0) secs = this.limitSec();
+        lowTime = secs <= 30;
+      }
       const s = clock(secs);
-      b.text(small, SCREEN_W - 8 - textWidth(small, s), 3, s, WHITE, SHADOW);
+      b.text(small, SCREEN_W - 8 - textWidth(small, s), 3, s, lowTime && ((this.frame_ / 15) | 0) % 2 ? YELLOW : WHITE, SHADOW);
       const name = this.lvl_.def.name;
-      b.text(small, SCREEN_W - 52 - textWidth(small, name), 3, name, 0xC618, SHADOW);
+      b.text(small, SCREEN_W - 52 - textWidth(small, name), 3, name, WHITE, SHADOW);
     }
 
     centerText(b, f, y, s, c, shadow) {
@@ -2939,10 +3029,12 @@
         this.centerText(b, F.font_small, 89, s, YELLOW, BLACK);
       }
       if (((frame_ / 30) | 0) % 2 === 0) this.centerText(b, F.font_big, 108, 'Stlač START', WHITE, BLACK);
-      if (this.hardOpen(this.sel_)) {   // haut / bas : le mode difficile
-        b.fillRect(90, 134, 140, 16, 0x18E6);
-        b.text(F.font_small, 98, 135, 'Normálne', this.hard_ ? 0x8410 : YELLOW, BLACK);
-        b.text(F.font_small, 178, 135, 'Ťažké', this.hard_ ? YELLOW : 0x8410, BLACK);
+      {   // haut / bas : la difficulté
+        const ho = this.hardOpen(this.sel_);
+        b.fillRect(52, 134, 216, 16, 0x18E6);
+        b.text(F.font_small, 58, 135, 'Ľahké', this.easy_ ? YELLOW : 0x8410, BLACK);
+        b.text(F.font_small, 128, 135, 'Normálne', !this.easy_ && !this.hard_ ? YELLOW : 0x8410, BLACK);
+        b.text(F.font_small, 218, 135, 'Ťažké', this.hard_ ? YELLOW : ho ? 0x8410 : 0x4208, BLACK);
       }
       if (this.sel_ < MAX_SAVED && (this.save_.proofs >> this.sel_ & 1)) b.frame(A.spr_dokaz, this.sel_ % A.spr_dokaz.cols, 8, 88);
       b.fillRect(0, SCREEN_H - 14, SCREEN_W, 14, 0x18E6);
@@ -2963,11 +3055,11 @@
             break;
           }
           const m = this.hard_ ? 1 : 0;
-          const rec = this.levelIndex_ < MAX_SAVED && save.bestTime[m][this.levelIndex_];
+          const rec = !this.easy_ && this.levelIndex_ < MAX_SAVED && save.bestTime[m][this.levelIndex_];
           b.fillRect(0, 70, SCREEN_W, rec ? 112 : 96, DARKBLUE);
           b.fillRect(0, 70, SCREEN_W, 2, ORANGE);
           b.fillRect(0, rec ? 180 : 164, SCREEN_W, 2, ORANGE);
-          this.centerText(b, F.font_small, 78, `SVET ${(this.levelIndex_ >> 1) + 1}-${this.levelIndex_ % 2 + 1}${this.hard_ ? ' · ŤAŽKÉ' : ''}`, YELLOW, BLACK);
+          this.centerText(b, F.font_small, 78, `SVET ${(this.levelIndex_ >> 1) + 1}-${this.levelIndex_ % 2 + 1}${this.hard_ ? ' · ŤAŽKÉ' : this.easy_ ? ' · ĽAHKÉ' : ''}`, YELLOW, BLACK);
           this.centerText(b, F.font_title, 92, lvl.def.name, WHITE, BLACK);
           this.centerText(b, F.font_small, 128, lvl.def.subtitle, 0xBDF7, BLACK);
           b.frame(A.spr_hud, 3, 140, 148);
@@ -3010,11 +3102,14 @@
                 ay = Math.trunc(this.p_.y) - Math.trunc(this.camY_) + 18;
                 ax = bx + w - 8;
               }
+              const feet = Math.trunc(e.y) - Math.trunc(this.camY_) + 48;
+              const below = !this.train_ && feet + 26 <= SCREEN_H;   // sous les pieds : le panneau des resultats ne la cache pas
+              if (below) ay = feet + 7;
               b.fillRect(bx, ay, w, 18, WHITE);
               b.fillRect(bx - 1, ay + 1, 1, 16, WHITE);
               b.fillRect(bx + w, ay + 1, 1, 16, WHITE);
-              b.fillRect(ax - 3, ay + 18, 7, 2, WHITE);
-              b.fillRect(ax - 1, ay + 20, 3, 2, WHITE);
+              b.fillRect(ax - 3, below ? ay - 2 : ay + 18, 7, 2, WHITE);
+              b.fillRect(ax - 1, below ? ay - 4 : ay + 20, 3, 2, WHITE);
               b.text(F.font_small, bx + 6, ay + 3, hint, DARKBLUE, -1);
             }
           }

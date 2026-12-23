@@ -35,10 +35,10 @@ jobs:
       - name: Simulateur PC (le niveau se charge, se joue et se termine)
         run: |
           make -C sim
-          # chaque nouveau niveau a un parcours complet, dans les deux modes
+          # chaque nouveau niveau a un parcours complet, dans les trois modes
           for f in ../../web-games/tests/parcours_?-?_*.txt; do
             n=$(basename "$f" .txt); w=${n#parcours_}; w=${w%%_*}; opt=""
-            case "$n" in *_tazke) opt="--tazke";; esac
+            case "$n" in *_tazke) opt="--tazke";; *_facile) opt="--facile";; esac
             echo "== $n"
             ./build/sim --level $(( (${w%-*} - 1) * 2 + ${w#*-} )) $opt --script "$f" --out /tmp | tee /tmp/sim.log
             grep -q "etat 2 -> 5" /tmp/sim.log

@@ -254,6 +254,7 @@ static void gameTask(void*) {
 
   audioBegin();
   game.begin(&audio, &storage);
+  game.applySavedDiff();
 
   // logique a 60 Hz fixes, rendu aussi souvent que possible (environ 30 images/s)
   uint32_t last = (uint32_t)esp_timer_get_time();

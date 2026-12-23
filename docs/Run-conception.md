@@ -1,6 +1,6 @@
 # Zajko Run : conception v2, « Circuit fermé »
 
-*20 décembre 2026. Validée par Eric. Le moteur reste, le contenu est réécrit. Les mondes 1 à 4 sont codés, avec des images provisoires. Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
+*20 décembre 2026. Validée par Eric. Le moteur reste, le contenu est réécrit. Les 6 mondes sont codés et peints (23 déc.). Histoire de référence : `Scenario-v2.md` et `Histoire-v2.md`.*
 
 ## 1. En bref
 
@@ -221,7 +221,7 @@ Le web garde le format 4:3 de la console : on voit la même chose, donc les chro
 
 ### La mémoire de la console
 
-La partition du jeu fait 3 Mo. Les images actuelles en prennent environ 1,6 (un octet par pixel).
+La partition du jeu fait 4 Mo depuis le 22 déc. (3 Mo au départ ; 4 Mo est à peu près le maximum de données que l'ESP32 peut lire directement en flash). Les images actuelles en prennent environ 1,6 (un octet par pixel).
 
 | Poste | Estimation |
 |---|---|
@@ -379,7 +379,43 @@ Le nouveau 1-1 remplace l'ancien. Le nouveau 1-2 remplace l'ancien Sucho. Les no
 
 **Vérifié** : un parcours sans aucun coup dans les deux modes (environ 19 s pour la machine). Le web et le C++ donnent les mêmes images.
 
-**Images** : le monde 5 est en images provisoires (`tools/make_placeholder_data.py`). Les 7 cartes de prompts sont dans `art/PROMPTS_monde5.md`. Niveaux générés par `tools/gen_world5.py`.
+**Images** : peintes et importées le 22 déc. (`art/sources/data_*_src.png`, cartes dans `art/PROMPTS_monde5.md`). La salle des serveurs et la salle des pompes (thème `cerpadla`, qui partage le fond et les blocs de `data`) sont chacune une moitié et son reflet, pour la flash. Le 5-2 a son propre Marek en veste grise (`marek2`). Les deux niveaux n'ont plus la teinte du soir (`light: 0`).
 
-**Moteur** : `E_CAMERA`, `E_ROBOT`, vent `dir = -2`, sprites `baie` (rocher des niveaux 5+), `dron`, `kamera`, `robot`, `hotesse`. Les preuves ont maintenant 10 images (`dokaz_16x16`) : 8 et 9 sont provisoires.
+**Moteur** : `E_CAMERA`, `E_ROBOT`, vent `dir = -2`, sprites `baie` (rocher des niveaux 5+), `dron`, `kamera`, `robot`, `hotesse`. Les preuves ont 12 images (`dokaz_16x16`), toutes peintes.
 
+## 18. Le monde 6, tel qu'il est codé
+
+**6-1, Deviatka** (330 cases, `tools/gen_world6.py`) : on court sur des toits de tram séparés de trous de 3 cases, avec des fils électriques (`^` à deux hauteurs), des ponts et des mouettes (`p`). **Le monsieur au sourire** (`3`, `E_CHASER`) attend qu'Andrea et le renard soient à 220 px devant lui, puis court derrière à 2,3 px/image (2,6 en Ťažké) ; s'il touche, « Úsmev! » et retour au point de passage (il repart 200 px derrière). Carnet vert en preuve, Gab à l'arrivée.
+
+**6-2, Päť minút** (340 cases) : une **limite de temps** (`limit: 300` dans l'en-tête, en secondes, 0 = aucune). Compte à rebours dans le HUD, jaune clignotant sous 30 s ; à zéro, « Čas! », une vie perdue et on repart du début du niveau. Quatre tronçons (vent, eau, vapeur, plateforme mobile au-dessus d'un trou), projecteurs (`1`, comme les caméras) et baies pour se cacher, terrasse du château. Boîtes de doktorka Vydrová en preuve, Gab à l'arrivée.
+
+**Vérifié** : parcours sans coup dans les deux modes (environ 25 s pour la machine) ; web et C++ identiques (`compare_run.sh`).
+
+**Images** : peintes et importées le 23 déc. (`art/sources/bratislava_*_src.png`, `hrad_mid_src.png`). Le ciel de nuit du 6-2 est celui du 6-1 avec une autre palette (`far_night` dans `tools/build_assets.py`) : 0,5 Ko au lieu de 170. L'arbre coupé au bord des deux décors est complété par son reflet, pour que l'image boucle. Les blocs du 6-2 sont en pierre de château. La mouette bat des ailes en 3 images (+ 1 assommée), le monsieur au sourire est en 48×48. Les deux niveaux sont en `light: 0`. L'arrêt de tram (`zastavka`) a deux images (normal et activé).
+
+**Points de passage** : `build_assets.py` refuse maintenant un départ ou un point de passage au-dessus du vide (deux étaient mal placés dans le 6-1).
+
+**Moteur** : `E_CHASER`, `LevelDef.limit`, `timeOut()`, `resetChasers()` ; sprites `usmev`, `racek` (niveaux 6+), `projektor` (6-2) ; preuves 10 (carnet vert) et 11 (boîtes).
+
+## 19. Les trois difficultés
+
+Choix sur l'écran titre, haut / bas : **Ľahké** (facile), **Normálne**, **Ťažké**. Ťažké reste ouvert seulement après le niveau fini en normal ; facile est toujours ouvert. Le dernier choix facile / normal est gardé dans la sauvegarde (`pad[0]` : 1 facile, 2 normal ; la première fois, c'est facile). Les plateformes appellent `game.applySavedDiff()` après `begin()` ; le simulateur ne le fait pas, donc ses essais restent en normal.
+
+**Facile** (`easy_`, helper `pk(normal, tazke, facile)`) :
+- 4 cœurs au lieu de 3 ; le compagnon tombé revient en 2 s au lieu de 6.
+- Pigeons plongeurs : alerte 1 s (0,5 s en normal), plongeon à 2,25 px/image (3,0), détection à 70 px (92), ils visent droit sous eux sans anticiper notre course.
+- Trottinettes, rondins, boue, crue, train, grenouilles, coqs, chamois, poursuivant, robots, radeaux : environ 25 % plus lents ou plus espacés ; caméras et torche laissent 8 à 10 images de plus avant de nous repérer ; vannes ouvertes plus longtemps (340 images).
+- Chrono du 6-2 multiplié par 1,5 (450 s).
+- Aucun record n'est enregistré (la sauvegarde garde seulement les niveaux ouverts et les preuves).
+
+Normal et Ťažké sont inchangés. Vérifié : un parcours sans aucun coup en facile pour les 12 niveaux (`web-games/tests/parcours_N-M_facile.txt`, `build/solve LEVEL 2 BEAM -1 0`), web et C++ identiques (`--facile` dans `sim` et `sim_run.js`).
+
+## 20. Revue complète du 23 décembre 2026
+
+**Lisibilité.** Les plans moyens étaient aussi vifs et cernés que les objets. `build_assets.py` leur applique un voile (`HAZE` 38 %, couleur de l'horizon) sans toucher aux PNG, assombrit blocs et corniches des mondes 1-1 et 1-2 (`DARK_TILES`) et cerne les piques. Les piques du monde 1 sont redessinées (un tapis entier était presque invisible sous le tram du 1-1). Le 4-2 n'a plus la teinte du soir.
+
+**Poses.** `tools/import_retouches.py` rebranche des images déjà peintes mais jamais utilisées : pigeon (marche à 3 temps, alerte, vol, piqué, assommé), guêpe assommée, arrêt de tram, passerelle en bois (`plosina`, mondes 2 à 4). Il redécoupe aussi le train et les jets de vapeur, et dessine l'eau, les échelles et les fils électriques (blocs 22 et 23 : une pique `^` sans rien dessous s'affiche en fil).
+
+**Règles.** De retour à un point de passage, rien ne nous blesse tant qu'on n'a pas bougé (`still_`) ; l'eau et la boue continuent. La réplique de fin s'affiche sous les pieds, le panneau des résultats ne la cache plus. 6-2 : la terrasse finale a un sol. 5-2 : le jet pris dans un bloc est posé dessus.
+
+**Retouches peintes** (23 déc., `art/PROMPTS_retouches.md`) : le coursier est un sanglier (il sonne en arrivant), corbeau posé et assommé, rocher du 3-2, bac de pierre (`zahon`) pour se cacher dans le 6-2, câble électrique.

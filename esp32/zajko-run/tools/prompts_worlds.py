@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Prompts des images peintes des mondes 2 à 5 de Zajko Run (meme principe que prompts_v2.py).
+"""Prompts des images peintes des mondes 2 à 6 de Zajko Run (meme principe que prompts_v2.py).
 
     python3 tools/prompts_worlds.py [dossier_pages]
 
-Ecrit art/PROMPTS_monde2.md, _monde3.md, _monde4.md, _monde5.md, les references art/refs/21..NN.jpg
+Ecrit art/PROMPTS_monde2.md, _monde3.md, _monde4.md, _monde5.md, _monde6.md, les references art/refs/21..NN.jpg
 et, si un dossier est donne, les pages de suivi monde2.html, monde3.html, monde4.html.
 Une seule source : modifier ce script, jamais les fichiers produits.
 """
@@ -34,6 +34,10 @@ REFS = {
  42: ["robot_a.png", "robot_b.png", "kamera_a.png", "kamera_b.png"],
  43: ["amb_ventilator_1.png", "amb_ventilator_2.png", "amb_ventilator_3.png"],
  44: ["marek.png", "marek_point.png", "marek_phone.png", "katka.png"],
+ 45: ["rue_wide.webp", "st_mesto.webp"], 46: ["terasa_noc.webp"],
+ 47: ["holub_a.png", "holub_b.png", "holuby_a.png"],
+ 49: ["@nepriatelia_src.png"], 50: ["@tatry_ennemis_src.png"],
+ 48: ["pan_idle.png", "pan_walk.png", "gab_idle.png", "gab_laugh.png", "item_zapisnik_z.png", "obj_skatula.png"],
 }
 
 
@@ -281,13 +285,77 @@ C5 = [
   attach="1 = Marek, Marek qui montre du doigt, Marek et son téléphone, et Katka (point & click).",
   prompt=f"{CHARREF}{GRID} {CHAR}\n1 and 2: a young HOSTESS of the data centre open day, in a company polo shirt and a lanyard, smiling: 1 standing with a tray of lemonade glasses; 2 holding out one glass.\n3 and 4: MAREK of the adventure, now in a grey work jacket: 3 standing; 4 pointing right.\n5 and 6: leave empty.\n7 a small DELIVERY SLIP, a rectangle of paper with a few blurry lines and a stamp, no readable text (evidence);\n8 a small PHOTO of a round pressure gauge with a needle in the red, no text (evidence).\n\n{SMALL} {GREEN}\n\n{STYLE}",
   check="l'hôtesse **reconnaissable dans les deux poses**, Marek **identique à celui du point & click**, les deux preuves **sans texte lisible**."),
+ dict(title="Retouche : sol et sous-sol du monde 5", file="data_zem_v2_src.png", kind="planche 4×2, fond magenta", ref=24,
+  attach="1 = la planche des blocs du monde 5 que tu viens de générer (reste dans la même conversation).",
+  prompt=f"Redraw only two tiles of the tile sheet you just made, with the same style, outline and colours. {GRID} Each tile is a perfect SQUARE seen exactly from the front, flat, NO perspective, no visible top face, straight vertical left and right sides, filling its cell almost entirely:\n1: TOP OF THE GROUND: a grey raised-floor slab: a thin light edge along the top, then plain grey panel. Its left and right edges must join perfectly when copies are placed side by side;\n2: UNDERGROUND: a calm plain dark concrete slab, very little detail, with one thin straight horizontal duct going from the left edge to the right edge. It must repeat in all directions without seams;\n3 to 8: leave empty.\n\n{SMALL} {MAG}\n\n{STYLE}",
+  check="deux carrés **vus de face**, bords **bien droits**, le sous-sol **sobre**, cases 3 à 8 vides."),
 ]
-WORLDS = {2: (G2, C2, "Slovenský raj", "Marcher, sauter, grimper : le monde 2 dans le Paradis slovaque, de jour (2-1) puis le soir (2-2)."),
+G6 = "Monde 6 : Bratislava"
+C6 = [
+ dict(title="Le ciel de Bratislava, fin de journée", file="bratislava_daleko_src.png", kind="fond lointain 3:1, image pleine", ref=45,
+  attach="1 = la rue de Bratislava et la vieille ville dans le point & click (la lumière et les couleurs).",
+  prompt=f"{REFONLY} Do not draw characters.\n\n" + FAR.format(what="the sky over Bratislava at the end of the day, just after sunset: a warm pink and orange sky going to violet at the top, long thin clouds, far away the silhouette of the old town with the castle on its hill, the Danube bridge with its tower, a few distant tower blocks, a thin river of lights. Warm, soft, a little nostalgic.") + f"\n\n{STYLE}",
+  check="le ciel **rose et orange**, les silhouettes **lointaines et plates**, les bords **qui se raccordent**."),
+ dict(title="Les toits de la ville (6-1)", file="bratislava_mid_src.png", kind="décor 3:1, fond magenta", ref=45,
+  attach="1 = la rue et la vieille ville dans le point & click (le style seulement).",
+  prompt=f"{REFONLY}\n\n" + MID.format(what="the rooftops of Bratislava old town at dusk seen from the tram line: pastel facades with red-tile roofs and chimneys, a church tower, tram overhead wires and poles, a few lit windows, a street lamp, a tram stop shelter. Warm, tidy, evening light.", side=SIDE) + f"\n\n{MAG}\n\n{STYLE}",
+  check="les façades **alignées sur la même ligne**, les fils du tram **fins**, rien dans le ciel, fond magenta uni."),
+ dict(title="Le château la nuit (6-2)", file="hrad_mid_src.png", kind="décor 3:1, fond magenta", ref=46,
+  attach="1 = la terrasse au-dessus du Danube dans le point & click (le style seulement).",
+  prompt=f"{REFONLY}\n\n" + MID.format(what="the castle terrace of Bratislava by night: a long stone balustrade with warm lamps, the white castle with its four towers lit up, trees in the dark, the city lights below and a floodlit bridge in the distance. Deep blue and gold, calm and a little tense.", side=SIDE) + f"\n\n{MAG}\n\n{STYLE}",
+  check="la balustrade **sur la même ligne**, le château **lisible mais pas trop contrasté**, un ciel **vide**."),
+ dict(title="La planche des blocs du monde 6", file="bratislava_zem_src.png", kind="planche 4×2, fond magenta", ref=24,
+  attach="1 = la planche des blocs du monde 1 (la disposition seulement).",
+  prompt=tiles("Bratislava, tram roofs, old town terraces and castle stone", "red-brown clay roof tile row with a thin light edge, like a tram roof", "dark brick and mortar wall", "pale grey cut stone block, like castle masonry", "a wooden crate with a metal band, stackable", "a row of black iron railing spikes on a stone base", "a slate roof tile with cracks, about to fall", "a thin iron balcony rail with small round bars"),
+  check="les **8 cases dans l'ordre**, le dessus **net**, chaque bloc **carré et plein**."),
+ dict(title="La mouette et le projecteur", file="bratislava_ennemis_src.png", kind="planche 4×2, fond magenta", ref=47,
+  attach="1 = les pigeons du point & click (le style, la taille). Pour le projecteur, la caméra de la carte du monde 5 sert de modèle.",
+  prompt=f"{CHARREF}{GRID}\n1 to 3: a SEAGULL flying, seen exactly from the side, facing left, grey and white with yellow beak and legs, 3 frames of the wing beat so that they loop (wings up, middle, down);\n4 and 5: a small STAGE SPOTLIGHT hanging from a short mount, seen from the side, looking down-left: 4 calm, a dim yellow glass; 5 alert, the glass bright white;\n6 to 8: leave empty.\n\n{SMALL} {MAG}\n\n{STYLE}",
+  check="la mouette **identique** sur les 3 images, le projecteur **lisible en 16 px**, cases 6 à 8 vides."),
+ dict(title="Le monsieur au sourire, Gab et les preuves", file="bratislava_pnj_src.png", kind="planche 4×2, fond vert", ref=48,
+  attach="le monsieur au sourire, Gab, le carnet vert et la boîte de relevés (point & click).",
+  prompt=f"{CHARREF}{GRID} {CHAR}\n1 and 2: the SMILING MAN of the adventure, in his grey suit, running toward the right with a big fixed smile, arms swinging: 1 and 2 are the two steps of the run, so that they loop. No torch.\n3 and 4: GAB of the adventure: 3 standing, relaxed; 4 laughing with one arm raised.\n5 a small GREEN NOTEBOOK, closed, seen from the front, with an elastic band, no text (evidence);\n6 a small CARDBOARD BOX of old measurements, with a little label and no readable text (evidence);\n7 and 8: leave empty.\n\n{SMALL} {GREEN}\n\n{STYLE}",
+  check="le monsieur **reconnaissable en course**, Gab **identique à celui du point & click**, le carnet et la boîte **sans texte lisible**."),
+]
+C7 = [
+ dict(title="Le coursier en trottinette", file="kolobezka_v2_src.png", kind="planche 4×2, fond vert", ref=49,
+  attach="1 = la planche actuelle du renard en trottinette (rangée du haut : les poses et la trottinette seulement, PAS l'animal).",
+  prompt=f"""Use the attached sheet only for the POSES of its top row, the scooter and the drawing style. Do NOT draw a fox: the hero of the game is a fox and the player confuses them. Do not copy the numbers or the dark bands of the reference sheet. {GRID} Full body, seen exactly from the SIDE, facing LEFT, always at the SAME scale, the wheels on the same baseline near the bottom of each cell.
+The character: a young WILD BOAR food courier, stocky, dark brown bristly fur, pink-beige snout, small tusks, a round bright RED helmet, a lime GREEN jacket, black trousers, a big square WHITE delivery bag with no logo on his back. He must look very different from a fox: no orange fur, no bushy tail, no blue clothes, no yellow bag.
+1 riding an electric kick scooter very fast, crouched over the handlebar, determined;
+2 the same, the scooter jumping over a bump, both wheels off the ground;
+3 ringing his bell, mouth wide open, shouting;
+4 fallen on his bottom, dazed, little spirals above his head, the scooter lying next to him, all in one compact drawing;
+5 to 8: leave empty.
+
+{SMALL} {GREEN}
+
+{STYLE}""",
+  check="un **sanglier**, sans rien de roux ni de bleu ; casque rouge ; tourné vers la **gauche** ; cases 5 à 8 vides."),
+ dict(title="Corbeau posé, cachettes et fil électrique", file="retouches_src.png", kind="planche 4×2, fond magenta", ref=50,
+  attach="1 = la planche des Tatras (rangée du bas : le corbeau, pour garder exactement le même).",
+  prompt=f"""The attached sheet shows a black raven in its bottom row: draw EXACTLY the same raven for cells 1 and 2. Ignore the other drawings. Do not copy the numbers or the dark bands of the reference sheet. {GRID} Everything is seen exactly from the side, standing on the same baseline near the bottom of each cell.
+1 the RAVEN perched, standing on its two feet, wings folded along the body, head slightly tilted, watching, facing right, with a thin lighter blue-grey edge so that it reads against a dark mountain;
+2 the same RAVEN knocked out, lying on its back, feet in the air, eyes as spirals;
+3 a big mountain ROCK to hide behind, wider than tall (5:4), irregular angular granite block in grey with two or three flat faces, a little moss on top, NOT round, no pattern of cells;
+4 a castle garden STONE PLANTER to hide behind, wider than tall (5:4), pale carved stone box with a dense trimmed green hedge on top;
+5 a short piece of thick black electric CABLE, perfectly horizontal, crossing the whole width of the cell, with a bright yellow and white electric ARC crackling above it;
+6 the same cable at the same place, the electric arc in another shape, so that 5 and 6 loop;
+7 and 8: leave empty.
+
+{SMALL} {MAG}
+
+{STYLE}""",
+  check="le corbeau **ailes repliées** ; le rocher **anguleux**, pas rond ; le câble **bien horizontal** et à la même hauteur en 5 et 6 ; cases 7 et 8 vides."),
+]
+WORLDS = {7: ("Retouches", C7, "Retouches", "Deux planches seulement, après la revue du 23 décembre : tout le reste était déjà peint ou se corrige dans le jeu."),
+          2: (G2, C2, "Slovenský raj", "Marcher, sauter, grimper : le monde 2 dans le Paradis slovaque, de jour (2-1) puis le soir (2-2)."),
           3: (G3, C3, "Vysoké Tatry", "Le monde 3 : les Tatras, de jour (3-1) puis la nuit d'orage (3-2). La nuit et les éclairs sont dessinés par le jeu."),
           4: (G4, C4, "Údolie", "Le monde 4 : le village de la vallée, sécheresse (4-1) puis crue (4-2). L'eau animée est un objet à part."),
-          5: (G5, C5, "Datacentrum", "Le monde 5 : le data center, journée portes ouvertes (5-1) puis salle des pompes (5-2). Les faisceaux des caméras et les jets de vapeur sont dessinés par le jeu.")}
+          5: (G5, C5, "Datacentrum", "Le monde 5 : le data center, journée portes ouvertes (5-1) puis salle des pompes (5-2). Les faisceaux des caméras et les jets de vapeur sont dessinés par le jeu."),
+          6: (G6, C6, "Bratislava", "Le monde 6 : Bratislava, sur les toits des trams au crépuscule (6-1) puis la course contre la montre jusqu'au château (6-2). Le compte à rebours, les fils du tram et les faisceaux des projecteurs sont dessinés par le jeu.")}
 
-INTRO = """Zajko Run, nouvelles images du monde {n} ({name}). Conception : docs/Run-conception.md.
+INTRO = """Zajko Run, nouvelles images : {what}. Conception : docs/Run-conception.md.
 
 • {desc}
 • Une seule conversation ChatGPT pour tout le monde, dans l'ordre des numéros ; le style du monde 1 sert de modèle (garde la même conversation que le monde 1 si tu peux).
@@ -301,18 +369,18 @@ def build(n):
     g, cards, name, desc = WORLDS[n]
     for i, c in enumerate(cards, 1):
         c["n"], c["g"] = i, g
-    return g, cards, name, INTRO.format(n=n, name=name, desc=desc)
+    return g, cards, name, INTRO.format(what="retouches" if n == 7 else f"monde {n} ({name})", desc=desc)
 
 
 def md(n):
     g, cards, name, intro = build(n)
-    out = [f"# Zajko Run : prompts des images du monde {n} ({name})", "",
+    out = ["# Zajko Run : prompts des retouches" if n == 7 else f"# Zajko Run : prompts des images du monde {n} ({name})", "",
            "*Généré par `tools/prompts_worlds.py` : modifier le script, pas ce fichier.*", "", intro, ""]
     for c in cards:
         out += [f"## {c['n']}. {c['title']} : `art/sources/{c['file']}` ({c['kind']})", "",
                 f"**À joindre** : `art/refs/{c['ref']:02d}.jpg` ([lien direct]({RAW}{c['ref']:02d}.jpg)). " + c["attach"], "",
                 "```", c["prompt"], "```", "", "À vérifier : " + c["check"], ""]
-    open(os.path.join(ROOT, "art", f"PROMPTS_monde{n}.md"), "w", encoding="utf-8").write("\n".join(out))
+    open(os.path.join(ROOT, "art", "PROMPTS_retouches.md" if n == 7 else f"PROMPTS_monde{n}.md"), "w", encoding="utf-8").write("\n".join(out))
 
 
 def page(n, path):
@@ -323,7 +391,7 @@ def page(n, path):
         im.thumbnail((640, 640))
         b = io.BytesIO(); im.save(b, "JPEG", quality=60)
         refs[r] = {"url": f"{RAW}{r:02d}.jpg", "img": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()}
-    data = {"title": f"Zajko Run · images du monde {n}", "intro": intro, "cards": cards, "refs": refs,
+    data = {"title": "Zajko Run · retouches" if n == 7 else f"Zajko Run · images du monde {n}", "intro": intro, "cards": cards, "refs": refs,
             "state": {"chat": "", "done": {}, "notes": {}, "open": 1}}
     t = open(os.path.join(ROOT, "tools", "prompts_v2.html"), encoding="utf-8").read()
     open(path, "w", encoding="utf-8").write(t.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")))
@@ -331,7 +399,8 @@ def page(n, path):
 
 if __name__ == "__main__":
     for r, f in REFS.items():
-        mkref(r, f)
+        if not os.path.exists(os.path.join(ROOT, "art", "refs", f"{r:02d}.jpg")):
+            mkref(r, f)
     for n in WORLDS:
         md(n)
         if len(sys.argv) > 1:

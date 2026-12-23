@@ -68,9 +68,9 @@
   const vydra = (x, y, face, base, hh) => mk('vydra', 'vydra_', VYDRA, 350, hh || 190, x, y, face, base || 'arms', { abs: true });
   const gab9 = (x, y) => { const s = gab(x, y); Object.assign(s.poses, { wind: { img: 'art/gab_wind.png', h: 423 }, bench: { img: 'art/gab_bench.png', h: 402 } }); return s; };
   const andrea9 = (x, face, y) => { const s = andrea(x, face, y); Object.assign(s.poses, { breathe: { img: 'art/andrea_breathe.png', h: 484 }, book: { img: 'art/andrea_book.png', h: 481 } }); return s; };
-  const mato9 = (x, y, face, pose) => { const s = mato(x, y, face, pose || 'count'); Object.assign(s.poses, { roll: { img: 'art/mato_roll.png', h: 489 }, wheel: { img: 'art/mato_wheel.png', h: 490 }, boxes: { img: 'art/mato_boxes.png', h: 481 } }); return s; };
+  const mato9 = (x, y, face, pose) => { const s = mato(x, y, face, pose); Object.assign(s.poses, { roll: { img: 'art/mato_roll.png', h: 489 }, wheel: { img: 'art/mato_wheel.png', h: 490 }, boxes: { img: 'art/mato_boxes.png', h: 481 } }); return s; };
   const katka9 = (x, y, face, pose) => { const s = katka(x, y, face, pose || 'type'); Object.assign(s.poses, { dir: { img: 'art/katka_dir.png', h: 403 } }); return s; };
-  const people = (x1, x2, x3, x4) => [gab9(x1, 672), andrea9(x2, 1, 664), mato9(x3, 676, 1, 'count'), katka9(x4, 678, 1, 'type')];
+  const people = (x1, x2, x3, x4) => [gab9(x1, 672), andrea9(x2, 1, 664), mato9(x3, 676, 1), katka9(x4, 678, 1, 'type')];
   const rank = (h) => (h.sprite ? 2 : h.top ? 3 : 1);
   const choose = async (g, opts, noFr) => g.choice(opts.map((o) => ({ sk: o, fr: '' })), { noFr: noFr !== false });
   const BACK = { id: 'back', t: 'Späť', x: 1090, y: 664, w: 150, h: 44 };
@@ -420,7 +420,7 @@
   // ================================================================== 5. les deux lacs (tajchy)
   const springSprite = () => ({ id: 'pramen', img: 'art/pramen_a.png', x: 2030, y: 652, h: 190, abs: true, face: 1,
     poses: { b: { img: 'art/pramen_b.png', h: 190 }, c: { img: 'art/pramen_c.png', h: 190 }, d: { img: 'art/pramen_d.png', h: 190 } } });
-  const gallerySprite = () => ({ id: 'galeria', img: 'art/galeria.png', x: 1135, y: 618, h: 150, abs: true, face: 1, hidden: true });
+  const gallerySprite = () => ({ id: 'galeria', img: 'art/galeria.png', x: 1119, y: 608, h: 162, abs: true, face: 1, hidden: true });
   const rulerSprite = () => ({ id: 'pravitko_s', img: 'art/item_pravitko.png', x: 760, y: 478, h: 56, abs: true, face: 1, hidden: true });
   const bobbing = (g) => {};
 
@@ -437,7 +437,7 @@
     g.pose('vydra', 'point');
     await say(g, 'vydra', 'Plynie ku kačkám! Kto ho vylovi?! Kým ho nemám, nepočúvam nič!', 'Elle file vers les canards ! Qui va la repêcher ?! Tant que je ne l\'ai pas, je n\'écoute rien !', [['vylovit', 'repêcher']]);
     g.pose('vydra', null);
-    g.spawn('jan', 900, 650); g.pose('jan', 'talk');
+    g.spawn('jan', 1040, 656); g.pose('jan', 'talk');
     drift(g);
   }
   // la regle derive lentement vers les canards (et s'arrete la)
@@ -473,17 +473,26 @@
     else if (!r) await say(g, 'katka', 'Skús ventily. Aj také, čo nevyzerajú užitočne.', 'Essaie les vannes. Même celles qui ne semblent pas utiles.');
   }
 
+  // Mato monte sur le muret et tourne la premiere roue du decor : sa pose contient la roue, on la cale exactement dessus
+  async function matoWheel(g, on) {
+    const m = g.sprite('mato'), v = g.sprite('vydra');
+    if (on) {
+      if (v) { v.x = 700; v.y = 626; }   // la doctoresse fait un pas de cote, devant le banc
+      await g.walk('mato', 850, 600);
+      const sc = S.st_jazera.scale, k = sc.s0 + (sc.s1 - sc.s0) * (500 - sc.y0) / (sc.y1 - sc.y0);
+      m.poses.wheel.h = 246 / k; g.spawn('mato', 886, 500); g.face('mato', 1); g.pose('mato', 'wheel');
+    } else { g.pose('mato', null); g.spawn('mato', 850, 600); await g.walk('mato', 830, 660); }
+  }
   async function wheel(g, n) {
     if (!g.flag('schema_ok')) { await say(g, 'vydra', 'Najprv tabuľa. Nechcem tu povodeň.', 'D\'abord le panneau. Je ne veux pas d\'inondation ici.', [['povodeň', 'l\'inondation']]); return; }
     if (n === 1) {
       if (g.flag('k3_open')) { g.pose('vydra', 'arms'); await say(g, 'vydra', 'Nie! Najprv tretie koleso! V opačnom poradí!', 'Non ! D\'abord la troisième roue ! Dans l\'ordre inverse !', [['opačný', 'inverse']]); g.pose('vydra', null); return; }
       if (!g.flag('k1_open')) {
         if (!g.flag('k1_try')) { g.setFlag('k1_try'); await say(g, 'fox', 'Zhrdzavené. Nepohne sa.', 'Rouillée. Elle ne bouge pas.', [['zhrdzavený', 'rouillé']]); await say(g, 'katka', 'Maťo! Si najsilnejší z nás!', 'Maťo ! Tu es le plus fort de nous !', [['najsilnejší', 'le plus fort']]); }
-        await g.walk('mato', 880, 648);
-        g.pose('mato', 'wheel');
+        await matoWheel(g, true);
         g.sfx('rez');
         await say(g, 'mato', 'Hrr… hhh… Ide to!', 'Grr… hhh… Ça vient !');
-        g.pose('mato', null);
+        await matoWheel(g, false);
         g.setFlag('k1_open');
         await say(g, 'narrator', 'Koleso sa otočilo. Zaškrípalo. Voda tečie prvým kanálom.', 'La roue a tourné. Elle a grincé. L\'eau coule dans le premier canal.');
         return;
@@ -535,10 +544,9 @@
   }
   async function wheelClose1(g) {
     g.setFlag('k1_open', false);
-    await g.walk('mato', 880, 648);
-    g.pose('mato', 'wheel'); g.sfx('rez');
+    await matoWheel(g, true); g.sfx('rez');
     await say(g, 'mato', 'A späť. Hrr… hotovo.', 'Et on remet. Grr… voilà.');
-    g.pose('mato', null);
+    await matoWheel(g, false);
     g.setFlag('demo_done');
     await say(g, 'vydra', 'Dobre. Zatvorené. Správne poradie: tretie, potom prvé.', 'Bien. Fermé. Le bon ordre : la troisième, puis la première.');
     await g.askBoard('q_jazero');
@@ -551,14 +559,14 @@
     chapter: 'ch9', title: { sk: 'Najstaršie jazero', fr: 'Le plus vieux lac' }, tint: ['#9ad0f0', '#f4f0c8'],
     bg: 'art/st_jazera.webp', worldW: 2160,
     player: 'fox', floor: [[0, 570], [2160, 570], [2160, 712], [0, 712]], scale: { y0: 570, s0: 0.4, y1: 712, s1: 0.5 },
-    sprites: [...people(330, 200, 120, 430), vydra(870, 612, -1, 'arms', 200), jan(900, 650, -1, 'talk', 160, { hidden: true }),
+    sprites: [...people(330, 200, 120, 430), vydra(870, 612, -1, 'arms', 200), jan(1040, 656, -1, 'talk', 160, { hidden: true }),
       twoPose('kacky', 'kacky_a', 'kacky_b', 1640, 502, 90, { min: 3, max: 6, hold: [1.5, 2.5] }),
       springSprite(), gallerySprite(), rulerSprite()],
     ambient: [
       { imgs: ['art/trstina_a.png', 'art/trstina_b.png'], fps: 0.9, x: 150, y: 455, w: 150 },
       { imgs: ['art/trstina_a.png', 'art/trstina_b.png'], fps: 0.8, x: 760, y: 440, w: 140 },
       { imgs: ['art/trstina_a.png', 'art/trstina_b.png'], fps: 1.0, x: 1330, y: 420, w: 150 },
-      { imgs: ['art/kruhy_a.png', 'art/kruhy_b.png'], fps: 0.7, x: 1180, y: 480, w: 130, alpha: 0.7 },
+      { imgs: ['art/kruhy_a.png', 'art/kruhy_b.png'], fps: 0.7, x: 1480, y: 452, w: 110, alpha: 0.7 },
       { imgs: ['art/kruhy_a.png', 'art/kruhy_b.png'], fps: 0.6, x: 520, y: 395, w: 120, alpha: 0.6 },
       { sweep: { area: [0, 0, 2160, 570], period: 18, a: 0.04 } }],
     hotspots: [
@@ -596,7 +604,7 @@
           if (!g.flag('demo_done')) { await say(g, 'vydra', g.flag('k3_open') ? 'Zatvorte to. Tretie, potom prvé.' : 'Kolesá. Prvé, potom tretie. A zatvoriť v opačnom poradí.', g.flag('k3_open') ? 'Fermez. La troisième, puis la première.' : 'Les roues. La première, puis la troisième. Et fermer dans l\'ordre inverse.'); return; }
           await say(g, 'vydra', 'Poďte do kancelárie. Ján vás zavedie.', 'Venez au bureau. Ján vous y conduit.');
         } },
-      { id: 'jan', sprite: 'jan', name: { sk: 'Ján', fr: 'Ján' }, walk: [1010, 660],
+      { id: 'jan', sprite: 'jan', name: { sk: 'Ján', fr: 'Ján' }, walk: [1150, 664],
         async onUse(g) {
           if (!g.flag('vydra_ok') && !g.flag('ruler_fetch')) {
             await say(g, 'jan', 'Čo sa stalo? Pravítko! Doktorka ho potrebuje!', 'Qu\'est-ce qui s\'est passé ? La règle ! La doctoresse en a besoin !');
@@ -605,13 +613,13 @@
             if (i !== 0) { await say(g, 'andrea', 'Rozkaz je: prines. Ako dýchaj.', 'L\'ordre, c\'est : prines. Comme dýchaj.'); return; }
             await say(g, 'fox', 'Prines pravítko!', 'Apporte la règle !', [['priniesť', 'apporter']]);
             g.setFlag('ruler_fetch');
-            g.spawn('jan', 1010, 660);
+            g.spawn('jan', 1040, 660);
             g.pose('jan', 'jump');
             await g.walk('jan', 1690, 500);
             g.hide('pravitko_s');
             g.pose('jan', 'wet');
             await say(g, 'jan', 'Mám ho! Ale… aj ja som mokrý!', 'Je l\'ai ! Mais… je suis mouillé moi aussi !');
-            await g.walk('jan', 1010, 660);
+            await g.walk('jan', 1040, 660);
             g.give('pravitko');
             g.pose('jan', 'talk');
             await say(g, 'jan', 'Tu je. Daj jej ho ty.', 'Tiens. Donne-le-lui toi.');
@@ -689,8 +697,19 @@
       const cols = [405, 551, 688], rows = [205, 292, 378, 464, 545];
       for (let cc = 0; cc < 3; cc++) for (let rr = 0; rr < 5; rr++) {
         if (cc === 1 && rr >= 3 && g.flag('kanc_done')) continue;
-        fitText(c, STREAMS[cc], cols[cc], rows[rr] - 9, 60, '700', '#3a2210'); fitText(c, String(YEARS[rr]), cols[cc], rows[rr] + 9, 60, '700', '#3a2210');
+        const x = [407, 550, 691][cc], y = rows[rr] + (rr === 0 ? [3, 11, 9][cc] : 2);   // le centre de chaque etiquette peinte
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#3a2210';
+        c.font = '700 13px system-ui, sans-serif'; c.fillText(STREAMS[cc], x, y - 7);
+        c.font = '700 15px system-ui, sans-serif'; c.fillText(String(YEARS[rr]), x, y + 8);
       }
+      // le diplome de la doctoresse, dans son cadre penche
+      c.save(); c.translate(1643, 243); c.rotate(-0.13); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#5a3a1a';
+      c.font = '700 22px Georgia, serif'; c.fillText('DIPLOM', 0, -24); c.fillStyle = '#3a2210'; c.font = 'italic 17px Georgia, serif'; c.fillText('Dr. Vydrová', 0, 2); c.font = '14px Georgia, serif'; c.fillText('hydrológia', 0, 24);
+      c.restore();
+      // l'horloge : la meme heure que celle de la tour
+      const t = hhmm(clockMin(g)), cx = 1936, cy = 187, hand = (a, l, w) => { c.lineWidth = w; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); c.stroke(); };
+      c.strokeStyle = '#2a1a10'; c.lineCap = 'round';
+      hand((t.m / 60) * Math.PI * 2 - Math.PI / 2, 33, 3); hand((((t.h % 12) + t.m / 60) / 12) * Math.PI * 2 - Math.PI / 2, 21, 5);
       c.restore();
     },
     hotspots: [

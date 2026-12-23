@@ -8,7 +8,7 @@ CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
 
-# L'ODROID-GO a 16 Mo de flash (la partition « nvs » du .fw est a 0x400000)
+# L'ODROID-GO a 16 Mo de flash (la partition « nvs » du .fw est a 0x500000, apres 4 Mo d'application)
 CONFIG_ESPTOOLPY_FLASHSIZE_4MB=n
 CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
 CONFIG_ESPTOOLPY_FLASHSIZE="16MB"

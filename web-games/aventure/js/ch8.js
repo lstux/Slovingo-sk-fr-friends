@@ -83,7 +83,7 @@
   const inBtn = (p, b) => p[0] >= b.x && p[0] <= b.x + b.w && p[1] >= b.y && p[1] <= b.y + b.h;
   const button = (c, b, col) => { c.fillStyle = col || '#3a4a6a'; c.fillRect(b.x, b.y, b.w, b.h); c.fillStyle = '#fff'; c.font = '700 22px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.t, b.x + b.w / 2, b.y + b.h / 2 + 1); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; };
   const choose = async (g, opts, noFr) => g.choice(opts.map((o) => ({ sk: o, fr: '' })), { noFr: noFr !== false });
-  const people = (x1, x2, x3) => [gab8(x1, 650), mato(x2, 664, 1, 'count'), katka8(x3, 668, 1, 'type')];
+  const people = (x1, x2, x3) => [gab8(x1, 650), mato(x2, 664, 1), katka8(x3, 668, 1, 'type')];
 
   // ================================================================== 1. l'appareil photo (le telephone de Katka)
   // trois cadrages : gauche (porte grise + pompe 1), centre (pompes 2 et 3 + le compteur), droite (pompe 4 + escalier)
@@ -152,11 +152,23 @@
     chapter: 'ch8', title: { sk: 'Deň otvorených dverí', fr: 'Journée portes ouvertes' }, tint: ['#9ac4e8', '#f0e0b0'],
     bg: 'art/dc_vstup.webp', worldW: 2160,
     player: 'fox', floor: [[0, 555], [2160, 555], [2160, 712], [0, 712]], scale: { y0: 555, s0: 0.5, y1: 712, s1: 0.64 },
-    sprites: [gab8(300, 650), andrea(90, 1, 640), mato(190, 664, 1, 'count'), katka8(400, 668, -1, 'type'), hostesse(520, 628),
+    sprites: [gab8(300, 650), andrea(90, 1, 640), mato(190, 664, 1), katka8(400, 668, -1, 'type'), hostesse(520, 628),
       twoPose('zajac', 'zajace_a', 'zajace_b', 930, 690, 230, { min: 4, max: 8, hold: [1.5, 2.5] }),
       twoPose('jelen', 'jelen8_a', 'jelen8_b', 1700, 640, 260, { min: 4, max: 8, hold: [1.5, 2.5] }),
       twoPose('lisiak', 'lisiak_a', 'lisiak_b', 1480, 665, 200, { min: 3, max: 6, hold: [1.2, 2.2] }),
       twoPose('robot', 'robot_a', 'robot_b', 1180, 702, 100, { min: 2, max: 4, hold: [0.8, 1.4] })],
+    // le programme sur le chevalet et le plan d'evacuation sur le mur
+    overlay(c) {
+      c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.save(); c.translate(958, 418); c.rotate(-0.03); c.fillStyle = '#1f6a3a'; c.font = '700 16px system-ui'; c.fillText('PROGRAM', 0, -42);
+      c.fillStyle = '#2a3040'; c.font = '700 14px system-ui';
+      [['15:00', 'prehliadka'], ['16:00', 'hudba'], ['17:00', 'ohňostroj']].forEach(([h, t], i) => { c.font = '700 13px system-ui'; c.fillText(h, 0, -20 + i * 28); c.font = '12px system-ui'; c.fillText(t, 0, -7 + i * 28); });
+      c.restore();
+      c.save(); c.translate(1448, 393); c.fillStyle = '#1f6a3a'; c.font = '700 9px system-ui'; c.fillText('PLÁN EVAKUÁCIE', 0, -23);
+      c.strokeStyle = '#5a6478'; c.lineWidth = 2; c.strokeRect(-36, -14, 72, 38); c.beginPath(); c.moveTo(-8, -14); c.lineTo(-8, 10); c.moveTo(14, 24); c.lineTo(14, 2); c.stroke();
+      c.strokeStyle = '#2a9a4a'; c.lineWidth = 3; c.beginPath(); c.moveTo(-24, 14); c.lineTo(2, 14); c.lineTo(2, -4); c.lineTo(28, -4); c.stroke(); c.beginPath(); c.moveTo(22, -9); c.lineTo(29, -4); c.lineTo(22, 1); c.stroke();
+      c.restore(); c.restore();
+    },
     ambient: [
       { imgs: ['art/dym_a.png', 'art/dym_b.png'], fps: 1.3, x: 700, y: 415, w: 70, alpha: 0.7 },
       { sweep: { area: [0, 0, 2160, 555], period: 22, a: 0.05 } }],
@@ -535,7 +547,7 @@
     chapter: 'ch8', title: { sk: 'Čerpadlová hala', fr: 'La salle des pompes' }, tint: ['#c89a50', '#f0b860'],
     bg: 'art/dc_cerpadla.webp', worldW: 2160,
     player: 'fox', floor: [[0, 575], [2160, 575], [2160, 712], [0, 712]], scale: { y0: 575, s0: 0.52, y1: 712, s1: 0.64 },
-    sprites: [gab8(400, 650), mato(300, 664, 1, 'count'), katka8(520, 668, 1, 'type'), marek(2050, 620, -1, 'phone')],
+    sprites: [gab8(400, 650), mato(300, 664, 1), katka8(520, 668, 1, 'type'), marek(2050, 620, -1, 'phone')],
     ambient: [
       { imgs: ['art/obj_majak_off.png', 'art/obj_majak_on.png'], fps: 1.4, x: 1156, y: 92, w: 96 },
       { imgs: ['art/kvapka_a.png', 'art/kvapka_b.png'], fps: 6, x: 0, y: 0, w: 20, cross: { from: [945, 340], to: [945, 560], dur: 1.1, every: 3 } },

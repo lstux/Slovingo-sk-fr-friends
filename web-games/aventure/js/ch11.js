@@ -46,8 +46,8 @@
   const vydra = (x, y, face) => mk('vydra', 'vydra_', VYDRA, 350, 175, x, y, face, 'arms', { abs: true });
   const vratnik = () => mk('vratnik', 'vratnik_', { ask: 346, no: 350, point: 342, phone: 344 }, 346, 225, 250, 655, 1, 'no', { abs: true });
   const redaktorka = () => mk('redaktorka', 'redaktorka_', { watch: 351, arms: 347, two: 346, five: 352 }, 350, 220, 640, 650, 1, 'arms', { abs: true, hidden: true });
-  const SOFER_CAR = [1622, 645], SOFER_SHADE = [1290, 660];
-  const sofer = () => mk('sofer', 'sofer_', { lean: 352, up: 358, left: 352, back: 357 }, 352, 238, SOFER_CAR[0], SOFER_CAR[1], 1, 'lean', { abs: true });
+  const SOFER_CAR = [1652, 606], SOFER_SHADE = [1290, 660];
+  const sofer = () => mk('sofer', 'sofer_', { lean: 352, up: 358, left: 352, back: 357 }, 352, 205, SOFER_CAR[0], SOFER_CAR[1], 1, 'lean', { abs: true });
   const choose = async (g, opts) => g.choice(opts.map((o) => ({ sk: o, fr: '' })), { noFr: true });
   const rank = (h) => (h.sprite ? 2 : h.top ? 3 : 1);
   const BTN = (x, y, w, t) => ({ x, y, w, h: 50, t });
@@ -116,7 +116,8 @@
     overlay(c, g, E) {
       // le panneau de l'arret : trois lignes
       c.save(); c.font = '700 11px system-ui'; c.textAlign = 'left';
-      [['4', 'SNP'], ['7', 'Stanica'], ['9', 'Hrad']].forEach(([n, t], i) => { c.fillStyle = '#c02020'; c.fillText(n, 1880, 478 + i * 24); c.fillStyle = '#1a2a6a'; c.fillText('→ ' + t, 1890, 478 + i * 24); });
+      c.font = '700 10px system-ui';
+      [['4', 'SNP'], ['7', 'Stanica'], ['9', 'Hrad']].forEach(([n, t], i) => { c.fillStyle = '#c02020'; c.fillText(n, 1886, 476 + i * 24); c.fillStyle = '#1a2a6a'; c.fillText(t, 1896, 476 + i * 24); });
       c.restore();
       // le telephone qui s'allume sur le tableau de bord de la voiture de droite
       if (g.flag('auto_found')) { const a = 0.55 + 0.45 * Math.sin(g.time() * 6); c.save(); c.globalCompositeOperation = 'lighter'; const gr = c.createRadialGradient(CAR3_DASH[0], CAR3_DASH[1], 0, CAR3_DASH[0], CAR3_DASH[1], 26); gr.addColorStop(0, `rgba(220,240,255,${a})`); gr.addColorStop(1, 'rgba(220,240,255,0)'); c.fillStyle = gr; c.fillRect(CAR3_DASH[0] - 26, CAR3_DASH[1] - 26, 52, 52); c.restore(); }
@@ -452,9 +453,9 @@
 
   S.tram9 = {
     chapter: 'ch11', title: { sk: 'Deviatka na Hrad', fr: 'Le 9, direction château' },
-    bg: 'art/tram_wide.webp', worldW: TW,
+    bg: 'art/tram9_wide.webp', worldW: TW,   // le tram du ch. 1, avec le chateau de Bratislava par la vitre
     player: 'fox', floor: [[0, 590], [TW, 590], [TW, 712], [0, 712]], scale: { y0: 590, s0: 0.66, y1: 712, s1: 0.76 },
-    sprites: [gab11(500, 660), Object.assign(andrea11(SEAT[0], -1, SEAT[1]), { pose: 'read' }), mato(820, 676, 1, 'count'), katka(960, 680, 1, 'type'),
+    sprites: [gab11(500, 660), Object.assign(andrea11(SEAT[0], -1, SEAT[1]), { pose: 'read' }), mato(820, 676, 1), katka(960, 680, 1, 'type'),
       twoPose('korytnacka', 'korytnacka_a', 'korytnacka_b', 1560, 578, 220, { min: 2, max: 4, hold: [0.8, 1.4] }, { face: -1 }),
       twoPose('kozel', 'kozel_a', 'kozel_b', 1108, 600, 260, { min: 4, max: 8, hold: [2, 3] }),
       revizor(355, 660), pan11(380, 660)],

@@ -75,8 +75,8 @@ const srv = http.createServer((q, r) => {
   // ---------------------------------------------------------------- 2. le lac
   await idle('intro lac'); await shot('92_jazera');
   picks = [1, 0];
-  await useW(900, 590, 'Jan regle (faux)', 900);
-  await useW(900, 590, 'Jan regle', 900);
+  await useW(1040, 600, 'Jan regle (faux)', 1150);
+  await useW(1040, 600, 'Jan regle', 1150);
   await pg.waitForTimeout(500); await idle('regle'); s = await st();
   await shot('93_regle');
   if (!s.items.includes('pravitko')) await fail('pas de regle ' + JSON.stringify(s));

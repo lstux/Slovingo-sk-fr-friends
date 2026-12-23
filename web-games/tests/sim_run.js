@@ -19,7 +19,7 @@ const C = globalThis.ZajkoCommon, R = globalThis.ZajkoRun;
 
 const args = process.argv.slice(2);
 const opt = { out: '/tmp/zajko_js', script: '', bot: false, frames: 0, every: 0, wav: false, startX: -1, startY: -1,
-  level: 0, afterEnd: 0, andrea: false, hard: false, shots: [], volume: 2, save: '' };
+  level: 0, afterEnd: 0, andrea: false, hard: false, easy: false, shots: [], volume: 2, save: '' };
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--out') opt.out = args[++i];
@@ -33,6 +33,7 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--level') opt.level = parseInt(args[++i], 10) - 1;
   else if (a === '--andrea') opt.andrea = true;
   else if (a === '--tazke') opt.hard = true;
+  else if (a === '--facile') opt.easy = true;
   else if (a === '--after') opt.afterEnd = parseInt(args[++i], 10);
   else if (a === '--volume') opt.volume = parseInt(args[++i], 10);
   else if (a === '--save') opt.save = args[++i];
@@ -143,6 +144,7 @@ game.selectCharacter(opt.andrea);
 game.begin(audio, storage);
 game.selectLevel(opt.level);   // meme si la sauvegarde ne l'a pas encore debloque
 game.selectHard(opt.hard);
+if (opt.easy) game.selectEasy(true);
 const input = new C.Input();
 const screen = new C.Screen();
 const pcm = [];

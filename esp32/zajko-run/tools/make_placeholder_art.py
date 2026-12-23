@@ -489,7 +489,20 @@ def obj_checkpoint():
 
 
 def obj_stop():
-    """zastavka (arret de tram) : panneau ovale jaune « Z » sur poteau, 16x48."""
+    """zastavka (arret de tram) : panneau ovale jaune « Z » sur poteau, 2 images 16x48 (normal / active)."""
+    one = obj_stop1()
+    im = Image.new("RGBA", (32, 48), (0, 0, 0, 0))
+    im.paste(one, (0, 0))
+    lit = one.copy()
+    d = ImageDraw.Draw(lit)
+    for (px, py) in ((0, 6), (15, 6), (7, 16)):
+        d.point((px, py), fill=hexc("#fff4c0"))
+    d.ellipse([3, 3, 12, 11], outline=hexc("#fff4c0"))
+    im.paste(lit, (16, 0))
+    return im
+
+
+def obj_stop1():
     im = Image.new("RGBA", (16, 48), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.rectangle([7, 12, 8, 47], fill=hexc("#7a8088"))

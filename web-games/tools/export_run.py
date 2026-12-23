@@ -50,11 +50,11 @@ def main():
     levels = []
     for lv in d["ALL_LEVELS"][1]:
         _, v = d[ref(lv)]
-        name, subtitle, hint, theme, music, npc, weather, nxt, w, h, rows, hard, light, tip, gold, cave, flood = v
+        name, subtitle, hint, theme, music, npc, weather, nxt, w, h, rows, hard, light, tip, gold, cave, flood, limit = v
         levels.append({"name": name, "subtitle": subtitle, "hint": hint, "theme": theme_of[theme],
                        "music": music, "npc": ref(npc), "weather": weather, "next": nxt,
                        "w": w, "h": h, "rows": d[rows][1],
-                       "hardRows": d[hard][1] if ref(hard) else None, "light": light, "tip": tip, "gold": gold, "cave": cave, "flood": flood})
+                       "hardRows": d[hard][1] if ref(hard) else None, "light": light, "tip": tip, "gold": gold, "cave": cave, "flood": flood, "limit": limit})
     data = {"images": images, "sheets": sheets, "themes": themes, "fonts": fonts, "levels": levels}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:

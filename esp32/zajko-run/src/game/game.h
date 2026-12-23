@@ -45,6 +45,7 @@ enum EType : uint8_t {
   E_TIP,        // panneau : montre le conseil du niveau quand on s'approche
   E_CAMERA,     // camera de surveillance au plafond : son faisceau balaie la salle (baseX : son axe, baseY : le sol)
   E_ROBOT,      // robot aspirateur : patrouille, ses brosses blessent meme par-dessus
+  E_CHASER,     // le monsieur au sourire : court derriere nous, plus vite qu'on ne marche, moins vite qu'on ne court
 };
 
 // Sauvegarde : niveaux debloques, meilleurs temps et medovniky par niveau.
@@ -112,7 +113,10 @@ class Game {
   void begin(Audio* audio, Storage* storage = nullptr);
   void selectCharacter(bool rabbit) { rabbit_ = rabbit; }  // simulateur : Andrea (true) ou le renard (avant le debut)
   void selectLevel(int i) { sel_ = i; }  // simulateur : niveau choisi sur l'ecran titre
-  void selectHard(bool h) { hard_ = h; }  // simulateur : mode Tazke (apres begin)
+  void selectHard(bool h) { hard_ = h; easy_ = false; }  // simulateur : mode Tazke (apres begin)
+  void selectEasy(bool e) { easy_ = e; hard_ = false; }  // simulateur : mode facile (apres begin)
+  void applySavedDiff() { easy_ = save_.pad[0] != 2; }   // plateformes : dernier choix, ou facile la premiere fois (apres begin)
+  bool easy() const { return easy_; }
   bool hard() const { return hard_; }
   bool rabbit() const { return rabbit_; }
   bool proof() const { return proof_; }
@@ -141,11 +145,16 @@ class Game {
   void updateClimb(const Input& in);
   float platformTop(const Entity& e) const;
   void levelCleared();
-  int maxHp() const { return hard_ ? 2 : 3; }
+  int maxHp() const { return hard_ ? 2 : easy_ ? 4 : 3; }
+  template <class T> T pk(T normal, T hard, T easy) const { return hard_ ? hard : easy_ ? easy : normal; }
+  int limitSec() const { return easy_ ? lvl_.def->limit * 3 / 2 : lvl_.def->limit; }   // facile : chrono x1,5
+  void setDiff(int d);   // 0 facile, 1 normal, 2 Tazke
   bool hasHard(int i) const;    // le mode Tazke existe pour ce niveau
   bool hardOpen(int i) const;   // ... et il est debloque (niveau termine en normal)
   void updateCrumbles();
   void updateWeather();
+  void timeOut();
+  void resetChasers();
   void resetTrain();      // et les troncs du torrent
   float carrySpeed() const;
   void respawnAtCheck(int hp);   // retour au point de passage
@@ -202,11 +211,13 @@ class Game {
   int hearts_ = 0, lives_ = 3, levelHearts_ = 0;
   float checkX_ = 0, checkY_ = 0;
   int levelTime_ = 0;
+  bool timeUp_ = false;   // le chrono du niveau est tombe a zero
   int bumpTx_ = -1, bumpTy_ = -1, bumpT_ = 0;
   int shake_ = 0;
   int volumeShow_ = 0;
   bool holdA_ = false;
   bool respawn_ = false;
+  bool still_ = false;    // reapparu et pas encore bouge : protege
   Storage* storage_ = nullptr;
   SaveData save_;
   int sel_ = 0;          // niveau choisi sur l'ecran titre
@@ -245,6 +256,7 @@ class Game {
   float trainV_ = 0, trainMove_ = 0, trainStart_ = 0;
   int trainTail_ = -1, trainHead_ = -1;   // derniere voiture, locomotive
   bool hard_ = false;    // mode Tazke
+  bool easy_ = false;    // mode facile (aucun record enregistre)
   bool proof_ = false;   // piece a conviction ramassee dans ce niveau
   Crumble crumbles_[24];
   int ncrumbles_ = 0;

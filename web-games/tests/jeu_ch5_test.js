@@ -63,7 +63,7 @@ const srv = http.createServer((q, r) => {
   if (await helper()) await fail('Andrea souffle encore au chapitre 5');
   await useW(1150, 565, 'ruisseau sec');
   s = await st(); if (!s.cards.includes('ruka') || !s.struck.includes('sucho')) await fail('secheresse pas rayee ' + JSON.stringify(s.struck));
-  await useW(1385, 462, 'brebis coincee 1', 1390);
+  await useW(1396, 478, 'brebis coincee 1', 1390);
   await useW(1640, 480, 'Mato');
   s = await st(); if (!s.flags.mato_met) await fail('Mato pas rencontre');
   await useW(1880, 495, 'Katka');
@@ -104,7 +104,7 @@ const srv = http.createServer((q, r) => {
   await idle('retour village');
 
   // ---------------------------------------------------------------- 3. la brebis, la bergerie
-  await itemW('list', 1385, 462, 'chou a la brebis', 1390);
+  await itemW('list', 1396, 478, 'chou a la brebis', 1390);
   s = await st(); if (!s.flags.ovca_free || !s.flags.mato_in || !s.items.includes('list')) await fail('brebis ' + JSON.stringify(s.flags));
   await shot('55_brebis');
   await useW(2050, 350, 'bergerie');

@@ -142,31 +142,33 @@
     YEARS.push({ y, leto, pramen, sneh: 20 + Math.round(f * 70) + ' cm', kuk: (8 + Math.round(f * 14)) + '.4.' });
   }
   const GOOD = [2003, 2015, 2018, 2025];
-  const ROW_H = 29, PAGE = [[150, 150], [690, 150]];
-  const rowRect = (i) => { const pg = i < 16 ? 0 : 1, k = i < 16 ? i : i - 16; return [PAGE[pg][0], PAGE[pg][1] + 34 + k * ROW_H, 450, ROW_H]; };
-  const COLS = [0, 62, 196, 304, 378];
+  const ROW_H = 23, PAGE = [[212, 136], [676, 136]];
+  const rowRect = (i) => { const pg = i < 16 ? 0 : 1, k = i < 16 ? i : i - 16; return [PAGE[pg][0], PAGE[pg][1] + 30 + k * ROW_H, 390, ROW_H]; };
+  const COLS = [0, 48, 158, 252, 316];
   const registerPanel = {
     draw(c, st, E) {
       c.fillStyle = 'rgba(8,8,16,.85)'; c.fillRect(0, 0, W, H);
       const im = E.img('art/obj_register_otvoreny.png');
-      if (im && im.naturalWidth) c.drawImage(im, 70, 70, 1140, 640);
-      c.fillStyle = 'rgba(250,244,228,.92)'; c.fillRect(132, 120, 486, 580); c.fillRect(672, 120, 486, 580);
+      if (im && im.naturalWidth) c.drawImage(im, 40, 62, 1200, 650);
+      // on efface le quadrillage peint, sans sortir des pages du livre
+      c.fillStyle = '#fce4b4';
+      for (const p of [[[214, 134], [612, 116], [612, 542], [176, 550]], [[668, 116], [1070, 134], [1106, 550], [668, 542]]]) { c.beginPath(); p.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); c.fill(); }
       c.textBaseline = 'top';
       c.fillStyle = '#fff'; c.font = '700 26px system-ui, sans-serif';
       c.fillText('Nájdi veľmi suché letá. Čo robil prameň v dedine? A vlani?', 80, 14);
       if (E.showFr) { c.font = 'italic 19px system-ui'; c.fillStyle = '#b9b4cf'; c.fillText('Trouve les étés très secs. Que faisait la source du village ? Et l\'an dernier ? (touche les lignes)', 80, 46); }
       const head = ['Rok', 'Leto', 'Prameň', 'Sneh', 'Kukučka'];
       for (const pg of PAGE) {
-        c.font = '700 17px Georgia, serif'; c.fillStyle = '#5a3a18';
+        c.font = '700 15px Georgia, serif'; c.fillStyle = '#5a3a18';
         head.forEach((t, i) => c.fillText(t, pg[0] + 8 + COLS[i], pg[1] + 8));
-        c.fillStyle = 'rgba(90,60,30,.35)'; c.fillRect(pg[0], pg[1] + 30, 450, 2);
+        c.fillStyle = 'rgba(90,60,30,.35)'; c.fillRect(pg[0], pg[1] + 27, 390, 2);
       }
       YEARS.forEach((r, i) => {
         const [x, y, w, h] = rowRect(i), on = st.sel.includes(r.y);
         if (on) { c.fillStyle = 'rgba(255,214,64,.55)'; c.fillRect(x, y + 2, w, h - 2); }
         c.fillStyle = r.leto === 'veľmi suché' || r.pramen === 'nula' ? '#2a1508' : '#3a2a18';
-        c.font = 'italic 17px "Segoe Print", "Comic Sans MS", cursive';
-        [String(r.y), r.leto, r.pramen, r.sneh, r.kuk].forEach((t, j) => c.fillText(t, x + 8 + COLS[j], y + 6));
+        c.font = 'italic 15px "Segoe Print", "Comic Sans MS", cursive';
+        [String(r.y), r.leto, r.pramen, r.sneh, r.kuk].forEach((t, j) => c.fillText(t, x + 8 + COLS[j], y + 4));
         c.fillStyle = 'rgba(90,60,30,.15)'; c.fillRect(x, y + h, w, 1);
       });
       c.font = '20px system-ui'; c.fillStyle = '#ffe08a';
@@ -515,6 +517,8 @@
     player: 'fox', floor: [[0, 640], [520, 640], [520, 712], [0, 712]], scale: { y0: 640, s0: 0.6, y1: 712, s1: 0.66, clamp: true },
     freeWalk: true,
     noWalk: (g) => !!g.flagv('rk_step'),
+    // la rambarde passe devant ceux qui sont sur le pont ou la plateforme
+    front(c, g, E) { const im = E.img('art/rokle_zabradlie.png'); if (im && im.naturalWidth) c.drawImage(im, 420, 180); },
     sprites: [gab(220, 668), andrea(330, 1, 662), twoPose('zaba', 'zaba_a', 'zaba_b', 1250, 700, 56, { min: 2, max: 5, hold: [0.6, 1.2] })],
     ambient: [
       { kamzik: true, img: 'art/kamzik_a.png', w: 120, when: (g) => g.flag('rk_ready') && !g.flag('rk_climb'), cross: KAMZIK.cross },
@@ -564,7 +568,7 @@
           }
           g.setFlag('rk_climb');
           await follow(g, 'fox', [[390, 648], 'up', [390, 470]]);
-          g.climb('fox', null);
+          g.climb('fox', 'hold');
           await say(g, 'fox', 'Zatváram oči. Andrea, hovor!', 'Je ferme les yeux. Andrea, parle !', [['zatvárať', 'fermer'], ['oči', 'les yeux']]);
           await g.openPanel(climbPanel, { step: 0, errs: 0 });
           g.learn('hore', 'en haut'); g.learn('ešte', 'encore'); g.learn('doprava', 'vers la droite'); g.learn('doľava', 'vers la gauche');
