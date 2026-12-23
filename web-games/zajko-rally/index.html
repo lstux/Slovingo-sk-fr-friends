@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#1b3340">
 <link rel="icon" href="data:,">
 <title>Zajko Rally — Cesta slobody</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
-<body data-v="6" data-state="load">
+<body data-v="8" data-state="load">
 <canvas id="c"></canvas>
 <header id="hud">
   <div class="gauge"><strong id="speed">0</strong><span>km/h</span></div>
@@ -39,23 +39,32 @@ addEventListener('error', function (e) {
 }, true);
 </script>
 <section class="screen" id="title" hidden>
-  <p class="eyebrow">Vysoké Tatry · spéciale 1</p>
+  <p class="eyebrow" id="num"></p>
   <h1>Zajko <em>Rally</em></h1>
-  <p class="route">Cesta slobody<small>Štrbské Pleso → Tatranská Lomnica</small></p>
+  <div class="pick"><button id="prev" type="button" aria-label="Spéciale précédente">‹</button><p class="route"><span id="name"></span><small id="way"></small><small id="what"></small></p><button id="next" type="button" aria-label="Spéciale suivante">›</button></div>
   <div class="modes" role="group" aria-label="Difficulté"><button type="button" data-mode="lahke">Ľahké<small>facile</small></button><button type="button" data-mode="normalne">Normálne<small>normal</small></button><button type="button" data-mode="tazke">Ťažké<small>difficile</small></button></div>
-  <button id="go" class="big" type="button">Ideme!</button>
+  <div class="start"><button id="go" class="big" type="button">Ideme!</button><button id="toGarage" class="wrench" type="button">🔧<small>Dielňa</small></button></div>
   <div class="opts"><button id="subs" class="link" type="button"></button><button id="auto" class="link" type="button"></button></div>
   <p id="best"></p>
   <p class="help">Pour déraper : tourne et touche le frein à main (« Ručná », ou Espace), puis garde les gaz. Contre-braque pour en sortir.<br> Clavier : flèches, P pour la pause.<br> Écoute Andrea : elle annonce chaque virage en slovaque.</p>
-  <a class="link" href="../index.html">← Les jeux</a>
+  <div class="opts"><button data-tune class="link" type="button">⚙️ Réglages d'essai</button><a class="link" href="../index.html">← Les jeux</a></div>
 </section>
-<section class="screen" id="pause" hidden><h2>Pauza</h2><button id="resume" class="big" type="button">Pokračovať<small>continuer</small></button><button id="restart" type="button" class="link">Recommencer</button><button data-title type="button" class="link">Menu</button></section>
+<section class="screen" id="pause" hidden><h2>Pauza</h2><button id="resume" class="big" type="button">Pokračovať<small>continuer</small></button><button id="restart" type="button" class="link">Recommencer</button><button data-tune type="button" class="link">⚙️ Réglages d'essai</button><button data-title type="button" class="link">Menu</button></section>
 <section class="screen" id="end" hidden>
-  <div id="medal"></div><h2 id="endSk"></h2><p id="endFr"></p><p id="endTime"></p><p id="endInfo"></p>
+  <div id="medal"></div><h2 id="endSk"></h2><p id="endFr"></p><p id="endTime"></p><p id="endInfo"></p><p id="won"></p>
   <button id="again" class="big" type="button">Ešte raz!<small>encore une fois</small></button>
   <p class="help">Ce qu'Andrea a dit (touche pour réécouter) :</p><div id="words"></div>
   <button data-title type="button" class="link">Menu</button>
 </section>
-<script type="module" src="js/main.js?v=6"></script>
+<section class="screen sheet" id="garage" hidden>
+  <header><div class="boss"></div><div class="talk"><h2>Dielňa majstra Jazveca</h2><p class="say"></p></div><span class="coins"></span></header>
+  <p class="help">Les 🌰 (šišky) se gagnent à chaque arrivée : 5 pour l'or, 3 pour l'argent, 2 pour le bronze, et 1 de plus sans aucun choc. Un accessoire par emplacement.</p>
+  <div class="shop"></div><button data-back type="button" class="big">Späť<small>retour</small></button>
+</section>
+<section class="screen sheet" id="tune" hidden>
+  <h2>Réglages d'essai</h2><p class="help">100 % = la voiture d'origine. Change, essaie (depuis la pause, c'est immédiat), puis copie tes valeurs pour les envoyer à Claude. Les accessoires s'ajoutent par-dessus.</p>
+  <div class="sliders"></div><div class="opts"><button type="button" class="link zero">Tout remettre à 100 %</button><button type="button" class="link copy">Copier mes réglages</button></div><button data-back type="button" class="big">Späť<small>retour</small></button>
+</section>
+<script type="module" src="js/main.js?v=8"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 // Les images. Chaque planche est une grille 4 x 2 (cases 512 x 341) ; tant que l'image peinte n'est pas la
 // (chemin ajoute a PAINTED), un dessin provisoire est trace ici.
+import { SKETCH, skyline } from './docasne.js?v=8';
 export const PAINTED = { auto: 'art/tatry/auto.webp?v=2', divaci: 'art/tatry/divaci.webp', efekty: 'art/tatry/efekty.webp', krajnica: 'art/tatry/krajnica.webp', miesta: 'art/tatry/miesta.webp', okraj: 'art/tatry/okraj.webp', panorama_juh: 'art/tatry/panorama_juh.webp', panorama_sever: 'art/tatry/panorama_sever.webp', smyk: 'art/tatry/smyk.webp?v=2', stromy: 'art/tatry/stromy.webp', titul: 'art/tatry/titul.webp' };   // ecrit par tools/import_rally.py
 export const SHEETS = {
   stromy: ['smrek_a', 'smrek_b', 'smrek_c', 'kosodrevina', 'suchy', 'jarabina', 'balvan', 'kvety'],
@@ -9,6 +10,20 @@ export const SHEETS = {
   okraj: ['stlpik', 'trava_a', 'trava_b', 'kamene', 'plot', 'krik', 'patnik', 'bodliak'],
   smyk: ['l25', 'l55', 'p25', 'p55', 'skok', 'dopad', 'plyn', 'listie'],
   efekty: ['prach_a', 'prach_b', 'prach_c', 'prach_d', 'strk', 'trava_let', 'iskry', 'listy'],
+  // une planche de lieux et une planche d'alentours par speciale
+  ba_miesta: ['modry', 'reduta', 'michalska', 'martin', 'bahrad', 'ufo', 'parnik', 'devin'],
+  ba_okolie: ['ba_domy', 'ba_palace', 'ba_zabradlie', 'lipa', 'topol', 'vrba', 'ba_lampa', 'ba_elektricka'],
+  bo_miesta: ['kolonada', 'barlolamac', 'synagoga', 'tnveza', 'tnhrad', 'uhrovec', 'lipamat', 'bojnice'],
+  bo_okolie: ['dedina', 'slnecnice', 'kukurica', 'buk', 'jablon', 'stoh', 'kaplnka', 'bocian'],
+  or_miesta: ['istebne', 'orhrad', 'plt', 'podbiel', 'tvrdosin', 'slanica', 'vlacik', 'zuberec'],
+  or_okolie: ['drevenice', 'breza', 'papradie', 'ostrva', 'ovce', 'salas', 'baca', 'dazdnik'],
+  sp_miesta: ['brana', 'radnica', 'jakubveza', 'marianska', 'kapitula', 'sphrad', 'drevenik', 'zehra'],
+  sp_okolie: ['lev_domy', 'psenica', 'mak', 'hruska', 'bozia', 'kombajn', 'sysle', 'kravy'],
+  ke_miesta: ['jahodna', 'vyhliadka', 'jakab', 'immaculata', 'divadlo', 'urban', 'dom', 'michal'],
+  ke_okolie: ['ke_domy', 'ke_palace', 'ke_lampa', 'ke_elektricka', 'gastan', 'dub_jesen', 'fontana', 'kaviaren'],
+  po_miesta: ['solivar', 'kapusany', 'sarishrad', 'kalvaria', 'rakoci', 'neptun', 'gkat', 'mikulas'],
+  po_okolie: ['po_domy', 'po_lampa', 'ohnostroj', 'stanok', 'babka_noc', 'divaci_noc', 'macka', 'sova'],
+  doplnky: ['x_box', 'x_doska', 'x_lyze', 'x_vlajky', 'x_lopticka', 'x_chladnicka', 'x_zemiaky', 'x_nalepka'],
   auto: ['rovno', 'vlavo', 'smyk_l', 'vpravo', 'smyk_p', 'brzda', 'naraz', 'vyhra'],
 };
 export const WHERE = {}; for (const s in SHEETS) SHEETS[s].forEach((n, i) => { WHERE[n] = [s, i % 4, i >> 2]; });
@@ -106,7 +121,7 @@ export async function loadSheet(name) {
   SHEETS[name].forEach((n, i) => {
     c.save(); c.beginPath(); c.rect((i % 4) * CW, (i >> 2) * CH, CW, CH); c.clip();
     c.translate((i % 4 + .5) * CW, ((i >> 2) + 1) * CH - 3); c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = INK;
-    (DRAW[n] || (() => {}))(c); c.restore();
+    (DRAW[n] || SKETCH[n] || (() => {}))(c); c.restore();
   });
   return cv;
 }
@@ -114,8 +129,9 @@ export async function loadSheet(name) {
 // Panoramas (3:1, demi-tour d'horizon chacun). Horizon au quart bas ; provisoire : la vraie ligne de crete, en simplifie.
 const RIDGE = [[0, .1], [.04, .16], [.09, .2], [.13, .3], [.155, .36], [.175, .3], [.22, .22], [.27, .27], [.31, .33], [.345, .3], [.38, .36], [.41, .31], [.45, .35], [.48, .4], [.51, .43], [.54, .37], [.58, .32], [.62, .37], [.66, .38], [.7, .31], [.74, .33], [.78, .37], [.815, .44], [.84, .38], [.865, .4], [.9, .31], [.94, .22], [1, .1]];
 const SOUTH = [[0, .1], [.1, .12], [.2, .15], [.3, .19], [.42, .17], [.52, .2], [.63, .24], [.7, .21], [.8, .16], [.9, .12], [1, .1]];
-export async function loadPanorama(which) {
+export async function loadPanorama(which, stage) {
   const key = 'panorama_' + which; if (PAINTED[key]) return load(PAINTED[key]);
+  if (stage?.sketch) return skyline(stage.sketch, which.slice(-1), 2048, 683);
   const W = 2048, H = 683, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), hz = H * .75;
   const sky = c.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, '#6fb2e2'); sky.addColorStop(1, '#dcebf0'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
   c.fillStyle = '#ffffffcc'; for (let i = 0; i < 9; i++) { const x = rnd(i + 7) * W, y = 60 + rnd(i + 70) * 180; for (let j = 0; j < 5; j++) { c.beginPath(); c.ellipse(x + j * 34 - 60, y + (j % 2) * 9, 48, 18, 0, 0, 7); c.fill(); } }

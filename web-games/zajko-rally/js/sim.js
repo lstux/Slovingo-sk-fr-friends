@@ -2,20 +2,36 @@
 // La voiture vit dans le repere de la route : s le long de l'axe, d a gauche de l'axe, phi l'angle du mouvement,
 // slip l'angle de glisse (psi = phi + slip : ou pointe le nez). Le derapage est un etat a part : le frein a main le lance,
 // les gaz et le volant le tiennent, contre-braquer ou lacher tout l'arrete.
-import { HALF } from './track.js?v=6';
+import { HALF } from './track.js?v=8';
 export const MODES = {
-  lahke: { vmax: 39, grip: 16, assist: .62, name: 'Ľahké' },
+  lahke: { vmax: 39, grip: 16, assist: .5, name: 'Ľahké' },
   normalne: { vmax: 47, grip: 15, assist: .25, name: 'Normálne' },
   tazke: { vmax: 53, grip: 14, assist: 0, name: 'Ťažké' },
 };
+// Les reglages de la voiture : 1 = d'origine. Les accessoires de l'atelier multiplient ces valeurs, la page d'essai aussi.
+export const TUNE = {
+  acc: { sk: 'Zrýchlenie', fr: 'accélération', min: .5, max: 2 },
+  vmax: { sk: 'Maximálna rýchlosť', fr: 'vitesse maximale', min: .7, max: 1.6 },
+  grip: { sk: 'Priľnavosť', fr: 'tenue de route', min: .6, max: 1.6 },
+  brake: { sk: 'Brzdy', fr: 'freinage', min: .5, max: 1.6 },
+  drift: { sk: 'Šmyk', fr: 'dérapage', min: .5, max: 1.6 },
+  steer: { sk: 'Riadenie', fr: 'direction : vivacité', min: .5, max: 1.8 },
+  off: { sk: 'Terén', fr: 'hors de la route', min: .5, max: 2 },
+  mass: { sk: 'Hmotnosť', fr: 'poids', min: .6, max: 1.6 },
+};
+/** Les valeurs utilisees par la conduite : mode de difficulte x reglages x etat de la route (pluie). */
+export function params(mode, tune = {}, wet = 1) {
+  const m = MODES[mode], k = (n) => { const v = tune[n] ?? 1, r = TUNE[n]; return Math.min(r.max, Math.max(r.min, v)); };
+  return { assist: m.assist, vmax: m.vmax * k('vmax'), grip: m.grip * k('grip') * wet, acc: 10.5 * k('acc') / k('mass'), brake: 21 * k('brake') / Math.sqrt(k('mass')) * Math.sqrt(wet), drift: k('drift'), steer: k('steer'), off: k('off'), mass: k('mass') };
+}
 const G = 9.81, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 
 export class Sim {
-  constructor(track, obstacles, mode = 'normalne') {
-    this.t = track; this.obs = obstacles || []; this.m = MODES[mode]; this.mode = mode;
+  constructor(track, obstacles, mode = 'normalne', tune = {}) {
+    this.t = track; this.obs = obstacles || []; this.m = params(mode, tune, track.wet || 1); this.mode = mode;
     this.s = 14; this.d = 0; this.psi = 0; this.phi = 0; this.kc = 0; this.slip = 0; this.drift = 0; this.driftT = 0; this.easeT = 0; this.v = 0;
     this.y = track.at(track.Y, this.s); this.vy = 0; this.air = false;
-    this.time = 0; this.running = false; this.done = false; this.resetT = 0; this.crashT = 0; this.crashes = 0; this.resets = 0; this.offT = 0;
+    this.time = 0; this.running = false; this.done = false; this.resetT = 0; this.crashT = 0; this.crashes = 0; this.resets = 0; this.offT = 0; this.rubT = 0;
     this.steer = 0; this.note = 0; this.events = [];
   }
   emit(type, data) { this.events.push({ type, ...data }); }
@@ -30,8 +46,9 @@ export class Sim {
       return;
     }
     if (this.crashT > 0) this.crashT -= dt;
+    if (this.rubT > 0) this.rubT -= dt;
     const k = t.at(t.K, this.s), grade = t.at(t.G, this.s), off = Math.abs(this.d) > HALF + .3, v = this.v;
-    this.steer += clamp(inp.steer - this.steer, -5 * dt, 5 * dt);   // le volant n'est pas instantane
+    this.steer += clamp(inp.steer - this.steer, -5 * m.steer * dt, 5 * m.steer * dt);   // le volant n'est pas instantane
 
     // --- derapage : lance par le frein a main en tournant, tenu aux gaz
     const st = this.steer;
@@ -45,26 +62,26 @@ export class Sim {
     const dr = this.drift, q = st * dr;   // q : 1 = on braque dans le derapage, -1 = on contre-braque
 
     // --- direction : la courbure possible diminue avec la vitesse (adherence) ; en glisse, la voiture pivote davantage
-    const grip = m.grip * (off ? .55 : 1) * (dr ? 1.3 : 1), kmax = Math.min(dr ? .08 : .06, grip / (v * v + 1));
+    const grip = m.grip * (off ? Math.min(1, .55 * m.off) : 1) * (dr ? 1.3 : 1), kmax = Math.min(dr ? .08 : .06, grip / (v * v + 1));
     let kc = dr ? dr * kmax * (.5 + .5 * q) : st * kmax;
     if (m.assist && !this.done) {   // aide : une partie du virage est prise toute seule, et retour doux vers la route
       kc += m.assist * (dr ? .5 : 1) * clamp(k, -kmax, kmax) - m.assist * .010 * clamp(this.d + this.phi * 9, -5, 5);
       kc = clamp(kc, -kmax * 1.15, kmax * 1.15);
     }
     if (this.done) kc = clamp(k - .02 * this.d - .25 * this.phi, -.06, .06);
-    if (!this.air) this.kc += (kc - this.kc) * Math.min(1, (off ? 5 : 8) * dt);
+    if (!this.air) this.kc += (kc - this.kc) * Math.min(1, (off ? 5 : 8) * m.steer * dt);
     const sdot = v * Math.cos(this.phi) / Math.max(.3, 1 - this.d * k);
     this.phi = clamp(this.phi + ((this.air ? 0 : v * this.kc) - k * sdot) * dt, -1.2, 1.2);
-    const want = dr ? dr * (.5 + .24 * q + (inp.hand ? .16 : 0)) : st * .07 * Math.min(1, v / 20);
+    const want = dr ? dr * m.drift * (.5 + .24 * q + (inp.hand ? .16 : 0)) : st * .07 * Math.min(1, v / 20);
     this.slip += (want - this.slip) * Math.min(1, (dr ? 5.5 : 4.5) * dt);
     this.psi = this.phi + this.slip;
 
     // --- vitesse
     let a = 0;
     if (!this.air) {
-      a = inp.gas * (dr ? 7 : 10.5) * (1 - (v / m.vmax) ** 2) - inp.brake * 21 - (inp.hand ? dr ? 5 : 9 : 0) - .25 - .012 * v - G * grade * .45;
+      a = inp.gas * m.acc * (dr ? .67 : 1) * (1 - (v / m.vmax) ** 2) - inp.brake * m.brake - (inp.hand ? dr ? 5 : 9 : 0) - .25 - .012 * v - G * grade * .45;
       if (dr) a -= Math.abs(this.slip) * (2 + v * .08);
-      if (off && v > 9) a -= 9 + (v - 9) * .7;
+      if (off && v > 9) a -= (9 + (v - 9) * .7) / m.off;
     }
     this.v = Math.max(0, v + a * dt);
     this.s = Math.min(this.s + sdot * dt, t.len - 2);
@@ -85,13 +102,13 @@ export class Sim {
         if (o.s > this.s + 2) break;
         if (this.crashT <= 0 && Math.abs(o.s - this.s) < 1.7 && Math.abs(o.d - this.d) < o.r + .8) {
           this.crashes++; this.crashT = 1.3; this.emit('crash', { what: o.what, v: this.v });
-          this.v *= .22; const side = Math.sign(this.d - o.d) || 1;
+          this.v *= Math.min(.6, .22 * m.mass); const side = Math.sign(this.d - o.d) || 1;
           this.d += side * .8; this.psi = this.phi = -Math.sign(this.d) * .25; this.kc = this.slip = this.drift = 0;
         }
       }
       // glissieres : on frotte, on perd un peu de vitesse, mais on reste sur la route
-      for (const g of t.rails) if (this.s > g.a && this.s < g.b && this.d * g.side > 6 && this.d * g.side < 8.5) {
-        this.d = 6 * g.side; if (this.phi * g.side > 0) { const hard = this.phi * g.side; this.phi = -this.phi * .25; this.v *= 1 - Math.min(.4, hard * .8); this.kc = 0; this.drift = 0; this.emit('scrape', { hard }); }
+      for (const g of t.rails) if (this.s > g.a && this.s < g.b && this.d * g.side > (g.at || 6) && this.d * g.side < (g.at || 6) + 2.5) {
+        this.d = (g.at || 6) * g.side; if (this.phi * g.side > 0) { const hard = this.phi * g.side; this.phi = -Math.min(.05, hard * .25) * g.side; this.kc = 0; this.drift = 0; if (this.rubT <= 0) { this.v *= 1 - Math.min(.4, hard * .8); this.emit('scrape', { hard }); this.rubT = .45; } else this.v -= 7 * dt; }
       }
       this.offT = off ? this.offT + dt : 0;
       if (Math.abs(this.d) > 19 || Math.abs(this.phi) > 1.15 || (off && this.v < 1.5 && this.offT > 2.5)) { this.resetT = 1.4; this.resets++; this.offT = 0; this.emit('reset'); }
