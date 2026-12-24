@@ -51,7 +51,7 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 
 ## 4. La vignette de la manette Bluetooth : `art/manette_src.png` (vignette 16:9, image pleine)
 
-**À joindre** : À la suite de la vignette de Zajko Run, dans la même conversation. Elle remplace le petit dessin provisoire de la dernière ligne de la liste.
+**À joindre** : À la suite de la vignette de Zajko Run, dans la même conversation. Elle illustre la dernière ligne de la liste.
 
 ```
 Now draw another thumbnail of the same series: same drawing style, same thickness of outlines, same way of filling the picture as the Zajko Run thumbnail. Landscape 16:9 (1536x864 pixels), a full picture right to the edges, no frame, no rounded corners.

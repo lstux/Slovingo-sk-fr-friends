@@ -12,6 +12,7 @@
 #define PROGMEM
 #include "fonts.inc"
 #include "fond.inc"
+#include "manette.inc"
 
 namespace {
 const uint16_t BG = 0x10A3, PANEL = 0x18E6, LINE = 0x31A8, INK = 0xF77B, DIM = 0xA535, ORANGE = 0xFB00, YELLOW = 0xFF2A,
@@ -181,21 +182,6 @@ void App::scan() {
     if (!keep.empty() && items_[i].file == keep) sel_ = (int)i;
 }
 
-// vignette provisoire de la manette, en attendant une image peinte
-static void padTile(uint16_t* px) {
-  auto rect = [&](int x, int y, int w, int h, uint16_t c) {
-    for (int j = y; j < y + h; j++) std::fill(px + j * TILE_W + x, px + j * TILE_W + x + w, c);
-  };
-  rect(0, 0, TILE_W, TILE_H, LINE);
-  rect(17, 10, 52, 28, INK);
-  rect(13, 14, 60, 20, INK);
-  rect(28, 15, 30, 18, BG);
-  rect(18, 22, 8, 3, BG);
-  rect(20, 20, 3, 7, BG);
-  rect(66, 20, 4, 4, ORANGE);
-  rect(61, 25, 4, 4, ORANGE);
-}
-
 // l'en-tete (nom, image) n'est lu que pour la page affichee
 void App::loadPage(int first) {
   for (int i = 0; i < (int)items_.size(); i++) {
@@ -203,7 +189,7 @@ void App::loadPage(int first) {
     if (i < first || i >= first + PER_PAGE) { it.fw.reset(); continue; }
     if (it.fw) continue;
     it.fw.reset(new FwInfo);
-    if (it.pad) { padTile(it.fw->tile); continue; }
+    if (it.pad) { std::copy(manette_px, manette_px + TILE_W * TILE_H, it.fw->tile); continue; }
     const char* e = fwInfo(std::string(h_.root()) + "/odroid/firmware/" + it.file, *it.fw);
     std::string base = it.file.substr(0, it.file.size() - 3);
     it.title = base;

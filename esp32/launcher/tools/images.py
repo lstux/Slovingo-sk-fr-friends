@@ -5,6 +5,7 @@
 
 - fond_src.png       -> src/core/fond.inc : 320x240, 255 couleurs (77 Ko de flash)
 - zajko-run_src.png  -> ../zajko-run/art/fw_tile.{png,raw} : la vignette 86x48 du .fw et du catalogue
+- manette_src.png    -> src/core/manette.inc : la vignette 86x48 de la ligne « Manette Bluetooth » (8 Ko)
 """
 import os
 import struct
@@ -40,13 +41,29 @@ def fond():
     open(os.path.join(ROOT, "src", "core", "fond.inc"), "w").write("".join(out))
 
 
-def tile(src, box, dest):
+def small(src, box):
     im = Image.open(os.path.join(ART, src)).convert("RGB").crop(box).resize((86, 48), Image.LANCZOS)
-    im = ImageEnhance.Color(im.filter(ImageFilter.UnsharpMask(0.7, 80, 2))).enhance(1.08)
+    return ImageEnhance.Color(im.filter(ImageFilter.UnsharpMask(0.7, 80, 2))).enhance(1.08)
+
+
+def pixels(im):
+    return [rgb565(*im.getpixel((x, y))) for y in range(48) for x in range(86)]
+
+
+def tile(src, box, dest):
+    im = small(src, box)
     im.save(dest + ".png")
-    open(dest + ".raw", "wb").write(b"".join(struct.pack("<H", rgb565(*im.getpixel((x, y)))) for y in range(48) for x in range(86)))
+    open(dest + ".raw", "wb").write(b"".join(struct.pack("<H", c) for c in pixels(im)))
+
+
+def manette():
+    px = pixels(small("manette_src.png", (0, 4, 1672, 937)))
+    out = ["// Genere par tools/images.py a partir de art/manette_src.png.\n", "static const uint16_t manette_px[86 * 48] = {\n"]
+    out += [",".join(map(str, px[i:i + 86])) + ",\n" for i in range(0, len(px), 86)]
+    open(os.path.join(ROOT, "src", "core", "manette.inc"), "w").write("".join(out) + "};\n")
 
 
 if __name__ == "__main__":
     fond()
     tile("zajko-run_src.png", (40, 0, 1633, 889), os.path.join(ROOT, "..", "zajko-run", "art", "fw_tile"))
+    manette()

@@ -51,7 +51,7 @@ Under his feet, only the roof and a strip of the red and cream side of the tram 
 {STYLE}""",
   check="**Gab très grand et reconnaissable** même en plissant les yeux ; ciel clair derrière lui ; rien de coupé en haut des oreilles ; **aucun texte** (le launcher écrit le nom à côté)."),
  dict(n=4, title="La vignette de la manette Bluetooth", file="manette_src.png", kind="vignette 16:9, image pleine", ref=None,
-  attach="À la suite de la vignette de Zajko Run, dans la même conversation. Elle remplace le petit dessin provisoire de la dernière ligne de la liste.",
+  attach="À la suite de la vignette de Zajko Run, dans la même conversation. Elle illustre la dernière ligne de la liste.",
   prompt=f"""Now draw another thumbnail of the same series: same drawing style, same thickness of outlines, same way of filling the picture as the Zajko Run thumbnail. {WIDE}
 
 Close-up of a small white handheld game console, seen from the front, held firmly by the two orange paws of the fox Gab, with the cuffs of his royal blue hoodie visible at the bottom left and right corners. The console is wider than tall, with rounded corners: a black cross-shaped direction pad on the left, a dark blank screen in the middle, two round orange buttons on the right. It is BIG: it fills about 80% of the width. From its top edge, three simple thick white curved radio waves go up, to show that it is a wireless controller. Gab's face is not visible.
