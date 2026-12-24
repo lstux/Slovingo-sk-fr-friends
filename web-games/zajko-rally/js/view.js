@@ -1,7 +1,8 @@
 // L'image : une route en 3D, un horizon peint et des decors en images plates tournees vers la camera.
 import * as THREE from '../vendor/three.module.min.js';
-import { STEP, HALF, SURF } from './track.js?v=21';
-import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js?v=21';
+import { STEP, HALF, SURF } from './track.js?v=22';
+import { around } from './okolo.js?v=22';
+import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js?v=22';
 THREE.ColorManagement.enabled = false;
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -164,7 +165,7 @@ export class View {
   // ------------------------------------------------ arbres, reperes, spectateurs
   scatter() {
     const t = this.t, st = this.stage, put = [], free = (x, z, m) => { const q = this.near(x, z, 3); return !q || q.d > m; }, L = this.lakeP;
-    const add = (name, s, d, w, o = {}) => { const p = t.pos(s, d); if (!o.force && !free(p.x, p.z, o.m || 7.2)) return; if (L && !o.force && Math.hypot(p.x - L.x, p.z - L.z) < L.r + 6) return; const y = o.y !== undefined ? p.y + o.y : this.height(p.x, p.z); put.push({ name, x: p.x, y: y - w * .012, z: p.z, w, s }); if (o.hit) this.obstacles.push({ s, d, r: o.hit, what: name }); };
+    const add = (name, s, d, w, o = {}) => { const p = t.pos(s, d); if (!o.force && !free(p.x, p.z, o.m || 7.2)) return; if (L && !o.force && Math.hypot(p.x - L.x, p.z - L.z) < L.r + 6) return; const y = o.y !== undefined ? p.y + o.y : this.height(p.x, p.z); put.push({ name, x: p.x, y: y - w * .012, z: p.z, w, s, d }); if (o.hit) this.obstacles.push({ s, d, r: o.hit, what: name }); };
     // en ville : ni arbres ni herbes contre les facades, mais des lampadaires
     const F = st.forest, sum = F.reduce((x, f) => x + f[1], 0); for (const f of F) f[1] /= sum;
     const built = (s, side) => (st.walls || []).some((w) => w.side === side && s > w.a - 14 && s < w.b + 14), wet = (s, d) => (st.water || []).some((w) => w.side === Math.sign(d) && s > w.a - 20 && s < w.b + 20 && Math.abs(d) > w.d0 - 9 && Math.abs(d) < w.d1 + 20);
@@ -195,6 +196,7 @@ let acc = 0, pick = F[F.length - 1]; for (const f of F) { acc += f[1]; if (q < a
     for (let k = 0; k < 7; k++) { const F1 = st.crowd ? [...st.crowd, 'medved', 'turisti', 'deti'] : ['deti', 'babka', 'orol', 'kamzik', 'medved', 'turisti', 'svist'], F2 = st.crowd ? ['babka', 'orol', ...st.crowd] : ['svist', 'diviak', 'turisti', 'medved', 'kamzik', 'orol', 'deti']; add(F1[k % F1.length], t.finish - 12 + k * 3.2, 9.4, 3.6, { m: 7 }); add(F2[k % F2.length], t.finish - 14 + k * 3.4, -9.4, 3.6, { m: 7 }); }
     for (const p of st.places) add('rozcestnik', p.s, -9, 5, { m: 6, hit: .5 });
     for (const l of st.landmarks) add(l.art, l.s, l.d, l.w, { force: true, y: l.y });
+    this.around = around(put, t);
     // un lot par planche et par troncon de 260 m : seul ce qui est devant nous est dessine
     const lots = {}; for (const p of put) { const [sh, cx, cy] = WHERE[p.name], k = sh + '|' + (p.s / 260 | 0); (lots[k] = lots[k] || []).push([p, cx, cy]); }
     this.mats = {}; const quad = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0);

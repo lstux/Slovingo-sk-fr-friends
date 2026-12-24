@@ -1,7 +1,7 @@
 // L'atelier de Marek (le blaireau de Friends, qui a quitte le datacentre) : accessoires de tuning familial. Un par emplacement ; chacun multiplie des reglages de la voiture (TUNE, sim.js).
 // Monnaie : les sisky (sg. siska : pomme de pin, et aussi beignet). Slovaque a faire relire par un natif.
-import { TUNE } from './sim.js?v=21';
-import { PAINTED } from './art.js?v=21';
+import { TUNE } from './sim.js?v=22';
+import { PAINTED } from './art.js?v=22';
 export const SLOTS = { strecha: ['Strecha', 'le toit'], vnutro: ['Vnútro', 'l\'intérieur'], zadok: ['Zadok', 'l\'arrière'], motor: ['Motor a kolesá', 'moteur et roues'] };
 // [emplacement, emoji provisoire, prix, nom sk, nom fr, effets, boniment sk, boniment fr, case de « doplnky » visible sur la voiture]
 const I = {

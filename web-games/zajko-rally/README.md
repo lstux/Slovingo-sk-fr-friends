@@ -37,6 +37,7 @@ Sept spéciales de 2 à 3 minutes, dans l'ordre du roadtrip :
 | `js/track.js` | la route et le carnet de notes d'Andrea, calculé à partir des virages |
 | `js/sim.js` | la conduite, sans affichage, et le robot de test |
 | `js/zvuk.js` | tous les sons, fabriqués par le code : moteur et boîte de vitesses, pneus, revêtements, turbo, fanfare |
+| `js/okolo.js` | ce qu'on entend autour : arbres, public, animaux, clochers, trams, d'après la position des décors |
 | `js/view.js` | la 3D (Three.js 0.170, copié dans `vendor/`, pas de CDN) |
 | `js/art.js` | les planches d'images ; un dessin provisoire remplace chaque image pas encore peinte |
 | `js/main.js` | écrans, commandes, voix, sons |

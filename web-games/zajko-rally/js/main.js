@@ -1,13 +1,14 @@
 // Zajko Rally : ecrans, commandes, voix et sons. La conduite est dans sim.js, l'image dans view.js.
-import { STAGES } from './stages.js?v=21';
-import { buildTrack } from './track.js?v=21';
-import { Sim, bot, MODES, params } from './sim.js?v=21';
-import { garage, sliders, effects } from './garage.js?v=21';
-import { sound as makeSound } from './zvuk.js?v=21';
-import { View } from './view.js?v=21';
+import { STAGES } from './stages.js?v=22';
+import { buildTrack } from './track.js?v=22';
+import { Sim, bot, MODES, params } from './sim.js?v=22';
+import { garage, sliders, effects } from './garage.js?v=22';
+import { echo } from './okolo.js?v=22';
+import { sound as makeSound } from './zvuk.js?v=22';
+import { View } from './view.js?v=22';
 
 // Une ancienne page gardee en memoire par le telephone, avec ce code plus recent : on recharge la bonne page (une seule fois).
-const VERSION = '21';
+const VERSION = '22';
 if (document.body.dataset.v !== VERSION) {
   const l = document.querySelector('#loading'), again = location.search.includes('maj=' + VERSION);
   l.textContent = again ? 'Une ancienne version est restée en mémoire : ferme cet onglet et rouvre le jeu.' : 'Mise à jour du jeu…';
@@ -25,7 +26,7 @@ if (!MODES[mode]) mode = 'lahke';
 const fmt = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 
 // ---------------------------------------------------------------- voix et sons
-let ac = null, snd = null, voice = null, talkT = 0, motorVol = store.get('motor', .7);   // talkT : jusqu'a quand quelqu'un parle
+let ac = null, snd = null, voice = null, talkT = 0, aroundI = 0, natureT = 2, motorVol = store.get('motor', .7);   // talkT : jusqu'a quand quelqu'un parle
 const pickVoice = () => { if ('speechSynthesis' in window) voice = speechSynthesis.getVoices().find((v) => /^sk/i.test(v.lang)) || null; };
 pickVoice(); if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
 function speak(sk, force) {
@@ -36,7 +37,11 @@ function audio() { if (ac || !(window.AudioContext || window.webkitAudioContext)
 function beep(...a) { if (snd && sound) snd.beep(...a); }
 function engine(run, dt = .016) {
   if (!snd) return; const on = run && sound, z = sim.surf && (stage.surf || []).find((u) => sim.s >= u.a && sim.s < u.b);
-  snd.frame(dt, on ? { v: sim.v, vmax: sim.m.vmax, gas: sim.gas ? 1 : 0, brake: sim.braking, air: sim.air, off: sim.off, drift: sim.drift, slip: sim.slip, surf: z?.type, loose: z && z.type !== 'macky', turbo: shop.on.zadok === 'chladnicka' } : null, performance.now() < talkT);
+  snd.frame(dt, on ? { v: sim.v, vmax: sim.m.vmax, gas: sim.gas ? 1 : 0, brake: sim.braking, air: sim.air, off: sim.off, drift: sim.drift, slip: sim.slip, surf: z?.type, loose: z && z.type !== 'macky', turbo: shop.on.zadok === 'chladnicka', climb: track.at(track.G, sim.s), bend: track.at(track.K, sim.s + sim.v * .35), echo: echo(stage, sim.s) } : null, performance.now() < talkT);
+  snd.rain(on && stage.world?.rain);
+  // le decor qui defile : arbres, public, animaux, clochers
+  const L = view.around || []; while (aroundI < L.length && L[aroundI].s < sim.s) { const a = L[aroundI++]; if (on && sim.s - a.s < 12) snd.pass(a.kind, a.side, a.v, sim.v); }
+  if (on && (natureT -= dt) <= 0 && state === 'race') { natureT = 1.6 + Math.random() * 3.4; const city = view.isCity(sim.s), W = stage.world || {}; snd.pass(W.rain ? Math.random() < .22 ? 'thunder' : 'splash' : W.beam ? city ? '' : 'cricket' : city ? '' : 'bird', Math.random() < .5 ? 1 : -1, .6 + Math.random() * .4); }
 }
 
 // ---------------------------------------------------------------- commandes
@@ -80,7 +85,7 @@ const pos = () => { const p = track.pos(sim.s, sim.d); return [p.x, p.y, p.z]; }
 
 // ---------------------------------------------------------------- deroulement
 function show(id) { document.body.dataset.state = state; document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== id; }); }
-function fresh(m) { track = buildTrack(stage); sim = new Sim(track, view.obstacles, m, effects(shop.on, hand)); view.wear(shop.on); talkI = 0; view.camP = null; placeI = 0; saidKids = false; heard = new Map(); chatT = 0; $('#chat').classList.remove('on'); $('#place').classList.remove('on'); }
+function fresh(m) { track = buildTrack(stage); sim = new Sim(track, view.obstacles, m, effects(shop.on, hand)); view.wear(shop.on); talkI = 0; aroundI = 0; view.camP = null; placeI = 0; saidKids = false; heard = new Map(); chatT = 0; $('#chat').classList.remove('on'); $('#place').classList.remove('on'); }
 function title() { state = 'title'; fresh('lahke'); sim.running = true; show('title'); const b = store.get(`${stage.id}:${mode}`, null); $('#best').textContent = b ? `Rekord ${MODES[mode].name} : ${fmt(b)}` : `Zlatý čas : ${fmt(stage.gold)}`; document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.mode === mode)); $('#subs').textContent = SUBS[subs][0]; label(); }
 // le choix de la speciale : numero, noms, medaille obtenue
 const medal = (id) => { const st = STAGES.find((x) => x.id === id), b = Math.min(...Object.keys(MODES).map((m) => store.get(`${id}:${m}`, null) ?? 1e9)); return b <= st.gold ? '🥇' : b <= st.silver ? '🥈' : b < 1e9 ? '🥉' : ''; };
