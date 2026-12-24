@@ -17,7 +17,7 @@ on:
   push:
     branches: [main]
   workflow_run:   # un jeu ou le launcher vient d'etre compile sur main : le catalogue se met a jour
-    workflows: ["Zajko Run (ODROID-GO)", "Launcher (ODROID-GO)"]
+    workflows: ["Zajko Run (ODROID-GO)", "Zajko Rally (ODROID-GO)", "Launcher (ODROID-GO)"]
     types: [completed]
     branches: [main]
   schedule:

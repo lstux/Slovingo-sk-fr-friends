@@ -43,7 +43,11 @@ struct Stage {
   uint32_t off, size;                                                  // sa place dans la partition « stages »
 };
 extern const Spr SPR[]; extern const Pic PICS[]; extern const Pic COVER;
-extern const uint16_t* const PALS[5];
+// Un accessoire de l'atelier : emplacement (toit, interieur, arriere, moteur), prix, case sur la voiture (-1 : invisible), effets
+enum { FX_ACC, FX_VMAX, FX_GRIP, FX_BRAKE, FX_DRIFT, FX_STEER, FX_OFF, FX_MASS, FX_N };
+struct Item { uint8_t slot, price; int8_t cell; float fx[FX_N]; const char *sk, *fr, *saySk, *sayFr; };
+extern const Item* const ITEMS; extern const Pic SHOP[]; extern const Pic GARAGE;   // SHOP : 8 mines de Marek, puis 16 accessoires
+extern const uint16_t* const PALS[7];
 extern const Stage STAGES[]; extern const int NUM_STAGES;
 const uint8_t* openStage(const Stage& s);   // fourni par la plateforme : ouvre les images d'une speciale
 inline const Spr& sprite(const Stage* t, int n) { return n < NUM_SPR ? SPR[n] : t->spr[n - NUM_SPR]; }

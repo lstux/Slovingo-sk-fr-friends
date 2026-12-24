@@ -27,10 +27,15 @@ static Drive pirate(const Sim& s) {   // frein a main dans les epingles, trop vi
 static Drive slepy(const Sim& s) { Drive d = bot(s, 3); d.gas = 1; d.brake = 0; if (fmodf(s.time, 9) > 6.5f) d.steer = sinf(s.time * .7f) > 0 ? 1 : -1; return d; }   // n'importe quoi : chocs et sorties
 int main(int n, char** v) {
   int stage = 3; std::string root = v[0]; root = root.substr(0, root.rfind('/') + 1); { FILE* o = fopen((root + BIN).c_str(), "rb"); if (!o) { puts("stages.bin introuvable"); return 2; } uint8_t k[65536]; size_t q; while ((q = fread(k, 1, sizeof k, o)) > 0) bin.insert(bin.end(), k, k + q); fclose(o); }
-  int mode = 0; std::string out = "/tmp/zajko", keys; std::vector<double> at; bool byS = false; bool wav = false; Drive (*pilot)(const Sim&) = sage;
-  for (int i = 1; i < n; i++) { std::string a = v[i]; auto next = [&] { return std::string(v[++i]); }; if (a == "--stage") stage = atoi(next().c_str()); else if (a == "--mode") mode = atoi(next().c_str()); else if (a == "--out") out = next(); else if (a == "--wav") wav = true; else if (a == "--pirate") pilot = pirate; else if (a == "--slepy") pilot = slepy; else if (a == "--at" || a == "--s") { byS = a == "--s"; std::string s = next(); char* p = strtok(&s[0], ","); while (p) { at.push_back(atof(p)); p = strtok(nullptr, ","); } } }
-  mem.d = SaveData{}; mem.d.magic = 0x5A524C5A; mem.d.volume = 2; mem.d.radio = mem.d.motor = 1; mem.d.stage = stage; mem.has = true; g.begin(&au, &mem); g.sv.mode = mode; render(.03f); shot(out + "_titre.ppm");
+  int mode = 0; std::string out = "/tmp/zajko", keys; std::vector<double> at; bool byS = false; bool wav = false, atelier = false; Drive (*pilot)(const Sim&) = sage;
+  for (int i = 1; i < n; i++) { std::string a = v[i]; auto next = [&] { return std::string(v[++i]); }; if (a == "--stage") stage = atoi(next().c_str()); else if (a == "--mode") mode = atoi(next().c_str()); else if (a == "--out") out = next(); else if (a == "--wav") wav = true; else if (a == "--atelier") atelier = true; else if (a == "--on") { std::string q = next(); char* c = strtok(&q[0], ","); while (c) { int i = atoi(c); mem.d.on[ITEMS[i].slot] = i + 1; mem.d.own |= 1 << i; c = strtok(nullptr, ","); } } else if (a == "--pirate") pilot = pirate; else if (a == "--slepy") pilot = slepy; else if (a == "--at" || a == "--s") { byS = a == "--s"; std::string s = next(); char* p = strtok(&s[0], ","); while (p) { at.push_back(atof(p)); p = strtok(nullptr, ","); } } }
+  mem.d.magic = 0x5A524C5A; mem.d.volume = 2; mem.d.radio = mem.d.motor = 1; mem.d.stage = stage; mem.has = true; g.begin(&au, &mem); g.sv.mode = mode; render(.03f); shot(out + "_titre.ppm");
   Input in; auto press = [&](uint16_t k) { in.update(k); g.step(in); in.update(0); g.step(in); };
+  if (atelier) {   // une visite chez Marek : acheter, monter, enlever, pas assez de sous
+    g.sv.coins = 14; press(BTN_DOWN); press(BTN_DOWN); press(BTN_A); render(.03f); shot(out + "_a0.ppm"); const uint16_t K[] = {BTN_RIGHT, BTN_RIGHT, BTN_A, 1001, BTN_DOWN, BTN_DOWN, BTN_RIGHT, BTN_A, 1002, BTN_LEFT, BTN_A, 1003, BTN_A, 1004, BTN_UP, BTN_RIGHT, BTN_RIGHT, BTN_RIGHT, BTN_A, 1005};
+    for (uint16_t k : K) if (k > 1000) { render(.03f); shot(out + "_a" + std::to_string(k - 1000) + ".ppm"); } else press(k);
+    return 0;
+  }
   press(BTN_START); g.pilot = pilot; size_t k = 0; std::vector<int16_t> pcm; long f = 0; double worst = 0, sum = 0; int nf = 0, maxIt = 0; int16_t buf[368];
   for (; g.state != END && f < 60 * 300; f++) {
     in.update(0); g.step(in); au.render(buf, 367 + (f % 2)); if (wav) pcm.insert(pcm.end(), buf, buf + 367 + (f % 2));

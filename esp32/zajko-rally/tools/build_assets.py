@@ -7,6 +7,7 @@ Les images viennent de web-games/zajko-rally/art, la route et le decor de son co
 Chaque image est gardee en plusieurs tailles (la moitie, le quart...) : dessinee petite, elle se lit vite.
 """
 import json, os, subprocess, sys
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -22,8 +23,9 @@ node = lambda a: subprocess.check_output(["node", os.path.join(ROOT, "tools", "w
 IDS = node("--liste").decode().split(); WORLDS = [json.loads(node(i)) for i in IDS]; W = WORLDS[0]
 COMMON = ("stromy", "krajnica", "divaci", "okraj")   # planches communes a toutes les speciales ; les autres dessins vont avec leur speciale
 FAR_TREES = 75      # au-dela, la foret est dans le panorama
-SCALE = {"stromy": .45, "krajnica": .32, "divaci": .3, "okraj": .22, "auto": .27, "smyk": .27, "efekty": .2, "miesta": .45, "okolie": .36}
+SCALE = {"stromy": .45, "krajnica": .32, "divaci": .3, "okraj": .22, "auto": .27, "smyk": .27, "efekty": .2, "doplnky": .18, "miesta": .45, "okolie": .36}
 TREES = {n for w in WORLDS for n in w["forest"]} | {"kosodrevina"}
+MOUNTED = ["x_box", "x_doska", "x_lyze", "x_vlajky", "x_lopticka", "x_chladnicka", "x_zemiaky", "x_nalepka"]   # accessoires visibles sur la voiture
 CAR = ["rovno", "vlavo", "smyk_l", "vpravo", "smyk_p", "brzda", "naraz", "vyhra", "l25", "l55", "p25", "p55", "skok", "dopad", "plyn", "listie"]
 FX = ["prach_a", "prach_b", "prach_c", "prach_d", "strk", "trava_let", "iskry"]
 
@@ -71,7 +73,7 @@ def cell(name):
 
 
 used = {p["n"] for w in WORLDS for p in w["put"]}
-for n in CAR + FX + sorted(n for n in used if W["cells"][n][0] in COMMON):
+for n in CAR + FX + MOUNTED + sorted(n for n in used if W["cells"][n][0] in COMMON):
     sh, im = cell(n); sprite(n, im, SCALE.get(sh, .3), "common")
 
 POP = "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf"
@@ -93,14 +95,15 @@ def face(who, k, cellno, old):
     p = os.path.join(ART, "dielna", {"gab": "pilot", "andrea": "kopilot"}[who] + ".webp"); p = p if os.path.exists(p) else os.path.join(ART, "tatry", os.path.basename(p))
     if os.path.exists(p): s = Image.open(p).convert("RGBA"); cw, ch = s.width // 4, s.height // 2; im = s.crop((cellno % 4 * cw, cellno // 4 * ch, cellno % 4 * cw + cw, cellno // 4 * ch + ch))
     else: im = Image.open(os.path.join(ART, "portraits", f"{who}-{old}.webp")).convert("RGBA")
-    im = im.crop(im.getchannel("A").getbbox()); s = min(46 / im.width, 44 / im.height); ui[f"{who}_{k}"] = shrink(im, round(im.width * s), round(im.height * s))
+    lab = cv2.connectedComponentsWithStats((np.asarray(im.getchannel("A")) > 60).astype(np.uint8), connectivity=8)[2]; x, y, w, h, _ = lab[1 + int(np.argmax(lab[1:, 4]))]   # cadrer sur la tete, pas sur les etoiles ni les mains
+    im = im.crop((x - 4, y, min(im.width, x + w + 4), y + h)); s = min(48 / im.width, 46 / im.height); ui[f"{who}_{k}"] = shrink(im, round(im.width * s), round(im.height * s))
 OLD = {"gab": ["content", "think", "bravo", "comfort", "comfort", "think", "comfort", "bravo"], "andrea": ["content", "think", "bravo", "comfort"]}
 for who in OLD:
     for k, o in enumerate(OLD[who]): face(who, k, k, o)
 ti0 = Image.open(os.path.join(ART, "tatry", "titul.webp")).convert("RGB")
 def kid(name, box, bg):   # les enfants, decoupes dans l'image du titre
     ui[name] = np.dstack([np.asarray(ti0.crop(box).resize((46, 44), Image.LANCZOS)), np.full((44, 46), 255, np.uint8)])
-kid("kid_fox", (270, 487, 424, 634), 0); kid("kid_hare", (366, 420, 560, 605), 0)
+kid("kid_fox", (268, 484, 424, 633), 0); kid("kid_hare", (372, 418, 556, 594), 0)
 def icon(name, draw, col="#14262e"):
     im = Image.new("RGBA", (280, 280)); draw(ImageDraw.Draw(im), col); ui["i_" + name] = shrink(im, 28, 28)
     if name in ("t1", "t2", "t3", "t4"): ui["i_" + name + "r"] = ui["i_" + name][:, ::-1].copy()
@@ -122,6 +125,19 @@ def mdl(cols):
     def f(d, c): d.polygon([(60, 10), (120, 10), (170, 130), (110, 130)], fill="#2b57a8"); d.polygon([(220, 10), (160, 10), (110, 130), (170, 130)], fill="#c8322a"); d.ellipse([55, 95, 225, 265], fill=cols[0], outline=c, width=12); d.ellipse([85, 125, 195, 235], fill=cols[1])
     return f
 icon("m0", mdl(("#f5c63c", "#ffe48a"))); icon("m1", mdl(("#c3ccd2", "#eaf0f3"))); icon("m2", mdl(("#c47b3f", "#e3a46c")))
+
+# ---- l'atelier de Marek : le garage, ses huit mines, seize accessoires
+shop = {}
+def fit(im, w, h): im = im.crop(im.getchannel("A").getbbox()); s = min(w / im.width, h / im.height); return shrink(im, round(im.width * s), round(im.height * s))
+def sheet8(n): im = Image.open(os.path.join(ART, "dielna", n + ".webp")).convert("RGBA"); return [im.crop((i % 4 * 512, i // 4 * 341, i % 4 * 512 + 512, i // 4 * 341 + 341)) for i in range(8)]
+for i, im in enumerate(sheet8("marek")): shop[f"marek_{i}"] = fit(im, 96, 86)
+for i, im in enumerate(sheet8("tovar_a") + sheet8("tovar_b")): shop[f"tovar_{i}"] = fit(im, 66, 40)
+garage = np.dstack([np.asarray(Image.open(os.path.join(ART, "dielna", "garaz.webp")).convert("RGB").crop((0, 90, 1024, 858)).resize((320, 240), Image.LANCZOS)), np.full((240, 320), 255, np.uint8)])
+def cone(d, c):
+    d.ellipse([70, 40, 210, 260], fill="#b8803f", outline=c, width=14)
+    for j in range(5):
+        for i in range(-1, 2): x, y = 140 + i * 44 + (j % 2) * 22, 70 + j * 38; d.arc([x - 26, y - 22, x + 26, y + 22], 10, 170, fill="#ffd796", width=11)
+icon("siska", cone); ui["i_siska"] = shrink(Image.fromarray(ui["i_siska"]), 16, 16)
 
 # ---- textures : 256 px pour 14 m de route ; herbe et paves : 128 px pour 9 m. Chaque speciale a les siennes.
 solid = lambda a: np.dstack([np.asarray(a), np.full(np.asarray(a).shape[:2], 255, np.uint8)])
@@ -167,10 +183,14 @@ def spr_rows(names, pals, st):
     return "\n".join(L)
 
 # ---- le commun : voiture, sapins, bord de route, public, interface, titre
-NC = list(order); P0 = palette([m for n in NC for m in sprites[n]["mips"][:2]]); PT, PU = palette([title]), palette(list(ui.values()))
-for n, p in (("pal_common", P0), ("pal_title", PT), ("pal_ui", PU)): pal_c(n, p)
+NC = list(order); P0 = palette([m for n in NC for m in sprites[n]["mips"][:2]]); PT, PU = palette([title]), palette(list(ui.values())); PM, PGA = palette(list(shop.values())), palette([garage])
+for n, p in (("pal_common", P0), ("pal_title", PT), ("pal_ui", PU), ("pal_shop", PM), ("pal_garage", PGA)): pal_c(n, p)
 D.append(f"const Spr SPR[{len(NC)}] = {{\n" + spr_rows(NC, {"common": (0, P0)}, 0) + "\n};")
 D.append("const Pic PICS[] = {\n" + "\n".join(f"  {{{a.shape[1]},{a.shape[0]},{put(index(a, PU).tobytes())}}},  // {k}" for k, a in ui.items()) + "\n};")
+D.append("const Pic SHOP[] = {\n" + "\n".join(f"  {{{a.shape[1]},{a.shape[0]},{put(index(a, PM).tobytes())}}},  // {k}" for k, a in shop.items()) + "\n};")
+D.append(f"const Pic GARAGE = {{320,240,{put(index(garage, PGA).tobytes())}}};")
+FXK, SLOT = ["acc", "vmax", "grip", "brake", "drift", "steer", "off", "mass"], ["strecha", "vnutro", "zadok", "motor"]
+arr("Item", "t_items", [f"{{{SLOT.index(i['slot'])},{i['price']},{i.get('cell', -1) if i.get('cell') is not None else -1},{{{','.join(cf(i['fx'].get(k, 1)) for k in FXK)}}},{cs(i['sk'])},{cs(i['fr'])},{cs(i['say'][0])},{cs(i['say'][1])}}}" for i in json.loads(node("--atelier"))]); D.append("const Item* const ITEMS = t_items;")
 D.append(f"const Pic COVER = {{320,204,{put(index(title, PT).tobytes())}}};")
 for name, ttf, size, thr in [("font_small", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 10, 110), ("font_mid", POP, 13, 120), ("font_big", POP, 17, 120), ("font_title", POP, 26, 120)]: RUN.ImageDraw = _Draw if name == "font_small" else ImageDraw; o.font(name, ttf, size, thr)
 
@@ -244,7 +264,7 @@ for i, k in enumerate(songs):
         t = round(e["t"] * 1000); n = (e["n"] + [0, 0])[:3]; out.append(f"{{{t - last},{min(60000, round(e['d'] * 1000))},{ch},{n[0]},{n[1]},{n[2]},{min(15, round(e['v'] * 12))}}}"); last = t
     arr("Ev", f"song_{k}", out); meta.append(f"{{{cs(S['sk'])},{cs(S['fr'])},song_{k},{len(out)},{round(S['len'] * 1000)}}}")
 D.append(f"const Song SONGS[] = {{{','.join(meta)}}};"); D.append(f"const int NUM_SONGS = {len(songs)}, NUM_STAGES = {len(IDS)};")
-D.append("const uint16_t* const PALS[5] = {pal_common, nullptr, nullptr, pal_title, pal_ui};")
+D.append("const uint16_t* const PALS[7] = {pal_common, nullptr, nullptr, pal_title, pal_ui, pal_shop, pal_garage};")
 
 os.makedirs(GEN, exist_ok=True)
 while len(blob) % 4: blob.append(0)

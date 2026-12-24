@@ -9,6 +9,7 @@ struct View {
   void band(Band& b);                                 // puis pour chaque bande
   void puff(const Sim& s, int n, float size, int cell);
   bool braking = false;
+  int worn[2] = {-1, -1};   // accessoires visibles : toit, arriere
   int detail = 0;      // 0 = tout ; monte tout seul si la console est a la peine
   int items() const { return nIt; }
 
@@ -36,5 +37,5 @@ struct View {
   void add(float z, int type, int spr, int fog, float x, float y, float w, float h, int clip);
   void world(float s, float d, float& x, float& z) const;
   void see(float x, float z, float& r, float& fw) const;
-  void image(float x, float z, float y, float w, int spr, int clip, int foggy = 1);   // foggy : 0 = voiture et poussiere, en pleine lumiere
+  void image(float x, float z, float y, float w, int spr, int clip, int foggy = 1, float narrow = 1);   // foggy : 0 = voiture et poussiere, en pleine lumiere
 };

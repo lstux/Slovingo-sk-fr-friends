@@ -4,9 +4,11 @@ import { STAGES } from '../../../web-games/zajko-rally/js/stages.js';
 import { buildTrack, STEP } from '../../../web-games/zajko-rally/js/track.js';
 import { View } from '../../../web-games/zajko-rally/js/view.js';
 import { WHERE } from '../../../web-games/zajko-rally/js/art.js';
+import { ITEMS } from '../../../web-games/zajko-rally/js/garage.js';
 import { SONGS, score, FIRST } from '../../../web-games/zajko-rally/js/radio.js';
 
 if (process.argv[2] === '--liste') { console.log(STAGES.map((s) => s.id).join(' ')); process.exit(0); }
+if (process.argv[2] === '--atelier') { console.log(JSON.stringify(Object.values(ITEMS))); process.exit(0); }
 const id = process.argv[2] || 'tatry', stage = STAGES.find((s) => s.id === id), t = buildTrack(stage);
 const v = Object.create(View.prototype); Object.assign(v, { t, stage, w: stage.world || {}, tx: {}, obstacles: [], sc: { add() {} } });
 v.hills = stage.landmarks.filter((l) => l.hill).map((l) => { const p = t.pos(l.s, l.d); return { x: p.x, z: p.z, r: Math.min(l.w * .5 + l.hill * 1.5, Math.abs(l.d) - 16), h: l.hill, top: l.w * .3 }; });

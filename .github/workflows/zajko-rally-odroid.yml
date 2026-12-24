@@ -14,6 +14,9 @@ on:
       - "esp32/zajko-rally/**"
   workflow_dispatch:
 
+permissions:
+  contents: write   # joindre le .fw a la release « odroid-go » (main seulement)
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -36,6 +39,7 @@ jobs:
         run: |
           make -C sim FLAGS="-g -fsanitize=address,undefined"
           for s in 0 1 2 3 4 5 6; do for p in "--mode 0" "--mode 2" "--mode 1 --pirate" "--mode 0 --slepy"; do ./build/sim --stage $s $p --out /tmp/z; done; done
+          ./build/sim --on 2,8,11,14 --mode 1 --out /tmp/z; ./build/sim --atelier --out /tmp/z
 
       - name: PlatformIO
         run: pip install platformio
@@ -51,3 +55,13 @@ jobs:
           path: |
             esp32/zajko-rally/.pio/build/odroid-go-idf/ZajkoRally.fw
             esp32/zajko-rally/.pio/build/odroid-go-idf/firmware.bin
+
+      # le catalogue du launcher (GitHub Pages) prend le jeu ici
+      - name: Publier le .fw dans la release « odroid-go »
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view odroid-go >/dev/null 2>&1 || gh release create odroid-go --prerelease --title "ODROID-GO" \
+            --notes "Derniers fichiers compiles pour l'ODROID-GO, repris par le catalogue du launcher." || true
+          gh release upload odroid-go .pio/build/odroid-go-idf/ZajkoRally.fw --clobber

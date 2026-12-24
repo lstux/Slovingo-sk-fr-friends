@@ -40,9 +40,9 @@ void View::add(float z, int type, int spr, int fog, float x, float y, float w, f
   if (nIt >= MAXI) return;
   it[nIt++] = {z, (uint8_t)type, (uint8_t)spr, (uint8_t)fog, i16(x), i16(y), i16(w), i16(h), (int16_t)clip};
 }
-void View::image(float x, float z, float y, float w, int n, int clip, int foggy) {
+void View::image(float x, float z, float y, float w, int n, int clip, int foggy, float narrow) {
   float r, fw; see(x, z, r, fw); if (fw < 2.6f) return;
-  const Spr& s = sprite(t, n); float k = f / fw, px = w * k, sx = 160 + r * k + s.x * px, sw = s.w * px, sh = s.h * px, sy = hor - (y - camY) * k - s.b * px;
+  const Spr& s = sprite(t, n); float k = f / fw, px = w * k, sx = 160 + r * k + s.x * px * narrow, sw = s.w * px * narrow, sh = s.h * px, sy = hor - (y - camY) * k - s.b * px;
   if (sx > SCREEN_W || sx + sw < 0 || sh < 1.5f || sy - sh > SCREEN_H || sy < 0) return;
   float x0 = floorf(sx + .5f), y0 = floorf(sy - sh + .5f);
   add(fw, 0, n, (foggy ? fogOf(fw) : 0) | (foggy && t->beam && s.pal != 1 && fabsf(r + beamA * (fw - 9.6f)) > 1.6f + .42f * fmaxf(0, fw - 9.6f) ? 8 : 0), x0, y0, fmaxf(1, floorf(sx + sw + .5f) - x0), fmaxf(1, floorf(sy + .5f) - y0), clip);
@@ -56,7 +56,7 @@ void View::prepare(const Sim& s, float dt, bool still) {
   frame_++; nIt = nQ = nB = nF = nM = 0;
   // --- la camera suit, un peu en retard
   float cx, cz; world(s.s, s.d, cx, cz);
-  const float road = s.at(t->H, s.s), yaw = road + s.psi, sp = clamp(s.v / s.m->vmax, 0, 1.05f), back = 9.4f - sp * 1.5f, h = road + s.phi * .5f + clamp(s.at(t->K, s.s + 14) * 7, -.3f, .3f);
+  const float road = s.at(t->H, s.s), yaw = road + s.psi, sp = clamp(s.v / s.vmax, 0, 1.05f), back = 9.4f - sp * 1.5f, h = road + s.phi * .5f + clamp(s.at(t->K, s.s + 14) * 7, -.3f, .3f);
   float bump = s.crashT > .8f ? (rnd() - .5f) * .5f : s.off && s.v > 8 ? (rnd() - .5f) * .14f : s.zone && !s.air ? (SURF[s.zone->type].bump * .9f + .025f) * fminf(1, s.v / 22) * sinf(s.time * 61) : 0;
   if (still) bump = 0;
   const float wantY = s.y + 5.4f - sp * .6f;
@@ -169,6 +169,9 @@ void View::prepare(const Sim& s, float dt, bool still) {
   if (s.resetT <= 0 || (int)(s.resetT * 8) % 2 == 0) {
     float k = f / back, gy = hor - (s.at(t->Y, s.s) - camY) * k; add(back + .02f, 3, 0, 0, 160 - 1.7f * k, gy - .32f * k, 3.4f * k, .62f * k, SCREEN_H);
     float lift = s.resetT > 0 ? 1.2f : s.off ? rnd() * .08f : s.zone && !still ? rnd() * SURF[s.zone->type].bump * 1.4f * fminf(1, s.v / 12) : 0; image(cx, cz, s.y + lift, 4.5f, c, SCREEN_H, 0);
+    // les accessoires de l'atelier, sur le toit et a l'arriere : largeur (m), hauteur, recul (memes valeurs que js/view.js)
+    static const float MOUNT[8][3] = {{2.5f, 2.35f, .1f}, {2.9f, 1.5f, 1.5f}, {2.6f, 2.3f, .1f}, {3.1f, 1.5f, .2f}, {1.1f, 1.3f, 1.75f}, {1.5f, 1.22f, 1.35f}, {1.7f, 1.22f, 1.35f}, {1, 1.3f, 1.75f}};
+    for (int q : worn) if (q >= 0) { const float* M = MOUNT[q]; image(cx - cosf(yaw) * M[2], cz + sinf(yaw) * M[2], s.y + lift + M[1], M[0], S_x_box + q, SCREEN_H, 0, fmaxf(.45f, cosf(a))); }
   }
   // --- poussiere
   puffT -= dt; const bool go = puffT <= 0 && !still; if (go) puffT = .05f;

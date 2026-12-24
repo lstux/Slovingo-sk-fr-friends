@@ -9,6 +9,15 @@
       "fichier": "ZajkoRun.fw",
       "asset": "ZajkoRun.fw",
       "icone": "../zajko-run/art/fw_tile.raw"
+    },
+    {
+      "id": "zajko-rally",
+      "nom": "Zajko Rally",
+      "description": "Un rallye en famille : 7 spéciales, de Bratislava à Prešov.",
+      "version": "1.0",
+      "fichier": "ZajkoRally.fw",
+      "asset": "ZajkoRally.fw",
+      "icone": "../zajko-rally/art/fw_tile.raw"
     }
   ]
 }

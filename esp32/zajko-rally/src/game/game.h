@@ -4,9 +4,9 @@
 #include "audio.h"
 #include "input.h"
 #include "render.h"
-struct SaveData { uint32_t magic; float best[8][3]; uint8_t mode, subs, autoGas, volume, radio, motor, stage, pad; };
+struct SaveData { uint32_t magic; float best[8][3]; uint8_t mode, subs, autoGas, volume, radio, motor, stage, pad; uint16_t coins, own; uint8_t on[4]; };   // atelier : pommes de pin, accessoires achetes, monte sur chaque emplacement (0 = rien, sinon numero + 1)
 struct Storage { virtual bool load(SaveData&) = 0; virtual void save(const SaveData&) = 0; virtual ~Storage() {} };
-enum State : uint8_t { TITLE, COUNT, RACE, PAUSE, END, WORDS };
+enum State : uint8_t { TITLE, COUNT, RACE, PAUSE, END, WORDS, GARAGE_ };
 
 struct Game {
   void begin(Audio* a, Storage* st);
@@ -18,6 +18,7 @@ struct Game {
  private:
   void start(); void events(); void gab(int k, bool now); void gabTick(float dt); void noteShow(const Note& n); void say(int face, const char* sk, const char* fr, float time); void hear(const char* sk, const char* fr);
   void motor(float dt); void hud(Band& b); void panel(Band& b); void title(Band& b); void keep(); void song(int id);
+  void garage(const Input& in); void drawGarage(Band& b); void bossSay(int face, const char* sk, const char* fr); void openGarage(State from); void tune(); int won = 0, slot_ = 0, col = 0, boss = 0; const char *bossSk = "", *bossFr = ""; State back = TITLE; float fx[FX_N], boost = 0;
   void pick(int step); int medalOf(int st) const;
   static void time(char* o, float t);
   Audio* au = nullptr; Storage* store = nullptr;

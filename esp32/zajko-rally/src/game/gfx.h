@@ -21,7 +21,7 @@ struct Mip { uint16_t w, h; uint32_t off; };   // pixels (0 = transparent), puis
 struct Spr { float x, w, h, b; uint8_t pal, n, st, big; Mip m[5]; };   // pal : 0 commune, 1 speciale, 2 speciale eclairee ; st : pixels dans la zone de la speciale ; big : repere qu'on voit de loin
 struct Pic { uint16_t w, h; uint32_t off; };
 struct Tex { uint8_t n; uint32_t off[5]; };
-enum Pal { PAL_COMMON, PAL_STAGE, PAL_PANO, PAL_TITLE, PAL_UI };
+enum Pal { PAL_COMMON, PAL_STAGE, PAL_PANO, PAL_TITLE, PAL_UI, PAL_SHOP, PAL_GARAGE };
 
 extern const uint32_t BLOB[];
 extern const uint8_t* STAGE_DATA;   // les images de la speciale en cours (partition « stages » de la console, fichier sur PC)

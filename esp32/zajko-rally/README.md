@@ -24,7 +24,7 @@ code et de ses images par `tools/build_assets.py`. Le robot de test fait le mêm
 ## Installer
 
 `ZajkoRally.fw` est dans les *Artifacts* du workflow GitHub Actions « Zajko Rally (ODROID-GO) ». Le copier dans
-`/odroid/firmware/` sur la carte SD, éteindre, puis allumer en tenant **B**. Pour compiler : `pio run` ; en USB :
+`/odroid/firmware/` sur la carte SD, éteindre, puis allumer en tenant **B**. Le [launcher](../launcher/README.md) l'installe aussi. Pour compiler : `pio run` ; en USB :
 `pio run -t upload` (remplace le firmware d'origine, voir `../zajko-run/README.md`).
 
 ## Comment c'est fait
@@ -37,7 +37,12 @@ code et de ses images par `tools/build_assets.py`. Le robot de test fait le mêm
 - `src/game/gen/` : données générées, commitées (compiler ne demande ni node ni Python). À refaire après un changement
   d'image ou de route : `python3 tools/build_assets.py`. Les planches casquées `pilot` et `kopilot` seront prises toutes seules.
 - `sim/` : le jeu sur PC, `make -C sim && ./build/sim --at 20,45 --out /tmp/z` (options `--stage 0..6`, `--mode 0..2`, `--s 1200,4000` pour choisir l'endroit, `--pirate`,
-  `--slepy`, `--wav`). Avec `make -C sim FLAGS=-DPERF`, il estime le temps par image sur la console.
+  `--slepy`, `--wav`, `--on 2,8` pour monter des accessoires, `--atelier`). Avec `make -C sim FLAGS=-DPERF`, il estime le temps par image sur la console.
+
+## L'atelier de Marek
+
+« Dielňa » sur l'écran titre, ou gauche à l'arrivée. Les seize accessoires du jeu web, avec les mêmes prix et les mêmes effets
+(`js/garage.js`), payés en pommes de pin gagnées en course. Ceux du toit et de l'arrière se voient sur la voiture.
 
 ## Mémoire
 
@@ -48,5 +53,4 @@ Le `.fw` et `pio run -t upload` écrivent les deux.
 ## À faire
 
 - Essai sur la vraie console : fluidité, son du petit haut-parleur, taille des textes.
-- L'atelier de Marek n'est pas porté.
 - Slovaque à faire relire par un natif, comme le reste.

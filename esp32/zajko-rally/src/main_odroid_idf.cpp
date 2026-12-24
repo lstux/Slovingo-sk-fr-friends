@@ -99,10 +99,11 @@ class NvsStorage : public Storage {
   bool load(SaveData& d) override {
     nvs_handle_t h;
     if (nvs_open("zajkorally", NVS_READONLY, &h) != ESP_OK) return false;  // pas encore de sauvegarde
+    memset(&d, 0, sizeof d);   // une sauvegarde d'avant l'atelier est plus courte : le reste vaut zero
     size_t len = sizeof d;
     esp_err_t e = nvs_get_blob(h, "save", &d, &len);
     nvs_close(h);
-    return e == ESP_OK && len == sizeof d;
+    return e == ESP_OK;
   }
   void save(const SaveData& d) override {
     nvs_handle_t h;

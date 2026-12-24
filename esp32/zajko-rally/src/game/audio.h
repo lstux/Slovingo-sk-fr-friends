@@ -2,7 +2,7 @@
 #pragma once
 #include "data.h"
 constexpr int AUDIO_RATE = 22050;
-enum Sfx : uint8_t { SFX_NOTE, SFX_SHARP, SFX_COUNT3, SFX_GO, SFX_CRASH, SFX_SCRAPE, SFX_LAND, SFX_WIN, SFX_MENU, SFX_SHIFT, SFX_TURBO, SFX_COUNT };
+enum Sfx : uint8_t { SFX_NOTE, SFX_SHARP, SFX_COUNT3, SFX_GO, SFX_CRASH, SFX_SCRAPE, SFX_LAND, SFX_WIN, SFX_MENU, SFX_SHIFT, SFX_TURBO, SFX_BUY, SFX_NO, SFX_COUNT };
 class Audio {
  public:
   void play(Sfx s) { uint8_t n = (head_ + 1) & 7; if (n != tail_) { queue_[head_] = s; head_ = n; } }

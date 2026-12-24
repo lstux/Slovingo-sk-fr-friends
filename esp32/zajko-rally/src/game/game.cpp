@@ -25,10 +25,54 @@ void Game::keep() { sv.volume = (uint8_t)au->volume(); if (store) store->save(sv
 void Game::begin(Audio* a, Storage* st) {
   au = a; store = st; if (!st || !st->load(sv) || (sv.magic != 0x5A524C59 && sv.magic != 0x5A524C5A)) { memset(&sv, 0, sizeof sv); sv.magic = 0x5A524C5A; sv.volume = 2; sv.radio = 1; sv.motor = 1; }
   if (sv.magic == 0x5A524C59) { sv.magic = 0x5A524C5A; for (int m = 0; m < 3; m++) { sv.best[3][m] = sv.best[0][m]; sv.best[0][m] = 0; } sv.stage = 3; }   // la premiere version n'avait que les Tatras
-  if (sv.mode > 2) sv.mode = 0; if (sv.stage >= NUM_STAGES) sv.stage = 0; au->setVolume(sv.volume); view.load(&STAGES[sv.stage]); sim.begin(&STAGES[sv.stage], sv.mode);
+  if (sv.mode > 2) sv.mode = 0; if (sv.stage >= NUM_STAGES) sv.stage = 0; for (uint8_t& q : sv.on) if (q > 16) q = 0; tune(); au->setVolume(sv.volume); view.load(&STAGES[sv.stage]); sim.begin(&STAGES[sv.stage], sv.mode, fx);
 }
 void Game::song(int id) { cur = id; if (sv.radio) { au->radio(id); songT = 3.5f; } else au->radio(-1); }
-void Game::pick(int step) { sv.stage = (uint8_t)((sv.stage + NUM_STAGES + step) % NUM_STAGES); view.load(&STAGES[sv.stage]); sim.begin(&STAGES[sv.stage], sv.mode); }
+// ---------------------------------------------------------------- l'atelier de Marek
+static const Line HELLO[] = {{0, "Vitaj u Mareka!", "Bienvenue chez Marek !"}, {0, "Už nerobím v datacentre. Tu je veselšie.", "Je ne travaille plus au datacentre. Ici, c'est plus gai."}, {5, "Mám štyri deti. Viem, čo auto potrebuje.", "J'ai quatre enfants. Je sais de quoi une voiture a besoin."},
+  {1, "Pre teba špeciálna cena.", "Pour toi, prix spécial."}, {5, "Auto je pekné, ale chýba mu štýl.", "Elle est jolie, cette voiture, mais elle manque de style."}, {2, "Garancia do prvej zákruty.", "Garantie jusqu'au premier virage."}};
+static const char* const SLOT_SK[4] = {"Strecha", "Vnútro", "Zadok", "Motor a kolesá"}; static const char* const SLOT_FR[4] = {"le toit", "l'intérieur", "l'arrière", "moteur et roues"};
+static const char* const FX_FR[FX_N] = {"accél.", "vitesse", "tenue", "freins", "dérapage", "direction", "terrain", "poids"};
+static int itemAt(int slot, int n) { for (int i = 0; i < 16; i++) if (ITEMS[i].slot == slot && n-- == 0) return i; return 0; }
+void Game::tune() {   // les effets des accessoires montes se multiplient
+  for (float& x : fx) x = 1;
+  for (int s = 0; s < 4; s++) if (sv.on[s] && sv.on[s] <= 16) for (int k = 0; k < FX_N; k++) fx[k] *= ITEMS[sv.on[s] - 1].fx[k];
+  view.worn[0] = sv.on[0] ? ITEMS[sv.on[0] - 1].cell : -1; view.worn[1] = sv.on[2] ? ITEMS[sv.on[2] - 1].cell : -1;
+}
+void Game::bossSay(int f, const char* sk, const char* fr) { boss = f; bossSk = sk; bossFr = fr; }
+void Game::openGarage(State from) { back = from; state = GARAGE_; slot_ = col = 0; au->radio(-1); const Line& l = HELLO[clock % 6]; bossSay(l.face, l.sk, l.fr); }
+void Game::garage(const Input& in) {
+  if (in.hit(BTN_B) || in.hit(BTN_START)) { state = back; menu = back == TITLE ? 2 : 0; au->play(SFX_MENU); return; }
+  int dy = (in.hit(BTN_DOWN) ? 1 : 0) - (in.hit(BTN_UP) ? 1 : 0), dx = (in.hit(BTN_RIGHT) ? 1 : 0) - (in.hit(BTN_LEFT) ? 1 : 0);
+  if (dy || dx) { slot_ = (slot_ + 4 + dy) % 4; col = (col + 4 + dx) % 4; au->play(SFX_MENU); }
+  if (!in.hit(BTN_A)) return;
+  int i = itemAt(slot_, col); const Item& t = ITEMS[i]; static const uint8_t HAPPY[4] = {1, 2, 3, 7};
+  if (sv.on[slot_] == i + 1) { sv.on[slot_] = 0; bossSay(4, "Dolu? Škoda. Také pekné...", "On l'enlève ? Dommage. Si joli..."); au->play(SFX_MENU); }
+  else if (sv.own >> i & 1) { sv.on[slot_] = (uint8_t)(i + 1); bossSay(5, "Hotovo! Ako nové.", "Et voilà ! Comme neuf."); au->play(SFX_SHIFT); }
+  else if (sv.coins >= t.price) { sv.coins -= t.price; sv.own |= (uint16_t)(1 << i); sv.on[slot_] = (uint8_t)(i + 1); bossSay(HAPPY[clock % 4], t.saySk, t.sayFr); au->play(SFX_BUY); }
+  else { bossSay(6, "Nemáš dosť šišiek, kamarát.", "Tu n'as pas assez de pommes de pin, mon ami."); au->play(SFX_NO); return; }
+  tune(); keep();
+}
+void Game::drawGarage(Band& b) {
+  char s[72], l[4][72]; b.pic(GARAGE, PALS[PAL_GARAGE], 0, 0); b.shade(0, 0, 320, 20); b.text(font_mid, 8, 0, "U Mareka", GOLD); b.text(font_small, 86, 4, "l'atelier", WHITE);
+  snprintf(s, sizeof s, "%d", sv.coins); int w = textWidth(font_mid, s); b.text(font_mid, 312 - w, 0, s, GOLD); b.pic(PICS[P_i_siska], PALS[PAL_UI], 293 - w, 2);
+  // Marek et sa bulle
+  const Pic& m = SHOP[boss]; b.pic(m, PALS[PAL_SHOP], 270 - m.w / 2, 110 - m.h);
+  if (b.y0 < 110) { int n = wrap(font_mid, bossSk, 194, l, 3), h = 12 + n * 16; char f[3][72]; int k = sv.subs ? 0 : wrap(font_small, bossFr, 194, f, 3); h += k * 12; int y = 64 - h / 2; if (y < 24) y = 24; b.round(6, y, 212, h, PAPER, INK); for (int i = 0; i < 6; i++) b.rect(216, y + h / 2 - 5 + i, 8 - i, 1, i ? PAPER : INK); for (int i = 0; i < n; i++) b.text(font_mid, 15, y + 3 + i * 16, l[i], INK); for (int i = 0; i < k; i++) b.text(font_small, 15, y + 7 + n * 16 + i * 12, f[i], GREY); }
+  // l'emplacement, et ses quatre accessoires
+  b.rect(0, 110, 320, 17, NIGHT); snprintf(s, sizeof s, "%s", SLOT_SK[slot_]); b.text(font_mid, 8, 109, s, WHITE); b.text(font_small, 14 + textWidth(font_mid, s), 113, SLOT_FR[slot_], rgb(170, 190, 196)); snprintf(s, sizeof s, "haut / bas  %d/4", slot_ + 1); b.text(font_small, 312 - textWidth(font_small, s), 113, s, GOLD);
+  for (int c = 0; c < 4; c++) {
+    int i = itemAt(slot_, c), x = 4 + c * 79, y = 130; bool worn = sv.on[slot_] == i + 1, own = sv.own >> i & 1; b.round(x, y, 75, 58, worn ? rgb(196, 232, 190) : own ? rgb(224, 234, 236) : PAPER, c == col ? RED : INK); if (c == col) b.rect(x + 6, y + 56, 63, 2, RED);
+    const Pic& p = SHOP[8 + i]; b.pic(p, PALS[PAL_SHOP], x + 38 - p.w / 2, y + 22 - p.h / 2 + 1);
+    if (worn || own) b.center(font_small, x + 38, y + 43, worn ? "monté" : "à toi", worn ? rgb(30, 110, 50) : GREY); else { snprintf(s, sizeof s, "%d", ITEMS[i].price); int q = textWidth(font_small, s); b.pic(PICS[P_i_siska], PALS[PAL_UI], x + 28 - q / 2, y + 41); b.text(font_small, x + 46 - q / 2, y + 43, s, sv.coins >= ITEMS[i].price ? INK : RED); }
+  }
+  // la fiche
+  const Item& t = ITEMS[itemAt(slot_, col)]; int id = itemAt(slot_, col); b.rect(0, 191, 320, 49, NIGHT); b.text(font_mid, 8, 190, t.sk, WHITE); b.text(font_small, 8, 208, t.fr, rgb(170, 190, 196)); int x = 8;
+  for (int k = 0; k < FX_N; k++) if (t.fx[k] != 1) { bool good = k == FX_MASS ? t.fx[k] < 1 : t.fx[k] > 1; snprintf(s, sizeof s, "%s %s%d %%", FX_FR[k], t.fx[k] > 1 ? "+" : "-", (int)(fabsf(t.fx[k] - 1) * 100 + .5f)); b.text(font_small, x, 223, s, good ? rgb(140, 224, 140) : rgb(255, 160, 130)); x += textWidth(font_small, s) + 12; }
+  const char* a = sv.on[slot_] == id + 1 ? "A : enlever" : sv.own >> id & 1 ? "A : monter" : "A : acheter"; b.text(font_small, 312 - textWidth(font_small, a), 208, a, GOLD); b.text(font_small, 312 - textWidth(font_small, "B : retour"), 223, "B : retour", GOLD);
+}
+
+void Game::pick(int step) { sv.stage = (uint8_t)((sv.stage + NUM_STAGES + step) % NUM_STAGES); view.load(&STAGES[sv.stage]); sim.begin(&STAGES[sv.stage], sv.mode, fx); }
 int Game::medalOf(int s) const { float b = 0; for (float x : sv.best[s]) if (x > 0 && (b <= 0 || x < b)) b = x; return b <= 0 ? -1 : b <= STAGES[s].gold ? 0 : b <= STAGES[s].silver ? 1 : 2; }
 void Game::hear(const char* sk, const char* fr) { for (int i = 0; i < nHeard; i++) if (!strcmp(heard[i][0], sk)) return; if (nHeard < 56) { heard[nHeard][0] = sk; heard[nHeard++][1] = fr; } }
 void Game::say(int f, const char* sk, const char* fr, float t) { sayFace = f; saySk = sk; sayFr = fr; sayT = t; hear(sk, fr); }
@@ -38,7 +82,7 @@ void Game::noteShow(const Note& n) {
   au->play(n.level >= 3 || (n.icon == 3 && !n.level) ? SFX_SHARP : SFX_NOTE); hear(n.sk, n.fr);
 }
 void Game::start() {
-  const Stage* t = &STAGES[sv.stage]; sim.begin(t, sv.mode); view.load(t); nHeard = 0; noteT = sayT = placeT = gabWait = driftT = fastT = 0; zone_ = -1; placeI = talkI = 0; kids = false; face_ = 0; gear = 0; rpm = 850; loud = 0; state = RACE; state = ::COUNT; count = 3.4f; song(t->song); keep();
+  const Stage* t = &STAGES[sv.stage]; sim.begin(t, sv.mode, fx); view.load(t); nHeard = 0; noteT = sayT = placeT = gabWait = driftT = fastT = 0; zone_ = -1; placeI = talkI = 0; kids = false; face_ = 0; gear = 0; rpm = 850; loud = 0; state = RACE; state = ::COUNT; count = 3.4f; song(t->song); keep();
 }
 void Game::events() {
   for (int i = 0; i < sim.nEv; i++) {
@@ -51,7 +95,7 @@ void Game::events() {
       case E_LAND: au->play(SFX_LAND); view.puff(sim, 4, 1.1f, 0); break;
       case E_SCRAPE: au->play(SFX_SCRAPE); view.puff(sim, 2, .9f, 6); if (e.hard > .2f) gab(G_SCRAPE, false); break;
       case E_FINISH: {
-        float& b = sv.best[sv.stage][sv.mode]; float t = roundf(e.hard * 10) / 10; record = b > 0 && t < b; if (b <= 0 || t < b) b = t; medal = t <= sim.t->gold ? 0 : t <= sim.t->silver ? 1 : 2; endT = 2.4f; au->play(SFX_WIN); gab(G_FINISH, true); keep(); break; }
+        float& b = sv.best[sv.stage][sv.mode]; float t = roundf(e.hard * 10) / 10; record = b > 0 && t < b; if (b <= 0 || t < b) b = t; medal = t <= sim.t->gold ? 0 : t <= sim.t->silver ? 1 : 2; endT = 2.4f; au->play(SFX_WIN); won = (medal == 0 ? 5 : medal == 1 ? 3 : 2) + (sim.crashes + sim.resets ? 0 : 1); if (sv.coins < 9999) sv.coins = (uint16_t)(sv.coins + won); gab(G_FINISH, true); keep(); break; }
       default: break;
     }
   }
@@ -60,13 +104,13 @@ void Game::events() {
 void Game::gabTick(float dt) {
   gabWait -= dt; const Zone* q = sim.zoneAt(sim.s); int z = q && sim.s > q->a + 25 ? q->type : -1; if (z != zone_) { zone_ = z; if (z >= 0) gab(G_SURF + z, false); }
   if (sim.drift) driftT += dt; else { if (driftT > 1.1f && sim.crashT <= 0) gab(G_DRIFT, false); driftT = 0; }
-  fastT = sim.v > sim.m->vmax * .86f && !sim.drift ? fastT + dt : 0; if (fastT > 7 && gabWait < -5) { gab(G_FAST, false); fastT = 0; }
+  fastT = sim.v > sim.vmax * .86f && !sim.drift ? fastT + dt : 0; if (fastT > 7 && gabWait < -5) { gab(G_FAST, false); fastT = 0; }
 }
 // la boite de vitesses du jeu web : cinq rapports, on retrograde en virage et en cote, et le bruit s'efface a vitesse constante
 void Game::motor(float dt) {
   static const float TOPS[5] = {.24f, .44f, .64f, .84f, 1.1f}, RATIO[5] = {.27f, .47f, .68f, .92f, 1.12f}; const float IDLE = 850, MAX = 5600;
   bool on = (state == RACE || state == ::COUNT); if (!on || !sv.motor) { au->motor(850, 0, 0, 0); if (!on) return; }
-  float r = sim.v / sim.m->vmax, climb = sim.at(sim.t->G, sim.s), bend = sim.at(sim.t->K, sim.s + sim.v * .35f); bool work = climb > .022f || fabsf(bend) > .0042f, loose = sim.zone && sim.zone->type != 3; mt += dt; held += dt;
+  float r = sim.v / sim.vmax, climb = sim.at(sim.t->G, sim.s), bend = sim.at(sim.t->K, sim.s + sim.v * .35f); bool work = climb > .022f || fabsf(bend) > .0042f, loose = sim.zone && sim.zone->type != 3; mt += dt; held += dt;
   auto down = [&](int n) { gear = n; shift = .12f; held = 0; calm = 0; };
   if (shift > 0) shift -= dt;
   else if (gear < 4 && r > TOPS[gear] * .97f && !(gear == 3 && work && r < 1.06f) && (held > .9f || gear < 3)) { gear++; shift = .16f; held = 0; calm = 0; if (sv.motor) au->play(SFX_SHIFT); }
@@ -89,19 +133,23 @@ void Game::step(const Input& in) {
   auto drive = [&]() {
     Drive d; d.steer = (in.down(BTN_LEFT) ? 1.f : 0.f) - (in.down(BTN_RIGHT) ? 1.f : 0.f); d.brake = in.down(BTN_DOWN) ? 1 : 0; d.hand = in.down(BTN_B) ? 1 : 0; d.gas = !d.brake && (sv.autoGas || in.down(BTN_A) || in.down(BTN_UP)) ? 1 : 0; return pilot ? pilot(sim) : d; };
   if (state == TITLE) {
-    const int N = 6; if (in.hit(BTN_UP)) menu = (menu + N - 1) % N, au->play(SFX_MENU); if (in.hit(BTN_DOWN)) menu = (menu + 1) % N, au->play(SFX_MENU);
+    const int N = 7; if (in.hit(BTN_UP)) menu = (menu + N - 1) % N, au->play(SFX_MENU); if (in.hit(BTN_DOWN)) menu = (menu + 1) % N, au->play(SFX_MENU);
     int s = (in.hit(BTN_RIGHT) ? 1 : 0) - (in.hit(BTN_LEFT) ? 1 : 0); bool ok = in.hit(BTN_A) || in.hit(BTN_START); if (ok && menu && !in.hit(BTN_START)) s = 1, ok = false;
-    if (s) { if (menu == 1) pick(s); else if (menu == 2) sv.mode = (sv.mode + 3 + s) % 3; else if (menu == 3) sv.autoGas ^= 1; else if (menu == 4) sv.subs ^= 1; else if (menu == 5) sv.motor ^= 1; if (menu) { au->play(SFX_MENU); keep(); } }
+    if (s) { if (menu == 2) { openGarage(TITLE); return; }
+      if (menu == 1) pick(s); else if (menu == 3) sv.mode = (sv.mode + 3 + s) % 3; else if (menu == 4) sv.autoGas ^= 1; else if (menu == 5) sv.subs ^= 1; else if (menu == 6) sv.motor ^= 1; if (menu) { au->play(SFX_MENU); keep(); } }
     if (in.hit(BTN_SELECT)) fps = !fps; if (ok) start(); return;
   }
   if (state == ::COUNT) {
     int a = (int)ceilf(count); count -= DT; int b = (int)ceilf(count); gasNow = drive().gas; if (b != a && b >= 0 && b < 4) au->play(b ? SFX_COUNT3 : SFX_GO);
-    if (count <= 0) { state = RACE; sim.running = true; gab(G_START, true); } motor(DT); return;
+    if (count <= 0) { state = RACE; sim.running = true; if (sv.on[3] && ITEMS[sv.on[3] - 1].fx[FX_ACC] > 1.1f) au->play(SFX_WIN); boost = 0; } motor(DT); return;   // la cassette : une fanfare au depart
   }
   if (state == RACE) {
+    if (sim.time < .8f && sim.time + DT >= .8f) gab(G_START, true);   // apres le « Štart! »
     if (in.hit(BTN_START) && !sim.done) { state = PAUSE; menu = 0; au->motor(850, 0, 0, 0); return; }
     if (in.hit(BTN_SELECT)) { au->play(SFX_MENU); if (!sv.radio) { sv.radio = 1; song(sim.t->song); } else { int n = (cur + 1) % NUM_SONGS; if (n == sim.t->song) { sv.radio = 0; au->radio(-1); songT = 3; } else song(n); } }
-    Drive d = drive(); view.braking = d.brake > 0 && !sim.done; gasNow = sim.done ? 0 : d.gas; if (!sim.done) gabTick(DT); sim.step(DT, d); events(); motor(DT);
+    Drive d = drive(); view.braking = d.brake > 0 && !sim.done; gasNow = sim.done ? 0 : d.gas; if (!sim.done) gabTick(DT);
+    if (view.worn[1] == 5) { if (gasNow > 0) boost = fminf(1, boost + DT * .9f); else { if (boost > .5f) au->play(SFX_TURBO); boost = 0; } }   // la glaciere turbo : « pschhh » quand on lache les gaz
+    sim.step(DT, d); events(); motor(DT);
     if (placeI < sim.t->nPlace && sim.s > sim.t->place[placeI].s) { placeI++; placeT = 4.2f; }
     if (talkI < sim.t->nTalk && sim.s > sim.t->talk[talkI].s) { const Talk& w = sim.t->talk[talkI++]; say(w.face, w.sk, w.fr, 3.2f); gabWait = fmaxf(gabWait, 5); }
     if (!kids && sim.s > sim.t->len * .52f) { kids = true; say(21, "Už sme tam?", "On est arrivés ?", 3); gabWait = fmaxf(gabWait, 4); }
@@ -112,12 +160,13 @@ void Game::step(const Input& in) {
     if (in.hit(BTN_UP) || in.hit(BTN_DOWN)) { menu = (menu + (in.hit(BTN_DOWN) ? 1 : 2)) % 3; au->play(SFX_MENU); }
     if (in.hit(BTN_START)) state = RACE; else if (in.hit(BTN_A)) { if (menu == 0) state = RACE; else if (menu == 1) start(); else { state = TITLE; menu = 0; au->radio(-1); } } return;
   }
-  if (state == END) { if (in.hit(BTN_A) || in.hit(BTN_START)) start(); else if (in.hit(BTN_RIGHT)) { pick(1); start(); } else if (in.hit(BTN_B)) { state = TITLE; menu = 0; au->radio(-1); } else if (in.hit(BTN_DOWN) || in.hit(BTN_SELECT)) { state = WORDS; scroll = 0; } return; }
+  if (state == END) { if (in.hit(BTN_A) || in.hit(BTN_START)) start(); else if (in.hit(BTN_LEFT)) openGarage(END); else if (in.hit(BTN_RIGHT)) { pick(1); start(); } else if (in.hit(BTN_B)) { state = TITLE; menu = 0; au->radio(-1); } else if (in.hit(BTN_DOWN) || in.hit(BTN_SELECT)) { state = WORDS; scroll = 0; } return; }
+  if (state == GARAGE_) { garage(in); return; }
   if (state == WORDS) { if (in.hit(BTN_DOWN) && scroll + 5 < nHeard) scroll += 5; if (in.hit(BTN_UP)) scroll = scroll >= 5 ? scroll - 5 : 0; if (in.hit(BTN_A) || in.hit(BTN_B) || in.hit(BTN_START)) state = END; }
 }
 
 void Game::frame(float dt) {
-  if (state == TITLE || state == WORDS) return;
+  if (state == TITLE || state == WORDS || state == GARAGE_) return;
   // si la console n'arrive pas a suivre, on allege le decor lointain
   if (state == RACE) { slowT += dt; if (slowT > 1.5f) { slowT = 0; if (ms_ > 42 && view.detail < 2) view.detail++; else if (ms_ < 31 && view.detail > 0) view.detail--; } }
   view.prepare(sim, state == RACE || state == ::COUNT ? dt : 0, state != RACE);
@@ -154,17 +203,18 @@ void Game::hud(Band& b) {
 }
 void Game::title(Band& b) {
   b.pic(COVER, PALS[PAL_TITLE], 0, 0); b.rect(0, 204, 320, 36, rgb(40, 60, 50)); const Stage& t = STAGES[sv.stage]; char s[64], q[16];
-  b.center(font_title, 160, 2, "Zajko Rally", WHITE, INK); if (b.y0 + b.h > 122) {
-    b.shade(0, 124, 320, 116); b.shade(0, 124, 320, 116); snprintf(s, sizeof s, "%d/%d  %s – %s", sv.stage + 1, NUM_STAGES, t.from, t.to); b.center(font_small, 160, 127, s, GOLD, INK);
-    int md = medalOf(sv.stage); if (md >= 0) b.pic(PICS[P_i_m0 + md], PALS[PAL_UI], 284, 92);
-    const char* L[6] = {"Štart!", "Trať", "Obtiažnosť", "Plyn", "Titulky", "Motor"}; const char* F[6] = {"partir", "spéciale", "difficulté", "accélérer", "sous-titres", "bruit du moteur"}; const char* V[6] = {"", t.name, MODES[sv.mode].sk, sv.autoGas ? "sám (tout seul)" : "tlačidlo A", sv.subs ? "SK" : "SK + FR", sv.motor ? "áno" : "nie"};
-    for (int i = 0; i < 6; i++) { int y = 139 + i * 14; bool on = i == menu; if (on) b.rect(10, y, 300, 15, GOLD); b.text(font_mid, 18, y - 2, L[i], on ? INK : WHITE); b.text(font_small, 24 + textWidth(font_mid, L[i]), y + 2, F[i], on ? rgb(110, 86, 20) : rgb(170, 190, 196)); if (i) { snprintf(s, sizeof s, on ? "‹ %s ›" : "%s", V[i]); b.text(font_mid, 304 - textWidth(font_mid, s), y - 2, s, on ? INK : WHITE); } }
+  b.center(font_title, 160, 2, "Zajko Rally", WHITE, INK); if (b.y0 + b.h > 116) {
+    b.shade(0, 118, 320, 122); b.shade(0, 118, 320, 122); snprintf(s, sizeof s, "%d/%d  %s – %s", sv.stage + 1, NUM_STAGES, t.from, t.to); b.center(font_small, 160, 120, s, GOLD, INK);
+    int md = medalOf(sv.stage); if (md >= 0) b.pic(PICS[P_i_m0 + md], PALS[PAL_UI], 284, 88);
+    const char* L[7] = {"Štart!", "Trať", "Dielňa", "Obtiažnosť", "Plyn", "Titulky", "Motor"}; const char* F[7] = {"partir", "spéciale", "l'atelier de Marek", "difficulté", "accélérer", "sous-titres", "bruit du moteur"}; char cn[24]; snprintf(cn, sizeof cn, "%d šišiek", sv.coins); const char* V[7] = {"", t.name, cn, MODES[sv.mode].sk, sv.autoGas ? "sám (tout seul)" : "tlačidlo A", sv.subs ? "SK" : "SK + FR", sv.motor ? "áno" : "nie"};
+    for (int i = 0; i < 7; i++) { int y = 132 + i * 13; bool on = i == menu; if (on) b.rect(10, y, 300, 14, GOLD); b.text(font_mid, 18, y - 2, L[i], on ? INK : WHITE); b.text(font_small, 24 + textWidth(font_mid, L[i]), y + 2, F[i], on ? rgb(110, 86, 20) : rgb(170, 190, 196)); if (i) { snprintf(s, sizeof s, on && i != 2 ? "‹ %s ›" : "%s", V[i]); b.text(font_mid, 304 - textWidth(font_mid, s), y - 2, s, on ? INK : WHITE); } }
     float best = sv.best[sv.stage][sv.mode]; time(q, best > 0 ? best : t.gold); snprintf(s, sizeof s, best > 0 ? "Rekord: %s" : "Zlatý čas: %s", q); b.text(font_small, 10, 226, s, WHITE); snprintf(s, sizeof s, "Zvuk: %s (VOLUME)", VOLS[au->volume()]); b.text(font_small, 310 - textWidth(font_small, s), 226, s, WHITE);
   }
 }
 void Game::renderBand(Band& b) {
   char s[64], q[16];
   if (state == TITLE) { title(b); return; }
+  if (state == GARAGE_) { drawGarage(b); return; }
   if (state == WORDS) {
     b.rect(0, b.y0, 320, b.h, PAPER); b.rect(0, 0, 320, 24, INK); b.text(font_mid, 10, 2, "Slová z cesty", GOLD); snprintf(s, sizeof s, "les mots de la course   %d/%d", scroll / 5 + 1, (nHeard + 4) / 5); b.text(font_small, 310 - textWidth(font_small, s), 6, s, WHITE);
     for (int i = 0; i < 5 && scroll + i < nHeard; i++) { int y = 28 + i * 38; if (i & 1) b.rect(0, y, 320, 38, rgb(240, 236, 216)); const char* w = heard[scroll + i][0]; b.text(textWidth(font_big, w) < 300 ? font_big : font_mid, 12, y + (textWidth(font_big, w) < 300 ? 0 : 3), w, INK); b.text(font_small, 12, y + 23, heard[scroll + i][1], GREY); }
@@ -178,10 +228,11 @@ void Game::renderBand(Band& b) {
     for (int i = 0; i < 3; i++) { int y = 82 + i * 24; if (i == menu) b.rect(60, y, 200, 22, GOLD); b.text(font_mid, 70, y + 1, L[i], INK); b.text(font_small, 250 - textWidth(font_small, F[i]), y + 5, F[i], GREY); } b.center(font_small, 160, 160, "A gaz · B frein à main · bas : frein", GREY); b.center(font_small, 160, 175, "SELECT : radio · VOLUME : son", GREY);
   }
   if (state == END) {
-    b.shade(0, 0, 320, 240); b.round(30, 28, 260, 184, PAPER, INK); const Pic& m = PICS[P_i_m0 + medal]; b.pic(m, PALS[PAL_UI], 46, 42); static const char* const A[3] = {"Zlatý čas!", "Výborne!", "Pomaly ďalej zájdeš."}; static const char* const B[3] = {"Temps en or !", "Excellent !", "Qui va lentement va loin."};
+    b.shade(0, 0, 320, 240); b.round(30, 26, 260, 192, PAPER, INK); const Pic& m = PICS[P_i_m0 + medal]; b.pic(m, PALS[PAL_UI], 46, 42); static const char* const A[3] = {"Zlatý čas!", "Výborne!", "Pomaly ďalej zájdeš."}; static const char* const B[3] = {"Temps en or !", "Excellent !", "Qui va lentement va loin."};
     b.text(textWidth(font_big, A[medal]) < 196 ? font_big : font_mid, 84, 36, A[medal], INK); b.text(font_small, 84, 58, B[medal], GREY); time(q, sim.time); b.center(font_title, 160, 78, q, INK); if (record) b.center(font_mid, 160, 110, "Nový rekord!", RED); else { time(q, sv.best[sv.stage][sv.mode]); snprintf(s, sizeof s, "Rekord: %s", q); b.center(font_small, 160, 113, s, GREY); }
-    int n = sim.crashes + sim.resets; if (n) snprintf(s, sizeof s, "%d choc%s ou sortie%s de route", n, n > 1 ? "s" : "", n > 1 ? "s" : ""); else snprintf(s, sizeof s, "Pas une égratignure !"); b.center(font_small, 160, 131, s, INK);
-    b.rect(44, 146, 232, 1, GREY); static const char* const K[4] = {"A", "droite", "bas", "B"}; static const char* const O[4] = {"Znova", "Ďalej", "Slová", "Menu"}; static const char* const Q[4] = {"recommencer", "spéciale suivante", "les mots de la course", "écran titre"};
-    for (int i = 0; i < 4; i++) { int y = 147 + i * 15; b.text(font_small, 46, y + 4, K[i], RED); b.text(font_mid, 88, y, O[i], INK); b.text(font_small, 150, y + 4, Q[i], GREY); }
+    int n = sim.crashes + sim.resets; if (n) snprintf(s, sizeof s, "%d choc%s ou sortie%s de route", n, n > 1 ? "s" : "", n > 1 ? "s" : ""); else snprintf(s, sizeof s, "Pas une égratignure !"); b.text(font_small, 46, 128, s, INK);
+    snprintf(s, sizeof s, "+%d", won); int q = textWidth(font_mid, s); b.text(font_mid, 252 - q, 124, s, rgb(30, 110, 50)); b.pic(PICS[P_i_siska], PALS[PAL_UI], 256, 126);
+    b.rect(44, 144, 232, 1, GREY); static const char* const K[5] = {"A", "droite", "gauche", "bas", "B"}; static const char* const O[5] = {"Znova", "Ďalej", "Dielňa", "Slová", "Menu"}; static const char* const Q[5] = {"recommencer", "spéciale suivante", "l'atelier de Marek", "les mots de la course", "écran titre"};
+    for (int i = 0; i < 5; i++) { int y = 144 + i * 13; b.text(font_small, 46, y + 4, K[i], RED); b.text(font_mid, 88, y, O[i], INK); b.text(font_small, 150, y + 4, Q[i], GREY); }
   }
 }
