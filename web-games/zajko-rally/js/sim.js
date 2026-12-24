@@ -2,7 +2,7 @@
 // La voiture vit dans le repere de la route : s le long de l'axe, d a gauche de l'axe, phi l'angle du mouvement,
 // slip l'angle de glisse (psi = phi + slip : ou pointe le nez). Le derapage est un etat a part : le frein a main le lance,
 // les gaz et le volant le tiennent, contre-braquer ou lacher tout l'arrete.
-import { HALF } from './track.js?v=19';
+import { HALF, SURF } from './track.js?v=20';
 export const MODES = {
   lahke: { vmax: 39, grip: 16, assist: .5, name: 'Ľahké' },
   normalne: { vmax: 47, grip: 15, assist: .25, name: 'Normálne' },
@@ -16,7 +16,7 @@ export const TUNE = {
   brake: { sk: 'Brzdy', fr: 'freinage', min: .5, max: 1.6 },
   drift: { sk: 'Šmyk', fr: 'dérapage', min: .5, max: 1.6 },
   steer: { sk: 'Riadenie', fr: 'direction : vivacité', min: .5, max: 1.8 },
-  off: { sk: 'Terén', fr: 'hors de la route', min: .5, max: 2 },
+  off: { sk: 'Terén', fr: 'hors asphalte', min: .5, max: 2 },
   mass: { sk: 'Hmotnosť', fr: 'poids', min: .6, max: 1.6 },
 };
 /** Les valeurs utilisees par la conduite : mode de difficulte x reglages x etat de la route (pluie). */
@@ -32,9 +32,12 @@ export class Sim {
     this.s = 14; this.d = 0; this.psi = 0; this.phi = 0; this.kc = 0; this.slip = 0; this.drift = 0; this.driftT = 0; this.easeT = 0; this.v = 0;
     this.y = track.at(track.Y, this.s); this.vy = 0; this.air = false;
     this.time = 0; this.running = false; this.done = false; this.resetT = 0; this.crashT = 0; this.crashes = 0; this.resets = 0; this.offT = 0; this.rubT = 0;
+    this.u = { grip: 1, brake: 1, vmax: 1, slip: 1 }; this.ui = 0; this.saidT = -9;   // le revetement sous les roues (adouci), la prochaine annonce de revetement
     this.steer = 0; this.note = 0; this.events = [];
   }
-  emit(type, data) { this.events.push({ type, ...data }); }
+  emit(type, data) { if (type === 'note') this.saidT = this.time; this.events.push({ type, ...data }); }
+  /** Ce que le revetement garde de l'adherence : « Teren » (m.off) reduit la perte. */
+  hold(x) { return x < 1 ? 1 - (1 - x) / this.m.off : x; }
   step(dt, inp) {
     const t = this.t, m = this.m;
     if (this.done) inp = { steer: 0, gas: 0, brake: .7, hand: 0 };
@@ -48,11 +51,12 @@ export class Sim {
     if (this.crashT > 0) this.crashT -= dt;
     if (this.rubT > 0) this.rubT -= dt;
     const k = t.at(t.K, this.s), grade = t.at(t.G, this.s), off = Math.abs(this.d) > HALF + .3, v = this.v;
+    const S = off ? null : t.surfAt(this.s), u = this.u; for (const n in u) u[n] += ((S ? this.hold(S[n]) : 1) - u[n]) * Math.min(1, 7 * dt); this.surf = S; const loose = 1 - u.grip;
     this.steer += clamp(inp.steer - this.steer, -5 * m.steer * dt, 5 * m.steer * dt);   // le volant n'est pas instantane
 
     // --- derapage : lance par le frein a main en tournant, tenu aux gaz
     const st = this.steer;
-    if (!this.done && !this.air && !this.drift && inp.hand && Math.abs(st) > .25 && v > 9) { this.drift = Math.sign(st); this.driftT = 0; this.easeT = 0; this.emit('drift'); }
+    if (!this.done && !this.air && !this.drift && inp.hand && Math.abs(st) > (loose > .15 ? .12 : .25) && v > 9) { this.drift = Math.sign(st); this.driftT = 0; this.easeT = 0; this.emit('drift'); }
     if (this.drift) {
       this.driftT += dt;
       const let_go = !inp.hand && (st * this.drift < -.35 || !inp.gas || Math.abs(st) < .12);
@@ -62,7 +66,7 @@ export class Sim {
     const dr = this.drift, q = st * dr;   // q : 1 = on braque dans le derapage, -1 = on contre-braque
 
     // --- direction : la courbure possible diminue avec la vitesse (adherence) ; en glisse, la voiture pivote davantage
-    const grip = m.grip * (off ? Math.min(1, .55 * m.off) : 1) * (dr ? 1.3 : 1), kmax = Math.min(dr ? .08 : .06, grip / (v * v + 1));
+    const grip = this.grip = m.grip * u.grip * (off ? Math.min(1, .55 * m.off) : 1) * (dr ? 1.3 + loose * .5 : 1), kmax = Math.min(dr ? .08 : .06, grip / (v * v + 1));
     let kc = dr ? dr * kmax * (.5 + .5 * q) : st * kmax;
     if (m.assist && !this.done) {   // aide : une partie du virage est prise toute seule, et retour doux vers la route
       kc += m.assist * (dr ? .5 : 1) * clamp(k, -kmax, kmax) - m.assist * .010 * clamp(this.d + this.phi * 9, -5, 5);
@@ -72,14 +76,14 @@ export class Sim {
     if (!this.air) this.kc += (kc - this.kc) * Math.min(1, (off ? 5 : 8) * m.steer * dt);
     const sdot = v * Math.cos(this.phi) / Math.max(.3, 1 - this.d * k);
     this.phi = clamp(this.phi + ((this.air ? 0 : v * this.kc) - k * sdot) * dt, -1.2, 1.2);
-    const want = dr ? dr * m.drift * (.5 + .24 * q + (inp.hand ? .16 : 0)) : st * .07 * Math.min(1, v / 20);
+    const want = dr ? dr * m.drift * u.slip * (.5 + .24 * q + (inp.hand ? .16 : 0)) : st * .07 * (1 + loose * 6) * Math.min(1, v / 20);
     this.slip += (want - this.slip) * Math.min(1, (dr ? 5.5 : 4.5) * dt);
     this.psi = this.phi + this.slip;
 
     // --- vitesse
     let a = 0;
     if (!this.air) {
-      a = inp.gas * m.acc * (dr ? .67 : 1) * (1 - (v / m.vmax) ** 2) - inp.brake * m.brake - (inp.hand ? dr ? 5 : 9 : 0) - .25 - .012 * v - G * grade * .45;
+      a = inp.gas * m.acc * (dr ? .67 : 1) * (1 - (v / (m.vmax * u.vmax)) ** 2) - inp.brake * m.brake * u.brake - (inp.hand ? dr ? 5 : 9 : 0) - .25 - .012 * v - G * grade * .45;
       if (dr) a -= Math.abs(this.slip) * (2 + v * .08);
       if (off && v > 9) a -= (9 + (v - 9) * .7) / m.off;
     }
@@ -115,6 +119,13 @@ export class Sim {
     }
     this.off = off;
 
+    // --- les changements de revetement : annonces a part, un peu avant, sans couper la parole a une annonce de virage
+    const z = t.surf[this.ui];
+    if (z && !this.done) {
+      const gap = z.a - this.s;
+      if (gap < -30) this.ui++;
+      else if (gap < v * 1.7 + 8 && this.time - this.saidT > 1.2) { const w = SURF[z.type]; this.ui++; this.emit('note', { note: { s: z.a, dir: 0, level: 0, icon: 'surf', sk: w.sk, fr: w.fr } }); }
+    }
     // --- le copilote : l'annonce part environ 2,7 s avant le virage
     const notes = t.notes;
     while (this.note < notes.length && !this.done) {
@@ -131,11 +142,11 @@ export class Sim {
 
 // Pilote automatique : pour les tests, et pour la demonstration sur l'ecran titre.
 export function bot(sim, skill = 1) {
-  const t = sim.t, v = sim.v, k = t.at(t.K, sim.s + v * .18), grip = sim.m.grip;
-  const kmax = Math.min(.06, grip / (v * v + 1));
+  const t = sim.t, v = sim.v, k = t.at(t.K, sim.s + v * .18), grip = sim.m.grip, now = grip * sim.u.grip;
+  const kmax = Math.min(.06, now / (v * v + 1));
   let want = k - .012 * sim.d - .16 * sim.phi;
   if (sim.m.assist) want -= sim.m.assist * k;
   let vlim = 99;
-  for (let a = 0; a < 90; a += 6) { const kk = Math.abs(t.at(t.K, sim.s + a)); if (kk > .002) vlim = Math.min(vlim, Math.sqrt(grip * .72 * skill / kk + 2 * 14 * a)); }
+  for (let a = 0; a < 90; a += 6) { const kk = Math.abs(t.at(t.K, sim.s + a)); if (kk > .002) { const S = t.surfAt(sim.s + a); vlim = Math.min(vlim, Math.sqrt(grip * (S ? sim.hold(S.grip) : 1) * .72 * skill / kk + 2 * 14 * sim.u.brake * a)); } }
   return { steer: clamp(want / kmax, -1, 1), gas: v < vlim ? 1 : 0, brake: v > vlim + 1.5 ? 1 : 0, hand: 0 };
 }

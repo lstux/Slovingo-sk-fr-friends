@@ -2,15 +2,16 @@
 // Segment : [longueur en m, virage en degres (positif = gauche), pente en %]. Cap de depart : est ; le nord est a gauche.
 // Reperes : art (case de planche), s (m), d (m, positif = gauche), w (largeur de la case en m), hill (butte sous le repere), y (hauteur au-dessus de la route).
 // forest / low : [case, poids ou probabilite, largeur, rayon de choc]. walls : facades ou parapets continus. water : riviere. city : pas d'arbres ni d'herbes.
-// talk : petites phrases en route. world : couleurs, lumiere, relief [pente nord, max, pente sud, max], pluie, nuit.
+// surf : les revetements autres que l'asphalte (SURF, track.js), dans l'ordre. talk : petites phrases en route. world : couleurs, lumiere, relief [pente nord, max, pente sud, max], pluie, nuit.
 // Les longueurs sont tres raccourcies ; l'ordre des lieux est le vrai. Slovaque a faire relire par un natif.
 export const STAGES = [{
   id: 'bratislava', name: 'Nábrežie Dunaja', region: 'Bratislava', fr: 'les quais du Danube', from: 'Modrý kostolík', to: 'Devín',
-  heading: 0, turnSky: .5, gold: 150, silver: 178, sheets: ['ba_miesta', 'ba_okolie'], pano: ['ba_a', 'ba_b'], lamp: 'ba_lampa',
+  heading: 0, turnSky: .5, gold: 151, silver: 179, sheets: ['ba_miesta', 'ba_okolie'], pano: ['ba_a', 'ba_b'], lamp: 'ba_lampa',
   forest: [['lipa', 45, 15], ['topol', 30, 17], ['vrba', 25, 15]],
   low: [['kvety', 0.14, 3], ['krik', 0.2, 3]],
   world: { sky: 0x6dc2fd, fog: 0xbfdcea, water: 0x5f94a8, relief: [.1, 26, -.02, -3], under: 0x7d9a62, pave: [0xc4, 0xbb, 0xa8] },
   sketch: { a: [.03, .05, .09, .12, .1, .13, .1, .07, .05], b: [.02, .02, .03, .02, .02, .03, .02], sky: ['#5fb0ee', '#dbeaf0'], far: '#8fb09a', near: '#5f8f5c' },
+  surf: [{ a: 410, b: 1100, type: 'macky' }],
   segs: [
     [160, 0, 0], [100, -30, 0], [140, 40, 0], [180, 0, 0], [170, -50, 0], [120, 35, 0], [260, 0, 0], [160, -45, 0],
     [90, 25, 0], [120, -35, 0], [150, 0, -1], [170, 50, -1], [160, -45, 1], [100, 30, 0], [120, -35, 0], [270, 0, -1],
@@ -54,11 +55,12 @@ export const STAGES = [{
   ],
 }, {
   id: 'bojnice', name: 'Hrady a zámky', region: 'Trenčín a Horná Nitra', fr: 'châteaux forts et château de conte', from: 'Piešťany', to: 'Bojnice',
-  heading: 0, turnSky: .5, gold: 148, silver: 175, sheets: ['bo_miesta', 'bo_okolie'], pano: ['bo_a', 'bo_b'],
+  heading: 0, turnSky: .5, gold: 150, silver: 178, sheets: ['bo_miesta', 'bo_okolie'], pano: ['bo_a', 'bo_b'],
   forest: [['buk', 46, 17], ['lipa', 22, 15], ['jablon', 22, 9], ['smrek_a', 10, 19]],
   low: [['kvety', 0.16, 3], ['stoh', 0.12, 4.4, 1.5], ['krik', 0.12, 3]],
   world: { sky: 0x6bc4fc, fog: 0xc4dfe2, relief: [.12, 34, .05, 12], grass: [0xa6, 0xbd, 0x55], grass2: [0x5f, 0x93, 0x4a], under: 0x6b9455 },
   sketch: { a: [.06, .09, .13, .1, .15, .12, .16, .11, .07], b: [.05, .07, .06, .1, .08, .06, .05], sky: ['#62b4f2', '#e2eef0'], far: '#86a98a', near: '#6a9a52' },
+  surf: [{ a: 1610, b: 2060, type: 'sotolina' }, { a: 3060, b: 3650, type: 'sotolina' }],
   segs: [
     [150, 0, 0], [80, 45, 0], [140, -40, 0], [230, 0, -1], [110, 60, 1], [160, -45, -1], [60, 0, 9], [180, 0, -8],
     [80, 90, -3], [90, -50, -2], [70, -80, 3], [150, 0, 1], [60, 60, 2], [60, -70, 2], [110, 0, 3], [160, 45, -5],
@@ -105,11 +107,12 @@ export const STAGES = [{
   ],
 }, {
   id: 'orava', name: 'Orava v daždi', region: 'Orava', fr: 'sous la pluie', from: 'Istebné', to: 'Zuberec',
-  heading: 0, turnSky: .5, gold: 158, silver: 186, sheets: ['or_miesta', 'or_okolie'], pano: ['or_a', 'or_b'], poles: true, wet: .84, crowd: ['dazdnik', 'baca', 'medved', 'dazdnik', 'babka'],
+  heading: 0, turnSky: .5, gold: 165, silver: 194, sheets: ['or_miesta', 'or_okolie'], pano: ['or_a', 'or_b'], poles: true, wet: .84, crowd: ['dazdnik', 'baca', 'medved', 'dazdnik', 'babka'],
   forest: [['smrek_a', 44, 21], ['smrek_b', 28, 23], ['breza', 20, 16], ['smrek_c', 8, 13]],
   low: [['papradie', 0.2, 2.6], ['ostrva', 0.12, 3.4, 1.2], ['balvan', 0.06, 4.4, 1.6]],
   world: { sky: 0x586d86, fog: 0x93a5b5, fog0: 90, fog1: 430, light: [.8, .86, .92], relief: [.19, 46, .1, 22], grass: [0x86, 0xa8, 0x55], grass2: [0x47, 0x74, 0x4c], under: 0x50705a, road: '#555d64', water: 0x5b7682, rain: true },
   sketch: { a: [.09, .13, .18, .15, .2, .17, .22, .16, .1], b: [.08, .1, .13, .11, .15, .12, .09], sky: ['#7b8f9f', '#c3ced3'], far: '#7d949c', near: '#4e7560' },
+  surf: [{ a: 1210, b: 1620, type: 'blato' }, { a: 2480, b: 2860, type: 'blato' }],
   segs: [
     [160, 0, 0], [130, 70, 0], [120, -35, 1], [90, -50, 1], [100, 0, 0], [100, -55, -3], [110, 0, 1], [70, 80, 0],
     [70, 0, 9], [190, 0, -8], [60, -65, 3], [80, 85, 3], [60, -65, -1], [60, -65, 3], [70, 80, -2], [120, -65, 5],
@@ -159,7 +162,8 @@ export const STAGES = [{
   low: [['kvety', .22, 3.2], ['balvan', .08, 4.6, 1.6], ['kosodrevina', .12, 7.5]],
   talk: [],
   turnSky: .8,   // licence artistique : les Tatras sont tournees vers l'est, pour les avoir devant soi
-  gold: 135, silver: 160,
+  gold: 138, silver: 164,
+  surf: [{ a: 960, b: 1540, type: 'sotolina' }, { a: 2220, b: 2560, type: 'sotolina' }],
   segs: [
     [170, 0, 0], [140, -25, 3], [100, 55, 4], [90, 0, 2], [85, -88, 0], [130, 0, 7], [110, 70, -6], [130, -60, -4],
     [170, 0, 0], [80, 155, 6], [120, 0, 8], [84, -160, 6], [140, 0, 3], [120, 35, 0], [110, -50, -3], [70, 45, 5],
@@ -186,11 +190,12 @@ export const STAGES = [{
   open: [[0, 330], [780, 1000], [1430, 1660], [1960, 2140], [2660, 3010], [3080, 3300], [3520, 3900]],
 }, {
   id: 'spis', name: 'Spišské polia', region: 'Spiš', fr: 'pleins gaz dans les champs', from: 'Levoča', to: 'Spišský hrad',
-  heading: 0, turnSky: .5, gold: 150, silver: 178, sheets: ['sp_miesta', 'sp_okolie'], pano: ['sp_a', 'sp_b'],
+  heading: 0, turnSky: .5, gold: 154, silver: 182, sheets: ['sp_miesta', 'sp_okolie'], pano: ['sp_a', 'sp_b'],
   forest: [['hruska', 34, 11], ['topol', 26, 17], ['lipa', 26, 15], ['smrek_a', 14, 19]],
   low: [['mak', 0.26, 3], ['balvan', 0.05, 4, 1.5], ['krik', 0.1, 3]],
   world: { sky: 0x42b0ff, hill: [0x93, 0xb0, 0x30], fog: 0xc9e0e6, fog0: 240, fog1: 1100, relief: [.07, 22, .05, 14], grass: [0xc3, 0xbc, 0x5c], grass2: [0x9a, 0xaa, 0x52], under: 0xa3a860 },
   sketch: { a: [.05, .07, .06, .09, .12, .2, .24, .2, .1], b: [.04, .05, .07, .06, .08, .06, .04], sky: ['#5cb2f4', '#e4eff2'], far: '#93ab8c', near: '#a8ad5a' },
+  surf: [{ a: 220, b: 700, type: 'macky' }, { a: 1320, b: 2340, type: 'polna' }],
   segs: [
     [140, 0, 0], [120, -35, 0], [240, 0, 1], [90, 25, 0], [90, -50, 4], [100, 55, 3], [140, -40, -3], [80, 45, -4],
     [220, 0, -3], [90, 25, -4], [170, 0, 4], [100, 30, -4], [160, -45, -3], [260, 0, -2], [90, 50, 1], [120, -35, -1],
@@ -239,11 +244,12 @@ export const STAGES = [{
   ],
 }, {
   id: 'kosice', name: 'Z Jahodnej do mesta', region: 'Košice', fr: 'la descente au coucher du soleil', from: 'Jahodná', to: 'Hlavná ulica',
-  heading: 0, turnSky: 2.6, gold: 168, silver: 198, sheets: ['ke_miesta', 'ke_okolie'], pano: ['ke_a', 'ke_b'], poles: true, lamp: 'ke_lampa', rate: 1.28,
+  heading: 0, turnSky: 2.6, gold: 174, silver: 205, sheets: ['ke_miesta', 'ke_okolie'], pano: ['ke_a', 'ke_b'], poles: true, lamp: 'ke_lampa', rate: 1.28,
   forest: [['dub_jesen', 44, 17], ['gastan', 24, 16], ['smrek_a', 32, 20]],
   low: [['papradie', 0.12, 2.6], ['balvan', 0.08, 4.4, 1.6], ['krik', 0.14, 3]],
   world: { sky: 0x7684a2, fog: 0xe9b98c, light: [1.0, .84, .7], relief: [.2, 46, -.18, -26], grass: [0xa8, 0xa4, 0x4e], grass2: [0x6d, 0x7c, 0x42], under: 0x7c7a4c, pave: [0xd2, 0xb4, 0x92], road: '#6e6a6c' },
   sketch: { a: [.1, .14, .12, .17, .15, .12, .09, .06, .04], b: [.03, .05, .04, .06, .05, .07, .05], sky: ['#e88b52', '#fbdca0'], far: '#a5806f', near: '#6f7446' },
+  surf: [{ a: 720, b: 1520, type: 'sotolina' }, { a: 1900, b: 2300, type: 'sotolina' }, { a: 3800, b: 4600, type: 'macky' }],
   segs: [
     [150, 0, 0], [140, -40, -1], [130, 70, -2], [70, -40, -2], [120, 65, 1], [90, -95, 1], [70, 0, 9], [170, 0, -8],
     [80, -45, -1], [100, 30, -9], [70, 75, 3], [80, -145, 3], [100, 0, -1], [90, 155, -4], [80, 0, 9], [170, 0, -8],
@@ -289,11 +295,12 @@ export const STAGES = [{
   ],
 }, {
   id: 'presov', name: 'Domov k babke', region: 'Prešov · bonus', fr: 'de nuit, chez la famille d\'Andrea', from: 'Solivar', to: 'Prešov',
-  heading: 0, turnSky: 1.5, gold: 165, silver: 194, sheets: ['po_miesta', 'po_okolie'], pano: ['po_a', 'po_b'], poles: true, lamp: 'po_lampa', crowd: ['divaci_noc', 'macka', 'deti', 'svist'],
+  heading: 0, turnSky: 1.5, gold: 169, silver: 198, sheets: ['po_miesta', 'po_okolie'], pano: ['po_a', 'po_b'], poles: true, lamp: 'po_lampa', crowd: ['divaci_noc', 'macka', 'deti', 'svist'],
   forest: [['dub_jesen', 30, 17], ['buk', 34, 17], ['smrek_a', 36, 20]],
   low: [['krik', 0.16, 3], ['balvan', 0.08, 4.4, 1.6], ['ostrva', 0.08, 3.4, 1.2]],
   world: { sky: 0x02144a, fog: 0x1c2b4e, fog0: 70, fog1: 420, light: [.3, .36, .56], beam: true, relief: [.13, 38, .06, 14], under: 0x14233a, pave: [0xb0, 0xa8, 0x9c] },
   sketch: { a: [.07, .1, .16, .11, .09, .17, .12, .08, .05], b: [.05, .06, .09, .07, .08, .06, .05], sky: ['#0e1936', '#2b3f6b'], far: '#1d2f52', near: '#14253c', stars: true },
+  surf: [{ a: 2730, b: 3390, type: 'sotolina' }, { a: 4240, b: 4960, type: 'macky' }],
   segs: [
     [160, 0, 0], [90, -25, 1], [130, 0, 0], [80, 45, 1], [140, -40, -1], [70, 0, 9], [170, 0, -8], [60, -60, 1],
     [70, 80, -1], [90, 0, 3], [160, 45, -5], [70, -80, -3], [130, 70, -1], [70, -80, 4], [80, 45, -2], [70, 0, 9],

@@ -1,5 +1,13 @@
 // La route : a partir des segments, des points tous les 2 m (position, cap, courbure) et le carnet de notes d'Andrea.
 export const STEP = 2, HALF = 4.6;   // demi-largeur de la chaussee
+// Les revetements (stage.surf : { a, b, type }) ; ailleurs, c'est l'asphalte.
+// grip, brake, vmax : par rapport a l'asphalte ; slip : le nez part plus ou moins en travers ; bump : secousses.
+export const SURF = {
+  sotolina: { grip: .76, brake: .78, vmax: .95, slip: 1.22, bump: 0, sk: 'Pozor, šotolina!', fr: 'Attention, gravier !' },
+  polna: { grip: .84, brake: .86, vmax: .87, slip: 1.1, bump: .06, sk: 'Pozor, poľná cesta!', fr: 'Attention, chemin de terre !' },
+  blato: { grip: .68, brake: .68, vmax: .88, slip: 1.2, bump: .02, sk: 'Pozor, blato!', fr: 'Attention, boue !' },
+  macky: { grip: .9, brake: .92, vmax: .96, slip: 1, bump: .04, sk: 'Pozor, mačacie hlavy!', fr: 'Attention, pavés ! (« têtes de chat »)' },
+};
 
 export function buildTrack(stage) {
   const segs = stage.segs, raw = [], starts = [];
@@ -34,7 +42,8 @@ export function buildTrack(stage) {
   for (const w of walls) rails.push({ a: w.a, b: w.b, side: w.side, at: w.d - 1.6, wall: true });
   for (const [a, b] of stage.open) for (const side of [-1, 1]) if (![...walls, ...(stage.water || [])].some((w) => w.side === side && w.a < b && w.b > a)) fences.push({ a: a + 12, b: Math.min(b, len - 70), side });
   const lerp = (A, s) => { const f = Math.min(Math.max(s / STEP, 0), N - 1.001), i = f | 0; return A[i] + (A[i + 1] - A[i]) * (f - i); };
-  return { rails, fences, wet: stage.wet, N, X, Y, Z, H, K, G, len, starts, finish: len - 60,
+  const surf = stage.surf || [];
+  return { rails, fences, wet: stage.wet, surf, surfAt: (s) => { for (const u of surf) if (s >= u.a && s < u.b) return SURF[u.type]; return null; }, N, X, Y, Z, H, K, G, len, starts, finish: len - 60,
     at: (A, s) => lerp(A, s),
     pos(s, d = 0) { const a = lerp(H, s); return { x: lerp(X, s) - Math.sin(a) * d, y: lerp(Y, s), z: lerp(Z, s) - Math.cos(a) * d, h: a }; },
     notes: paceNotes(segs, starts, len - 60) };

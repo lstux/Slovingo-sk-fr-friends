@@ -1,12 +1,12 @@
 // Zajko Rally : ecrans, commandes, voix et sons. La conduite est dans sim.js, l'image dans view.js.
-import { STAGES } from './stages.js?v=19';
-import { buildTrack } from './track.js?v=19';
-import { Sim, bot, MODES, params } from './sim.js?v=19';
-import { garage, sliders, effects } from './garage.js?v=19';
-import { View } from './view.js?v=19';
+import { STAGES } from './stages.js?v=20';
+import { buildTrack } from './track.js?v=20';
+import { Sim, bot, MODES, params } from './sim.js?v=20';
+import { garage, sliders, effects } from './garage.js?v=20';
+import { View } from './view.js?v=20';
 
 // Une ancienne page gardee en memoire par le telephone, avec ce code plus recent : on recharge la bonne page (une seule fois).
-const VERSION = '19';
+const VERSION = '20';
 if (document.body.dataset.v !== VERSION) {
   const l = document.querySelector('#loading'), again = location.search.includes('maj=' + VERSION);
   l.textContent = again ? 'Une ancienne version est restée en mémoire : ferme cet onglet et rouvre le jeu.' : 'Mise à jour du jeu…';
@@ -24,7 +24,7 @@ if (!MODES[mode]) mode = 'lahke';
 const fmt = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 
 // ---------------------------------------------------------------- voix et sons
-let ac = null, eng, engG, skidG, windG, voice = null;
+let ac = null, eng, engG, skidG, windG, rumG, rumF, lfo, lfoG, voice = null;
 const pickVoice = () => { if ('speechSynthesis' in window) voice = speechSynthesis.getVoices().find((v) => /^sk/i.test(v.lang)) || null; };
 pickVoice(); if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
 function speak(sk, force) {
@@ -34,10 +34,13 @@ function speak(sk, force) {
 function audio() {
   if (ac || !(window.AudioContext || window.webkitAudioContext)) return; ac = new (window.AudioContext || window.webkitAudioContext)();
   const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; engG = ac.createGain(); engG.gain.value = 0; eng = ['sawtooth', 'square'].map((ty, i) => { const o = ac.createOscillator(); o.type = ty; o.detune.value = i * 9; o.connect(lp); o.start(); return o; }); lp.connect(engG).connect(ac.destination);
-  const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = ac.createBufferSource(); n.buffer = b; n.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; skidG = ac.createGain(); skidG.gain.value = 0; n.connect(bp).connect(skidG).connect(ac.destination); const wl = ac.createBiquadFilter(); wl.type = 'lowpass'; wl.frequency.value = 420; windG = ac.createGain(); windG.gain.value = 0; n.connect(wl).connect(windG).connect(ac.destination); n.start();
+  const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = ac.createBufferSource(); n.buffer = b; n.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; skidG = ac.createGain(); skidG.gain.value = 0; n.connect(bp).connect(skidG).connect(ac.destination); const wl = ac.createBiquadFilter(); wl.type = 'lowpass'; wl.frequency.value = 420; windG = ac.createGain(); windG.gain.value = 0; n.connect(wl).connect(windG).connect(ac.destination);
+  rumF = ac.createBiquadFilter(); rumF.type = 'bandpass'; rumF.Q.value = .8; rumG = ac.createGain(); rumG.gain.value = 0; lfo = ac.createOscillator(); lfo.type = 'square'; lfoG = ac.createGain(); lfoG.gain.value = 0; lfo.connect(lfoG).connect(rumG.gain); lfo.start(); n.connect(rumF).connect(rumG).connect(ac.destination); n.start();   // le bruit du revetement ; paves : hache par lfo
 }
 function beep(f, t = .12, v = .12, ty = 'triangle') { if (!ac || !sound) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = ty; o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + t); }
-function engine(run) { if (!ac) return; const on = run && sound, r = sim.v / sim.m.vmax, gear = Math.min(4, Math.floor(r * 5)), rev = (r * 5 - gear) * .55 + .45; eng.forEach((o, i) => o.frequency.setTargetAtTime((46 + rev * 88 + gear * 13) * (i ? .5 : 1), ac.currentTime, .05)); engG.gain.setTargetAtTime(on ? .05 : 0, ac.currentTime, .1); windG.gain.setTargetAtTime(on ? .3 * r * r : 0, ac.currentTime, .15); skidG.gain.setTargetAtTime(on ? Math.min(.17, (sim.drift ? .05 + Math.abs(sim.slip) * .12 : 0) + (sim.off && sim.v > 5 ? .06 : 0)) : 0, ac.currentTime, .06); }
+function engine(run) { if (!ac) return; const on = run && sound, r = sim.v / sim.m.vmax, gear = Math.min(4, Math.floor(r * 5)), rev = (r * 5 - gear) * .55 + .45; eng.forEach((o, i) => o.frequency.setTargetAtTime((46 + rev * 88 + gear * 13) * (i ? .5 : 1), ac.currentTime, .05)); engG.gain.setTargetAtTime(on ? .05 : 0, ac.currentTime, .1); windG.gain.setTargetAtTime(on ? .3 * r * r : 0, ac.currentTime, .15); skidG.gain.setTargetAtTime(on ? Math.min(.17, (sim.drift ? .05 + Math.abs(sim.slip) * .12 : 0) + (sim.off && sim.v > 5 ? .06 : 0)) : 0, ac.currentTime, .06);
+  const R = sim.surf && !sim.air && RUM[(stage.surf || []).find((z) => sim.s >= z.a && sim.s < z.b)?.type], T = ac.currentTime, vol = on && R ? R[1] * Math.min(1, sim.v / 25) : 0; if (R) { rumF.frequency.setTargetAtTime(R[0], T, .08); lfo.frequency.setTargetAtTime(6 + sim.v * .7, T, .05); } rumG.gain.setTargetAtTime(vol, T, .08); lfoG.gain.setTargetAtTime(R ? vol * R[2] : 0, T, .08); }
+const RUM = { sotolina: [2300, .13, .15], polna: [260, .3, .45], blato: [520, .2, .2], macky: [330, .26, .85] };   // hauteur, volume, saccade
 
 // ---------------------------------------------------------------- commandes
 const keys = {}, KEY = { ArrowLeft: 'l', KeyA: 'l', KeyQ: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'g', KeyW: 'g', KeyZ: 'g', ArrowDown: 'b', KeyS: 'b', Space: 'h' };
@@ -62,10 +65,10 @@ function input() {
 // ---------------------------------------------------------------- bulles
 const FACE = { think: 'think', ok: 'content', wow: 'bravo', oops: 'comfort' };
 const face = (n) => { $('#face').src = `art/portraits/andrea-${FACE[n]}.webp`; };
-const ICON = { 0: { crest: '⌒', flat: '↑', finish: '🏁' }, 1: ['↖', '↗'], 2: ['←', '→'], 3: ['⬅', '➡'], 4: ['↶', '↷'] };
+const ICON = { 0: { crest: '⌒', flat: '↑', finish: '🏁', surf: '⚠️' }, 1: ['↖', '↗'], 2: ['←', '→'], 3: ['⬅', '➡'], 4: ['↶', '↷'] };
 function showNote(n) {
   const el = $('#note'), k = SUBS[subs][1]; el.dataset.level = n.level; el.dataset.subs = k; $('#icon').textContent = n.level ? ICON[n.level][n.dir > 0 ? 0 : 1] : ICON[0][n.icon]; $('#sk').textContent = k === 'none' ? '🔊 …' : n.sk; $('#fr').textContent = k === 'full' ? n.fr : '';
-  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); face(n.level >= 3 ? 'think' : n.icon === 'finish' ? 'wow' : 'ok'); speak(n.sk); beep(n.level >= 3 ? 740 : 560, .08, .06); if (!heard.has(n.sk)) heard.set(n.sk, n.fr);
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); face(n.level >= 3 || n.icon === 'surf' ? 'think' : n.icon === 'finish' ? 'wow' : 'ok'); speak(n.sk); beep(n.level >= 3 ? 740 : 560, .08, .06); if (!heard.has(n.sk)) heard.set(n.sk, n.fr);
 }
 function chat(who, sk, fr, say) { const c = $('#chat'); c.innerHTML = ''; const w = document.createElement('b'), s = document.createElement('span'), f = document.createElement('i'); w.textContent = who; s.textContent = sk; f.textContent = SUBS[subs][1] === 'full' ? fr : ''; c.append(w, s, f); c.classList.add('on'); chatT = 3.2; if (say) speak(sk); if (!heard.has(sk)) heard.set(sk, fr); }
 const HIT = { balvan: ['To bola skala.', 'C\'était un rocher.'], slama: ['To bola slama.', 'C\'était de la paille.'] };

@@ -1,7 +1,7 @@
 // L'atelier de Marek (le blaireau de Friends, qui a quitte le datacentre) : accessoires de tuning familial. Un par emplacement ; chacun multiplie des reglages de la voiture (TUNE, sim.js).
 // Monnaie : les sisky (sg. siska : pomme de pin, et aussi beignet). Slovaque a faire relire par un natif.
-import { TUNE } from './sim.js?v=19';
-import { PAINTED } from './art.js?v=19';
+import { TUNE } from './sim.js?v=20';
+import { PAINTED } from './art.js?v=20';
 export const SLOTS = { strecha: ['Strecha', 'le toit'], vnutro: ['Vnútro', 'l\'intérieur'], zadok: ['Zadok', 'l\'arrière'], motor: ['Motor a kolesá', 'moteur et roues'] };
 // [emplacement, emoji provisoire, prix, nom sk, nom fr, effets, boniment sk, boniment fr, case de « doplnky » visible sur la voiture]
 const I = {
@@ -20,7 +20,7 @@ const I = {
   stromcek: ['motor', '🌲', 1, 'Vonný stromček', 'sapin désodorisant', { acc: 1.05 }, 'Plus päť koní. Smrekových.', 'Cinq chevaux de plus. En épicéa.'],
   paska: ['motor', '🩹', 3, 'Strieborná lepiaca páska', 'ruban adhésif argenté', { mass: .95, brake: 1.04 }, 'Drží všetko. Aj motor.', 'Il tient tout. Même le moteur.'],
   kazeta: ['motor', '📼', 5, 'Kazeta s dychovkou', 'cassette de fanfare', { acc: 1.12, steer: .95 }, 'Pôjdeš rýchlejšie, aby to už skončilo.', 'Tu iras plus vite, pour que ça finisse.'],
-  retaze: ['motor', '⛓️', 7, 'Snehové reťaze', 'chaînes à neige', { grip: 1.24, vmax: .88 }, 'V lete je na ne zľava.', 'En été, elles sont en promotion.'],
+  retaze: ['motor', '⛓️', 7, 'Snehové reťaze', 'chaînes à neige', { off: 1.7, grip: 1.08, vmax: .92 }, 'V lete je na ne zľava.', 'En été, elles sont en promotion.'],
 };
 export const ITEMS = Object.fromEntries(Object.entries(I).map(([id, a], i) => [id, { id, i, slot: a[0], emoji: a[1], price: a[2], sk: a[3], fr: a[4], fx: a[5], say: [a[6], a[7]], cell: a[8] }]));
 export const effects = (on, base = {}) => { const t = {}; for (const k in TUNE) { t[k] = base[k] ?? 1; for (const s in on) if (ITEMS[on[s]]) t[k] *= ITEMS[on[s]].fx[k] ?? 1; } return t; };

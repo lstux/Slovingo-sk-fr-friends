@@ -22,8 +22,14 @@ for (const st of STAGES) {
   // au moment d'entrer dans un virage, la derniere annonce d'Andrea est bien celle de ce virage
   for (const m in MODES) {
     let said = null, k = 0, bad = [], least = 99; const at = new Map(); const turns = t.notes.filter((n) => n.level);
-    run(st, m, (s) => { if (!s.spy) { s.spy = s.emit; s.emit = (ty, d) => { if (ty === 'note') { said = d.note; if (!at.has(said.s)) at.set(said.s, s.time); } s.spy(ty, d); }; } while (k < turns.length && s.s >= turns[k].s) { const n = turns[k++]; if (!said || said.s !== n.s) bad.push(n.sk); else least = Math.min(least, s.time - at.get(n.s)); } return bot(s); });
+    run(st, m, (s) => { if (!s.spy) { s.spy = s.emit; s.emit = (ty, d) => { if (ty === 'note' && d.note.icon !== 'surf') { said = d.note; if (!at.has(said.s)) at.set(said.s, s.time); } s.spy(ty, d); }; } while (k < turns.length && s.s >= turns[k].s) { const n = turns[k++]; if (!said || said.s !== n.s) bad.push(n.sk); else least = Math.min(least, s.time - at.get(n.s)); } return bot(s); });
     check(!bad.length && least > 1, `${st.id} ${m} : ${turns.length} virages annonces a temps (au moins ${least.toFixed(1)} s avant) ${bad.join(' ')}`);
+  }
+  // les revetements : chacun est annonce avant d'y etre, sans couper (ni se faire couper) la parole
+  for (const m in MODES) {
+    const L = [], r = run(st, m, (s) => { if (!s.spy) { s.spy = s.emit; s.emit = (ty, d) => { if (ty === 'note') L.push([s.time, d.note, s.s]); s.spy(ty, d); }; } return bot(s); }), S = L.filter((n) => n[1].icon === 'surf');
+    let gap = 9, lead = 99; for (const x of S) { const i = L.indexOf(x); if (i) gap = Math.min(gap, x[0] - L[i - 1][0]); if (L[i + 1]) gap = Math.min(gap, L[i + 1][0] - x[0]); lead = Math.min(lead, x[1].s - x[2]); }
+    check(r.s.done && S.length === st.surf.length && gap > 1.15 && lead > 20, `${st.id} ${m} : ${st.surf.map((u) => u.type).join(', ')} annonces ${Math.round(lead)} m avant, ${gap.toFixed(1)} s entre deux annonces`);
   }
   // le frein a main : le nez part vraiment en travers, la glisse se tient aux gaz, et contre-braquer l'arrete
   if (t.notes.some((n) => n.level === 4)) for (const m in MODES) {
@@ -31,7 +37,7 @@ for (const st of STAGES) {
       const i = bot(s, 1.35), n = t.notes.find((o) => o.level === 4 && s.s > o.s - 6 && s.s < o.s + 74);
       if (s.drift) {
         most = Math.max(most, Math.abs(s.slip)); long = Math.max(long, s.driftT);
-        const km = Math.min(.08, s.m.grip * 1.3 / (s.v * s.v + 1)), want = (t.at(t.K, s.s + 5) - .012 * s.d - .16 * s.phi - s.m.assist * .5 * t.at(t.K, s.s)) * s.drift;
+        const km = Math.min(.08, s.grip / (s.v * s.v + 1)), want = (t.at(t.K, s.s + 5) - .012 * s.d - .16 * s.phi - s.m.assist * .5 * t.at(t.K, s.s)) * s.drift;
         i.steer = Math.max(-1, Math.min(1, 2 * want / km - 1)) * s.drift; i.gas = 1; i.brake = 0; if (!n) i.steer = -s.drift;
       } else if (n && s.s < n.s + 30) { i.hand = 1; i.steer = n.dir; }
       return i;
