@@ -27,10 +27,10 @@ STRIP = {("ba_okolie", 0), ("ba_okolie", 1), ("ba_okolie", 2), ("bo_okolie", 0),
 PAIRS = [("sever", "juh")] + [(i + "_a", i + "_b") for i in ("ba", "bo", "or", "sp", "ke", "po")]
 PLAIN = {"titul": (1536, 1024), "garaz": (1024, 1536)}   # images pleines
 CROP = {("sp_miesta", 5): .7}                     # garder seulement le haut du dessin (la colline est faite par le jeu)
-EDGES = {("or_okolie", 0): (974, 1313, 1800)}   # rangee dont les cases ne sont pas egales : les vraies limites (px source)
-ROSE = {("or_okolie", 1), ("sp_okolie", 2), ("sp_okolie", 3), ("sp_okolie", 6)}                        # feuillages ou il reste du rose
+EDGES = {("or_okolie", 0): (974, 1313, 1800), ("ke_okolie", 0): (648, 1373, 1565), ("ke_okolie", 1): (458, 900, 1505)}   # rangee dont les cases ne sont pas egales : les vraies limites (px source)
+ROSE = {("or_okolie", 1), ("sp_okolie", 2), ("sp_okolie", 3), ("sp_okolie", 6), ("ke_okolie", 0), ("ke_okolie", 1)}                        # feuillages ou il reste du rose
 SAME = {"auto", "smyk", "efekty", "marek"}                 # la meme echelle dans toutes les cases
-VIOLET = {("stromy", 7), ("okraj", 7)} | {("divaci", i) for i in range(8)}   # vraies couleurs roses ou violettes : a garder
+VIOLET = {("ke_okolie", 7), ("stromy", 7), ("okraj", 7)} | {("divaci", i) for i in range(8)}   # vraies couleurs roses ou violettes : a garder
 
 
 def out(name):
@@ -65,6 +65,14 @@ def cut(name, a, i, own):
         rose = (np.minimum(q[..., 0], q[..., 2]) - q[..., 1] > 38) & (c[..., 3] > 0)
         c[rose & ((q.sum(2) > 330) | (name == "marek"))] = (34, 30, 34, 0)
         c[rose & (q.sum(2) <= 330), :3] = (38, 66, 34)
+    if name == "ke_okolie" and i in (6, 7):       # fontaine : jets dores ; terrasse : magenta oublie entre les pieds
+        q = a.astype(int)
+        m = np.minimum(q[..., 0], q[..., 2]) - q[..., 1]
+        if i == 6:
+            z = (m > 14) & (c[..., 3] > 60) & (q.sum(2) > 330)
+            c[z, :3] = (255, 236, 176)
+        else:
+            c[(m > 110) & (q[..., 0] > 190)] = (34, 30, 34, 0)
     ys, xs = np.where(c[..., 3] > 128)
     return c, xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
 
