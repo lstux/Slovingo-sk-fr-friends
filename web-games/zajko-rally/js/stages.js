@@ -189,7 +189,7 @@ export const STAGES = [{
   heading: 0, turnSky: .5, gold: 150, silver: 178, sheets: ['sp_miesta', 'sp_okolie'], pano: ['sp_a', 'sp_b'],
   forest: [['hruska', 34, 11], ['topol', 26, 17], ['lipa', 26, 15], ['smrek_a', 14, 19]],
   low: [['mak', 0.26, 3], ['balvan', 0.05, 4, 1.5], ['krik', 0.1, 3]],
-  world: { sky: 0x5db4f8, fog: 0xc9e0e6, fog0: 240, fog1: 1100, relief: [.07, 22, .05, 14], grass: [0xc3, 0xbc, 0x5c], grass2: [0x9a, 0xaa, 0x52], under: 0xa3a860 },
+  world: { sky: 0x42b0ff, hill: [0x93, 0xb0, 0x30], fog: 0xc9e0e6, fog0: 240, fog1: 1100, relief: [.07, 22, .05, 14], grass: [0xc3, 0xbc, 0x5c], grass2: [0x9a, 0xaa, 0x52], under: 0xa3a860 },
   sketch: { a: [.05, .07, .06, .09, .12, .2, .24, .2, .1], b: [.04, .05, .07, .06, .08, .06, .04], sky: ['#5cb2f4', '#e4eff2'], far: '#93ab8c', near: '#a8ad5a' },
   segs: [
     [140, 0, 0], [120, -35, 0], [240, 0, 1], [90, 25, 0], [90, -50, 4], [100, 55, 3], [140, -40, -3], [80, 45, -4],

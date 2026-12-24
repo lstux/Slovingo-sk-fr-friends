@@ -2,7 +2,7 @@
 // La voiture vit dans le repere de la route : s le long de l'axe, d a gauche de l'axe, phi l'angle du mouvement,
 // slip l'angle de glisse (psi = phi + slip : ou pointe le nez). Le derapage est un etat a part : le frein a main le lance,
 // les gaz et le volant le tiennent, contre-braquer ou lacher tout l'arrete.
-import { HALF } from './track.js?v=15';
+import { HALF } from './track.js?v=16';
 export const MODES = {
   lahke: { vmax: 39, grip: 16, assist: .5, name: 'Ľahké' },
   normalne: { vmax: 47, grip: 15, assist: .25, name: 'Normálne' },

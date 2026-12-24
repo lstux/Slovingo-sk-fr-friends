@@ -1,7 +1,7 @@
 // L'image : une route en 3D, un horizon peint et des decors en images plates tournees vers la camera.
 import * as THREE from '../vendor/three.module.min.js';
-import { STEP, HALF } from './track.js?v=15';
-import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js?v=15';
+import { STEP, HALF } from './track.js?v=16';
+import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js?v=16';
 THREE.ColorManagement.enabled = false;
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -99,7 +99,7 @@ export class View {
       const x = x0 + i * S, z = z0 + j * S, q = this.near(x, z, 12); if (!q || q.d > 275) continue;
       const h = this.height(x, z, q); id[j * (nx + 1) + i] = P.length / 3; P.push(x, h, z);
       const s = q.i * STEP, open = this.isOpen(s) ? 1 : 0, f = sm(18, 60, q.d) * (1 - open * .75), n = rnd(i * 3.1 + j * 7.7), stripe = .5 + .5 * Math.sin(x * .13 + z * .05);
-      const city = this.isCity(s) && q.d < 24, a = city ? this.w.pave || [0xb9, 0xb3, 0xa6] : this.w.grass || [0x8f, 0xb0, 0x4e], b = city ? a : this.w.grass2 || [0x4d, 0x7d, 0x4a], k = .92 + n * .12 + stripe * .04; Cc.push(...a.map((v, c) => mix(v, b[c], f) / 255 * k));
+      const city = this.isCity(s) && q.d < 24, a = city ? this.w.pave || [0xb9, 0xb3, 0xa6] : this.w.grass || [0x8f, 0xb0, 0x4e], b = city ? a : this.w.grass2 || [0x4d, 0x7d, 0x4a], k = .92 + n * .12 + stripe * .04, hc = this.w.hill, hk = hc ? Math.max(0, ...this.hills.map((m) => 1 - sm(m.r * .55, m.r, Math.hypot(x - m.x, z - m.z)))) : 0; Cc.push(...a.map((v, c) => mix(mix(v, b[c], f), hc ? hc[c] : 0, hk) / 255 * k));
     }
     const I = []; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = id[j * (nx + 1) + i], b = id[j * (nx + 1) + i + 1], c = id[(j + 1) * (nx + 1) + i], d = id[(j + 1) * (nx + 1) + i + 1]; if (a < 0 || b < 0 || c < 0 || d < 0) continue; I.push(a, c, b, b, c, d); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();

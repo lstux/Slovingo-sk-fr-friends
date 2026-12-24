@@ -26,8 +26,9 @@ STRIP = {("ba_okolie", 0), ("ba_okolie", 1), ("ba_okolie", 2), ("bo_okolie", 0),
          ("sp_okolie", 0), ("sp_okolie", 1), ("ke_okolie", 0), ("ke_okolie", 1), ("po_okolie", 0)}   # facades, champs, parapet : la case entiere
 PAIRS = [("sever", "juh")] + [(i + "_a", i + "_b") for i in ("ba", "bo", "or", "sp", "ke", "po")]
 PLAIN = {"titul": (1536, 1024), "garaz": (1024, 1536)}   # images pleines
+CROP = {("sp_miesta", 5): .7}                     # garder seulement le haut du dessin (la colline est faite par le jeu)
 EDGES = {("or_okolie", 0): (974, 1313, 1800)}   # rangee dont les cases ne sont pas egales : les vraies limites (px source)
-ROSE = {("or_okolie", 1)}                        # feuillages ou il reste du rose
+ROSE = {("or_okolie", 1), ("sp_okolie", 2), ("sp_okolie", 3), ("sp_okolie", 6)}                        # feuillages ou il reste du rose
 SAME = {"auto", "smyk", "efekty", "marek"}                 # la meme echelle dans toutes les cases
 VIOLET = {("stromy", 7), ("okraj", 7)} | {("divaci", i) for i in range(8)}   # vraies couleurs roses ou violettes : a garder
 
@@ -148,6 +149,7 @@ def sheet(name):
             q = part.resize((CW, min(284, round((y1 - y0) * CW / (x1 - x0)))), Image.LANCZOS)
             im.paste(q, (i % 4 * CW, (i // 4 + 1) * CH - q.height))
             continue
+        y1 = round(y0 + (y1 - y0) * CROP.get((name, i), 1))
         part = Image.fromarray(c[y0:y1, x0:x1])
         k = CW / w if name in SAME else min((CW - 14) / (x1 - x0), (CH - 8) / (y1 - y0))
         cx = (x1 - x0) / 2
@@ -168,9 +170,11 @@ def ridge(a, x):
     """Hauteur de la crete dans la colonne x : la premiere ligne nettement plus sombre que le ciel."""
     col = a[:, max(0, x - 3):x + 4].astype(int).mean(1).sum(1)
     h = a.shape[0]
-    T = min(110, max(18, .35 * (col[int(h * .4):int(h * .6)].mean() - col[int(h * .74):int(h * .85)].mean())))   # moins de contraste la nuit et dans la brume
-    for y in range(int(h * .45), h):
-        if col[y] < col[y - 6] - T:
+    ciel = col[int(h * .3):int(h * .5)].min()          # le ciel le plus sombre, nuages compris
+    sol = col[int(h * .76):int(h * .86)].mean()
+    T = ciel - max(12, .25 * (ciel - sol))
+    for y in range(int(h * .5), int(h * .8)):          # la premiere ligne sous laquelle tout reste plus sombre que le ciel
+        if col[y:y + 24].max() < T + 8 and col[y] < T:
             return y
     return int(h * .72)
 
@@ -189,7 +193,7 @@ def panoramas(p, q):
             for i in range(N):
                 x = i if side == 0 else W - 1 - i
                 f = .5 + .5 * np.cos(np.pi * i / N)
-                d = np.clip(goal - ridge(a, x_a), -80, 80) * f
+                d = np.clip(goal - ridge(a, x_a), -45, 45) * f
                 ys = np.clip(np.arange(H) - d * np.clip(np.arange(H) / 400, 0, 1) * np.clip((H - np.arange(H)) / 120, 0, 1), 0, H - 1)
                 y0 = ys.astype(int)
                 t = (ys - y0)[:, None]
