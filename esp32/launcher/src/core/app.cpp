@@ -181,8 +181,9 @@ void App::loadPage(int first) {
       it.fw->size = 0;
       it.sub = e;
     } else {
-      it.sub = trim(it.fw->description);
-      if (it.sub == base) it.sub = "";
+      // le nom ecrit dans le .fw est plus lisible ; le fichier reste visible dessous
+      std::string d = trim(it.fw->description);
+      if (!d.empty() && d != base) { it.title = d; it.sub = base; }
     }
   }
 }
@@ -334,7 +335,7 @@ void App::drawCatalogue(const std::vector<Jeu>& jeux, int sel) {
     uint16_t c = j.etat == Jeu::A_JOUR ? GREEN : j.etat == Jeu::MISE_A_JOUR ? YELLOW : ORANGE;
     int x = b_.text(font_small, 102, y + 25, s, c);
     b_.text(font_small, x, y + 25, (" · " + j.version + " · " + mo(j.taille)).c_str(), DIM);
-    wrap(j.description, 102, y + 39, 214, DIM, 1);
+    wrap(j.description, 102, y + 37, 210, DIM, 2);
   }
   show();
 }
