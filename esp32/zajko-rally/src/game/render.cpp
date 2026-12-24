@@ -181,15 +181,16 @@ void View::prepare(const Sim& s, float dt, bool still) {
 }
 
 static inline int level(uint32_t du, int n) { int k = 0; while (k + 1 < n && (du >> k) > 0x15000) k++; return k; }
+static const uint8_t BAYER[16] = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5};
 // une ligne de texture ; la nuit, un cone de lumiere part de la voiture, avec un bord degrade (trame ordonnee)
 void View::span(uint16_t* out, int y, int x0, int x1, const uint8_t* s, int m, uint32_t u, uint32_t du, int k) const {
   if (x0 >= x1) return; const uint16_t* P = pal[2][k];
   if (!t->beam) { for (int x = x0; x < x1; x++, u += du) { TOUCH(&s[(u >> 16) & m]); out[x] = P[s[(u >> 16) & m]]; } return; }
-  static const uint8_t BAYER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}}; const uint8_t* B = BAYER[y & 3];
+  const int row = (y & 3) * 4;
   const uint16_t* D = dark[1][k]; const int cut[5] = {mid - edge1, mid - edge0, mid + edge0, mid + edge1, x1}; const int step = edge1 > edge0 ? (16 << 8) / (edge1 - edge0) : 0;
   for (int c = 0, x = x0; c < 5 && x < x1; c++) {
     int e = cut[c] < x1 ? cut[c] : x1;
-    if (c == 1 || c == 3) for (; x < e; x++, u += du) { int a = ((c == 1 ? x - cut[0] : cut[3] - x) * step) >> 8; TOUCH(&s[(u >> 16) & m]); out[x] = (a > B[x & 3] ? P : D)[s[(u >> 16) & m]]; }
+    if (c == 1 || c == 3) for (; x < e; x++, u += du) { int a = ((c == 1 ? x - cut[0] : cut[3] - x) * step) >> 8; TOUCH(&s[(u >> 16) & m]); out[x] = (a > BAYER[row + (x & 3)] ? P : D)[s[(u >> 16) & m]]; }
     else { const uint16_t* Q = c == 2 ? P : D; for (; x < e; x++, u += du) { TOUCH(&s[(u >> 16) & m]); out[x] = Q[s[(u >> 16) & m]]; } }
   }
 }
