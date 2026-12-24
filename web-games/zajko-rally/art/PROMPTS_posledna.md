@@ -10,10 +10,12 @@ Zajko Rally, la dernière retouche : il manque un casque !
 
 ## 1. Retouche : le casque de la petite lapine : `art/sources/smyk_src.png` (planche 4×2, fond magenta)
 
-**À joindre** : `art/refs/po_1.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/zajko-rally/art/refs/po_1.jpg)). la planche des dérapages que tu viens de faire. Dans la même conversation si possible.
+**À joindre** : `art/refs/po_1.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/zajko-rally/art/refs/po_1.jpg)). la planche des dérapages, seule, dans une **nouvelle conversation** : dans l'ancienne, ChatGPT la confond avec l'autre planche.
 
 ```
 Redraw the attached sheet EXACTLY as it is: same 3:1 format (3072x1024 pixels), same 8 drawings in the same places, at the same size and at the same angles, same car, same characters, same flat pure magenta (#FF00FF) background.
+
+To be sure you keep the right poses, the 8 drawings of this sheet are: 1. car turned slightly to the left; 2. car seen almost from its LEFT SIDE, two wheels and the door visible; 3. car turned slightly to the right; 4. car seen almost from its RIGHT SIDE; 5. car from behind, the hare's ears straight up, two small fists raised; 6. car from behind, squashed low on its wheels, white impact marks; 7. car from behind, the hare's ears blown to the right; 8. car from behind with green leaves on it and a small blue bird on the hare's ear.
 
 Correct ONLY these points:
 1. In ALL 8 drawings, the small beige HARE child in the back is still bareheaded. Put on her a small WHITE helmet with one wide YELLOW stripe from front to back; only her two beige ears come out of it, through two holes on top.
