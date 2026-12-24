@@ -13,7 +13,11 @@ def make_fw(source, target, env):
     out = os.path.join(build, "ZajkoRally.fw")
     subprocess.check_call([sys.executable, os.path.join(proj, "tools", "mkfw.py"),
                            os.path.join(build, "firmware.bin"), "-o", out, "-d", "Zajko Rally",
-                           "-t", os.path.join(proj, "art", "fw_tile.raw")])
+                           "-t", os.path.join(proj, "art", "fw_tile.raw"),
+                           "--stages", os.path.join(proj, "src", "game", "gen", "stages.bin")])
 
 
 env.AddPostAction("$BUILD_DIR/firmware.bin", make_fw)
+
+# en USB, on ecrit aussi les images des speciales, a leur place dans partitions.csv
+env.Append(UPLOADERFLAGS=["0x310000", os.path.join(env.subst("$PROJECT_DIR"), "src", "game", "gen", "stages.bin")])

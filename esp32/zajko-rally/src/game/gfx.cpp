@@ -34,7 +34,7 @@ void Band::scaled(const Spr& s, const uint16_t* pal, int x, int y, int w, int hh
   int k = 0;
   while (k + 1 < s.n && s.m[k + 1].w * 5 >= w * 4) k++;   // la plus petite version encore assez fine
   const Mip& m = s.m[k];
-  const uint8_t* px = blob(m.off); const uint8_t* sp = px + m.w * m.h;
+  const uint8_t* px = s.st ? sdata(m.off) : blob(m.off); const uint8_t* sp = px + m.w * m.h;
   uint32_t du = ((uint32_t)m.w << 16) / w, dv = ((uint32_t)m.h << 16) / hh; int32_t kx = (w << 16) / m.w;
   for (int yy = ya; yy < yb; yy++) {
     int sy = ((yy - y) * dv + (dv >> 1)) >> 16; if (sy >= m.h) sy = m.h - 1;

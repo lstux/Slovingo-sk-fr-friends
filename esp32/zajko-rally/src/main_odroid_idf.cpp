@@ -114,6 +114,24 @@ class NvsStorage : public Storage {
 };
 static NvsStorage storage;
 
+// ---------------------------------------------------------------- images des speciales
+// L'ESP32 ne voit que 4 Mo de donnees a la fois : on n'ouvre que la speciale en cours.
+static const esp_partition_t* stagesPart = nullptr;
+const uint8_t* openStage(const Stage& s) {
+  static esp_partition_mmap_handle_t h = 0;
+  if (h) esp_partition_munmap(h);
+  h = 0;
+  const void* p = nullptr;
+  esp_err_t e = esp_partition_mmap(stagesPart, s.off, s.size, ESP_PARTITION_MMAP_DATA, &p, &h);
+  if (e != ESP_OK) {
+    printf("speciale %s : %s\n", s.id, esp_err_to_name(e));
+    lcd.fillScreen(TFT_RED);
+    lcd.drawString("Images introuvables", 20, 100);
+    for (;;) vTaskDelay(1000);
+  }
+  return (const uint8_t*)p;
+}
+
 // ---------------------------------------------------------------- boutons
 static constexpr adc1_channel_t ADC_X = ADC1_CHANNEL_6;  // GPIO34
 static constexpr adc1_channel_t ADC_Y = ADC1_CHANNEL_7;  // GPIO35
@@ -251,6 +269,14 @@ static void gameTask(void*) {
     bands[i] = (uint16_t*)heap_caps_malloc(SCREEN_W * BAND_H * 2, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
   printf("Zajko Rally (ESP-IDF) : ecran %dx%d, tas libre %u, nvs %s\n", (int)lcd.width(), (int)lcd.height(),
          (unsigned)esp_get_free_heap_size(), esp_err_to_name(e));
+
+  stagesPart = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_ANY, "stages");
+  if (!stagesPart) {
+    lcd.fillScreen(TFT_RED);
+    lcd.drawString("Partition \"stages\" absente :", 20, 90);
+    lcd.drawString("reinstaller ZajkoRally.fw", 20, 110);
+    for (;;) vTaskDelay(1000);
+  }
 
   audioBegin();
   game.begin(&audio, &storage);

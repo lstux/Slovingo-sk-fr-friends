@@ -23,10 +23,13 @@ static const char* const VOLS[5] = {"vypnutý", "1", "2", "3", "4"};
 void Game::time(char* o, float t) { int d = (int)(t * 10 + .5f); snprintf(o, 16, "%d:%02d.%d", d / 600, d / 10 % 60, d % 10); }
 void Game::keep() { sv.volume = (uint8_t)au->volume(); if (store) store->save(sv); }
 void Game::begin(Audio* a, Storage* st) {
-  au = a; store = st; if (!st || !st->load(sv) || sv.magic != 0x5A524C59) { memset(&sv, 0, sizeof sv); sv.magic = 0x5A524C59; sv.volume = 2; sv.radio = 1; sv.motor = 1; }
+  au = a; store = st; if (!st || !st->load(sv) || (sv.magic != 0x5A524C59 && sv.magic != 0x5A524C5A)) { memset(&sv, 0, sizeof sv); sv.magic = 0x5A524C5A; sv.volume = 2; sv.radio = 1; sv.motor = 1; }
+  if (sv.magic == 0x5A524C59) { sv.magic = 0x5A524C5A; for (int m = 0; m < 3; m++) { sv.best[3][m] = sv.best[0][m]; sv.best[0][m] = 0; } sv.stage = 3; }   // la premiere version n'avait que les Tatras
   if (sv.mode > 2) sv.mode = 0; if (sv.stage >= NUM_STAGES) sv.stage = 0; au->setVolume(sv.volume); view.load(&STAGES[sv.stage]); sim.begin(&STAGES[sv.stage], sv.mode);
 }
 void Game::song(int id) { cur = id; if (sv.radio) { au->radio(id); songT = 3.5f; } else au->radio(-1); }
+void Game::pick(int step) { sv.stage = (uint8_t)((sv.stage + NUM_STAGES + step) % NUM_STAGES); view.load(&STAGES[sv.stage]); sim.begin(&STAGES[sv.stage], sv.mode); }
+int Game::medalOf(int s) const { float b = 0; for (float x : sv.best[s]) if (x > 0 && (b <= 0 || x < b)) b = x; return b <= 0 ? -1 : b <= STAGES[s].gold ? 0 : b <= STAGES[s].silver ? 1 : 2; }
 void Game::hear(const char* sk, const char* fr) { for (int i = 0; i < nHeard; i++) if (!strcmp(heard[i][0], sk)) return; if (nHeard < 56) { heard[nHeard][0] = sk; heard[nHeard++][1] = fr; } }
 void Game::say(int f, const char* sk, const char* fr, float t) { sayFace = f; saySk = sk; sayFr = fr; sayT = t; hear(sk, fr); }
 void Game::gab(int k, bool now) { if (!now && gabWait > 0) return; const Line& l = GAB[k].l[gabN++ % GAB[k].n]; say(l.face, l.sk, l.fr, 2.8f); gabWait = 9; }
@@ -35,7 +38,7 @@ void Game::noteShow(const Note& n) {
   au->play(n.level >= 3 || (n.icon == 3 && !n.level) ? SFX_SHARP : SFX_NOTE); hear(n.sk, n.fr);
 }
 void Game::start() {
-  const Stage* t = &STAGES[sv.stage]; sim.begin(t, sv.mode); view.load(t); nHeard = 0; noteT = sayT = placeT = gabWait = driftT = fastT = 0; zone_ = -1; placeI = 0; kids = false; face_ = 0; gear = 0; rpm = 850; loud = 0; state = RACE; state = ::COUNT; count = 3.4f; song(t->song); keep();
+  const Stage* t = &STAGES[sv.stage]; sim.begin(t, sv.mode); view.load(t); nHeard = 0; noteT = sayT = placeT = gabWait = driftT = fastT = 0; zone_ = -1; placeI = talkI = 0; kids = false; face_ = 0; gear = 0; rpm = 850; loud = 0; state = RACE; state = ::COUNT; count = 3.4f; song(t->song); keep();
 }
 void Game::events() {
   for (int i = 0; i < sim.nEv; i++) {
@@ -74,7 +77,7 @@ void Game::motor(float dt) {
   float old = rpm; rpm += (fminf(MAX + 500, want) - rpm) * fminf(1, dt * (shift > 0 ? 14 : sim.v < 1.5f ? 6 : 11));
   calm = fabsf(rpm - old) < 6 && !sim.drift ? calm + dt : fmaxf(0, calm - dt * 4);
   float w = shift > 0 ? .35f : gasNow > 0 ? 1 - .5f * fminf(1, calm / 2.5f) : .45f; loud += (w - loud) * fminf(1, dt * 12);
-  if (sv.motor) au->motor(rpm, loud, sim.air ? 0 : sim.drift ? (loose ? .25f : .8f) * fminf(1, fabsf(sim.slip) * 2.5f) : view.braking && sim.v > 18 && !loose ? .25f : 0, sim.air ? 0 : (sim.off ? .8f : loose ? .7f : sim.drift ? .15f : 0) * fminf(1, sim.v / 20));
+  if (sv.motor) au->motor(rpm, loud, sim.air ? 0 : sim.drift ? (loose ? .25f : .8f) * fminf(1, fabsf(sim.slip) * 2.5f) : view.braking && sim.v > 18 && !loose ? .25f : 0, sim.air ? 0 : (sim.off ? .8f : loose ? .7f : sim.drift ? .15f : sim.zone ? .35f : sim.t->rain ? .3f : 0) * fminf(1, sim.v / 20));
 }
 
 void Game::step(const Input& in) {
@@ -86,9 +89,9 @@ void Game::step(const Input& in) {
   auto drive = [&]() {
     Drive d; d.steer = (in.down(BTN_LEFT) ? 1.f : 0.f) - (in.down(BTN_RIGHT) ? 1.f : 0.f); d.brake = in.down(BTN_DOWN) ? 1 : 0; d.hand = in.down(BTN_B) ? 1 : 0; d.gas = !d.brake && (sv.autoGas || in.down(BTN_A) || in.down(BTN_UP)) ? 1 : 0; return pilot ? pilot(sim) : d; };
   if (state == TITLE) {
-    const int N = 5; if (in.hit(BTN_UP)) menu = (menu + N - 1) % N, au->play(SFX_MENU); if (in.hit(BTN_DOWN)) menu = (menu + 1) % N, au->play(SFX_MENU);
+    const int N = 6; if (in.hit(BTN_UP)) menu = (menu + N - 1) % N, au->play(SFX_MENU); if (in.hit(BTN_DOWN)) menu = (menu + 1) % N, au->play(SFX_MENU);
     int s = (in.hit(BTN_RIGHT) ? 1 : 0) - (in.hit(BTN_LEFT) ? 1 : 0); bool ok = in.hit(BTN_A) || in.hit(BTN_START); if (ok && menu && !in.hit(BTN_START)) s = 1, ok = false;
-    if (s) { if (menu == 0) ; else if (menu == 1) sv.mode = (sv.mode + 3 + s) % 3; else if (menu == 2) sv.autoGas ^= 1; else if (menu == 3) sv.subs ^= 1; else if (menu == 4) sv.motor ^= 1; if (menu) { au->play(SFX_MENU); keep(); } }
+    if (s) { if (menu == 1) pick(s); else if (menu == 2) sv.mode = (sv.mode + 3 + s) % 3; else if (menu == 3) sv.autoGas ^= 1; else if (menu == 4) sv.subs ^= 1; else if (menu == 5) sv.motor ^= 1; if (menu) { au->play(SFX_MENU); keep(); } }
     if (in.hit(BTN_SELECT)) fps = !fps; if (ok) start(); return;
   }
   if (state == ::COUNT) {
@@ -100,7 +103,8 @@ void Game::step(const Input& in) {
     if (in.hit(BTN_SELECT)) { au->play(SFX_MENU); if (!sv.radio) { sv.radio = 1; song(sim.t->song); } else { int n = (cur + 1) % NUM_SONGS; if (n == sim.t->song) { sv.radio = 0; au->radio(-1); songT = 3; } else song(n); } }
     Drive d = drive(); view.braking = d.brake > 0 && !sim.done; gasNow = sim.done ? 0 : d.gas; if (!sim.done) gabTick(DT); sim.step(DT, d); events(); motor(DT);
     if (placeI < sim.t->nPlace && sim.s > sim.t->place[placeI].s) { placeI++; placeT = 4.2f; }
-    if (!kids && sim.s > sim.t->len * .52f) { kids = true; say(-1, "Už sme tam?", "On est arrivés ?", 3); gabWait = fmaxf(gabWait, 4); }
+    if (talkI < sim.t->nTalk && sim.s > sim.t->talk[talkI].s) { const Talk& w = sim.t->talk[talkI++]; say(w.face, w.sk, w.fr, 3.2f); gabWait = fmaxf(gabWait, 5); }
+    if (!kids && sim.s > sim.t->len * .52f) { kids = true; say(21, "Už sme tam?", "On est arrivés ?", 3); gabWait = fmaxf(gabWait, 4); }
     if (sim.done && (endT -= DT) <= 0) { state = END; au->motor(850, 0, 0, 0); hear(medal == 0 ? "Zlatý čas!" : medal == 1 ? "Výborne!" : "Pomaly ďalej zájdeš.", medal == 0 ? "Temps en or !" : medal == 1 ? "Excellent !" : "Qui va lentement va loin."); }
     return;
   }
@@ -108,7 +112,7 @@ void Game::step(const Input& in) {
     if (in.hit(BTN_UP) || in.hit(BTN_DOWN)) { menu = (menu + (in.hit(BTN_DOWN) ? 1 : 2)) % 3; au->play(SFX_MENU); }
     if (in.hit(BTN_START)) state = RACE; else if (in.hit(BTN_A)) { if (menu == 0) state = RACE; else if (menu == 1) start(); else { state = TITLE; menu = 0; au->radio(-1); } } return;
   }
-  if (state == END) { if (in.hit(BTN_A) || in.hit(BTN_START)) start(); else if (in.hit(BTN_B)) { state = TITLE; menu = 0; au->radio(-1); } else if (in.hit(BTN_DOWN) || in.hit(BTN_SELECT)) { state = WORDS; scroll = 0; } return; }
+  if (state == END) { if (in.hit(BTN_A) || in.hit(BTN_START)) start(); else if (in.hit(BTN_RIGHT)) { pick(1); start(); } else if (in.hit(BTN_B)) { state = TITLE; menu = 0; au->radio(-1); } else if (in.hit(BTN_DOWN) || in.hit(BTN_SELECT)) { state = WORDS; scroll = 0; } return; }
   if (state == WORDS) { if (in.hit(BTN_DOWN) && scroll + 5 < nHeard) scroll += 5; if (in.hit(BTN_UP)) scroll = scroll >= 5 ? scroll - 5 : 0; if (in.hit(BTN_A) || in.hit(BTN_B) || in.hit(BTN_START)) state = END; }
 }
 
@@ -132,12 +136,12 @@ void Game::panel(Band& b) {
   }
   int top = noteT > 0 || state == ::COUNT ? 70 : 12;
   if (sayT > 0) {
-    float in = sayT > 2.65f ? (2.8f - sayT) / .15f : sayT < .15f ? sayT / .15f : 1; int off = (int)((1 - fminf(1, fmaxf(0, in))) * 210); const char* fr = sv.subs ? "" : sayFr; int w = textWidth(font_mid, saySk), w2 = textWidth(font_small, fr); if (w2 > w) w = w2; w += 18;
-    int px = 316 - 54 + off, bx = (sayFace < 0 ? 316 : px - 4 + 0) - w + (sayFace < 0 ? off : 0), h = *fr ? 36 : 24; if (b.y0 + b.h > top && b.y0 < top + 52) {
-      if (sayFace >= 0) { b.round(px, top, 52, 50, ORANGE, WHITE); const Pic& p = PICS[P_gab_0 + sayFace]; b.pic(p, PALS[PAL_UI], px + 26 - p.w / 2, top + 48 - p.h); }
+    float in = sayT > 2.65f && sayT <= 2.8f ? (2.8f - sayT) / .15f : sayT < .15f ? sayT / .15f : 1; int off = (int)((1 - fminf(1, fmaxf(0, in))) * 210); const char* fr = sv.subs ? "" : sayFr; int w = textWidth(font_mid, saySk), w2 = textWidth(font_small, fr); if (w2 > w) w = w2; w += 18;
+    bubW = w + (sayFace < 0 ? 0 : 58); int px = 316 - 54 + off, bx = (sayFace < 0 ? 316 : px - 4 + 0) - w + (sayFace < 0 ? off : 0), h = *fr ? 36 : 24; if (b.y0 + b.h > top && b.y0 < top + 52) {
+      if (sayFace >= 0) { bool kd = sayFace >= 20 && sayFace < 22; b.round(px, top, 52, 50, sayFace < 10 ? ORANGE : sayFace < 20 ? MINT : PAPER, WHITE); const Pic& p = PICS[sayFace < 10 ? P_gab_0 + sayFace : sayFace < 20 ? P_andrea_0 : kd ? P_kid_fox + sayFace - 20 : P_i_flat]; b.pic(p, PALS[PAL_UI], px + 26 - p.w / 2, top + (sayFace == 22 ? 39 : kd ? 47 : 48) - p.h); }
       int by = top + (sayFace < 0 ? 0 : (50 - h) / 2); b.round(bx, by, w, h, PAPER, INK); b.text(font_mid, bx + 9, by + 2, saySk, INK); b.text(font_small, bx + 9, by + 20, fr, GREY); }
   }
-  if (placeT > 0 && placeI) { const Place& p = sim.t->place[placeI - 1]; float k = placeT > 4 ? (4.2f - placeT) / .2f : placeT < .2f ? placeT / .2f : 1; int w = textWidth(font_mid, p.sk), w2 = textWidth(font_small, p.fr); if (w2 > w) w = w2; w += 16; int x = 4 - (int)((1 - k) * (w + 8)), y = sayT > 0 && w > 130 ? top + 56 : top; if (b.y0 < y + 38 && b.y0 + b.h > y) { b.round(x, y, w, 37, rgb(0xf5, 0xc4, 0x2e), INK); b.text(font_mid, x + 8, y + 2, p.sk, INK); b.text(font_small, x + 8, y + 20, p.fr, INK); } }
+  if (placeT > 0 && placeI) { const Place& p = sim.t->place[placeI - 1]; float k = placeT > 4 ? (4.2f - placeT) / .2f : placeT < .2f ? placeT / .2f : 1; int w = textWidth(font_mid, p.sk), w2 = textWidth(font_small, p.fr); if (w2 > w) w = w2; w += 16; int x = 4 - (int)((1 - k) * (w + 8)), y = sayT > 0 && w + bubW > 306 ? top + 56 : top; if (b.y0 < y + 38 && b.y0 + b.h > y) { b.round(x, y, w, 37, rgb(0xf5, 0xc4, 0x2e), INK); b.text(font_mid, x + 8, y + 2, p.sk, INK); b.text(font_small, x + 8, y + 20, p.fr, INK); } }
 }
 void Game::hud(Band& b) {
   char s[40]; if (b.y0 == 0) { b.rect(0, 0, 320, 3, rgb(30, 50, 60)); b.rect(0, 0, (int)(320 * fminf(1, sim.s / sim.t->finish)), 3, GOLD); }
@@ -151,10 +155,11 @@ void Game::hud(Band& b) {
 void Game::title(Band& b) {
   b.pic(COVER, PALS[PAL_TITLE], 0, 0); b.rect(0, 204, 320, 36, rgb(40, 60, 50)); const Stage& t = STAGES[sv.stage]; char s[64], q[16];
   b.center(font_title, 160, 2, "Zajko Rally", WHITE, INK); if (b.y0 + b.h > 122) {
-    b.shade(0, 124, 320, 116); b.shade(0, 124, 320, 116); snprintf(s, sizeof s, "%s: %s – %s", t.name, t.from, t.to); b.center(font_small, 160, 127, s, GOLD, INK);
-    const char* L[5] = {"Štart!", "Obtiažnosť", "Plyn", "Titulky", "Motor"}; const char* F[5] = {"partir", "difficulté", "accélérer", "sous-titres", "bruit du moteur"}; const char* V[5] = {"", MODES[sv.mode].sk, sv.autoGas ? "sám (tout seul)" : "tlačidlo A", sv.subs ? "SK" : "SK + FR", sv.motor ? "áno" : "nie"};
-    for (int i = 0; i < 5; i++) { int y = 141 + i * 16; bool on = i == menu; if (on) b.rect(10, y, 300, 16, GOLD); b.text(font_mid, 18, y - 2, L[i], on ? INK : WHITE); b.text(font_small, 24 + textWidth(font_mid, L[i]), y + 2, F[i], on ? rgb(110, 86, 20) : rgb(170, 190, 196)); if (i) { snprintf(s, sizeof s, on ? "‹ %s ›" : "%s", V[i]); b.text(font_mid, 304 - textWidth(font_mid, s), y - 2, s, on ? INK : WHITE); } }
-    float best = sv.best[sv.stage][sv.mode]; time(q, best > 0 ? best : t.gold); snprintf(s, sizeof s, best > 0 ? "Rekord: %s" : "Zlatý čas: %s", q); b.text(font_small, 10, 225, s, WHITE); snprintf(s, sizeof s, "Zvuk: %s (VOLUME)", VOLS[au->volume()]); b.text(font_small, 310 - textWidth(font_small, s), 225, s, WHITE);
+    b.shade(0, 124, 320, 116); b.shade(0, 124, 320, 116); snprintf(s, sizeof s, "%d/%d  %s – %s", sv.stage + 1, NUM_STAGES, t.from, t.to); b.center(font_small, 160, 127, s, GOLD, INK);
+    int md = medalOf(sv.stage); if (md >= 0) b.pic(PICS[P_i_m0 + md], PALS[PAL_UI], 284, 92);
+    const char* L[6] = {"Štart!", "Trať", "Obtiažnosť", "Plyn", "Titulky", "Motor"}; const char* F[6] = {"partir", "spéciale", "difficulté", "accélérer", "sous-titres", "bruit du moteur"}; const char* V[6] = {"", t.name, MODES[sv.mode].sk, sv.autoGas ? "sám (tout seul)" : "tlačidlo A", sv.subs ? "SK" : "SK + FR", sv.motor ? "áno" : "nie"};
+    for (int i = 0; i < 6; i++) { int y = 139 + i * 14; bool on = i == menu; if (on) b.rect(10, y, 300, 15, GOLD); b.text(font_mid, 18, y - 2, L[i], on ? INK : WHITE); b.text(font_small, 24 + textWidth(font_mid, L[i]), y + 2, F[i], on ? rgb(110, 86, 20) : rgb(170, 190, 196)); if (i) { snprintf(s, sizeof s, on ? "‹ %s ›" : "%s", V[i]); b.text(font_mid, 304 - textWidth(font_mid, s), y - 2, s, on ? INK : WHITE); } }
+    float best = sv.best[sv.stage][sv.mode]; time(q, best > 0 ? best : t.gold); snprintf(s, sizeof s, best > 0 ? "Rekord: %s" : "Zlatý čas: %s", q); b.text(font_small, 10, 226, s, WHITE); snprintf(s, sizeof s, "Zvuk: %s (VOLUME)", VOLS[au->volume()]); b.text(font_small, 310 - textWidth(font_small, s), 226, s, WHITE);
   }
 }
 void Game::renderBand(Band& b) {
@@ -176,6 +181,7 @@ void Game::renderBand(Band& b) {
     b.shade(0, 0, 320, 240); b.round(30, 28, 260, 184, PAPER, INK); const Pic& m = PICS[P_i_m0 + medal]; b.pic(m, PALS[PAL_UI], 46, 42); static const char* const A[3] = {"Zlatý čas!", "Výborne!", "Pomaly ďalej zájdeš."}; static const char* const B[3] = {"Temps en or !", "Excellent !", "Qui va lentement va loin."};
     b.text(textWidth(font_big, A[medal]) < 196 ? font_big : font_mid, 84, 36, A[medal], INK); b.text(font_small, 84, 58, B[medal], GREY); time(q, sim.time); b.center(font_title, 160, 78, q, INK); if (record) b.center(font_mid, 160, 110, "Nový rekord!", RED); else { time(q, sv.best[sv.stage][sv.mode]); snprintf(s, sizeof s, "Rekord: %s", q); b.center(font_small, 160, 113, s, GREY); }
     int n = sim.crashes + sim.resets; if (n) snprintf(s, sizeof s, "%d choc%s ou sortie%s de route", n, n > 1 ? "s" : "", n > 1 ? "s" : ""); else snprintf(s, sizeof s, "Pas une égratignure !"); b.center(font_small, 160, 131, s, INK);
-    b.rect(44, 150, 232, 1, GREY); b.text(font_mid, 48, 153, "A  Znova", INK); b.text(font_small, 130, 157, "recommencer", GREY); b.text(font_mid, 48, 170, "B  Menu", INK); b.text(font_small, 130, 174, "écran titre", GREY); b.text(font_mid, 48, 187, "bas  Slová", INK); b.text(font_small, 130, 191, "les mots de la course", GREY);
+    b.rect(44, 146, 232, 1, GREY); static const char* const K[4] = {"A", "droite", "bas", "B"}; static const char* const O[4] = {"Znova", "Ďalej", "Slová", "Menu"}; static const char* const Q[4] = {"recommencer", "spéciale suivante", "les mots de la course", "écran titre"};
+    for (int i = 0; i < 4; i++) { int y = 147 + i * 15; b.text(font_small, 46, y + 4, K[i], RED); b.text(font_mid, 88, y, O[i], INK); b.text(font_small, 150, y + 4, Q[i], GREY); }
   }
 }

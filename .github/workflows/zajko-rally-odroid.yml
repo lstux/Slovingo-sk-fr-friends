@@ -32,16 +32,18 @@ jobs:
           path: ~/.platformio
           key: pio-${{ runner.os }}-${{ hashFiles('esp32/zajko-rally/platformio.ini') }}
 
-      - name: Simulateur PC (la speciale se termine dans les trois modes, meme en conduisant n'importe comment)
+      - name: Simulateur PC (chaque speciale se termine, meme en conduisant n'importe comment)
         run: |
           make -C sim FLAGS="-g -fsanitize=address,undefined"
-          for m in 0 1 2; do for p in "" --pirate --slepy; do ./build/sim --mode $m $p --out /tmp/z; done; done
+          for s in 0 1 2 3 4 5 6; do for p in "--mode 0" "--mode 2" "--mode 1 --pirate" "--mode 0 --slepy"; do ./build/sim --stage $s $p --out /tmp/z; done; done
 
       - name: PlatformIO
         run: pip install platformio
 
       - name: Build firmware (ESP-IDF, celui qui demarre depuis le .fw)
-        run: pio run -e odroid-go-idf
+        run: |
+          pio run -e odroid-go-idf
+          pio run -e odroid-go-idf -t envdump | grep -A22 "'UPLOADERFLAGS'" | head -30
 
       - uses: actions/upload-artifact@v4
         with:

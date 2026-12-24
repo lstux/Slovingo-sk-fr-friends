@@ -18,9 +18,10 @@ struct Game {
  private:
   void start(); void events(); void gab(int k, bool now); void gabTick(float dt); void noteShow(const Note& n); void say(int face, const char* sk, const char* fr, float time); void hear(const char* sk, const char* fr);
   void motor(float dt); void hud(Band& b); void panel(Band& b); void title(Band& b); void keep(); void song(int id);
+  void pick(int step); int medalOf(int st) const;
   static void time(char* o, float t);
   Audio* au = nullptr; Storage* store = nullptr;
-  float count = 0, noteT = 0, sayT = 0, gabWait = 0, driftT = 0, fastT = 0, placeT = 0, songT = 0, endT = 0, ms_ = 30, gasNow = 0, slowT = 0; int menu = 0, face_ = 0, sayFace = -1, gabN = 0, zone_ = -1, placeI = 0, medal = 0, scroll = 0, cur = 0; bool kids = false, record = false; uint32_t clock = 0;
+  float count = 0, noteT = 0, sayT = 0, gabWait = 0, driftT = 0, fastT = 0, placeT = 0, songT = 0, endT = 0, ms_ = 30, gasNow = 0, slowT = 0; int bubW = 0, menu = 0, face_ = 0, sayFace = -1, gabN = 0, zone_ = -1, placeI = 0, talkI = 0, medal = 0, scroll = 0, cur = 0; bool kids = false, record = false; uint32_t clock = 0;
   Note note{}; char nl[2][72]; int nn = 0; const char *saySk = "", *sayFr = "";
   const char* heard[56][2]; int nHeard = 0;
   float rpm = 850, held = 9, shift = 0, mt = 0, loud = 0, calm = 0; int gear = 0;

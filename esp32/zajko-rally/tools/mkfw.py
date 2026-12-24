@@ -51,13 +51,17 @@ def main():
     ap.add_argument("-o", "--output", default="ZajkoRally.fw")
     ap.add_argument("-d", "--description", default="Zajko Rally")
     ap.add_argument("-t", "--tile", default=os.path.join(ROOT, "art", "fw_tile.raw"))
-    ap.add_argument("--app-size", type=lambda s: int(s, 0), default=0x400000)
+    ap.add_argument("--app-size", type=lambda s: int(s, 0), default=0x300000)
+    ap.add_argument("--stages", help="images des speciales (partition « stages »)")
     a = ap.parse_args()
     app = open(a.app, "rb").read()
     desc = a.description.encode()[:39].ljust(40, b"\0")
     body = HEADER + desc + tile_bytes(a.tile)
     body += partition(0, 16, a.app_size, "app", app)        # app, ota_0
     body += partition(1, 2, 0x10000, "nvs", b"")            # data, nvs (efface par l'appli au besoin)
+    if a.stages:
+        d = open(a.stages, "rb").read()
+        body += partition(1, 0x40, (len(d) + 0xFFFF) // 0x10000 * 0x10000, "stages", d)
     crc = zlib.crc32(body) & 0xFFFFFFFF
     with open(a.output, "wb") as f:
         f.write(body + struct.pack("<I", crc))

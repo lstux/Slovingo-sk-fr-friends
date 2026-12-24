@@ -76,7 +76,7 @@ void Sim::step(float dt, Drive in) {
       }
     }
     for (int i = 0; i < t->nRail; i++) {
-      const Rail& g = t->rail[i]; if (g.kind || s <= g.a || s >= g.b || d * g.side <= g.at || d * g.side >= g.at + 2.5f) continue;
+      const Rail& g = t->rail[i]; if (g.kind == 1 || s <= g.a || s >= g.b || d * g.side <= g.at || d * g.side >= g.at + 2.5f) continue;
       d = g.at * g.side;
       if (phi * g.side > 0) { float hard = phi * g.side; phi = -fminf(.05f, hard * .25f) * g.side; kc = 0; drift = 0; if (rubT <= 0) { v *= 1 - fminf(.4f, hard * .8f); emit(E_SCRAPE)->hard = hard; rubT = .45f; } else v -= 7 * dt; }
     }

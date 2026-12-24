@@ -18,13 +18,15 @@ extern long nPix, nMiss; void touchFlash(const void* p);
 struct Font { uint8_t height; uint16_t count; const uint16_t* cp; const uint8_t* w; const uint16_t* off; const uint8_t* bits; };
 // Un dessin du decor, en plusieurs tailles. x, w, h, b : bord gauche, largeur, hauteur et vide sous le pied, en fraction de la largeur de la case.
 struct Mip { uint16_t w, h; uint32_t off; };   // pixels (0 = transparent), puis pour chaque ligne le premier et le dernier pixel plein
-struct Spr { float x, w, h, b; uint8_t pal, n; Mip m[5]; };
+struct Spr { float x, w, h, b; uint8_t pal, n, st, big; Mip m[5]; };   // pal : 0 commune, 1 speciale, 2 speciale eclairee ; st : pixels dans la zone de la speciale ; big : repere qu'on voit de loin
 struct Pic { uint16_t w, h; uint32_t off; };
 struct Tex { uint8_t n; uint32_t off[5]; };
 enum Pal { PAL_COMMON, PAL_STAGE, PAL_PANO, PAL_TITLE, PAL_UI };
 
 extern const uint32_t BLOB[];
+extern const uint8_t* STAGE_DATA;   // les images de la speciale en cours (partition « stages » de la console, fichier sur PC)
 inline const uint8_t* blob(uint32_t off) { return (const uint8_t*)BLOB + off; }
+inline const uint8_t* sdata(uint32_t off) { return STAGE_DATA + off; }
 constexpr uint16_t rgb(uint8_t r, uint8_t g, uint8_t b) { return (uint16_t)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3)); }
 
 struct Band {
