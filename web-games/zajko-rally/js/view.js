@@ -1,7 +1,7 @@
 // L'image : une route en 3D, un horizon peint et des decors en images plates tournees vers la camera.
 import * as THREE from '../vendor/three.module.min.js';
-import { STEP, HALF } from './track.js?v=13';
-import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js?v=13';
+import { STEP, HALF } from './track.js?v=14';
+import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js?v=14';
 THREE.ColorManagement.enabled = false;
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

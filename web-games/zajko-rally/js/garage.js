@@ -1,7 +1,7 @@
-// L'atelier de Majster Jazvec : accessoires de tuning familial. Un par emplacement ; chacun multiplie des reglages de la voiture (TUNE, sim.js).
+// L'atelier de Marek (le blaireau de Friends, qui a quitte le datacentre) : accessoires de tuning familial. Un par emplacement ; chacun multiplie des reglages de la voiture (TUNE, sim.js).
 // Monnaie : les sisky (sg. siska : pomme de pin, et aussi beignet). Slovaque a faire relire par un natif.
-import { TUNE } from './sim.js?v=13';
-import { PAINTED } from './art.js?v=13';
+import { TUNE } from './sim.js?v=14';
+import { PAINTED } from './art.js?v=14';
 export const SLOTS = { strecha: ['Strecha', 'le toit'], vnutro: ['Vnútro', 'l\'intérieur'], zadok: ['Zadok', 'l\'arrière'], motor: ['Motor a kolesá', 'moteur et roues'] };
 // [emplacement, emoji provisoire, prix, nom sk, nom fr, effets, boniment sk, boniment fr, case de « doplnky » visible sur la voiture]
 const I = {
@@ -24,7 +24,7 @@ const I = {
 };
 export const ITEMS = Object.fromEntries(Object.entries(I).map(([id, a], i) => [id, { id, i, slot: a[0], emoji: a[1], price: a[2], sk: a[3], fr: a[4], fx: a[5], say: [a[6], a[7]], cell: a[8] }]));
 export const effects = (on, base = {}) => { const t = {}; for (const k in TUNE) { t[k] = base[k] ?? 1; for (const s in on) if (ITEMS[on[s]]) t[k] *= ITEMS[on[s]].fx[k] ?? 1; } return t; };
-const HELLO = [['Vitaj u majstra Jazveca!', 'Bienvenue chez maître Blaireau !'], ['Pre teba špeciálna cena.', 'Pour toi, prix spécial.'], ['Auto je pekné, ale chýba mu štýl.', 'Elle est jolie, cette voiture, mais elle manque de style.'], ['Garancia do prvej zákruty.', 'Garantie jusqu\'au premier virage.']];
+const HELLO = [['Vitaj u Mareka!', 'Bienvenue chez Marek !'], ['Už nerobím v datacentre. Tu je veselšie.', 'Je ne travaille plus au datacentre. Ici, c\'est plus gai.'], ['Mám štyri deti. Viem, čo auto potrebuje.', 'J\'ai quatre enfants. Je sais de quoi une voiture a besoin.'], ['Pre teba špeciálna cena.', 'Pour toi, prix spécial.'], ['Auto je pekné, ale chýba mu štýl.', 'Elle est jolie, cette voiture, mais elle manque de style.'], ['Garancia do prvej zákruty.', 'Garantie jusqu\'au premier virage.']];
 const POOR = ['Nemáš dosť šišiek, kamarát.', 'Tu n\'as pas assez de pommes de pin, mon ami.'], OFF = ['Dolu? Škoda. Také pekné…', 'On l\'enlève ? Dommage. Si joli…'], DONE = ['Hotovo! Ako nové.', 'Et voilà ! Comme neuf.'];
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 // une case d'une planche peinte (4 x 2), ou l'emoji en attendant
@@ -33,7 +33,7 @@ const icon = (sheet, i, emoji, cls) => { const e = el('span', cls); if (PAINTED[
 export function garage({ root, store, speak, changed }) {
   const own = store.get('own', []), on = store.get('on', {}); let coins = store.get('sisky', 0), n = 0;
   const save = () => { store.set('own', own); store.set('on', on); store.set('sisky', coins); changed(); };
-  const say = ([sk, fr], face = 0) => { const b = root.querySelector('.say'); b.replaceChildren(el('b', '', sk), el('i', '', fr)); root.querySelector('.boss').replaceChildren(icon('jazvec', face, '🦡', 'pic')); speak(sk); };
+  const say = ([sk, fr], face = 0) => { const b = root.querySelector('.say'); b.replaceChildren(el('b', '', sk), el('i', '', fr)); root.querySelector('.boss').replaceChildren(icon('marek', face, '🦡', 'pic')); speak(sk); };
   function draw() {
     root.querySelector('.coins').textContent = `🌰 ${coins}`; const L = root.querySelector('.shop'); L.replaceChildren();
     for (const s in SLOTS) {

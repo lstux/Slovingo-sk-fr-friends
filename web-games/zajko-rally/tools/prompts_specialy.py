@@ -254,20 +254,20 @@ INTRO = """Zajko Rally, spéciale {n} : {what}.
 • Les photos de référence viennent de Wikimedia Commons (auteurs : art/refs/CREDITS.md)."""
 
 BUST = ("Every drawing shows him from the waist up, facing us, the same size in every cell, cut flat at the bottom.")
-BOSS = ("MAJSTER JAZVEC, the garage owner: a round, broad-shouldered BADGER of about fifty, black and white striped face, a big grey moustache, small clever eyes, one golden tooth; "
-        "a stained dark green overall with a red checked shirt under it, a pencil behind his ear, an oily rag on his shoulder")
+BOSS = ("MAREK, the badger of the attached sheet, who has left his old job and now runs a small village garage. Draw EXACTLY the same character: same head, same black and white stripes, same dark hands, "
+        "same proportions, same drawing style. Only his clothes are new: navy blue mechanic's dungarees with a few oil stains over his cream shirt with rolled-up sleeves, a pencil behind his ear, an oily rag on his shoulder, NO badge")
 SHOP = [
-    dict(g="Le patron", title="Majster Jazvec, huit têtes", file="jazvec_src.png", kind=KS, ref="tu_1", attach="1 = les spectateurs du jeu, 2 et 3 = la voiture et la famille : pour le style, sans les redessiner.",
-         prompt=sheet("sun", f"A new character for our driving game, in the same style as the animals of the attached sheet (do NOT draw those again). {BOSS}. He sells completely useless car accessories with enormous self-confidence, but he is kind.", [
-             "welcoming us, both arms wide open, big smile, the golden tooth shining",
+    dict(g="Le patron", title="Marek, huit têtes", file="marek_src.png", kind=KS, ref="tu_3", attach="Marek dans le point & click : c'est lui, à garder tel quel, seule la tenue change.",
+         prompt=sheet("sun", f"A character for our driving game. {BOSS}. He sells completely useless car accessories with enormous self-confidence, but he is kind.", [
+             "welcoming us, both arms wide open, big warm smile",
              "selling: leaning towards us, one hand beside his mouth as if telling a secret, one eyebrow up",
-             "selling: thumb and finger making a circle, \"first quality\", eyes closed with pride",
+             "selling: thumb and finger making a circle, \"first quality\", one eye closed, very proud",
              "selling: hand on his heart, swearing that it is true, a drop of sweat on his forehead",
-             "disappointed: arms hanging, moustache drooping, wet eyes",
+             "disappointed: arms hanging, ears down, wet eyes",
              "proud: arms crossed, a big wrench in one hand, chin up",
              "sorry: showing us the empty palm of his hand, eyes on our empty pocket, a bit embarrassed",
              "roaring with laughter, slapping his belly, tears in his eyes",
-         ], BUST), check="le **même blaireau** partout, à la même taille, la dent en or, huit expressions **bien différentes**."),
+         ], BUST), check="c'est bien **Marek**, à la même taille partout, en **salopette bleu marine** et sans badge, huit expressions **bien différentes**."),
     dict(g="Le patron", title="L'atelier", file="garaz_src.png", kind="image 2:3 verticale, pleine", ref="tu_1", attach="la même planche, pour le style seulement.",
          prompt=f"""The background of the workshop screen of our driving game, in 2:3 PORTRAIT format (1024x1536 pixels), same style as the attached sheet, but WITHOUT any character and without the car. {REF}
 
@@ -309,7 +309,7 @@ The game writes on top of it: keep it calm and rather DARK, brown and dark green
              "a yellow diamond-shaped STICKER with the black silhouette of a baby hare in a racing helmet and a lightning, flat, exactly from the front, no text",
          ]), check="**aucune voiture**, tout vu **de dos**, pas de bleu (sauf les drapeaux), le vide **entre les deux drapeaux** bien magenta."),
 ]
-SHOP_INTRO = """Zajko Rally, l'atelier de Majster Jazvec : le garagiste blaireau et ses accessoires de tuning familial.
+SHOP_INTRO = """Zajko Rally, l'atelier de Marek, le blaireau de Friends reconverti en garagiste, et ses accessoires de tuning familial.
 
 • 5 cartes : le patron, son atelier, deux vitrines de huit objets, puis les pièces montées sur la voiture.
 • L'atelier marche déjà, avec des emojis et des dessins provisoires : chaque image les remplace dès que tu me l'envoies.
@@ -321,4 +321,4 @@ if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else None
     for n, (i, title, what, cards) in enumerate(SETS, 1):
         write(i, title, INTRO.format(n=title.split(" · ")[0], what=what), cards, out and os.path.join(out, f"rally_{n}_{i}.html"))
-    write("dielna", "7 · L'atelier de Majster Jazvec", SHOP_INTRO, SHOP, out and os.path.join(out, "rally_7_dielna.html"))
+    write("dielna", "7 · L'atelier de Marek", SHOP_INTRO, SHOP, out and os.path.join(out, "rally_7_dielna.html"))

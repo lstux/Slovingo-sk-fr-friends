@@ -28,14 +28,14 @@ PAIRS = [("sever", "juh")] + [(i + "_a", i + "_b") for i in ("ba", "bo", "or", "
 PLAIN = {"titul": (1536, 1024), "garaz": (1024, 1536)}   # images pleines
 EDGES = {("or_okolie", 0): (974, 1313, 1800)}   # rangee dont les cases ne sont pas egales : les vraies limites (px source)
 ROSE = {("or_okolie", 1)}                        # feuillages ou il reste du rose
-SAME = {"auto", "smyk", "efekty", "jazvec"}                 # la meme echelle dans toutes les cases
+SAME = {"auto", "smyk", "efekty", "marek"}                 # la meme echelle dans toutes les cases
 VIOLET = {("stromy", 7), ("okraj", 7)} | {("divaci", i) for i in range(8)}   # vraies couleurs roses ou violettes : a garder
 
 
 def out(name):
     """Le fichier webp d'une image."""
     n = name.replace("panorama_", "")
-    d = n[:2] if n[2:3] == "_" and n[:2] in ("ba", "bo", "or", "sp", "ke", "po") else "dielna" if n in ("jazvec", "garaz", "tovar_a", "tovar_b", "doplnky") else "tatry"
+    d = n[:2] if n[2:3] == "_" and n[:2] in ("ba", "bo", "or", "sp", "ke", "po") else "dielna" if n in ("marek", "garaz", "tovar_a", "tovar_b", "doplnky") else "tatry"
     os.makedirs(os.path.join(ART, d), exist_ok=True)
     return os.path.join(ART, d, name + ".webp")
 

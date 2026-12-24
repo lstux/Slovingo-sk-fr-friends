@@ -22,7 +22,7 @@ Sept spéciales de 2 à 3 minutes, dans l'ordre du roadtrip :
 - **Dérapages** : tourner + frein à main (« Ručná ») lance la glisse, les gaz et le volant la tiennent, contre-braquer ou tout lâcher l'arrête. Bien fait, on gagne du temps dans les épingles.
 - **Vitesse ressentie** : caméra qui descend et s'élargit, bornes, herbes, clôtures et glissières tout près de la route, filets d'air, bruit du vent.
 - À l'arrivée : médaille, record, et la liste des phrases entendues, à réécouter.
-- **L'atelier de Majster Jazvec** (`js/garage.js`) : 16 accessoires de tuning familial, payés en šišky (🌰) gagnées à l'arrivée. Un par emplacement (toit, intérieur, arrière, moteur) ; chacun multiplie des réglages de la voiture. Le toit et l'arrière se voient en course.
+- **L'atelier de Marek**, le blaireau de Friends, qui a quitté le datacentre (`js/garage.js`) : 16 accessoires de tuning familial, payés en šišky (🌰) gagnées à l'arrivée. Un par emplacement (toit, intérieur, arrière, moteur) ; chacun multiplie des réglages de la voiture. Le toit et l'arrière se voient en course.
 - **Réglages d'essai** (titre et pause) : un curseur par réglage (`TUNE` dans `js/sim.js`), et un bouton pour copier les valeurs.
 - **Des lieux réels et reconnaissables**, dans l'ordre de la vraie route. Licence artistique : les distances sont très raccourcies, et les Tatras sont tournées vers l'est pour rester devant nous (`turnSky`).
 
@@ -48,7 +48,7 @@ Tester : `python3 -m http.server` dans `web-games/`, puis `http://localhost:8000
 
 ## À faire
 
-- Images peintes des trois spéciales restantes (4 cartes chacune) et de l'atelier (5 cartes) : `art/PROMPTS_*.md`. Après l'import, reporter la couleur du haut du ciel dans `world.sky`.
+- Images peintes des trois spéciales restantes (4 cartes chacune) et de Marek (1 carte) : `art/PROMPTS_*.md`. Après l'import, reporter la couleur du haut du ciel dans `world.sky`.
 - **Slovaque à faire relire par un natif**, surtout `vracák` et `horizont` (jargon de rallye) et `Pomaly ďalej zájdeš`.
 - Essais sur un vrai téléphone : fluidité, taille des boutons, moment des annonces.
 - Lien depuis la page des jeux et le château du cours adulte, quand le jeu sera fusionné.

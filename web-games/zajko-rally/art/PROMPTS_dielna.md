@@ -1,8 +1,8 @@
-# Zajko Rally : prompts des images (7 · L'atelier de Majster Jazvec)
+# Zajko Rally : prompts des images (7 · L'atelier de Marek)
 
 *Généré par `tools/prompts.py` et `tools/prompts_specialy.py` : modifier le script, pas ce fichier.*
 
-Zajko Rally, l'atelier de Majster Jazvec : le garagiste blaireau et ses accessoires de tuning familial.
+Zajko Rally, l'atelier de Marek, le blaireau de Friends reconverti en garagiste, et ses accessoires de tuning familial.
 
 • 5 cartes : le patron, son atelier, deux vitrines de huit objets, puis les pièces montées sur la voiture.
 • L'atelier marche déjà, avec des emojis et des dessins provisoires : chaque image les remplace dès que tu me l'envoies.
@@ -10,19 +10,19 @@ Zajko Rally, l'atelier de Majster Jazvec : le garagiste blaireau et ses accessoi
 • Fond magenta partout, sauf pour l'atelier (carte 2).
 • Aucun texte dans les images : le jeu l'écrit lui-même.
 
-## 1. Majster Jazvec, huit têtes : `art/sources/jazvec_src.png` (planche 4×2, fond magenta)
+## 1. Marek, huit têtes : `art/sources/marek_src.png` (planche 4×2, fond magenta)
 
-**À joindre** : `art/refs/tu_1.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/zajko-rally/art/refs/tu_1.jpg)). 1 = les spectateurs du jeu, 2 et 3 = la voiture et la famille : pour le style, sans les redessiner.
+**À joindre** : `art/refs/tu_3.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/zajko-rally/art/refs/tu_3.jpg)). Marek dans le point & click : c'est lui, à garder tel quel, seule la tenue change.
 
 ```
-A new character for our driving game, in the same style as the animals of the attached sheet (do NOT draw those again). MAJSTER JAZVEC, the garage owner: a round, broad-shouldered BADGER of about fifty, black and white striped face, a big grey moustache, small clever eyes, one golden tooth; a stained dark green overall with a red checked shirt under it, a pencil behind his ear, an oily rag on his shoulder. He sells completely useless car accessories with enormous self-confidence, but he is kind. Do not copy the numbers of the reference sheet.
+A character for our driving game. MAREK, the badger of the attached sheet, who has left his old job and now runs a small village garage. Draw EXACTLY the same character: same head, same black and white stripes, same dark hands, same proportions, same drawing style. Only his clothes are new: navy blue mechanic's dungarees with a few oil stains over his cream shirt with rolled-up sleeves, a pencil behind his ear, an oily rag on his shoulder, NO badge. He sells completely useless car accessories with enormous self-confidence, but he is kind. Do not copy the numbers of the reference sheet.
 
 A very wide image in 3:1 format (3072x1024 pixels), a grid of 4 columns x 2 rows of equal cells, ONE drawing per cell, centred, standing on the bottom of its cell and filling it almost entirely, nothing touching the cell borders, no cell borders drawn. Every drawing shows him from the waist up, facing us, the same size in every cell, cut flat at the bottom.
-1 welcoming us, both arms wide open, big smile, the golden tooth shining;
+1 welcoming us, both arms wide open, big warm smile;
 2 selling: leaning towards us, one hand beside his mouth as if telling a secret, one eyebrow up;
-3 selling: thumb and finger making a circle, "first quality", eyes closed with pride;
+3 selling: thumb and finger making a circle, "first quality", one eye closed, very proud;
 4 selling: hand on his heart, swearing that it is true, a drop of sweat on his forehead;
-5 disappointed: arms hanging, moustache drooping, wet eyes;
+5 disappointed: arms hanging, ears down, wet eyes;
 6 proud: arms crossed, a big wrench in one hand, chin up;
 7 sorry: showing us the empty palm of his hand, eyes on our empty pocket, a bit embarrassed;
 8 roaring with laughter, slapping his belly, tears in his eyes.
@@ -32,7 +32,7 @@ These drawings are for a fast driving game and will be seen small and from far a
 Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art, not a photo): clean ink outlines, flat colours with soft cel shading, warm clear summer light. No text, no letters, no numbers, no logos, no watermark.
 ```
 
-À vérifier : le **même blaireau** partout, à la même taille, la dent en or, huit expressions **bien différentes**.
+À vérifier : c'est bien **Marek**, à la même taille partout, en **salopette bleu marine** et sans badge, huit expressions **bien différentes**.
 
 ## 2. L'atelier : `art/sources/garaz_src.png` (image 2:3 verticale, pleine)
 
