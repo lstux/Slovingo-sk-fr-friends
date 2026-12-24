@@ -1,15 +1,15 @@
 // L'image : une route en 3D, un horizon peint et des decors en images plates tournees vers la camera.
 import * as THREE from '../vendor/three.module.min.js';
-import { STEP, HALF, SURF } from './track.js?v=24';
-import { around } from './okolo.js?v=24';
-import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js?v=24';
+import { STEP, HALF, SURF } from './track.js?v=25';
+import { around } from './okolo.js?v=25';
+import { SHEETS, WHERE, PAINTED, loadSheet, loadPanorama } from './art.js?v=25';
 THREE.ColorManagement.enabled = false;
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const FOG = 0xa9cfe6, FOG0 = 130, FOG1 = 620;
 const COMMON = ['stromy', 'krajnica', 'divaci', 'okraj', 'smyk', 'efekty', 'doplnky', 'auto'];
 // ou se pose chaque accessoire visible : largeur de la case, hauteur, recul par rapport au centre de la voiture
-const MOUNT = { box: [0, 2.5, 2.35, .1], doska: [1, 2.9, 1.5, 1.5], lyze: [2, 2.6, 2.3, .1], vlajky: [3, 3.1, 1.5, .2], lopticka: [4, 1.1, .42, 1.95], chladnicka: [5, 1.5, 1.22, 1.35], zemiaky: [6, 1.7, 1.22, 1.35], nalepka: [7, 1.0, .95, 1.75] };
+const MOUNT = { box: [0, 2.5, 2.35, .1], doska: [1, 2.9, 1.5, 1.5], lyze: [2, 2.6, 2.3, .1], vlajky: [3, 3.1, 1.5, .2], lopticka: [4, 1.1, 1.3, 1.75], chladnicka: [5, 1.5, 1.22, 1.35], zemiaky: [6, 1.7, 1.22, 1.35], nalepka: [7, 1.0, 1.3, 1.75] };
 const tex = (src, o = {}) => { const t = new THREE.Texture(src); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; Object.assign(t, o); t.needsUpdate = true; return t; };
 
 const SPRITE = {
