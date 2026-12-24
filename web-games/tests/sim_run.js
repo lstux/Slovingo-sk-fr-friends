@@ -14,12 +14,12 @@ function load(...files) {
   for (const f of files) vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
 }
 load('common/gfx.js', 'common/audio.js', 'common/input.js', 'common/platform.js', 'zajko-run/data/assets.js', 'zajko-run/data/audio_data.js',
-  'zajko-run/js/level.js', 'zajko-run/js/assets.js', 'zajko-run/js/game.js');
+  'zajko-run/js/level.js', 'zajko-run/js/assets.js', 'zajko-run/js/niveau.js', 'zajko-run/js/game.js');
 const C = globalThis.ZajkoCommon, R = globalThis.ZajkoRun;
 
 const args = process.argv.slice(2);
 const opt = { out: '/tmp/zajko_js', script: '', bot: false, frames: 0, every: 0, wav: false, startX: -1, startY: -1,
-  level: 0, afterEnd: 0, andrea: false, hard: false, easy: false, shots: [], volume: 2, save: '' };
+  level: 0, afterEnd: 0, andrea: false, hard: false, easy: false, shots: [], volume: 2, save: '', sd: '' };
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--out') opt.out = args[++i];
@@ -36,6 +36,7 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--facile') opt.easy = true;
   else if (a === '--after') opt.afterEnd = parseInt(args[++i], 10);
   else if (a === '--volume') opt.volume = parseInt(args[++i], 10);
+  else if (a === '--sd') { opt.sd = args[++i]; opt.level = -1; }   // niveaux de l'utilisateur ; joue le premier
   else if (a === '--save') opt.save = args[++i];
   else if (a === '--shots') opt.shots = args[++i].split(',').map((x) => parseInt(x, 10));
 }
@@ -139,6 +140,10 @@ if (opt.save && fs.existsSync(opt.save)) storage.data = JSON.parse(fs.readFileSy
 const realSave = storage.save.bind(storage);
 storage.save = (d) => { realSave(d); if (opt.save) fs.writeFileSync(opt.save, JSON.stringify(d)); };
 const game = new R.Game(assets);
+if (opt.sd) {
+  const files = fs.readdirSync(opt.sd).filter((n) => /\.txt$/i.test(n)).sort();
+  game.setCustom(R.Niveau.customList(files.map((file) => ({ file, text: fs.readFileSync(path.join(opt.sd, file), 'utf8') })), assets));
+}
 game.selectLevel(opt.level);
 game.selectCharacter(opt.andrea);
 game.begin(audio, storage);

@@ -47,4 +47,13 @@ run "bot_tazke" --bot --level 1 --tazke --frames 6000 --every 250
 run "bot_facile" --bot --level 1 --facile --frames 6000 --every 250
 run "bot_andrea2" --bot --level 2 --andrea --frames 5000 --every 250
 run "bot_andrea6" --bot --level 6 --andrea --frames 5000 --every 250
+# niveaux de l'utilisateur (dossier de la carte SD) : un vrai niveau relu du texte, puis un fichier abime
+mkdir -p "$W/sd" "$W/sd_abime"
+cp "$REPO/esp32/zajko-run/levels/1-1_kosice.txt" "$W/sd/b_mien.txt"
+cp "$REPO/esp32/zajko-run/levels/5-2_cerpadla.txt" "$W/sd/c_nuit.txt"
+sed 's/^theme:.*/theme: mars/' "$REPO/esp32/zajko-run/levels/2-1_raj.txt" > "$W/sd_abime/casse.txt"
+run "perso" --sd "$W/sd" --bot --frames 5000 --every 250 --wav
+run "perso_abime" --sd "$W/sd_abime" --bot --frames 400 --every 100
+printf '10 12 L\n40 42 L\n60 62 R\n90 92 S\n300 700 R\n' > "$W/titre.txt"
+run "perso_titre" --sd "$W/sd" --level 1 --script "$W/titre.txt" --frames 700 --every 20
 exit $status
