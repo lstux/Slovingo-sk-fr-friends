@@ -43,7 +43,7 @@ jobs:
       - name: Build firmware (ESP-IDF, celui qui demarre depuis le .fw)
         run: |
           pio run -e odroid-go-idf
-          pio run -e odroid-go-idf -t envdump | grep -A22 "'UPLOADERFLAGS'" | head -30
+          pio run -e odroid-go-idf -t envdump | grep -A40 "'UPLOADERFLAGS'" | grep -B1 "stages.bin"
 
       - uses: actions/upload-artifact@v4
         with:
