@@ -1,14 +1,16 @@
 // Zajko Rally : ecrans, commandes, voix et sons. La conduite est dans sim.js, l'image dans view.js.
-import { STAGES } from './stages.js?v=22';
-import { buildTrack } from './track.js?v=22';
-import { Sim, bot, MODES, params } from './sim.js?v=22';
-import { garage, sliders, effects } from './garage.js?v=22';
-import { echo } from './okolo.js?v=22';
-import { sound as makeSound } from './zvuk.js?v=22';
-import { View } from './view.js?v=22';
+import { STAGES } from './stages.js?v=23';
+import { buildTrack } from './track.js?v=23';
+import { Sim, bot, MODES, params } from './sim.js?v=23';
+import { garage, sliders, effects } from './garage.js?v=23';
+import { radio as makeRadio, FIRST } from './radio.js?v=23';
+import { echo } from './okolo.js?v=23';
+import { sound as makeSound } from './zvuk.js?v=23';
+import { PAINTED } from './art.js?v=23';
+import { View } from './view.js?v=23';
 
 // Une ancienne page gardee en memoire par le telephone, avec ce code plus recent : on recharge la bonne page (une seule fois).
-const VERSION = '22';
+const VERSION = '23';
 if (document.body.dataset.v !== VERSION) {
   const l = document.querySelector('#loading'), again = location.search.includes('maj=' + VERSION);
   l.textContent = again ? 'Une ancienne version est restée en mémoire : ferme cet onglet et rouvre le jeu.' : 'Mise à jour du jeu…';
@@ -26,14 +28,16 @@ if (!MODES[mode]) mode = 'lahke';
 const fmt = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 
 // ---------------------------------------------------------------- voix et sons
-let ac = null, snd = null, voice = null, talkT = 0, aroundI = 0, natureT = 2, motorVol = store.get('motor', .7);   // talkT : jusqu'a quand quelqu'un parle
+let ac = null, snd = null, voice = null, talkT = 0, aroundI = 0, natureT = 2, fm = null, fmOn = store.get('radio', true), fmVol = store.get('radioVol', .5), motorVol = store.get('motor', .7);   // talkT : jusqu'a quand quelqu'un parle
 const pickVoice = () => { if ('speechSynthesis' in window) voice = speechSynthesis.getVoices().find((v) => /^sk/i.test(v.lang)) || null; };
 pickVoice(); if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
 function speak(sk, force) {
   if (!sound && !force) return; if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(sk.replace(/[!…]/g, '')); u.lang = 'sk-SK'; if (voice) u.voice = voice; u.rate = 1.12 * (stage.rate || 1); u.pitch = 1.12; talkT = performance.now() + 500 + sk.length * 85; u.onend = () => { talkT = Math.min(talkT, performance.now() + 120); }; speechSynthesis.speak(u);
 }
-function audio() { if (ac || !(window.AudioContext || window.webkitAudioContext)) return; ac = new (window.AudioContext || window.webkitAudioContext)(); snd = makeSound(ac); snd.level = motorVol; }
+function audio() { if (ac || !(window.AudioContext || window.webkitAudioContext)) return; ac = new (window.AudioContext || window.webkitAudioContext)(); snd = makeSound(ac); snd.level = motorVol; fm = makeRadio(ac, { level: fmVol, on: fmOn, changed: onAir }); }
+// la radio annonce le titre dans la bulle, sans parler : la voix reste a Andrea
+function onAir(song) { if (fm) { fmOn = fm.on; store.set('radio', fmOn); syncRadio(); } if (state === 'title' || state === 'load') return; if (song) chat('📻', `Rádio Zajko: ${song.sk}`, song.fr, false); else chat('📻', 'Rádio je vypnuté.', 'La radio est éteinte.', false); }
 function beep(...a) { if (snd && sound) snd.beep(...a); }
 function engine(run, dt = .016) {
   if (!snd) return; const on = run && sound, z = sim.surf && (stage.surf || []).find((u) => sim.s >= u.a && sim.s < u.b);
@@ -65,8 +69,28 @@ function input() {
 }
 
 // ---------------------------------------------------------------- bulles
-const FACE = { think: 'think', ok: 'content', wow: 'bravo', oops: 'comfort' };
-const face = (n) => { $('#face').src = `art/portraits/andrea-${FACE[n]}.webp`; };
+// un portrait : la case d'une planche peinte (pilot : Gab casque, kopilot : Andrea casquee), sinon l'ancien portrait
+const portrait = (el, who, sheet, cell, old) => { const p = PAINTED[sheet]; el.style.backgroundImage = `url(${p || `art/portraits/${who}-${old}.webp`})`; el.style.backgroundSize = p ? '400% 200%' : 'contain'; el.style.backgroundPosition = p ? `${(cell % 4) * 100 / 3}% ${(cell >> 2) * 100}%` : 'center bottom'; };
+const FACE = { ok: [0, 'content'], think: [1, 'think'], wow: [2, 'bravo'], oops: [3, 'comfort'] };
+const face = (n) => portrait($('#face'), 'andrea', 'kopilot', ...FACE[n]);
+// Gab, dans son coin : une petite replique de temps en temps, sans voix (la voix reste a Andrea). [case, ancien portrait, sk, fr]
+const GAB = {
+  start: [[0, 'content', 'Ideme na to!', 'On y va !'], [1, 'think', 'Počúvam ťa, Andrea.', 'Je t\'écoute, Andrea.']],
+  crash: [[3, 'comfort', 'Au! To bolelo.', 'Aïe ! Ça fait mal.'], [3, 'comfort', 'Nič sa nestalo!', 'Il ne s\'est rien passé !']],
+  reset: [[4, 'comfort', 'Ups. Prepáč.', 'Oups. Pardon.'], [4, 'think', 'To bola skratka.', 'C\'était un raccourci.']],
+  drift: [[2, 'bravo', 'Videli ste to?', 'Vous avez vu ça ?'], [7, 'bravo', 'Som majster!', 'Je suis un champion !']],
+  jump: [[5, 'bravo', 'Letíme!', 'On vole !']], scrape: [[4, 'comfort', 'To nič nie je.', 'Ce n\'est rien.']],
+  sotolina: [[5, 'think', 'Kde je asfalt?', 'Où est l\'asphalte ?']], polna: [[5, 'think', 'Toto je cesta?', 'C\'est une route, ça ?']], blato: [[4, 'comfort', 'Auto umyjem zajtra.', 'Je laverai la voiture demain.']], macky: [[6, 'comfort', 'Trasú sa mi zuby!', 'J\'ai les dents qui tremblent !']],
+  fast: [[2, 'bravo', 'Rýchlejšie to nejde!', 'Elle ne va pas plus vite !'], [7, 'content', 'Rozumiem všetko. Skoro.', 'Je comprends tout. Presque.'], [0, 'content', 'Dobrá pesnička!', 'Bonne chanson !']],
+  finish: [[7, 'bravo', 'Dokázali sme to!', 'On a réussi !']],
+};
+let gabT = 0, gabWait = 0, gabN = 0, lastSurf = null, driftT = 0, fastT = 0;
+function gab(k, now) { if (!now && gabWait > 0) return; const L = GAB[k], [c, old, sk, fr] = L[gabN++ % L.length]; portrait($('#gab span'), 'gab', 'pilot', c, old); $('#gab b').textContent = sk; $('#gab i').textContent = SUBS[subs][1] === 'full' ? fr : ''; $('#gab').classList.add('on'); gabT = 2.8; gabWait = 9; if (!heard.has(sk)) heard.set(sk, fr); }
+function gabTick(dt) {   // ce qui le fait parler pendant la course
+  gabWait -= dt; const z = (stage.surf || []).find((u) => sim.s >= u.a + 25 && sim.s < u.b)?.type || null; if (z !== lastSurf) { lastSurf = z; if (z) gab(z); }
+  if (sim.drift) driftT += dt; else { if (driftT > 1.1 && sim.crashT <= 0) gab('drift'); driftT = 0; }
+  fastT = sim.v > sim.m.vmax * .86 && !sim.drift ? fastT + dt : 0; if (fastT > 7 && gabWait < -5) { gab('fast'); fastT = 0; }
+}
 const ICON = { 0: { crest: '⌒', flat: '↑', finish: '🏁', surf: '⚠️' }, 1: ['↖', '↗'], 2: ['←', '→'], 3: ['⬅', '➡'], 4: ['↶', '↷'] };
 function showNote(n) {
   const el = $('#note'), k = SUBS[subs][1]; el.dataset.level = n.level; el.dataset.subs = k; $('#icon').textContent = n.level ? ICON[n.level][n.dir > 0 ? 0 : 1] : ICON[0][n.icon]; $('#sk').textContent = k === 'none' ? '🔊 …' : n.sk; $('#fr').textContent = k === 'full' ? n.fr : '';
@@ -76,6 +100,7 @@ function chat(who, sk, fr, say) { const c = $('#chat'); c.innerHTML = ''; const 
 const HIT = { balvan: ['To bola skala.', 'C\'était un rocher.'], slama: ['To bola slama.', 'C\'était de la paille.'] };
 function events() {
   for (const e of sim.events.splice(0)) {
+    if (GAB[e.type] && (e.type !== 'drift') && (e.type !== 'scrape' || e.hard > .2)) gab(e.type, e.type === 'crash' || e.type === 'reset' || e.type === 'finish');
     if (e.type === 'note') showNote(e.note);
     else if (e.type === 'scrape') { beep(160, .12, .1, 'sawtooth'); view.sparks(...pos()); if (e.hard > .2) navigator.vibrate?.(40); } else if (e.type === 'crash') { beep(90, .35, .3, 'square'); navigator.vibrate?.(120); face('oops'); const m = HIT[e.what] || (/^(smrek|suchy|jarabina)/.test(e.what) ? ['To bol strom.', 'C\'était un arbre.'] : ['To bola značka.', 'C\'était un panneau.']); chat('🐰', ...m, true); view.puff(...pos(), 8, 1.6); } else if (e.type === 'reset') { chat('🧭', 'Prepočítavam trasu…', 'Recalcul de l\'itinéraire…', true); face('oops'); } else if (e.type === 'jump') chat('🧢', 'Juchú!', 'Youhou !', false);
     else if (e.type === 'land') { beep(120, .15, .2, 'square'); view.puff(...pos(), 5, 1.1); } else if (e.type === 'finish') finish(e.time);
@@ -85,14 +110,14 @@ const pos = () => { const p = track.pos(sim.s, sim.d); return [p.x, p.y, p.z]; }
 
 // ---------------------------------------------------------------- deroulement
 function show(id) { document.body.dataset.state = state; document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== id; }); }
-function fresh(m) { track = buildTrack(stage); sim = new Sim(track, view.obstacles, m, effects(shop.on, hand)); view.wear(shop.on); talkI = 0; aroundI = 0; view.camP = null; placeI = 0; saidKids = false; heard = new Map(); chatT = 0; $('#chat').classList.remove('on'); $('#place').classList.remove('on'); }
-function title() { state = 'title'; fresh('lahke'); sim.running = true; show('title'); const b = store.get(`${stage.id}:${mode}`, null); $('#best').textContent = b ? `Rekord ${MODES[mode].name} : ${fmt(b)}` : `Zlatý čas : ${fmt(stage.gold)}`; document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.mode === mode)); $('#subs').textContent = SUBS[subs][0]; label(); }
+function fresh(m) { track = buildTrack(stage); sim = new Sim(track, view.obstacles, m, effects(shop.on, hand)); view.wear(shop.on); talkI = 0; aroundI = 0; view.camP = null; placeI = 0; saidKids = false; heard = new Map(); chatT = 0; gabT = gabWait = driftT = fastT = 0; lastSurf = null; $('#gab').classList.remove('on'); $('#chat').classList.remove('on'); $('#place').classList.remove('on'); }
+function title() { state = 'title'; fm?.stop(); fresh('lahke'); sim.running = true; show('title'); const b = store.get(`${stage.id}:${mode}`, null); $('#best').textContent = b ? `Rekord ${MODES[mode].name} : ${fmt(b)}` : `Zlatý čas : ${fmt(stage.gold)}`; document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.mode === mode)); $('#subs').textContent = SUBS[subs][0]; label(); }
 // le choix de la speciale : numero, noms, medaille obtenue
 const medal = (id) => { const st = STAGES.find((x) => x.id === id), b = Math.min(...Object.keys(MODES).map((m) => store.get(`${id}:${m}`, null) ?? 1e9)); return b <= st.gold ? '🥇' : b <= st.silver ? '🥈' : b < 1e9 ? '🥉' : ''; };
 function label() { const i = STAGES.indexOf(stage); $('#num').textContent = `${i + 1} / ${STAGES.length} · ${stage.region}`; $('#name').textContent = `${stage.name} ${medal(stage.id)}`; $('#way').textContent = `${stage.from} → ${stage.to}`; $('#what').textContent = stage.fr; document.title = `Zajko Rally — ${stage.name}`; }
 let busy = false;
 async function choose(step) { if (busy) return; busy = true; stage = STAGES[(STAGES.indexOf(stage) + step + STAGES.length) % STAGES.length]; store.set('stage', stage.id); label(); $('#best').textContent = 'Načítavam… (chargement)'; await new Promise((r) => setTimeout(r, 30)); try { track = buildTrack(stage); await view.load(stage, track); title(); } finally { busy = false; } }
-function start() { if (busy) return; audio(); ac?.resume?.(); fresh(mode); state = 'count'; count = 3.6; show(''); $('#sk').textContent = 'Pripravený?'; $('#fr').textContent = subs === 0 ? 'Prêt ?' : ''; $('#icon').textContent = '•'; $('#note').dataset.level = 0; face('ok'); }
+function start() { if (busy) return; audio(); ac?.resume?.(); fresh(mode); state = 'count'; count = 3.6; show(''); if (fm) { fm.n = 0; fm.play(FIRST[stage.id]); } $('#sk').textContent = 'Pripravený?'; $('#fr').textContent = subs === 0 ? 'Prêt ?' : ''; $('#icon').textContent = '•'; $('#note').dataset.level = 0; face('ok'); }
 function pause() { if (state === 'race') { state = 'pause'; show('pause'); engine(false); } else if (state === 'pause') { state = 'race'; show(''); last = performance.now(); } }
 function finish(t) {
   const k = `${stage.id}:${mode}`, old = store.get(k, null), rec = !old || t < old; if (rec) store.set(k, Math.round(t * 10) / 10);
@@ -102,15 +127,16 @@ function finish(t) {
 }
 const COUNT = [['Štart!', 'Partez !'], ['Jeden', 'Un'], ['Dva', 'Deux'], ['Tri', 'Trois']];
 function tick(dt) {
-  if (state === 'count') sim.gas = input().gas; if (state === 'title') { const i = bot(sim, .8); sim.braking = i.brake; sim.step(dt, i); sim.events.length = 0; if (sim.done) fresh('lahke'), sim.running = true; } else if (state === 'count') { const a = Math.ceil(count); count -= dt; const b = Math.ceil(count); if (b !== a && b >= 0 && b < 4) { const c = COUNT[b]; if (c) { $('#count').textContent = c[0]; $('#count').classList.remove('pop'); void $('#count').offsetWidth; $('#count').classList.add('pop'); speak(c[0]); beep(b ? 440 : 880, b ? .15 : .4, .2); } } if (count <= 0) { if (snd && sound && shop.on.motor === 'kazeta') snd.brass(.75); state = 'race'; document.body.dataset.state = state; sim.running = true; setTimeout(() => { $('#count').textContent = ''; }, 700); } } else if (state === 'race') {
-    const i = input(); sim.braking = i.brake; sim.gas = sim.done ? 0 : i.gas; sim.step(dt, i); events(); const p = stage.places[placeI]; if (p && sim.s > p.s) { placeI++; $('#place').innerHTML = ''; const b = document.createElement('b'), f = document.createElement('span'); b.textContent = p.sk; f.textContent = p.fr; $('#place').append(b, f); $('#place').classList.add('on'); setTimeout(() => $('#place').classList.remove('on'), 4200); }
+  if (state === 'count') sim.gas = input().gas; if (state === 'title') { const i = bot(sim, .8); sim.braking = i.brake; sim.step(dt, i); sim.events.length = 0; if (sim.done) fresh('lahke'), sim.running = true; } else if (state === 'count') { const a = Math.ceil(count); count -= dt; const b = Math.ceil(count); if (b !== a && b >= 0 && b < 4) { const c = COUNT[b]; if (c) { $('#count').textContent = c[0]; $('#count').classList.remove('pop'); void $('#count').offsetWidth; $('#count').classList.add('pop'); speak(c[0]); beep(b ? 440 : 880, b ? .15 : .4, .2); } } if (count <= 0) { if (snd && sound && shop.on.motor === 'kazeta') snd.brass(.75); state = 'race'; document.body.dataset.state = state; sim.running = true; gab('start', true); setTimeout(() => { $('#count').textContent = ''; }, 700); } } else if (state === 'race') {
+    const i = input(); sim.braking = i.brake; sim.gas = sim.done ? 0 : i.gas; if (!sim.done) gabTick(dt); sim.step(dt, i); events(); const p = stage.places[placeI]; if (p && sim.s > p.s) { placeI++; $('#place').innerHTML = ''; const b = document.createElement('b'), f = document.createElement('span'); b.textContent = p.sk; f.textContent = p.fr; $('#place').append(b, f); $('#place').classList.add('on'); setTimeout(() => $('#place').classList.remove('on'), 4200); }
     const w = stage.talk[talkI]; if (w && sim.s > w[0]) { talkI++; chat(w[1], w[2], w[3], false); }
     if (!saidKids && sim.s > track.len * .52) { saidKids = true; chat('🐇', 'Už sme tam?', 'On est arrivés ?', false); }
   }
+  if (gabT > 0 && (gabT -= dt) <= 0) $('#gab').classList.remove('on');
   if (chatT > 0 && (chatT -= dt) <= 0) $('#chat').classList.remove('on');
 }
 function hud() { $('#speed').textContent = Math.round(sim.v * 3.6); $('#time').textContent = fmt(sim.time); $('#bar i').style.width = (100 * Math.min(1, sim.s / track.finish)).toFixed(1) + '%'; }
-function loop(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (state !== 'pause' && state !== 'load' && !busy) { acc += dt; while (acc >= 1 / 120) { tick(1 / 120); acc -= 1 / 120; } } if (state !== 'load' && !busy) { view.frame(sim, state === 'pause' ? 0 : dt); if (state !== 'title') { hud(); engine(state === 'race' || state === 'count', dt); } } requestAnimationFrame(loop); }
+function loop(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (state !== 'pause' && state !== 'load' && !busy) { acc += dt; while (acc >= 1 / 120) { tick(1 / 120); acc -= 1 / 120; } } if (state !== 'load' && !busy) { view.frame(sim, state === 'pause' ? 0 : dt); if (state !== 'title') { hud(); engine(state === 'race' || state === 'count', dt); } fm?.frame(sound && (state === 'count' || state === 'race' || state === 'end'), performance.now() < talkT); } requestAnimationFrame(loop); }
 
 let back = 'title'; const open = (id) => { back = state === 'pause' ? 'pause' : 'title'; if (id === 'garage') shop.open(); show(id); }; const close = () => { if (back === 'title') title(); else show(back); };
 $('#toGarage').addEventListener('click', () => { audio(); open('garage'); }); document.querySelectorAll('[data-tune]').forEach((b) => b.addEventListener('click', () => open('tune'))); document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', close));
@@ -120,6 +146,8 @@ document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('clic
 $('#subs').addEventListener('click', () => { subs = (subs + 1) % 3; store.set('subs', subs); $('#subs').textContent = SUBS[subs][0]; });
 const syncAuto = () => { $('#auto').textContent = auto ? 'Plyn : sám (accélération automatique)' : 'Plyn : tvoj palec (tu accélères)'; document.body.dataset.auto = auto ? 1 : 0; }; $('#auto').addEventListener('click', () => { auto = !auto; store.set('auto', auto); syncAuto(); }); syncAuto();
 const vol = $('#motor'); vol.value = motorVol; vol.addEventListener('input', () => { motorVol = +vol.value; store.set('motor', motorVol); if (snd) snd.level = motorVol; });
+const rvol = $('#radioVol'); rvol.value = fmVol; rvol.addEventListener('input', () => { fmVol = +rvol.value; store.set('radioVol', fmVol); if (fm) fm.level = fmVol; });
+function syncRadio() { $('#radio').classList.toggle('off', !fmOn); } $('#radio').addEventListener('click', () => { audio(); fm?.press(FIRST[stage.id]); }); syncRadio();
 const syncSound = () => { $('#snd').textContent = sound ? '🔊' : '🔇'; }; $('#snd').addEventListener('click', () => { sound = !sound; store.set('sound', sound); syncSound(); if (!sound && 'speechSynthesis' in window) speechSynthesis.cancel(); }); syncSound();
 addEventListener('resize', () => view.resize());
 (async () => { track = buildTrack(stage); await view.load(stage, track); title(); requestAnimationFrame(loop); window.__rally = { get sim() { return sim; }, get state() { return state; }, get track() { return track; }, get stage() { return stage; }, choose, STAGES, shop, view, start, bot, tick, hud, setTouch: (v) => { touch = v; }, keys }; })().catch((e) => { $('#loading').textContent = 'Le jeu n\'a pas pu démarrer : ' + e.message; console.error(e); });
