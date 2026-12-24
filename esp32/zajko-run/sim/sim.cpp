@@ -135,6 +135,7 @@ int main(int argc, char** argv) {
   bool useBot = false, wav = false;
   float startX = -1, startY = -1;
   int level = 0, afterEnd = 0;
+  static DirLevels custom;
   bool rabbit = false, hard = false, easy = false;
   std::string savePath;
   for (int i = 1; i < argc; i++) {
@@ -147,6 +148,7 @@ int main(int argc, char** argv) {
     else if (a == "--wav") wav = true;
     else if (a == "--start-x") startX = atof(argv[++i]);
     else if (a == "--start-y") startY = atof(argv[++i]);
+    else if (a == "--sd") { custom.scan(argv[++i]); level = -1; }   // niveaux de l'utilisateur (dossier) ; joue le premier
     else if (a == "--level") level = atoi(argv[++i]) - 1;
     else if (a == "--andrea") rabbit = true;
     else if (a == "--tazke") hard = true;
@@ -179,6 +181,7 @@ int main(int argc, char** argv) {
   static Audio audio;
   static Game game;
   static FileStorage* storage = savePath.empty() ? nullptr : new FileStorage(savePath);
+  game.setCustom(&custom);
   game.selectLevel(level);
   game.selectCharacter(rabbit);
   game.begin(&audio, storage);

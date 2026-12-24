@@ -106,13 +106,15 @@ void Game::begin(Audio* audio, Storage* storage) {
   if (sel_ >= save_.unlocked) sel_ = save_.unlocked - 1;
   state_ = S_TITLE;
   stateTime_ = 0;
-  audio_->music(ALL_LEVELS[sel_]->music);
+  if (sel_ < -customs()) sel_ = 0;
   // le niveau choisi sert de decor a l'ecran titre
   startLevel(sel_, true);
+  audio_->music(lvl_.def->music);
   camX_ = 0;
 }
 
 void Game::levelCleared() {
+  if (custom()) return;   // les niveaux de l'utilisateur ne touchent pas a la sauvegarde
   int i = levelIndex_;
   int secs = levelTime_ / 60;
   int m = hard_ ? 1 : 0;
@@ -135,9 +137,11 @@ void Game::setDiff(int d) {
   }
 }
 
-bool Game::hasHard(int i) const { return ALL_LEVELS[i]->hardRows != nullptr; }
+const LevelDef* Game::levelAt(int i) { return ALL_LEVELS[i]; }
 
-bool Game::hardOpen(int i) const { return hasHard(i) && i < MAX_SAVED && save_.bestTime[0][i] > 0; }
+bool Game::hasHard(int i) const { return defOf(i) && defOf(i)->hardRows != nullptr; }
+
+bool Game::hardOpen(int i) const { return hasHard(i) && (i < 0 || (i < MAX_SAVED && save_.bestTime[0][i] > 0)); }
 
 int Game::spawn(EType t, float x, float y) {
   int slot = -1;
@@ -165,9 +169,15 @@ void Game::fx(EType t, float x, float y, const char* text) {
 }
 
 void Game::startLevel(int index, bool fresh) {
-  levelIndex_ = index;
+  runIndex_ = levelIndex_ = index;
+  if (index < 0) {
+    cdef_ = custom_->load(-1 - index);
+    levelIndex_ = 0;   // le premier niveau qui a ce decor : ses betes, ses objets
+    for (int i = NUM_LEVELS - 1; cdef_ && i >= 0; i--)
+      if (ALL_LEVELS[i]->theme == cdef_->theme) levelIndex_ = i;
+  }
   if (!hasHard(index)) hard_ = false;
-  lvl_.load(ALL_LEVELS[index], hard_);
+  lvl_.load(defOf(index) ? defOf(index) : ALL_LEVELS[0], hard_);
   train_ = trainGo_ = false;
   trainV_ = trainMove_ = trainStart_ = 0;
   trainTail_ = trainHead_ = -1;
@@ -401,9 +411,9 @@ void Game::step(const Input& in) {
     case S_TITLE:
       camX_ += 0.6f;
       if (camX_ > lvl_.pixelW() - SCREEN_W) camX_ = 0;
-      if (save_.unlocked > 1 && (in.hit(BTN_LEFT) || in.hit(BTN_RIGHT))) {
+      if ((save_.unlocked > 1 || customs()) && (in.hit(BTN_LEFT) || in.hit(BTN_RIGHT))) {
         int n = sel_ + (in.hit(BTN_RIGHT) ? 1 : -1);
-        if (n >= 0 && n < save_.unlocked && n < NUM_LEVELS) {
+        if (n >= -customs() && n < save_.unlocked && n < NUM_LEVELS) {
           sel_ = n;
           hard_ = false;   // le mode facile / normal reste choisi
           startLevel(sel_, true);
@@ -420,7 +430,11 @@ void Game::step(const Input& in) {
         audio_->play(SFX_BUMP);
       }
       if (in.hit(BTN_START) || in.hit(BTN_A)) {
-        if (sel_ == 0) rabbit_ = false;   // au niveau 1 le renard joue seul : Andrea arrive a la fin
+        if (sel_ < 0 && !cdef_) {   // fichier illisible : la raison est a l'ecran
+          audio_->play(SFX_BUMP);
+          break;
+        }
+        if (sel_ == 0 || (sel_ < 0 && levelIndex_ == 0)) rabbit_ = false;   // au niveau 1 le renard joue seul : Andrea arrive a la fin
         lives_ = 3;
         hearts_ = 0;
         nextLife_ = HEARTS_PER_LIFE;
@@ -469,7 +483,7 @@ void Game::step(const Input& in) {
           audio_->play(SFX_GAMEOVER);
         } else if (timeUp_) {   // le chrono est a zero : on recommence le niveau
           compHp_ = maxHp();
-          startLevel(levelIndex_, true);
+          startLevel(runIndex_, true);
           state_ = S_INTRO;
           stateTime_ = 0;
         } else {
@@ -488,7 +502,9 @@ void Game::step(const Input& in) {
         movePlayerY(p_.vy, prevBottom);
       }
       if (stateTime_ > 150 && in.hit(BTN_A | BTN_START)) {
-        if (levelIndex_ + 1 < NUM_LEVELS) {
+        if (custom()) {
+          begin(audio_);
+        } else if (levelIndex_ + 1 < NUM_LEVELS) {
           startLevel(levelIndex_ + 1, true);
           state_ = S_INTRO;
         } else {
@@ -2798,10 +2814,17 @@ void Game::drawTitle(Band& b) {
   b.fillRect(0, 82, SCREEN_W, 2, ORANGE);
   centerText(b, font_title, 30, "ZAJKO RUN", ORANGE, BLACK);
   centerText(b, font_small, 66, "Košice  →  Bratislava", WHITE, BLACK);
-  if (save_.unlocked > 1) {
+  if (sel_ < 0) {
+    // niveau de l'utilisateur : < Vlastná úroveň 1/3 · nom >, ou pourquoi son fichier ne va pas
+    char s[128];
+    if (cdef_) snprintf(s, sizeof s, "%s  Vlastná %d/%d · %s  ›", -sel_ < customs() ? "‹" : " ", -sel_, customs(), cdef_->name);
+    else snprintf(s, sizeof s, "%s  %s : %s  ›", -sel_ < customs() ? "‹" : " ", custom_->file(-1 - sel_), custom_->error());
+    b.fillRect(0, 88, SCREEN_W, 16, 0x18E6);
+    centerText(b, font_small, 89, s, cdef_ ? YELLOW : ORANGE, BLACK);
+  } else if (save_.unlocked > 1 || customs()) {
     // choix du niveau : < SVET 1-2 · Slovensky raj >
     char s[64];
-    snprintf(s, sizeof s, "%s  SVET %d-%d · %s  %s", sel_ > 0 ? "‹" : " ", sel_ / 2 + 1, sel_ % 2 + 1, ALL_LEVELS[sel_]->name,
+    snprintf(s, sizeof s, "%s  SVET %d-%d · %s  %s", sel_ > -customs() ? "‹" : " ", sel_ / 2 + 1, sel_ % 2 + 1, ALL_LEVELS[sel_]->name,
              sel_ + 1 < save_.unlocked ? "›" : " ");
     b.fillRect(0, 88, SCREEN_W, 16, 0x18E6);
     centerText(b, font_small, 89, s, YELLOW, BLACK);
@@ -2814,7 +2837,7 @@ void Game::drawTitle(Band& b) {
     b.text(font_small, 128, 135, "Normálne", !easy_ && !hard_ ? YELLOW : 0x8410, BLACK);
     b.text(font_small, 218, 135, "Ťažké", hard_ ? YELLOW : ho ? 0x8410 : 0x4208, BLACK);
   }
-  if (sel_ < MAX_SAVED && (save_.proofs >> sel_ & 1)) b.frame(spr_dokaz, sel_ % spr_dokaz.cols, 8, 88);
+  if (sel_ >= 0 && sel_ < MAX_SAVED && (save_.proofs >> sel_ & 1)) b.frame(spr_dokaz, sel_ % spr_dokaz.cols, 8, 88);
   b.fillRect(0, SCREEN_H - 14, SCREEN_W, 14, 0x18E6);
   centerText(b, font_small, SCREEN_H - 13, "Slovingo · Zajko Friends", 0xBDF7, -1);
   if (volumeShow_) drawOverlay(b);
@@ -2833,11 +2856,12 @@ void Game::drawOverlay(Band& b) {
         break;
       }
       int m = hard_ ? 1 : 0;
-      bool rec = !easy_ && levelIndex_ < MAX_SAVED && save_.bestTime[m][levelIndex_];
+      bool rec = !easy_ && !custom() && levelIndex_ < MAX_SAVED && save_.bestTime[m][levelIndex_];
       b.fillRect(0, 70, SCREEN_W, rec ? 112 : 96, DARKBLUE);
       b.fillRect(0, 70, SCREEN_W, 2, ORANGE);
       b.fillRect(0, rec ? 180 : 164, SCREEN_W, 2, ORANGE);
       snprintf(s, sizeof s, hard_ ? "SVET %d-%d · ŤAŽKÉ" : easy_ ? "SVET %d-%d · ĽAHKÉ" : "SVET %d-%d", levelIndex_ / 2 + 1, levelIndex_ % 2 + 1);
+      if (custom()) snprintf(s, sizeof s, "VLASTNÁ ÚROVEŇ%s", hard_ ? " · ŤAŽKÉ" : easy_ ? " · ĽAHKÉ" : "");
       centerText(b, font_small, 78, s, YELLOW, BLACK);
       centerText(b, font_title, 92, lvl_.def->name, WHITE, BLACK);
       centerText(b, font_small, 128, lvl_.def->subtitle, 0xBDF7, BLACK);

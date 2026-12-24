@@ -13,19 +13,23 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #include "driver/adc.h"
 #include "driver/gpio.h"
 #include "driver/dac_continuous.h"
+#include "driver/sdspi_host.h"
 #include "esp_heap_caps.h"
 #include "esp_ota_ops.h"
 #include "esp_partition.h"
 #include "esp_system.h"
 #include "esp_timer.h"
+#include "esp_vfs_fat.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "nvs.h"
 #include "nvs_flash.h"
+#include "sdmmc_cmd.h"
 
 #include <LovyanGFX.hpp>
 
@@ -145,6 +149,33 @@ static uint16_t readButtons() {
   return b;
 }
 
+// ---------------------------------------------------------------- carte SD
+// Les .txt du dossier zajko-run/ de la carte se jouent depuis l'ecran titre (a gauche du premier niveau).
+// La carte partage le bus SPI de l'ecran : on ne la lit qu'entre deux images, depuis la tache du jeu,
+// et seulement apres lcd.init() qui ouvre le bus. Sans carte, le jeu tourne comme avant.
+static constexpr gpio_num_t PIN_SD_CS = GPIO_NUM_22;
+static DirLevels sdLevels;
+
+static void sdBegin() {
+  sdmmc_host_t host = SDSPI_HOST_DEFAULT();
+  host.slot = VSPI_HOST;
+  sdspi_device_config_t slot = SDSPI_DEVICE_CONFIG_DEFAULT();
+  slot.gpio_cs = PIN_SD_CS;
+  slot.host_id = VSPI_HOST;
+  esp_vfs_fat_sdmmc_mount_config_t cfg = {};
+  cfg.format_if_mount_failed = false;
+  cfg.max_files = 2;
+  sdmmc_card_t* card;
+  esp_err_t e = esp_vfs_fat_sdspi_mount("/sd", &host, &slot, &cfg, &card);
+  if (e != ESP_OK) {
+    printf("carte SD : %s\n", esp_err_to_name(e));
+    return;
+  }
+  mkdir("/sd/zajko-run", 0777);   // le dossier est pret a recevoir des niveaux
+  sdLevels.scan("/sd/zajko-run");
+  printf("carte SD : %d niveau(x), tas libre %u\n", sdLevels.count(), (unsigned)esp_get_free_heap_size());
+}
+
 static uint32_t millis() { return (uint32_t)(esp_timer_get_time() / 1000); }
 
 static dac_continuous_handle_t dacHandle;
@@ -252,7 +283,9 @@ static void gameTask(void*) {
   printf("Zajko Run (ESP-IDF) : ecran %dx%d, tas libre %u, nvs %s\n", (int)lcd.width(), (int)lcd.height(),
          (unsigned)esp_get_free_heap_size(), esp_err_to_name(e));
 
+  sdBegin();
   audioBegin();
+  game.setCustom(&sdLevels);
   game.begin(&audio, &storage);
   game.applySavedDiff();
 

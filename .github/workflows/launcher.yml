@@ -1,0 +1,78 @@
+name: Launcher (ODROID-GO)
+
+# Compile le launcher (esp32/launcher), qui remplace le firmware d'origine de l'ODROID-GO, apres l'avoir
+# essaye dans son simulateur PC. Sur main, les fichiers vont dans la release « odroid-go » : la page
+# /games/odroid/ les propose au flashage depuis le navigateur.
+
+on:
+  push:
+    paths:
+      - "esp32/launcher/**"
+      - ".github/workflows/launcher.yml"
+  pull_request:
+    paths:
+      - "esp32/launcher/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # joindre les fichiers a la release « odroid-go » (main seulement)
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: esp32/launcher
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('esp32/launcher/platformio.ini') }}
+
+      - name: Simulateur PC (catalogue, installation, pannes)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libcjson-dev
+          make -C sim
+          python3 sim/test.py
+
+      - name: PlatformIO
+        run: pip install platformio
+
+      - name: Build
+        run: pio run
+
+      - name: Fichiers a flasher
+        run: |
+          B=.pio/build/odroid-go; mkdir -p dist
+          cp $B/bootloader.bin dist/launcher-bootloader.bin
+          cp $B/partitions.bin dist/launcher-partitions.bin
+          cp $B/firmware.bin dist/launcher-firmware.bin
+          # aucun jeu choisi : la console demarre sur le launcher
+          head -c 8192 /dev/zero | tr '\0' '\377' > dist/launcher-otadata.bin
+          ls -l dist
+          # le bootloader tient avant la table, le launcher dans sa partition, et B ne vide pas les sauvegardes
+          test $(stat -c %s dist/launcher-bootloader.bin) -le 28672
+          test $(stat -c %s dist/launcher-firmware.bin) -le 2031616
+          grep -E 'FACTORY_RESET|DANGEROUS_WRITE_ALLOWED|^CONFIG_SPIRAM=|LFN_HEAP|PHY_CALIBRATION_AND' sdkconfig.odroid-go
+          grep -q '^CONFIG_BOOTLOADER_DATA_FACTORY_RESET=""' sdkconfig.odroid-go
+          grep -q '^CONFIG_BOOTLOADER_NUM_PIN_FACTORY_RESET=33' sdkconfig.odroid-go
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-odroid-go
+          path: esp32/launcher/dist
+
+      - name: Publier dans la release « odroid-go »
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view odroid-go >/dev/null 2>&1 || gh release create odroid-go --prerelease --title "ODROID-GO" \
+            --notes "Derniers fichiers compiles pour l'ODROID-GO, repris par le catalogue du launcher." || true
+          gh release upload odroid-go dist/* --clobber

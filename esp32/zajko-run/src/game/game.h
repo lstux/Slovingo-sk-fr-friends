@@ -6,6 +6,7 @@
 #include "gfx.h"
 #include "input.h"
 #include "level.h"
+#include "level_text.h"
 
 enum EType : uint8_t {
   E_NONE, E_HEART, E_PIGEON, E_WASP, E_SPRING, E_CHECK, E_GOAL, E_TRAM,
@@ -107,10 +108,13 @@ struct Player {
 
 class Game {
  public:
+  static const LevelDef* levelAt(int i);   // niveau du jeu
   static constexpr int PW = 14, PH = 38;    // boite de collision du renard
   static constexpr int MAX_ENT = 280;
 
   void begin(Audio* audio, Storage* storage = nullptr);
+  // niveaux de l'utilisateur (carte SD) : a gauche du premier niveau sur l'ecran titre, numeros -1, -2... (avant begin)
+  void setCustom(CustomLevels* c) { custom_ = c; }
   void selectCharacter(bool rabbit) { rabbit_ = rabbit; }  // simulateur : Andrea (true) ou le renard (avant le debut)
   void selectLevel(int i) { sel_ = i; }  // simulateur : niveau choisi sur l'ecran titre
   void selectHard(bool h) { hard_ = h; easy_ = false; }  // simulateur : mode Tazke (apres begin)
@@ -149,6 +153,9 @@ class Game {
   template <class T> T pk(T normal, T hard, T easy) const { return hard_ ? hard : easy_ ? easy : normal; }
   int limitSec() const { return easy_ ? lvl_.def->limit * 3 / 2 : lvl_.def->limit; }   // facile : chrono x1,5
   void setDiff(int d);   // 0 facile, 1 normal, 2 Tazke
+  const LevelDef* defOf(int i) const { return i < 0 ? cdef_ : levelAt(i); }
+  int customs() const { return custom_ ? custom_->count() : 0; }
+  bool custom() const { return runIndex_ < 0; }
   bool hasHard(int i) const;    // le mode Tazke existe pour ce niveau
   bool hardOpen(int i) const;   // ... et il est debloque (niveau termine en normal)
   void updateCrumbles();
@@ -200,7 +207,10 @@ class Game {
 
   Audio* audio_ = nullptr;
   Level lvl_;
-  int levelIndex_ = 0;
+  int levelIndex_ = 0;   // niveau du jeu ; pour un niveau de l'utilisateur, celui dont il a le decor
+  int runIndex_ = 0;     // niveau joue : comme levelIndex_, ou -1, -2... pour ceux de l'utilisateur
+  CustomLevels* custom_ = nullptr;
+  const LevelDef* cdef_ = nullptr;   // niveau de l'utilisateur charge (nullptr : fichier illisible)
   Player p_;
   Entity ent_[MAX_ENT];
   int nent_ = 0;

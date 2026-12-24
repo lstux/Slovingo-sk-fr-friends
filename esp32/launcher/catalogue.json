@@ -1,0 +1,14 @@
+{
+  "_aide": "Le catalogue du launcher, tenu a la main. Pour un jeu compile dans ce repo : « asset » = le .fw joint a la release « odroid-go ». Pour un jeu publie ailleurs : « url » = son adresse https. La taille et l'empreinte sont calculees a la publication (tools/catalogue.py). Icone : 86x48 pixels, .raw ou .png.",
+  "jeux": [
+    {
+      "id": "zajko-run",
+      "nom": "Zajko Run",
+      "description": "Košice → Bratislava, 12 niveaux, et les tiens.",
+      "version": "2.1",
+      "fichier": "ZajkoRun.fw",
+      "asset": "ZajkoRun.fw",
+      "icone": "../zajko-run/art/fw_tile.raw"
+    }
+  ]
+}
