@@ -62,7 +62,19 @@ sur l'écran titre, gauche/droite choisit le niveau. Le personnage actif n'est p
 | VOLUME | volume (5 niveaux) |
 | MENU (tenir 1 s) | retour au lanceur du firmware d'origine |
 
-## Installer sur la console (firmware d'origine)
+## Jouer à ses propres niveaux
+
+L'[éditeur](https://lstux.github.io/Slovingo-sk-fr-friends/games/zajko-run-editeur/) (`web-games/zajko-run-editeur`)
+dessine un niveau et l'enregistre en `.txt`, au format de `levels/`. Pose le fichier dans le dossier **`zajko-run/`** de
+la carte SD (40 fichiers au plus) : sur l'écran titre, **gauche** depuis le premier niveau. Si le fichier a un défaut,
+la raison s'affiche à la place de son nom. Ces niveaux ne touchent pas à la sauvegarde. La carte est lue au démarrage
+du jeu. Lecture : `src/game/level_text.cpp` (console) et `web-games/zajko-run/js/niveau.js` (web), mêmes règles.
+L'environnement Arduino n'a pas la carte SD.
+
+## Installer sur la console
+
+Le plus simple : le [Zajko Launcher](../launcher/), qui télécharge le jeu tout seul. Avec le firmware d'origine :
+
 
 1. Récupérer `ZajkoRun.fw` : dans les *Artifacts* du workflow GitHub Actions
    « Zajko Run (ODROID-GO) » (artefact `ZajkoRun-odroid-go`), ou en compilant (ci-dessous).
@@ -137,6 +149,7 @@ build/sim --bot --start-x 2950 --out /tmp/zr       # démarre près de l'arrivé
 build/sim --level 1 --tazke --bot --out /tmp/zr    # mode difficile
 make -C sim solve && build/solve 1 0 300 -1 0      # prouve qu'un niveau se termine sans un coup (voir sim/solve.cpp)
 build/sim --level 2 --start-x 1300 --start-y 272 --script s.txt --out /tmp/zr   # niveau 2, position donnée
+build/sim --sd mes_niveaux --bot --out /tmp/zr      # le premier .txt du dossier, comme depuis la carte SD
 build/sim --save /tmp/zr.sav ...                    # sauvegarde dans un fichier
 build/sim --script mon_script.txt --wav --out /tmp/zr
 ```

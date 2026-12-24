@@ -49,7 +49,8 @@ static void wifiStop() {
     esp_wifi_disconnect();
     esp_wifi_stop();
   }
-  started = gotIp = false;
+  gotIp = false;
+  started = false;
 }
 
 bool netWifi(const std::string& ssid, const std::string& pass, const std::function<bool()>& tick) {
