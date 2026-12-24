@@ -9,7 +9,7 @@ export const STAGES = [{
   heading: 0, turnSky: .5, gold: 150, silver: 178, sheets: ['ba_miesta', 'ba_okolie'], pano: ['ba_a', 'ba_b'], lamp: 'ba_lampa',
   forest: [['lipa', 45, 15], ['topol', 30, 17], ['vrba', 25, 15]],
   low: [['kvety', 0.14, 3], ['krik', 0.2, 3]],
-  world: { sky: 0x68b8f4, fog: 0xbfdcea, water: 0x5f94a8, relief: [.1, 26, -.02, -3], under: 0x7d9a62, pave: [0xc4, 0xbb, 0xa8] },
+  world: { sky: 0x6dc2fd, fog: 0xbfdcea, water: 0x5f94a8, relief: [.1, 26, -.02, -3], under: 0x7d9a62, pave: [0xc4, 0xbb, 0xa8] },
   sketch: { a: [.03, .05, .09, .12, .1, .13, .1, .07, .05], b: [.02, .02, .03, .02, .02, .03, .02], sky: ['#5fb0ee', '#dbeaf0'], far: '#8fb09a', near: '#5f8f5c' },
   segs: [
     [160, 0, 0], [100, -30, 0], [140, 40, 0], [180, 0, 0], [170, -50, 0], [120, 35, 0], [260, 0, 0], [160, -45, 0],
