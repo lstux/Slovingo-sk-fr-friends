@@ -17,6 +17,7 @@ namespace {
 const uint16_t BG = 0x10A3, PANEL = 0x18E6, LINE = 0x31A8, INK = 0xF77B, DIM = 0xA535, ORANGE = 0xFB00, YELLOW = 0xFF2A,
                GREEN = 0x9F11, RED = 0xFC4E, SELECTED = 0x5229;
 const char* const CATALOGUE_URL = "https://lstux.github.io/Slovingo-sk-fr-friends/games/odroid/catalogue.json";
+const char* const PAD_NAME = "Zajko Pad";
 constexpr int PER_PAGE = 4, ROW_H = 50, TOP = 20;
 
 bool isFw(const char* n) {
@@ -170,9 +171,29 @@ void App::scan() {
     closedir(d);
   }
   std::sort(items_.begin(), items_.end(), [](const Item& a, const Item& b) { return strcasecmp(a.file.c_str(), b.file.c_str()) < 0; });
+  Item pad;
+  pad.pad = true;
+  pad.title = "Manette Bluetooth";
+  pad.sub = "pour un ordinateur ou Android";
+  items_.push_back(std::move(pad));
   sel_ = 0;
   for (size_t i = 0; i < items_.size(); i++)
-    if (items_[i].file == keep) sel_ = (int)i;
+    if (!keep.empty() && items_[i].file == keep) sel_ = (int)i;
+}
+
+// vignette provisoire de la manette, en attendant une image peinte
+static void padTile(uint16_t* px) {
+  auto rect = [&](int x, int y, int w, int h, uint16_t c) {
+    for (int j = y; j < y + h; j++) std::fill(px + j * TILE_W + x, px + j * TILE_W + x + w, c);
+  };
+  rect(0, 0, TILE_W, TILE_H, LINE);
+  rect(17, 10, 52, 28, INK);
+  rect(13, 14, 60, 20, INK);
+  rect(28, 15, 30, 18, BG);
+  rect(18, 22, 8, 3, BG);
+  rect(20, 20, 3, 7, BG);
+  rect(66, 20, 4, 4, ORANGE);
+  rect(61, 25, 4, 4, ORANGE);
 }
 
 // l'en-tete (nom, image) n'est lu que pour la page affichee
@@ -182,6 +203,7 @@ void App::loadPage(int first) {
     if (i < first || i >= first + PER_PAGE) { it.fw.reset(); continue; }
     if (it.fw) continue;
     it.fw.reset(new FwInfo);
+    if (it.pad) { padTile(it.fw->tile); continue; }
     const char* e = fwInfo(std::string(h_.root()) + "/odroid/firmware/" + it.file, *it.fw);
     std::string base = it.file.substr(0, it.file.size() - 3);
     it.title = base;
@@ -200,11 +222,10 @@ void App::loadPage(int first) {
 void App::drawList() {
   int first = sel_ / PER_PAGE * PER_PAGE;
   loadPage(first);
-  frame("Zajko Launcher", items_.empty() ? "START  catalogue" : "A  lancer    START  catalogue    SELECT  effacer", true);
-  if (items_.empty()) {
-    center(font_big, 32, "Aucun jeu sur la carte", INK);
-    center(font_small, 60, "START : en télécharger", DIM);
-    center(font_small, 76, "ou copie des .fw dans /odroid/firmware", DIM);
+  frame("Zajko Launcher", items_[sel_].pad ? "A  allumer    START  catalogue" : "A  lancer    START  catalogue    SELECT  effacer", true);
+  if (!games()) {   // sous la manette, seule dans la liste
+    b_.text(font_small, 10, TOP + ROW_H + 6, "Aucun jeu sur la carte. START : en télécharger,", INK);
+    b_.text(font_small, 10, TOP + ROW_H + 21, "ou copie des .fw dans /odroid/firmware.", DIM);
   }
   std::string installed = h_.get("installe");
   for (int i = first; i < first + PER_PAGE && i < (int)items_.size(); i++) {
@@ -217,6 +238,10 @@ void App::drawList() {
     }
     tile(it.fw->tile, 8, y + 1);
     b_.text(font_big, 102, y + 4, fit(font_big, it.title, 212).c_str(), INK);
+    if (it.pad) {
+      b_.text(font_small, 102, y + 30, it.sub.c_str(), DIM);
+      continue;
+    }
     bool here = it.fw->size && installed == mark(it.file, *it.fw);   // ce fichier-la, pas une ancienne version
     std::string sub = it.fw->size ? (here ? "prêt" : mo(it.fw->size)) + (it.sub.empty() ? "" : " · " + it.sub) : it.sub;
     b_.text(font_small, 102, y + 30, fit(font_small, sub, 212).c_str(), it.fw->size ? (here ? GREEN : DIM) : RED);
@@ -426,8 +451,60 @@ void App::catalogueScreen() {
   }
 }
 
+// ---------------------------------------------------------------- manette Bluetooth
+void App::drawPad(const Host::PadState& s) {
+  frame("Manette Bluetooth", "MENU tenu 2 s  retour au launcher");
+  center(font_big, 24, s.connected ? "Connectée" : "En attente…", s.connected ? GREEN : INK);
+  if (s.connected) center(font_small, 50, "L'écran baisse tout seul. VOLUME le rallume.", DIM);
+  else center(font_small, 50, std::string("Sur l'ordinateur ou le téléphone, ajoute « ") + PAD_NAME + " ».", DIM);
+  auto key = [&](int x, int y, int w, int h, uint16_t bit, const char* t) {
+    bool on = s.held & bit;
+    b_.fillRect(x, y, w, h, on ? ORANGE : LINE);
+    if (*t) b_.text(font_small, x + (w - textWidth(font_small, t)) / 2, y + (h - 12) / 2, t, on ? BG : INK);
+  };
+  key(52, 84, 28, 28, BTN_UP, "");
+  key(52, 140, 28, 28, BTN_DOWN, "");
+  key(24, 112, 28, 28, BTN_LEFT, "");
+  key(80, 112, 28, 28, BTN_RIGHT, "");
+  b_.fillRect(52, 112, 28, 28, LINE);
+  key(256, 96, 36, 36, BTN_A, "A");
+  key(212, 124, 36, 36, BTN_B, "B");
+  const struct { uint16_t b; const char* t; } K[4] = {{BTN_MENU, "MENU"}, {BTN_VOLUME, "VOLUME"}, {BTN_SELECT, "SELECT"}, {BTN_START, "START"}};
+  for (int i = 0; i < 4; i++) key(16 + i * 74, 182, 66, 22, K[i].b, K[i].t);
+  if (s.menuPercent > 15) bar(68, s.menuPercent);
+  show();
+}
+
+void App::padScreen() {
+  if (!h_.padStart(PAD_NAME)) {
+    h_.set("mode", "");
+    message("Manette Bluetooth", "Le Bluetooth ne démarre pas. La console va revenir au launcher.");
+    return h_.reboot();
+  }
+  const int STEP = 40, DIM_AFTER = 20000, DIM_ALONE = 180000;   // ms
+  Host::PadState old = {};
+  bool first = true, dark = false;
+  for (int idle = 0;; idle += STEP) {
+    Host::PadState s = h_.padState();
+    if (s.menuPercent >= 100) break;
+    if (s.connected != old.connected || (s.held & BTN_VOLUME)) idle = 0;
+    // en jeu on appuie sans arret : c'est le temps qui baisse l'ecran, pas l'inactivite
+    bool d = idle >= (s.connected ? DIM_AFTER : DIM_ALONE);
+    if (d != dark || first) h_.brightness((dark = d) ? 8 : 70);
+    if (first || s.connected != old.connected || (!dark && (s.held != old.held || s.menuPercent != old.menuPercent))) drawPad(s);
+    first = false;
+    old = s;
+    h_.sleep(STEP);
+  }
+  h_.set("mode", "");
+  h_.brightness(70);
+  busy("Manette Bluetooth", "Retour au launcher…", 100);
+  h_.reboot();
+}
+
 // ---------------------------------------------------------------- boucle principale
 void App::run() {
+  if (h_.get("mode") == "manette") return padScreen();   // sans carte SD non plus, une manette reste une manette
   while (!h_.mount()) {
     frame("Zajko Launcher", "A  réessayer");
     center(font_big, 88, "Pas de carte SD", INK);
@@ -458,6 +535,14 @@ void App::run() {
     int pages = (n + PER_PAGE - 1) / PER_PAGE, page = sel_ / PER_PAGE;
     if ((b & BTN_RIGHT) && pages > 1) sel_ = (page + 1) % pages * PER_PAGE;
     if ((b & BTN_LEFT) && pages > 1) sel_ = (page + pages - 1) % pages * PER_PAGE;
+    if ((b & (BTN_A | BTN_SELECT)) && items_[sel_].pad) {
+      if (!(b & BTN_A)) continue;
+      // le Wi-Fi et le Bluetooth ne tiennent pas ensemble en memoire : la console redemarre dans l'autre mode
+      h_.set("mode", "manette");
+      h_.flashErase(OTADATA_ADDR, OTADATA_LEN);   // et sur le launcher, pas sur le jeu installe
+      busy("Manette Bluetooth", "Un instant…", 100);
+      return h_.reboot();
+    }
     if (b & BTN_A) {
       if (installScreen(items_[sel_])) {
         busy("Zajko Launcher", "C'est parti !", 100);

@@ -9,6 +9,7 @@
 #include "driver/adc.h"
 #include "driver/gpio.h"
 #include "driver/sdspi_host.h"
+#include "esp_adc_cal.h"
 #include "esp_flash.h"
 #include "esp_heap_caps.h"
 #include "esp_random.h"
@@ -22,6 +23,7 @@
 
 #include <LovyanGFX.hpp>
 
+#include "bt.h"
 #include "core/app.h"
 #include "net.h"
 
@@ -112,6 +114,17 @@ static uint16_t readButtons() {
   return b;
 }
 
+// Batterie : GPIO36, derriere un pont diviseur par deux. 3,4 V vide, 4,1 V pleine.
+static int readCharge() {
+  static esp_adc_cal_characteristics_t cal;
+  static bool ok = (esp_adc_cal_characterize(ADC_UNIT_1, ADC_ATTEN_DB_11, ADC_WIDTH_BIT_12, 1100, &cal), true);
+  (void)ok;
+  uint32_t mv = 0;
+  for (int i = 0; i < 8; i++) mv += esp_adc_cal_raw_to_voltage(adc1_get_raw(ADC1_CHANNEL_0), &cal) * 2;
+  int p = ((int)(mv / 8) - 3400) * 100 / 700;
+  return p < 0 ? 0 : p > 100 ? 100 : p;
+}
+
 // ---------------------------------------------------------------- la console vue par le launcher
 class Console : public Host {
  public:
@@ -188,6 +201,9 @@ class Console : public Host {
   bool portalPoll(std::string& s, std::string& p) override { return netPortalPoll(s, p); }
   void portalStop() override { netPortalStop(); }
   uint32_t random() override { return esp_random(); }
+  bool padStart(const char* name) override { return btPadStart(name, readButtons, readCharge); }
+  PadState padState() override { BtPadState s = btPadState(); return {s.connected, s.held, s.menuPercent}; }
+  void brightness(int percent) override { lcd.setBrightness(percent * 255 / 100); }
 
   uint16_t* bands_[2];
 
@@ -203,10 +219,18 @@ extern "C" void app_main(void) {
   adc1_config_width(ADC_WIDTH_BIT_12);
   adc1_config_channel_atten(ADC_X, ADC_ATTEN_DB_11);
   adc1_config_channel_atten(ADC_Y, ADC_ATTEN_DB_11);
+  adc1_config_channel_atten(ADC1_CHANNEL_0, ADC_ATTEN_DB_11);
 
   // pas d'effacement en cas d'erreur : cette partition contient les sauvegardes des jeux
   esp_err_t e = nvs_flash_init();
   if (e != ESP_OK) printf("nvs : %s\n", esp_err_to_name(e));
+
+  // mode manette : B tenu a l'allumage en sort, un plantage aussi (sinon la console redemarrerait en boucle)
+  if (console.get("mode") == "manette") {
+    esp_reset_reason_t r = esp_reset_reason();
+    if ((readButtons() & BTN_B) || r == ESP_RST_PANIC || r == ESP_RST_INT_WDT || r == ESP_RST_TASK_WDT || r == ESP_RST_WDT) console.set("mode", "");
+  }
+  if (console.get("mode") != "manette") btRelease();   // sa memoire sert au Wi-Fi
 
   lcd.init();
   lcd.setRotation(1);

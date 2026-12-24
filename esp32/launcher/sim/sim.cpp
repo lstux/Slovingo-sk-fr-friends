@@ -119,6 +119,19 @@ class PcHost : public Host {
   }
   void portalStop() override {}
   uint32_t random() override { return 4207; }
+  // manette : connectee apres quelques lectures ; la touche « Q » tient MENU jusqu'a quitter
+  int padPolls = 0, menu = 0;
+  bool padStart(const char* n) override { printf("manette %s\n", n); return true; }
+  PadState padState() override {
+    padPolls++;
+    if (k < keys.size() && keys[k] == "Q") {
+      menu += 10;
+      if (menu >= 100) k++;
+      return {padPolls > 5, BTN_MENU, menu};
+    }
+    return {padPolls > 5, padPolls > 5 ? buttons() : (uint16_t)0, 0};
+  }
+  void brightness(int p) override { printf("ecran %d\n", p); }
 };
 
 int main(int argc, char** argv) {

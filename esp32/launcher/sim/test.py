@@ -105,6 +105,17 @@ o = run("casse", "D", "A", "A", "R", "L", "U")
 assert "redemarrage" not in o
 check_game(two)
 
+# la manette : derniere ligne, un redemarrage pour entrer, un pour sortir, et le jeu installe reste choisi nulle part
+o = run("manette_choix", "U", "U", "A")
+kv = open(FLASH + ".kv").read()
+assert "redemarrage" in o and "mode=manette" in kv and flash()[0xD000:0xF000] == b"\xFF" * 0x2000
+safe(flash())
+o = run("manette", "A", "U", "R", "B", "M", "Q", opts=("--sd", "/n/existe/pas"))
+assert "manette Zajko Pad" in o and "redemarrage" in o and "mode=" not in open(FLASH + ".kv").read()
+o = run("manette_reprise", "M")   # MENU dans la liste : le jeu installe repart, sans reinstallation
+assert "redemarrage" in o
+check_game(two)
+
 # un .fw abime : la flash n'est pas touchee
 p = os.path.join(FWDIR, "Alpha.fw")
 good = open(p, "rb").read()
