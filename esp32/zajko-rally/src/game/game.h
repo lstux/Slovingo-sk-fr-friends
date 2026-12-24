@@ -1,0 +1,27 @@
+// Zajko Rally, ODROID-GO : ecrans, commandes, bulles et sauvegarde. La plateforme appelle step() 60 fois par seconde,
+// puis frame() et renderBand() pour chaque image.
+#pragma once
+#include "audio.h"
+#include "input.h"
+#include "render.h"
+struct SaveData { uint32_t magic; float best[8][3]; uint8_t mode, subs, autoGas, volume, radio, motor, stage, pad; };
+struct Storage { virtual bool load(SaveData&) = 0; virtual void save(const SaveData&) = 0; virtual ~Storage() {} };
+enum State : uint8_t { TITLE, COUNT, RACE, PAUSE, END, WORDS };
+
+struct Game {
+  void begin(Audio* a, Storage* st);
+  void step(const Input& in);
+  void frame(float dt);
+  void renderBand(Band& b);
+  void slow(float ms) { ms_ += (ms - ms_) * .05f; }   // duree d'une image, mesuree par la console
+  Sim sim; View view; State state = TITLE; SaveData sv; bool fps = false; Drive (*pilot)(const Sim&) = nullptr;   // le robot du simulateur
+ private:
+  void start(); void events(); void gab(int k, bool now); void gabTick(float dt); void noteShow(const Note& n); void say(int face, const char* sk, const char* fr, float time); void hear(const char* sk, const char* fr);
+  void motor(float dt); void hud(Band& b); void panel(Band& b); void title(Band& b); void keep(); void song(int id);
+  static void time(char* o, float t);
+  Audio* au = nullptr; Storage* store = nullptr;
+  float count = 0, noteT = 0, sayT = 0, gabWait = 0, driftT = 0, fastT = 0, placeT = 0, songT = 0, endT = 0, ms_ = 30, gasNow = 0, slowT = 0; int menu = 0, face_ = 0, sayFace = -1, gabN = 0, zone_ = -1, placeI = 0, medal = 0, scroll = 0, cur = 0; bool kids = false, record = false; uint32_t clock = 0;
+  Note note{}; char nl[2][72]; int nn = 0; const char *saySk = "", *sayFr = "";
+  const char* heard[56][2]; int nHeard = 0;
+  float rpm = 850, held = 9, shift = 0, mt = 0, loud = 0, calm = 0; int gear = 0;
+};

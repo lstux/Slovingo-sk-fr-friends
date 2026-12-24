@@ -1,0 +1,51 @@
+name: Zajko Rally (ODROID-GO)
+
+# Compile le jeu Zajko Rally (esp32/zajko-rally) : firmware PlatformIO + ZajkoRally.fw pour le
+# firmware d'origine de l'ODROID-GO, et un test du jeu dans le simulateur PC.
+# Les fichiers sont dans les « Artifacts » de l'execution (onglet Actions).
+
+on:
+  push:
+    paths:
+      - "esp32/zajko-rally/**"
+      - ".github/workflows/zajko-rally-odroid.yml"
+  pull_request:
+    paths:
+      - "esp32/zajko-rally/**"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: esp32/zajko-rally
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('esp32/zajko-rally/platformio.ini') }}
+
+      - name: Simulateur PC (la speciale se termine dans les trois modes, meme en conduisant n'importe comment)
+        run: |
+          make -C sim FLAGS="-g -fsanitize=address,undefined"
+          for m in 0 1 2; do for p in "" --pirate --slepy; do ./build/sim --mode $m $p --out /tmp/z; done; done
+
+      - name: PlatformIO
+        run: pip install platformio
+
+      - name: Build firmware (ESP-IDF, celui qui demarre depuis le .fw)
+        run: pio run -e odroid-go-idf
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZajkoRally-odroid-go
+          path: |
+            esp32/zajko-rally/.pio/build/odroid-go-idf/ZajkoRally.fw
+            esp32/zajko-rally/.pio/build/odroid-go-idf/firmware.bin
