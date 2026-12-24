@@ -54,6 +54,11 @@ Un jeu qui veut revenir au launcher choisit la partition `factory` et redémarre
 partitions est réécrite à chaque installation, avec sa somme MD5 : les `.fw` compilés avec Arduino démarrent aussi.
 `utility.bin` du firmware d'origine n'est pas repris.
 
+## Images
+
+`art/*_src.png` : les images peintes (prompts dans `art/PROMPTS.md`). `python3 tools/images.py` les convertit : le fond de
+l'écran pour le launcher, la vignette 86 × 48 pour le `.fw` de Zajko Run et le catalogue.
+
 ## Organisation et tests
 
 ```

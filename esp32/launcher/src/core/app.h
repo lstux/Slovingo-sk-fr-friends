@@ -32,7 +32,8 @@ class App {
   bool wifiSetup();
   std::string config(const char* key);  // odroid/launcher.txt sur la carte
   // elements d'ecran
-  void frame(const char* title, const char* footer);
+  void frame(const char* title, const char* footer, bool bright = false);   // bright : listes, le fond en pleine lumiere
+  void shade(int x, int y, int w, int h, uint16_t c);   // melange a moitie avec une couleur
   void tile(const uint16_t* px, int x, int y);
   void center(const Font& f, int y, const std::string& s, uint16_t c);
   int wrap(const std::string& s, int x, int y, int w, uint16_t c, int maxLines);

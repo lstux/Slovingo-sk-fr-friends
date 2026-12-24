@@ -11,6 +11,7 @@
 
 #define PROGMEM
 #include "fonts.inc"
+#include "fond.inc"
 
 namespace {
 const uint16_t BG = 0x10A3, PANEL = 0x18E6, LINE = 0x31A8, INK = 0xF77B, DIM = 0xA535, ORANGE = 0xFB00, YELLOW = 0xFF2A,
@@ -50,8 +51,16 @@ std::string App::fit(const Font& f, const std::string& s, int w) {
   return r + "…";
 }
 
-void App::frame(const char* title, const char* footer) {
-  b_.fill(BG);
+void App::shade(int x, int y, int w, int h, uint16_t c) {
+  const uint16_t half = (c >> 1) & 0x7BEF;
+  for (int j = y; j < y + h; j++)
+    for (uint16_t *p = fb_ + j * SCREEN_W + x, *e = p + w; p < e; p++) *p = ((*p >> 1) & 0x7BEF) + half;
+}
+
+void App::frame(const char* title, const char* footer, bool bright) {
+  b_.blit(fond, 0, 0, SCREEN_W, SCREEN_H, 0, 0);
+  if (!bright)   // un texte passe par-dessus Gab et Andrea : on les laisse dans l'ombre
+    for (int i = 0; i < 2; i++) shade(0, 0, SCREEN_W, SCREEN_H, BG);
   b_.fillRect(0, 0, SCREEN_W, 18, PANEL);
   b_.fillRect(0, 18, SCREEN_W, 1, ORANGE);
   b_.text(font_small, 6, 3, title, YELLOW);
@@ -191,18 +200,19 @@ void App::loadPage(int first) {
 void App::drawList() {
   int first = sel_ / PER_PAGE * PER_PAGE;
   loadPage(first);
-  frame("Zajko Launcher", items_.empty() ? "START  catalogue" : "A  lancer    START  catalogue    SELECT  effacer");
+  frame("Zajko Launcher", items_.empty() ? "START  catalogue" : "A  lancer    START  catalogue    SELECT  effacer", true);
   if (items_.empty()) {
-    center(font_big, 80, "Aucun jeu sur la carte", INK);
-    center(font_small, 112, "START : en télécharger", DIM);
-    center(font_small, 128, "ou copie des .fw dans /odroid/firmware", DIM);
+    center(font_big, 32, "Aucun jeu sur la carte", INK);
+    center(font_small, 60, "START : en télécharger", DIM);
+    center(font_small, 76, "ou copie des .fw dans /odroid/firmware", DIM);
   }
   std::string installed = h_.get("installe");
   for (int i = first; i < first + PER_PAGE && i < (int)items_.size(); i++) {
     const Item& it = items_[i];
     int y = TOP + (i - first) * ROW_H;
+    shade(0, y, SCREEN_W, ROW_H, BG);
     if (i == sel_) {
-      b_.fillRect(0, y, SCREEN_W, ROW_H, SELECTED);
+      shade(0, y, SCREEN_W, ROW_H, SELECTED);
       b_.fillRect(0, y, 4, ROW_H, ORANGE);
     }
     tile(it.fw->tile, 8, y + 1);
@@ -312,15 +322,16 @@ bool App::online() {
 
 // ---------------------------------------------------------------- catalogue
 void App::drawCatalogue(const std::vector<Jeu>& jeux, int sel) {
-  frame("Catalogue", jeux.empty() ? "SELECT  Wi-Fi    B  retour" : "A  télécharger    SELECT  Wi-Fi    B  retour");
+  frame("Catalogue", jeux.empty() ? "SELECT  Wi-Fi    B  retour" : "A  télécharger    SELECT  Wi-Fi    B  retour", true);
   if (jeux.empty()) center(font_big, 96, "Le catalogue est vide", INK);
   constexpr int N = 3, H = 66;
   int first = sel / N * N;
   for (int i = first; i < first + N && i < (int)jeux.size(); i++) {
     const Jeu& j = jeux[i];
     int y = TOP + 1 + (i - first) * H;
+    shade(0, y, SCREEN_W, H, BG);
     if (i == sel) {
-      b_.fillRect(0, y, SCREEN_W, H, SELECTED);
+      shade(0, y, SCREEN_W, H, SELECTED);
       b_.fillRect(0, y, 4, H, ORANGE);
     }
     if (j.tile.size() == TILE_W * TILE_H * 2) {
