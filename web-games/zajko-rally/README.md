@@ -50,4 +50,3 @@ Tester : `python3 -m http.server` dans `web-games/`, puis `http://localhost:8000
 
 - **Slovaque à faire relire par un natif**, surtout `vracák` et `horizont` (jargon de rallye) et `Pomaly ďalej zájdeš`.
 - Essais sur un vrai téléphone : fluidité, taille des boutons, moment des annonces.
-- Lien depuis la page des jeux et le château du cours adulte, quand le jeu sera fusionné.
