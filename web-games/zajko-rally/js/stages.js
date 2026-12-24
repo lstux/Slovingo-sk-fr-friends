@@ -57,7 +57,7 @@ export const STAGES = [{
   heading: 0, turnSky: .5, gold: 148, silver: 175, sheets: ['bo_miesta', 'bo_okolie'], pano: ['bo_a', 'bo_b'],
   forest: [['buk', 46, 17], ['lipa', 22, 15], ['jablon', 22, 9], ['smrek_a', 10, 19]],
   low: [['kvety', 0.16, 3], ['stoh', 0.12, 4.4, 1.5], ['krik', 0.12, 3]],
-  world: { sky: 0x62b6f6, fog: 0xc4dfe2, relief: [.12, 34, .05, 12], grass: [0xa6, 0xbd, 0x55], grass2: [0x5f, 0x93, 0x4a], under: 0x6b9455 },
+  world: { sky: 0x6bc4fc, fog: 0xc4dfe2, relief: [.12, 34, .05, 12], grass: [0xa6, 0xbd, 0x55], grass2: [0x5f, 0x93, 0x4a], under: 0x6b9455 },
   sketch: { a: [.06, .09, .13, .1, .15, .12, .16, .11, .07], b: [.05, .07, .06, .1, .08, .06, .05], sky: ['#62b4f2', '#e2eef0'], far: '#86a98a', near: '#6a9a52' },
   segs: [
     [150, 0, 0], [80, 45, 0], [140, -40, 0], [230, 0, -1], [110, 60, 1], [160, -45, -1], [60, 0, 9], [180, 0, -8],
@@ -79,7 +79,7 @@ export const STAGES = [{
     { art: 'tnveza', s: 1260, d: 17, w: 13 },
     { art: 'tnhrad', s: 1300, d: -118, w: 92, hill: 32 },
     { art: 'kaplnka', s: 1900, d: -15, w: 8 },
-    { art: 'bocian', s: 2250, d: 14, w: 6 },
+    { art: 'bocian', s: 2262, d: 17, w: 14 },
     { art: 'uhrovec', s: 2980, d: 125, w: 64, hill: 36 },
     { art: 'lipamat', s: 3900, d: 30, w: 26 },
     { art: 'bojnice', s: 4190, d: -66, w: 82, hill: 8 },
