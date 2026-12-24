@@ -121,19 +121,6 @@ def flag(im):
     return im.convert("RGB")
 
 
-def vert(a):
-    """Le T-shirt d'Andrea, orange sur la retouche, redevient vert (deux petites zones seulement)."""
-    a = a.copy()
-    for x0, y0, x1, y1 in ((478, 425, 560, 505), (1105, 435, 1245, 532)):
-        z = a[y0:y1, x0:x1].astype(int)
-        r, g, b = z[..., 0], z[..., 1], z[..., 2]
-        m = (r > 195) & (r - g > 55) & (r - g < 125) & (g - b > 25)
-        l = z.sum(2) / 480
-        z[m] = np.clip(np.stack([62 * l, 165 * l, 100 * l], 2), 0, 255)[m]
-        a[y0:y1, x0:x1] = z
-    return a
-
-
 def sheet(name):
     im = Image.open(os.path.join(SRC, name + "_src.png")).convert("RGB")
     if name == "divaci":
@@ -143,9 +130,9 @@ def sheet(name):
     own = owners(a, name)
     cells = [cut(name, a, i, own) for i in range(8)]
     im = Image.new("RGBA", (CW * 4, CH * 2), (34, 30, 34, 0))
-    one = os.path.join(SRC, "auto_smyk_p_src.png")
-    if name in ("auto", "smyk") and os.path.exists(one):   # retouche : les deux derapages a droite (40 degres a gauche de l'image, 55 a droite)
-        r = Image.fromarray(vert(np.asarray(Image.open(one).convert("RGB"))))
+    one = os.path.join(SRC, "smyk_p_src.png")
+    if name in ("auto", "smyk") and os.path.exists(one):   # retouche casquee : les deux derapages a droite, Gab au volant (40 degres a gauche de l'image, 55 a droite)
+        r = Image.open(one).convert("RGB")
         i, f, box = (4, .5, (0, 0, 712, r.height)) if name == "auto" else (3, .55, (712, 0, r.width, r.height))
         r = r.crop(box)
         c = np.asarray(r.resize((round(r.width * f), round(r.height * f)), Image.LANCZOS))
@@ -172,9 +159,15 @@ def sheet(name):
             xs = np.where(blue.sum(0) > 6)[0]
             cx = (xs.min() + xs.max()) / 2
         q = part.resize((max(1, round(part.width * k)), max(1, round(part.height * k))), Image.LANCZOS)
-        up = 26 if (name, i) == ("smyk", 4) else (CH - q.height) // 2 if name == "efekty" else 0
+        up = max(0, min(26, CH - 5 - q.height)) if (name, i) == ("smyk", 4) else (CH - q.height) // 2 if name == "efekty" else 0
         cell = Image.new("RGBA", (CW, CH), (34, 30, 34, 0))
         cell.paste(q, (round(CW / 2 - cx * k), CH - 3 - up - q.height))
+        if name == "auto":                        # une boule de poussiere coupee par le bord : on l'enleve
+            z = np.asarray(cell).copy()
+            n, lab, st, _ = cv2.connectedComponentsWithStats((z[..., 3] > 30).astype(np.uint8), connectivity=8)
+            for j in range(1, n):
+                if st[j, 4] < 1500 and (st[j, 0] == 0 or st[j, 0] + st[j, 2] >= CW): z[lab == j] = (34, 30, 34, 0)
+            cell = Image.fromarray(z)
         im.paste(cell, (i % 4 * CW, i // 4 * CH))
     im.save(out(name), quality=90, method=6, exact=True)
 
