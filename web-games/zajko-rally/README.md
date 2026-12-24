@@ -12,7 +12,7 @@ Sept spéciales de 2 à 3 minutes, dans l'ordre du roadtrip :
 | Cesta slobody | Štrbské Pleso → Tatranská Lomnica | soleil, montagne | **peints** |
 | Spišské polia | Levoča → Spišský hrad | plein gaz dans les blés | **peints** |
 | Z Jahodnej do mesta | Jahodná → Hlavná ulica (Košice) | descente au coucher du soleil | **peints** |
-| Domov k babke (bonus) | Solivar → Prešov | nuit, phares | provisoires (`po`) |
+| Domov k babke (bonus) | Solivar → Prešov | nuit, phares | **peints** |
 
 ## Principe
 
@@ -48,7 +48,7 @@ Tester : `python3 -m http.server` dans `web-games/`, puis `http://localhost:8000
 
 ## À faire
 
-- Images peintes de Prešov (4 cartes) : `art/PROMPTS_*.md`. Après l'import, reporter la couleur du haut du ciel dans `world.sky`.
+- Retouche du panorama `sp_a` : enlever le château peint, en double avec celui du jeu.
 - **Slovaque à faire relire par un natif**, surtout `vracák` et `horizont` (jargon de rallye) et `Pomaly ďalej zájdeš`.
 - Essais sur un vrai téléphone : fluidité, taille des boutons, moment des annonces.
 - Lien depuis la page des jeux et le château du cours adulte, quand le jeu sera fusionné.

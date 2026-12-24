@@ -27,7 +27,7 @@ STRIP = {("ba_okolie", 0), ("ba_okolie", 1), ("ba_okolie", 2), ("bo_okolie", 0),
 PAIRS = [("sever", "juh")] + [(i + "_a", i + "_b") for i in ("ba", "bo", "or", "sp", "ke", "po")]
 PLAIN = {"titul": (1536, 1024), "garaz": (1024, 1536)}   # images pleines
 CROP = {("sp_miesta", 5): .7}                     # garder seulement le haut du dessin (la colline est faite par le jeu)
-EDGES = {("or_okolie", 0): (974, 1313, 1800), ("ke_okolie", 0): (648, 1373, 1565), ("ke_okolie", 1): (458, 900, 1505)}   # rangee dont les cases ne sont pas egales : les vraies limites (px source)
+EDGES = {("or_okolie", 0): (974, 1313, 1800), ("ke_okolie", 0): (648, 1373, 1565), ("ke_okolie", 1): (458, 900, 1505), ("po_okolie", 0): (800, 1040, 1640)}   # rangee dont les cases ne sont pas egales : les vraies limites (px source)
 ROSE = {("or_okolie", 1), ("sp_okolie", 2), ("sp_okolie", 3), ("sp_okolie", 6), ("ke_okolie", 0), ("ke_okolie", 1)}                        # feuillages ou il reste du rose
 SAME = {"auto", "smyk", "efekty", "marek"}                 # la meme echelle dans toutes les cases
 VIOLET = {("ke_okolie", 7), ("stromy", 7), ("okraj", 7)} | {("divaci", i) for i in range(8)}   # vraies couleurs roses ou violettes : a garder
@@ -73,6 +73,11 @@ def cut(name, a, i, own):
             c[z, :3] = (255, 236, 176)
         else:
             c[(m > 110) & (q[..., 0] > 190)] = (34, 30, 34, 0)
+    if name == "po_okolie" and i in (1, 3, 4, 5): # halos roses des lanternes retires, vapeur blanche
+        q = a.astype(int)
+        z = (np.minimum(q[..., 0], q[..., 2]) - q[..., 1] > 20) & (c[..., 3] > 0) & (q.sum(2) > 330)
+        c[z & (q.sum(2) > 610), :3] = (232, 234, 240)
+        c[z & (q.sum(2) <= 610)] = (34, 30, 34, 0)
     ys, xs = np.where(c[..., 3] > 128)
     return c, xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
 
@@ -187,8 +192,24 @@ def ridge(a, x):
     return int(h * .72)
 
 
+def lune(a, dy=128):
+    """La lune de Presov plus bas dans le ciel, pour la voir en entier au telephone couche."""
+    a = a.astype(np.float32)
+    x, y, r = 1506, 273, 168
+    ciel = a[:, x + r + 40:x + r + 90].mean(1)[:, None]      # le degrade du ciel, sans la lune
+    d = a[y - r:y + r, x - r:x + r] - ciel[y - r:y + r]
+    yy, xx = np.mgrid[-r:r, -r:r]
+    f = np.clip((r - np.hypot(xx, yy)) / 30, 0, 1)[..., None]
+    z = a[y - r:y + r, x - r:x + r]
+    a[y - r:y + r, x - r:x + r] = z - d * f
+    a[y + dy - r:y + dy + r, x - r:x + r] += np.clip(d, 0, None) * f
+    return np.clip(a, 0, 255).astype(np.uint8)
+
+
 def panoramas(p, q):
     P = {k: np.asarray(Image.open(os.path.join(SRC, f"panorama_{k}_src.png")).convert("RGB").resize((2172, 724), Image.LANCZOS)) for k in (p, q)}
+    if p == "po_a":
+        P[p] = lune(P[p])
     H, W = 724, 2172
     N, B = 320, 150                               # largeur du raccord : hauteur, puis couleur
     fixed = {}

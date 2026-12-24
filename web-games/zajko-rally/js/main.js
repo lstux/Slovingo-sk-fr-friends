@@ -1,12 +1,12 @@
 // Zajko Rally : ecrans, commandes, voix et sons. La conduite est dans sim.js, l'image dans view.js.
-import { STAGES } from './stages.js?v=17';
-import { buildTrack } from './track.js?v=17';
-import { Sim, bot, MODES, params } from './sim.js?v=17';
-import { garage, sliders, effects } from './garage.js?v=17';
-import { View } from './view.js?v=17';
+import { STAGES } from './stages.js?v=18';
+import { buildTrack } from './track.js?v=18';
+import { Sim, bot, MODES, params } from './sim.js?v=18';
+import { garage, sliders, effects } from './garage.js?v=18';
+import { View } from './view.js?v=18';
 
 // Une ancienne page gardee en memoire par le telephone, avec ce code plus recent : on recharge la bonne page (une seule fois).
-const VERSION = '17';
+const VERSION = '18';
 if (document.body.dataset.v !== VERSION) {
   const l = document.querySelector('#loading'), again = location.search.includes('maj=' + VERSION);
   l.textContent = again ? 'Une ancienne version est restée en mémoire : ferme cet onglet et rouvre le jeu.' : 'Mise à jour du jeu…';
