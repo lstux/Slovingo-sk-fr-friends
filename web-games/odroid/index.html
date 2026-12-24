@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zajko Launcher — installer sur l'ODROID-GO</title>
+<style>
+  :root { color-scheme: dark; --bg: #14141f; --panel: #1e1e2e; --ink: #f2ecd8; --dim: #aaa6b8; --accent: #f0a830; --line: #3a3a55; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 28px 18px 48px; }
+  h1 { margin: 0 0 6px; font-size: 32px; line-height: 1.15; color: var(--accent); }
+  h2 { margin: 38px 0 8px; font-size: 21px; }
+  p, ol, ul { margin: 0 0 14px; } li { margin-bottom: 6px; }
+  a { color: #ffd27a; }
+  code { background: var(--panel); padding: 1px 6px; border-radius: 4px; font-size: .9em; overflow-wrap: anywhere; }
+  pre { background: var(--panel); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 14px; } pre code { padding: 0; background: none; }
+  .screens { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0; }
+  .screens img { width: 320px; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; image-rendering: pixelated; }
+  .flash { margin: 20px 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .flash p:last-child { margin-bottom: 0; }
+  .big { display: inline-block; min-height: 48px; padding: 10px 22px; font: 700 17px system-ui; color: #1b1608; background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; }
+  .warn { border-color: #a8562f; }
+  .dim, #jeux small { color: var(--dim); }
+  #jeux { list-style: none; padding: 0; } #jeux li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  table { border-collapse: collapse; width: 100%; } td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; } td:first-child { white-space: nowrap; font-weight: 700; }
+  esp-web-install-button:not(:defined) [slot^="unsup"], esp-web-install-button:not(:defined) [slot^="not-"] { display: none; }
+</style>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+</head>
+<body>
+<main>
+<p><a href="../index.html">‹ Jeux</a></p>
+<h1>Zajko Launcher</h1>
+<p>Il remplace le firmware d'origine de l'ODROID-GO. Il lance les mêmes jeux <code>.fw</code> depuis la carte SD, et il sait télécharger les nôtres tout seul, en Wi-Fi.</p>
+<div class="screens">
+  <img src="liste.png" width="320" height="240" alt="La liste des jeux de la carte SD">
+  <img src="catalogue.png" width="320" height="240" alt="Le catalogue en ligne, avec Zajko Run">
+</div>
+
+<h2>Installer</h2>
+<div class="flash">
+  <div id="pret" hidden>
+    <ol>
+      <li>Branche la console en USB à l'ordinateur, allumée.</li>
+      <li>Clique sur le bouton, puis choisis le port « CP2104 » ou « USB Serial ».</li>
+      <li>À la question « Erase device », laisse <b>décoché</b> pour garder les sauvegardes des jeux.</li>
+    </ol>
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate" class="big">Installer le launcher <span id="ver"></span></button>
+      <p slot="unsupported">Ce navigateur ne sait pas parler à la console. Ouvre cette page dans Chrome ou Edge, sur un ordinateur.</p>
+      <p slot="not-allowed">Le navigateur bloque l'accès USB : la page doit être ouverte en https.</p>
+    </esp-web-install-button>
+  </div>
+  <p id="attente">Le launcher n'est pas encore publié. Reviens dans quelques minutes.</p>
+</div>
+<div class="flash warn">
+  <p><b>Avant la première fois :</b> le firmware d'origine sera effacé. Si tu veux pouvoir le remettre, copie d'abord toute la mémoire de la console (une dizaine de minutes) :</p>
+  <pre><code>pip install esptool
+esptool.py --baud 460800 read_flash 0 0x1000000 odroid-go.bin</code></pre>
+  <p>Et pour revenir en arrière : <code>esptool.py --baud 460800 write_flash 0 odroid-go.bin</code></p>
+</div>
+<p class="dim">Le port n'apparaît pas ? Il manque souvent le <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers">pilote CP210x</a>, ou le câble ne sert qu'à charger.</p>
+
+<h2>S'en servir</h2>
+<table>
+  <tr><td>A</td><td>Lancer un jeu. La première fois, il s'installe ; ensuite il démarre tout de suite.</td></tr>
+  <tr><td>START</td><td>Ouvrir le catalogue. La première fois, la console affiche un code à scanner avec le téléphone pour lui donner ton Wi-Fi.</td></tr>
+  <tr><td>SELECT</td><td>Effacer un jeu de la carte.</td></tr>
+  <tr><td>MENU</td><td>Reprendre le jeu installé.</td></tr>
+  <tr><td>B à l'allumage</td><td>Revenir au launcher depuis n'importe quel jeu : tiens B deux secondes en allumant.</td></tr>
+</table>
+<p style="margin-top:14px">Tes propres <code>.fw</code> se posent dans <code>/odroid/firmware</code> sur la carte SD, comme avant.</p>
+
+<h2>Le catalogue</h2>
+<ul id="jeux"><li class="dim">Chargement…</li></ul>
+
+<h2>Jouer à tes niveaux de Zajko Run</h2>
+<ol>
+  <li>Dessine un niveau dans <a href="../zajko-run-editeur/index.html">l'éditeur</a>, puis « Télécharger .txt ».</li>
+  <li>Pose le fichier dans le dossier <code>zajko-run</code> de la carte SD.</li>
+  <li>Dans le jeu, appuie sur <b>gauche</b> à l'écran titre : tes niveaux sont avant le premier.</li>
+</ol>
+</main>
+<script>
+  const el = (t, txt) => { const e = document.createElement(t); if (txt) e.textContent = txt; return e; };
+  fetch('manifest.json').then((r) => r.ok ? r.json() : Promise.reject()).then((m) => {
+    document.getElementById('ver').textContent = m.version;
+    document.getElementById('pret').hidden = false; document.getElementById('attente').hidden = true;
+  }).catch(() => {});
+  fetch('catalogue.json').then((r) => r.ok ? r.json() : Promise.reject()).then(({ jeux }) => {
+    const ul = document.getElementById('jeux'); ul.textContent = '';
+    for (const j of jeux) {
+      const li = el('li'), a = el('a', 'Télécharger le .fw');
+      a.href = j.url; a.download = j.fichier;
+      li.append(el('b', j.nom + ' ' + j.version), el('br'), j.description, el('br'), a, ' ', el('small', `(${(j.taille / 1e6).toFixed(1).replace('.', ',')} Mo)`));
+      ul.append(li);
+    }
+    if (!jeux.length) ul.append(el('li', 'Encore vide.'));
+  }).catch(() => { document.getElementById('jeux').textContent = 'Le catalogue est indisponible.'; });
+</script>
+</body>
+</html>

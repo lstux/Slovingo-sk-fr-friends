@@ -246,6 +246,8 @@ RUN["parts"] = [
     ("Version web", "ok", "portage identique au firmware, comparé par les tests"),
     ("Conception v2 « Circuit fermé »", "ok", "docs/Run-conception.md : 6 mondes de 2 niveaux, validée le 20 déc."),
     ("Réécriture des niveaux et des images", "wip", "mondes 1 à 6 codés et peints ; même moteur, rendu console et rendu web fin"),
+    ("Éditeur de niveaux", "wip", "web-games/zajko-run-editeur ; les .txt se jouent sur le web et depuis la carte SD ; à essayer"),
+    ("Launcher ODROID-GO", "wip", "esp32/launcher, remplace le firmware d'origine ; testé sur PC, jamais sur la vraie console"),
     ("Finitions", "todo", "tactile, sons de la version web, équilibrage"),
 ]
 
@@ -265,7 +267,12 @@ RUN["chapters"] = [
 ]
 
 RUN["now"] = [
-    ("Tâche en cours : réécrire le jeu sur « Circuit fermé »", [
+    ("Tâche en cours : éditeur de niveaux et launcher", [
+        ("L.1 Écrire l'éditeur, la lecture des .txt et le launcher", "ok", "24 déc. 2026. Simulateurs et tests au vert, les deux firmwares compilent."),
+        ("L.2 Flasher la vraie console", "wip", "Eric : page des jeux, « Installer sur l'ODROID-GO ». Sauvegarder la flash avant."),
+        ("L.3 Dessiner un premier niveau et y jouer sur la console", "todo", "Éditeur, « Télécharger .txt », dossier zajko-run/ de la carte SD, puis gauche sur l'écran titre."),
+    ]),
+    ("En parallèle : réécrire le jeu sur « Circuit fermé »", [
         ("R.1 Relire la conception", "ok", "Décisions en section 11 de docs/Run-conception.md."),
         ("R.2 Niveau 1-1, images actuelles", "ok", "Claude : tram, trottinette, pigeons plongeurs, mode Ťažké, rapport de difficulté."),
         ("R.2c Revue complète", "ok", "Lisibilité, poses, bugs et 2 planches de retouches, le 23 déc. 2026."),
@@ -314,6 +321,20 @@ RUN["sections"] = [
         test("n6", "Passages secrets", "Faux murs (on les traverse) et blocs cachés (invisibles, révélés par en dessous) : au moins un par niveau doit être trouvable."),
         test("n7", "Mort et vies", "Les vies et medovníky sont communs aux deux personnages ; si les deux tombent, une vie est perdue."),
     ]),
+    ("editeur", "2 bis · L'éditeur de niveaux", f'Ouvre <a href="{SITE}games/zajko-run-editeur/">{SITE}games/zajko-run-editeur/</a>.', [
+        test("ed1", "Dessiner et tester", "Choisir un élément, dessiner, « Tester ». « D'ici » part du milieu de l'écran. La ligne du bas dit ce qui manque ; un clic dessus montre l'endroit."),
+        test("ed2", "Partir d'un niveau du jeu", "« Niveaux », puis un des 12 : c'est une copie. La couche « + Ťažké » se dessine à part (jaune : ajouté, rouge : retiré)."),
+        test("ed3", "Au téléphone", "Un doigt dessine, deux doigts déplacent et zooment. Est-ce assez précis ?"),
+        test("ed4", "Sur la carte SD", "Le .txt dans le dossier zajko-run/, puis gauche depuis le premier niveau. Un fichier abîmé affiche sa raison en orange."),
+    ]),
+    ("launcher", "2 ter · Le launcher de l'ODROID-GO", "Il n'a encore jamais tourné sur une vraie console.", [
+        test("la1", "Installer", "Page « Installer sur l'ODROID-GO », Chrome ou Edge sur un ordinateur, sans effacer. La console redémarre sur la liste des jeux."),
+        test("la2", "Wi-Fi depuis le téléphone", "START : scanner le code, choisir le réseau, le catalogue s'affiche."),
+        test("la3", "Télécharger et lancer Zajko Run", "A dans le catalogue, puis A et A. Noter la durée de l'installation. La sauvegarde du jeu est-elle toujours là ?"),
+        test("la4", "Revenir au launcher", "MENU tenu une seconde dans Zajko Run ; et B tenu en allumant."),
+        test("la5", "Un autre .fw", "Un émulateur ou un autre jeu déjà sur la carte s'installe et démarre."),
+        test("la6", "Éteindre pendant une installation", "Au rallumage, le launcher revient et permet de recommencer."),
+    ]),
     ("ecarts", "3 · Écarts avec le scénario v2 « Circuit fermé »", "À vérifier en jouant : le jeu suit l'ancienne histoire. Noter ce qui doit changer.", [
         do("e1", "Andrea au niveau 1", "Réglé dans le nouveau niveau 1-1 : « Vystupuješ tu. »."),
         do("e2", "Niveau 2 : fontaine et jardinier", "Réglé dans le nouveau niveau 1-2 : plus de jardinier, « Ideme na vlak. »."),
@@ -342,6 +363,7 @@ RUN["limits"] = [
     "Le firmware n'a pas été revu depuis l'arrivée de la v2 du point & click.",
 ]
 RUN["pending"] = [
+    "Launcher et lecture de la carte SD dans le jeu (24 déc.) : écrits sans la console ; l'écran et la carte partagent le même bus, c'est le premier point à vérifier.",
     "Voile sur les décors (23 déc.) : les objets ressortent-ils bien sur la vraie console, dont l'écran est moins contrasté ?",
     "Réapparition : rester immobile à un point de passage (3-1, 4-1), on clignote et rien ne nous touche ; bouger, la partie reprend.",
     "6-1 : perdre une vie après chacun des 3 points de passage et vérifier qu'on repart bien d'un toit (deux étaient au-dessus d'un trou jusqu'au 23 déc.).",
@@ -353,7 +375,7 @@ RUN["pending"] = [
     "Zajko Quest (esp32/zajko-quest, chapitres 1 à 3) : même question, hors de ce guide pour l'instant.",
     "Textes slovaques du jeu à faire relire.",
 ]
-RUN["sessions"] = [SESSION]
+RUN["sessions"] = [SESSION, ("Éditeur de niveaux et launcher ODROID-GO", "https://claude.ai/code/session_017uTLcYZwU5eDV1cRdsqRiN")]
 
 GUIDES = [AV, RUN]
 

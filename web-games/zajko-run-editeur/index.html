@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zajko Run — éditeur de niveaux</title>
+<link rel="stylesheet" href="editeur.css?v=20261224a">
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html" title="Retour aux jeux">‹ Jeux</a>
+  <button id="b-open">Niveaux</button>
+  <input id="f-name" class="name" aria-label="Nom du niveau" maxlength="39">
+  <span class="grow"></span>
+  <button id="b-undo" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button>
+  <button id="b-redo" title="Refaire (Ctrl+Y)" aria-label="Refaire">↷</button>
+  <button id="b-set">Réglages</button>
+  <button id="b-export">Télécharger .txt</button>
+  <span class="test"><select id="mode" aria-label="Difficulté du test"><option value="facile">Facile</option><option value="normal" selected>Normal</option><option value="tazke">Ťažké</option></select><button id="b-here" title="Partir du milieu de l'écran">▶ D'ici</button><button id="b-test" class="go">▶ Tester</button></span>
+</header>
+<div id="tools">
+  <div class="seg" role="group" aria-label="Outil">
+    <button data-tool="pen" title="Dessiner">✏️ Dessin</button>
+    <button data-tool="rect" title="Remplir un rectangle">▭ Rectangle</button>
+    <button data-tool="erase" title="Effacer (ou clic droit)">Gomme</button>
+    <button data-tool="copy" title="Encadrer une zone pour la recopier">Copier</button>
+    <button data-tool="pan" title="Se déplacer (ou Espace + glisser, deux doigts)">✋ Main</button>
+  </div>
+  <div class="seg" role="group" aria-label="Couche">
+    <button data-layer="0">Normal</button>
+    <button data-layer="1" title="Ce qui change en mode difficile, posé sur la carte">+ Ťažké</button>
+  </div>
+  <div class="seg"><button id="z-out" aria-label="Zoom arrière">−</button><button id="z-val" title="Taille réelle">100 %</button><button id="z-in" aria-label="Zoom avant">+</button></div>
+  <label class="chk"><input type="checkbox" id="c-grid" checked> grille</label>
+  <label class="chk"><input type="checkbox" id="c-sym"> symboles</label>
+</div>
+<div id="work">
+  <aside id="palette" aria-label="Éléments"></aside>
+  <main id="view"><canvas id="cv" tabindex="0" aria-label="Carte du niveau"></canvas></main>
+  <aside id="settings" hidden></aside>
+</div>
+<footer><button id="status"></button><span id="pos"></span><span id="hint"></span></footer>
+<dialog id="lib"></dialog>
+<div id="play" hidden><div class="bar"><b>Test du niveau</b><button id="b-close">✕ Revenir à l'éditeur</button></div></div>
+<input type="file" id="file" accept=".txt,text/plain" multiple hidden>
+<script src="../common/gfx.js?v=20261224a"></script>
+<script src="../common/audio.js?v=20261224a"></script>
+<script src="../common/input.js?v=20261224a"></script>
+<script src="../zajko-run/data/assets.js?v=20261224a"></script>
+<script src="../zajko-run/js/level.js?v=20261224a"></script>
+<script src="../zajko-run/js/assets.js?v=20261224a"></script>
+<script src="../zajko-run/js/niveau.js?v=20261224a"></script>
+<script src="../zajko-run/js/game.js?v=20261224a"></script>
+<script src="symboles.js?v=20261224a"></script>
+<script src="editeur.js?v=20261224a"></script>
+</body>
+</html>

@@ -34,6 +34,7 @@
   .box:hover .play, .box:focus-visible .play { background: #ffe08a; }
   .back { color: #f2ecd8; text-decoration: none; border: 1px solid #3a3a55; border-radius: 20px; padding: 8px 16px; background: #1e1e2e; }
   .back:hover { border-color: #f0a830; }
+  .more { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
   small { color: #9a96a8; text-align: center; }
   @media (prefers-reduced-motion: reduce) { .box, .cd, .dvd { transition: none; } }
   /* boitier de CD 32 bits : plastique transparent, tranche noire avec charniere, jaquette carree */
@@ -104,7 +105,11 @@
     </div>
   </a>
 </div>
-<a class="back" href="../">← Retour au cours</a>
+<nav class="more">
+  <a class="back" href="zajko-run-editeur/index.html">🛠️ Dessiner un niveau de Zajko Run</a>
+  <a class="back" href="odroid/index.html">🎮 Installer sur l'ODROID-GO</a>
+  <a class="back" href="../">← Retour au cours</a>
+</nav>
 <small>Zajko Run : version web du jeu ESP32 / Odroid-Go (dossier <code>esp32/</code>). Zajko Rally : la récompense du cours <a href="https://lstux.github.io/Slovingo-sk-fr/" style="color:inherit">Slovingo sk-fr</a>.</small>
 </body>
 </html>

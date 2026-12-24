@@ -198,7 +198,9 @@
       this.NUM_LEVELS = assets.levels.length;
       this.audio_ = null;
       this.lvl_ = new Level();
-      this.levelIndex_ = 0;
+      this.levelIndex_ = 0;   // niveau du jeu ; pour un niveau de l'utilisateur, celui dont il a le decor
+      this.runIndex_ = 0;     // niveau joue : comme levelIndex_, ou -1, -2... pour ceux de l'utilisateur
+      this.custom_ = [];      // niveaux de l'utilisateur : { file, def, error }
       this.p_ = new Player();
       this.ent_ = [];
       for (let i = 0; i < Game.MAX_ENT; i++) this.ent_.push(new Entity());
@@ -275,12 +277,17 @@
       if (this.sel_ >= this.save_.unlocked) this.sel_ = this.save_.unlocked - 1;
       this.state_ = S_TITLE;
       this.stateTime_ = 0;
-      this.audio_.music(this.ALL_LEVELS[this.sel_].music);
+      if (this.sel_ < -this.custom_.length) this.sel_ = 0;
       // le niveau choisi sert de decor a l'ecran titre
       this.startLevel(this.sel_, true);
+      this.audio_.music(this.lvl_.def.music);
       this.camX_ = 0;
     }
 
+    // niveaux de l'utilisateur : a gauche du premier niveau sur l'ecran titre, numeros -1, -2... (avant begin)
+    setCustom(list) { this.custom_ = list; }
+    defOf(i) { return i < 0 ? this.custom_[-1 - i].def : this.ALL_LEVELS[i]; }
+    custom() { return this.runIndex_ < 0; }
     selectCharacter(rabbit) { this.rabbit_ = rabbit; }   // simulateur : Andrea (true) ou le renard (avant le debut)
     selectLevel(i) { this.sel_ = i; }                    // simulateur : niveau choisi sur l'ecran titre
     selectHard(h) { this.hard_ = h; this.easy_ = false; }
@@ -300,8 +307,8 @@
         if (this.storage_) this.storage_.save(this.save_);
       }
     }
-    hasHard(i) { return !!this.ALL_LEVELS[i].hardRows; }   // le mode Tazke existe pour ce niveau
-    hardOpen(i) { return this.hasHard(i) && i < MAX_SAVED && this.save_.bestTime[0][i] > 0; }   // ... et il est debloque
+    hasHard(i) { const d = this.defOf(i); return !!(d && d.hardRows); }   // le mode Tazke existe pour ce niveau
+    hardOpen(i) { return this.hasHard(i) && (i < 0 || (i < MAX_SAVED && this.save_.bestTime[0][i] > 0)); }   // ... et il est debloque
     frameCount() { return this.frame_; }
     state() { return this.state_; }
     player() { return this.p_; }
@@ -313,6 +320,7 @@
     companionDown() { return this.compDown_ > 0; }
 
     levelCleared() {
+      if (this.custom()) return;   // les niveaux de l'utilisateur ne touchent pas a la sauvegarde
       const i = this.levelIndex_, s = this.save_;
       const secs = (this.levelTime_ / 60) | 0;
       const m = this.hard_ ? 1 : 0;
@@ -353,10 +361,13 @@
     }
 
     startLevel(index, fresh) {
-      this.levelIndex_ = index;
+      this.runIndex_ = this.levelIndex_ = index;
+      const def = this.defOf(index);
+      if (index < 0)   // le premier niveau qui a ce decor : ses betes, ses objets
+        this.levelIndex_ = Math.max(0, def ? this.ALL_LEVELS.findIndex((l) => l.theme === def.theme) : 0);
       const lvl = this.lvl_;
       if (!this.hasHard(index)) this.hard_ = false;
-      lvl.load(this.ALL_LEVELS[index], this.hard_);
+      lvl.load(def || this.ALL_LEVELS[0], this.hard_);
       this.train_ = this.trainGo_ = false;
       this.trainV_ = this.trainMove_ = this.trainStart_ = 0;
       this.trainTail_ = this.trainHead_ = -1;
@@ -594,9 +605,9 @@
         case S_TITLE:
           this.camX_ = f(this.camX_ + F06);
           if (this.camX_ > this.lvl_.pixelW() - SCREEN_W) this.camX_ = 0;
-          if (this.save_.unlocked > 1 && (inp.hit(BTN_LEFT) || inp.hit(BTN_RIGHT))) {
+          if ((this.save_.unlocked > 1 || this.custom_.length) && (inp.hit(BTN_LEFT) || inp.hit(BTN_RIGHT))) {
             const n = this.sel_ + (inp.hit(BTN_RIGHT) ? 1 : -1);
-            if (n >= 0 && n < this.save_.unlocked && n < this.NUM_LEVELS) {
+            if (n >= -this.custom_.length && n < this.save_.unlocked && n < this.NUM_LEVELS) {
               this.sel_ = n;
               this.hard_ = false;
               this.startLevel(this.sel_, true);
@@ -613,7 +624,11 @@
             this.audio_.play(SFX_BUMP);
           }
           if (inp.hit(BTN_START) || inp.hit(BTN_A)) {
-            if (this.sel_ === 0) this.rabbit_ = false;   // au niveau 1 le renard joue seul : Andrea arrive a la fin
+            if (this.sel_ < 0 && !this.defOf(this.sel_)) {   // fichier illisible : la raison est a l'ecran
+              this.audio_.play(SFX_BUMP);
+              break;
+            }
+            if (this.sel_ === 0 || (this.sel_ < 0 && this.levelIndex_ === 0)) this.rabbit_ = false;   // au niveau 1 le renard joue seul : Andrea arrive a la fin
             this.lives_ = 3;
             this.hearts_ = 0;
             this.nextLife_ = HEARTS_PER_LIFE;
@@ -662,7 +677,7 @@
               this.audio_.play(SFX_GAMEOVER);
             } else if (this.timeUp_) {   // le chrono est a zero : on recommence le niveau
               this.compHp_ = this.maxHp();
-              this.startLevel(this.levelIndex_, true);
+              this.startLevel(this.runIndex_, true);
               this.state_ = S_INTRO;
               this.stateTime_ = 0;
             } else {
@@ -681,7 +696,9 @@
             this.movePlayerY(p.vy, prevBottom);
           }
           if (this.stateTime_ > 150 && inp.hit(BTN_A | BTN_START)) {
-            if (this.levelIndex_ + 1 < this.NUM_LEVELS) {
+            if (this.custom()) {
+              this.begin(this.audio_);
+            } else if (this.levelIndex_ + 1 < this.NUM_LEVELS) {
               this.startLevel(this.levelIndex_ + 1, true);
               this.state_ = S_INTRO;
             } else {
@@ -3021,10 +3038,17 @@
       b.fillRect(0, 82, SCREEN_W, 2, ORANGE);
       this.centerText(b, F.font_title, 30, 'ZAJKO RUN', ORANGE, BLACK);
       this.centerText(b, F.font_small, 66, 'Košice  →  Bratislava', WHITE, BLACK);
-      if (this.save_.unlocked > 1) {
+      const nc = this.custom_.length;
+      if (this.sel_ < 0) {
+        // niveau de l'utilisateur : < Vlastná 1/3 · nom >, ou pourquoi son fichier ne va pas
+        const c = this.custom_[-1 - this.sel_], l = -this.sel_ < nc ? '‹' : ' ';
+        b.fillRect(0, 88, SCREEN_W, 16, 0x18E6);
+        this.centerText(b, F.font_small, 89, c.def ? `${l}  Vlastná ${-this.sel_}/${nc} · ${c.def.name}  ›` : `${l}  ${c.file} : ${c.error}  ›`,
+          c.def ? YELLOW : ORANGE, BLACK);
+      } else if (this.save_.unlocked > 1 || nc) {
         // choix du niveau : < SVET 1-2 · Slovensky raj >
         const sel = this.sel_;
-        const s = `${sel > 0 ? '‹' : ' '}  SVET ${(sel >> 1) + 1}-${sel % 2 + 1} · ${this.ALL_LEVELS[sel].name}  ${sel + 1 < this.save_.unlocked ? '›' : ' '}`;
+        const s = `${sel > -nc ? '‹' : ' '}  SVET ${(sel >> 1) + 1}-${sel % 2 + 1} · ${this.ALL_LEVELS[sel].name}  ${sel + 1 < this.save_.unlocked ? '›' : ' '}`;
         b.fillRect(0, 88, SCREEN_W, 16, 0x18E6);
         this.centerText(b, F.font_small, 89, s, YELLOW, BLACK);
       }
@@ -3036,7 +3060,7 @@
         b.text(F.font_small, 128, 135, 'Normálne', !this.easy_ && !this.hard_ ? YELLOW : 0x8410, BLACK);
         b.text(F.font_small, 218, 135, 'Ťažké', this.hard_ ? YELLOW : ho ? 0x8410 : 0x4208, BLACK);
       }
-      if (this.sel_ < MAX_SAVED && (this.save_.proofs >> this.sel_ & 1)) b.frame(A.spr_dokaz, this.sel_ % A.spr_dokaz.cols, 8, 88);
+      if (this.sel_ >= 0 && this.sel_ < MAX_SAVED && (this.save_.proofs >> this.sel_ & 1)) b.frame(A.spr_dokaz, this.sel_ % A.spr_dokaz.cols, 8, 88);
       b.fillRect(0, SCREEN_H - 14, SCREEN_W, 14, 0x18E6);
       this.centerText(b, F.font_small, SCREEN_H - 13, 'Slovingo · Zajko Friends', 0xBDF7, -1);
       if (this.volumeShow_) this.drawOverlay(b);
@@ -3055,11 +3079,11 @@
             break;
           }
           const m = this.hard_ ? 1 : 0;
-          const rec = !this.easy_ && this.levelIndex_ < MAX_SAVED && save.bestTime[m][this.levelIndex_];
+          const rec = !this.easy_ && !this.custom() && this.levelIndex_ < MAX_SAVED && save.bestTime[m][this.levelIndex_];
           b.fillRect(0, 70, SCREEN_W, rec ? 112 : 96, DARKBLUE);
           b.fillRect(0, 70, SCREEN_W, 2, ORANGE);
           b.fillRect(0, rec ? 180 : 164, SCREEN_W, 2, ORANGE);
-          this.centerText(b, F.font_small, 78, `SVET ${(this.levelIndex_ >> 1) + 1}-${this.levelIndex_ % 2 + 1}${this.hard_ ? ' · ŤAŽKÉ' : this.easy_ ? ' · ĽAHKÉ' : ''}`, YELLOW, BLACK);
+          this.centerText(b, F.font_small, 78, `${this.custom() ? 'VLASTNÁ ÚROVEŇ' : `SVET ${(this.levelIndex_ >> 1) + 1}-${this.levelIndex_ % 2 + 1}`}${this.hard_ ? ' · ŤAŽKÉ' : this.easy_ ? ' · ĽAHKÉ' : ''}`, YELLOW, BLACK);
           this.centerText(b, F.font_title, 92, lvl.def.name, WHITE, BLACK);
           this.centerText(b, F.font_small, 128, lvl.def.subtitle, 0xBDF7, BLACK);
           b.frame(A.spr_hud, 3, 140, 148);
@@ -3163,6 +3187,6 @@
 
   Object.assign(R, {
     Game, SaveData, S_TITLE, S_INTRO, S_PLAY, S_PAUSE, S_DYING, S_CLEAR, S_GAMEOVER, S_END,
-    E_NONE, E_HEART, E_PIGEON, E_WASP, E_TRAM, E_PLATFORM, E_DIVER, E_SCOOTER,
+    E_NONE, E_HEART, E_PIGEON, E_WASP, E_TRAM, E_PLATFORM, E_DIVER, E_SCOOTER, E_SCOOTSPAWN, E_WIND, E_UPDRAFT, E_FLOW,
   });
 })(globalThis);

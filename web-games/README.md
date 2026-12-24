@@ -8,6 +8,13 @@ Les deux jeux de la console ESP32 / Odroid-Go, jouables dans un navigateur :
 | **Zajko Quest** (aventure et cours de slovaque, chapitres 1 à 3) | `zajko-quest/index.html` |
 | **Zajko — point-and-click** (aperçu : le tram de Košice, décors peints, énigmes de slovaque) | `aventure/index.html` |
 
+Et deux pages autour des jeux :
+
+- `zajko-run-editeur/` : l'éditeur de niveaux de Zajko Run. La carte est dessinée par le moteur du jeu lui-même ; les
+  niveaux sont gardés dans le navigateur (le jeu web les propose à gauche du premier niveau) et sortent en `.txt` ;
+- `odroid/` : installer le [launcher](../esp32/launcher/) sur l'ODROID-GO depuis le navigateur. Le catalogue et les
+  fichiers compilés y sont ajoutés à la publication du site.
+
 Fichiers statiques, sans serveur ni compilation : ouvrir `index.html` (le lanceur), ou publier le
 dossier tel quel (GitHub Pages...). Les scripts sont classiques (pas de modules), ça marche aussi
 en `file://`.
@@ -51,6 +58,11 @@ web-games/tests/compare_quest.sh    # Zajko Quest : chapitres 1 à 3 (dont la ch
 node web-games/tests/browser_page.js zajko-quest /tmp/captures   # la vraie page dans Chromium (Playwright)
 ```
 
+```sh
+node web-games/tests/niveaux_test.js     # format des niveaux : les 12 du jeu passent sans rien perdre
+node web-games/tests/editeur_test.js     # l'éditeur dans Chromium (Playwright)
+```
+
 Il faut `g++`, `node` (≥ 18) et, pour le dernier, `playwright`. Résultat attendu : « 0 lignes
 différentes, 0 captures différentes, son ok ». Les simulateurs `tests/sim_run.js` et
 `tests/sim_quest.js` ont la même ligne de commande que ceux du firmware (`--script`, `--bot`,
@@ -77,4 +89,4 @@ physique (clavier AZERTY compris).
 - **Volume** : 2 au premier lancement (la console démarre muette) ; il est mémorisé. Le son démarre
   au premier appui ou toucher (règle des navigateurs).
 - **MENU** (retour au lanceur de la console) : remplacé par le lien « Jeux ».
-- Pas de carte SD : le cours est embarqué, comme dans le firmware actuel.
+- Pas de carte SD : les niveaux de l'éditeur sont gardés dans le navigateur, le cours de Quest est embarqué.

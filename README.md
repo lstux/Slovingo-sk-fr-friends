@@ -41,6 +41,8 @@ Deux petits jeux dans l'univers du cours, qui reprennent ses dialogues :
 
 - **Zajko Run** (plateformes) et **Zajko Quest** (aventure en point & click, en chantier), à jouer dans le navigateur : **[lstux.github.io/Slovingo-sk-fr-friends/games/](https://lstux.github.io/Slovingo-sk-fr-friends/games/)** (sources dans [`web-games/`](./web-games/)).
 - Zajko Run en firmware pour l'**ODROID-GO** (ESP32) : [`esp32/zajko-run`](./esp32/zajko-run/). Oui, j'ai craqué. ^^ (L'ancien Zajko Quest 16 bit, [`esp32/zajko-quest`](./esp32/zajko-quest/), n'est plus poursuivi.)
+- Un **launcher** pour l'ODROID-GO, qui remplace le firmware d'origine et télécharge les jeux d'un catalogue : [`esp32/launcher`](./esp32/launcher/), à installer depuis [cette page](https://lstux.github.io/Slovingo-sk-fr-friends/games/odroid/).
+- Un [éditeur de niveaux](https://lstux.github.io/Slovingo-sk-fr-friends/games/zajko-run-editeur/) pour Zajko Run.
 
 ## La famille
 
