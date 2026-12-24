@@ -1,0 +1,8 @@
+# Name,   Type, SubType, Offset,  Size
+# Meme debut que le firmware d'origine (nvs a la meme place : les sauvegardes des jeux sont gardees), mais
+# un launcher plus grand (Wi-Fi, https). Les jeux s'installent apres lui, a partir de 0x200000 : il leur
+# reste 14 Mo. Les adresses sont reprises dans src/core/fw.h.
+nvs,      data, nvs,     0x9000,  0x4000,
+otadata,  data, ota,     0xd000,  0x2000,
+phy_init, data, phy,     0xf000,  0x1000,
+launcher, app,  factory, 0x10000, 0x1F0000,

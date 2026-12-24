@@ -14,6 +14,9 @@ on:
       - "esp32/zajko-run/**"
   workflow_dispatch:
 
+permissions:
+  contents: write   # joindre le .fw a la release « odroid-go » (main seulement)
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -66,3 +69,13 @@ jobs:
           path: |
             esp32/zajko-run/.pio/build/odroid-go/ZajkoRun.fw
             esp32/zajko-run/.pio/build/odroid-go/firmware.bin
+
+      # le catalogue du launcher (GitHub Pages) prend le jeu ici
+      - name: Publier le .fw dans la release « odroid-go »
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view odroid-go >/dev/null 2>&1 || gh release create odroid-go --prerelease --title "ODROID-GO" \
+            --notes "Derniers fichiers compiles pour l'ODROID-GO, repris par le catalogue du launcher." || true
+          gh release upload odroid-go .pio/build/odroid-go-idf/ZajkoRun.fw --clobber

@@ -16,6 +16,10 @@ name: GitHub Pages
 on:
   push:
     branches: [main]
+  workflow_run:   # un jeu ou le launcher vient d'etre compile sur main : le catalogue se met a jour
+    workflows: ["Zajko Run (ODROID-GO)", "Launcher (ODROID-GO)"]
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: "35 3 * * *"
   workflow_dispatch:
@@ -99,6 +103,8 @@ jobs:
           enablement: true
 
       - name: Préparer l'artefact Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p _site
           cp -r engine/langs/sk-fr-friends/dist/. _site/
@@ -106,7 +112,14 @@ jobs:
           if [ -d content/web-games ]; then
             mkdir -p _site/games
             cp -r content/web-games/index.html content/web-games/common content/web-games/img content/web-games/zajko-run \
-              content/web-games/zajko-quest content/web-games/aventure content/web-games/zajko-rally _site/games/
+              content/web-games/zajko-quest content/web-games/aventure content/web-games/zajko-rally \
+              content/web-games/zajko-run-editeur content/web-games/odroid _site/games/
+          fi
+          # le catalogue du launcher ODROID-GO et les fichiers compiles (release « odroid-go »)
+          if [ -f content/esp32/launcher/tools/catalogue.py ]; then
+            mkdir -p assets
+            gh release download odroid-go -R "$GITHUB_REPOSITORY" -D assets --clobber || echo "::warning::release odroid-go absente"
+            python3 content/esp32/launcher/tools/catalogue.py --assets assets --out _site/games/odroid
           fi
           # les guides de test
           if [ -d content/guide ]; then
