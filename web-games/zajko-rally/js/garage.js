@@ -1,7 +1,7 @@
 // L'atelier de Marek (le blaireau de Friends, qui a quitte le datacentre) : accessoires de tuning familial. Un par emplacement ; chacun multiplie des reglages de la voiture (TUNE, sim.js).
 // Monnaie : les sisky (sg. siska : pomme de pin, et aussi beignet). Slovaque a faire relire par un natif.
-import { TUNE } from './sim.js?v=14';
-import { PAINTED } from './art.js?v=14';
+import { TUNE } from './sim.js?v=15';
+import { PAINTED } from './art.js?v=15';
 export const SLOTS = { strecha: ['Strecha', 'le toit'], vnutro: ['Vnútro', 'l\'intérieur'], zadok: ['Zadok', 'l\'arrière'], motor: ['Motor a kolesá', 'moteur et roues'] };
 // [emplacement, emoji provisoire, prix, nom sk, nom fr, effets, boniment sk, boniment fr, case de « doplnky » visible sur la voiture]
 const I = {
@@ -43,7 +43,7 @@ export function garage({ root, store, speak, changed }) {
         b.append(icon(it.i < 8 ? 'tovar_a' : 'tovar_b', it.i % 8, it.emoji, 'pic'), el('b', '', it.sk), el('small', '', it.fr)); const f = el('span', 'fx');
         for (const k in it.fx) { const v = it.fx[k], good = k === 'mass' ? v < 1 : v > 1; f.append(el('em', good ? 'up' : 'down', `${TUNE[k].fr.split(' :')[0]} ${v > 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)} %`)); }
         b.append(f, el('span', 'price', worn ? '✔ monté' : has ? 'à monter' : `🌰 ${it.price}`));
-        b.addEventListener('click', () => { if (worn) { delete on[s]; say(OFF, 4); } else if (has) { on[s] = it.id; say(DONE, 5); } else if (coins >= it.price) { coins -= it.price; own.push(it.id); on[s] = it.id; say(it.say, 1 + n++ % 3); } else say(POOR, 6); save(); draw(); });
+        b.addEventListener('click', () => { if (worn) { delete on[s]; say(OFF, 4); } else if (has) { on[s] = it.id; say(DONE, 5); } else if (coins >= it.price) { coins -= it.price; own.push(it.id); on[s] = it.id; say(it.say, [1, 2, 3, 7][n++ % 4]); } else say(POOR, 6); save(); draw(); });
         row.append(b);
       }
       L.append(h, row);

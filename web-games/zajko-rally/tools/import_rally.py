@@ -59,10 +59,10 @@ def cut(name, a, i, own):
     """Le dessin de la case i : les morceaux dont le centre est dans la case, meme s'ils en debordent."""
     c = key(a, np.full(a.shape[:2], (name, i) in VIOLET))
     c[own != i] = (34, 30, 34, 0)
-    if (name, i) in ROSE or (name, i) in STRIP and not name.startswith("ba"):   # rose reste entre les tiges : devient du feuillage sombre, ou du vide s'il est clair
+    if name == "marek" or (name, i) in ROSE or (name, i) in STRIP and not name.startswith("ba"):   # rose reste entre les tiges : devient du feuillage sombre, ou du vide s'il est clair
         q = a.astype(int)
         rose = (np.minimum(q[..., 0], q[..., 2]) - q[..., 1] > 38) & (c[..., 3] > 0)
-        c[rose & (q.sum(2) > 330)] = (34, 30, 34, 0)
+        c[rose & ((q.sum(2) > 330) | (name == "marek"))] = (34, 30, 34, 0)
         c[rose & (q.sum(2) <= 330), :3] = (38, 66, 34)
     ys, xs = np.where(c[..., 3] > 128)
     return c, xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
