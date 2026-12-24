@@ -89,3 +89,17 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art, not a p
 ```
 
 À vérifier : les bandes 1 et 2 **bien de face** et coupées **droit** aux deux bouts, les coquelicots **rouge orangé** et pas roses.
+
+## 5. Retouche : les Tatras au loin, sans le château : `art/sources/panorama_sp_a_src.png` (panorama 3:1, image pleine)
+
+**À joindre** : `art/refs/sp_4.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/main/web-games/zajko-rally/art/refs/sp_4.jpg)). ton premier panorama de Spiš, celui avec le château. Le jeu ajoute déjà le vrai : ici, il est en double.
+
+```
+Redraw the attached panorama EXACTLY as it is: same 3:1 format (3072x1024 pixels), same drawing style, same sky, same clouds, same colours, same High Tatras on the left, same fields, same village with the white church, same wheat in front, same left and right edges.
+
+Only ONE change: remove the castle and its walls completely. The hill where it stood becomes lower and softer: a simple rounded green hill with a few bushes, no higher than the wooded hills on its left and on its right. No castle, no ruin and no tower anywhere.
+
+No text, no characters, no road.
+```
+
+À vérifier : **plus aucun château**, une colline **basse** à sa place, et tout le reste **identique**, surtout les deux bords gauche et droit.

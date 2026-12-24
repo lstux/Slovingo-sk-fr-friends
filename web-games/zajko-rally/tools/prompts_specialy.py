@@ -244,6 +244,15 @@ SETS.append(("po", "6 · Prešov, la spéciale bonus", "de nuit, de Solivar à l
         "an OWL on the top of an old wooden post, big round orange eyes, very surprised",
      ], "la bande 1 **bien de face** et coupée **droit** aux deux bouts, le feu d'artifice **sans halo ni rose**, le **blason** sur le drapeau, mamie bien **reconnaissable en hase**."))))
 
+SETS[3][3].append(dict(g="Retouche", title="Retouche : les Tatras au loin, sans le château", file="panorama_sp_a_src.png", kind=KP, ref="sp_4",
+    attach="ton premier panorama de Spiš, celui avec le château. Le jeu ajoute déjà le vrai : ici, il est en double.",
+    prompt="""Redraw the attached panorama EXACTLY as it is: same 3:1 format (3072x1024 pixels), same drawing style, same sky, same clouds, same colours, same High Tatras on the left, same fields, same village with the white church, same wheat in front, same left and right edges.
+
+Only ONE change: remove the castle and its walls completely. The hill where it stood becomes lower and softer: a simple rounded green hill with a few bushes, no higher than the wooded hills on its left and on its right. No castle, no ruin and no tower anywhere.
+
+No text, no characters, no road.""",
+    check="**plus aucun château**, une colline **basse** à sa place, et tout le reste **identique**, surtout les deux bords gauche et droit."))
+
 INTRO = """Zajko Rally, spéciale {n} : {what}.
 
 • 4 cartes : deux moitiés d'horizon, les lieux, les alentours. Une seule conversation ChatGPT, dans l'ordre.
