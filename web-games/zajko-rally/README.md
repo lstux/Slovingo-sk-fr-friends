@@ -53,6 +53,6 @@ Tester : `python3 -m http.server` dans `web-games/`, puis `http://localhost:8000
 
 ## À faire
 
-- Images des casques (`art/PROMPTS_prilby.md`, 5 cartes) : `pilot`, `kopilot`, puis les retouches `auto`, `smyk`, `titul`.
+- Casques des enfants (`art/PROMPTS_deti.md`, 4 cartes) : `auto`, `smyk`, `smyk_p` (dérapages à droite, Gab au volant), `titul`.
 - **Slovaque à faire relire par un natif**, surtout `vracák` et `horizont` (jargon de rallye) et `Pomaly ďalej zájdeš`.
 - Essais sur un vrai téléphone : fluidité, taille des boutons, moment des annonces.

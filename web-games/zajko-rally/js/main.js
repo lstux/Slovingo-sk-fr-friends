@@ -1,16 +1,16 @@
 // Zajko Rally : ecrans, commandes, voix et sons. La conduite est dans sim.js, l'image dans view.js.
-import { STAGES } from './stages.js?v=23';
-import { buildTrack } from './track.js?v=23';
-import { Sim, bot, MODES, params } from './sim.js?v=23';
-import { garage, sliders, effects } from './garage.js?v=23';
-import { radio as makeRadio, FIRST } from './radio.js?v=23';
-import { echo } from './okolo.js?v=23';
-import { sound as makeSound } from './zvuk.js?v=23';
-import { PAINTED } from './art.js?v=23';
-import { View } from './view.js?v=23';
+import { STAGES } from './stages.js?v=24';
+import { buildTrack } from './track.js?v=24';
+import { Sim, bot, MODES, params } from './sim.js?v=24';
+import { garage, sliders, effects } from './garage.js?v=24';
+import { radio as makeRadio, FIRST } from './radio.js?v=24';
+import { echo } from './okolo.js?v=24';
+import { sound as makeSound } from './zvuk.js?v=24';
+import { PAINTED } from './art.js?v=24';
+import { View } from './view.js?v=24';
 
 // Une ancienne page gardee en memoire par le telephone, avec ce code plus recent : on recharge la bonne page (une seule fois).
-const VERSION = '23';
+const VERSION = '24';
 if (document.body.dataset.v !== VERSION) {
   const l = document.querySelector('#loading'), again = location.search.includes('maj=' + VERSION);
   l.textContent = again ? 'Une ancienne version est restée en mémoire : ferme cet onglet et rouvre le jeu.' : 'Mise à jour du jeu…';
@@ -70,7 +70,7 @@ function input() {
 
 // ---------------------------------------------------------------- bulles
 // un portrait : la case d'une planche peinte (pilot : Gab casque, kopilot : Andrea casquee), sinon l'ancien portrait
-const portrait = (el, who, sheet, cell, old) => { const p = PAINTED[sheet]; el.style.backgroundImage = `url(${p || `art/portraits/${who}-${old}.webp`})`; el.style.backgroundSize = p ? '400% 200%' : 'contain'; el.style.backgroundPosition = p ? `${(cell % 4) * 100 / 3}% ${(cell >> 2) * 100}%` : 'center bottom'; };
+const portrait = (el, who, sheet, cell, old) => { const p = PAINTED[sheet]; el.style.backgroundImage = `url(${p || `art/portraits/${who}-${old}.webp`})`; const Z = 1.14, R = el.clientWidth / el.clientHeight || 1; /* case de 1,5 de large, posee en bas, un peu agrandie */ el.style.backgroundSize = p ? `auto ${Z * 200}%` : 'contain'; el.style.backgroundPosition = p ? `${((cell % 4 + .5) * 1.5 * Z - R / 2) / (6 * Z - R) * 100}% ${(((cell >> 2) + 1) * Z - 1) / (2 * Z - 1) * 100}%` : 'center bottom'; };
 const FACE = { ok: [0, 'content'], think: [1, 'think'], wow: [2, 'bravo'], oops: [3, 'comfort'] };
 const face = (n) => portrait($('#face'), 'andrea', 'kopilot', ...FACE[n]);
 // Gab, dans son coin : une petite replique de temps en temps, sans voix (la voix reste a Andrea). [case, ancien portrait, sk, fr]
@@ -102,7 +102,7 @@ function events() {
   for (const e of sim.events.splice(0)) {
     if (GAB[e.type] && (e.type !== 'drift') && (e.type !== 'scrape' || e.hard > .2)) gab(e.type, e.type === 'crash' || e.type === 'reset' || e.type === 'finish');
     if (e.type === 'note') showNote(e.note);
-    else if (e.type === 'scrape') { beep(160, .12, .1, 'sawtooth'); view.sparks(...pos()); if (e.hard > .2) navigator.vibrate?.(40); } else if (e.type === 'crash') { beep(90, .35, .3, 'square'); navigator.vibrate?.(120); face('oops'); const m = HIT[e.what] || (/^(smrek|suchy|jarabina)/.test(e.what) ? ['To bol strom.', 'C\'était un arbre.'] : ['To bola značka.', 'C\'était un panneau.']); chat('🐰', ...m, true); view.puff(...pos(), 8, 1.6); } else if (e.type === 'reset') { chat('🧭', 'Prepočítavam trasu…', 'Recalcul de l\'itinéraire…', true); face('oops'); } else if (e.type === 'jump') chat('🧢', 'Juchú!', 'Youhou !', false);
+    else if (e.type === 'scrape') { beep(160, .12, .1, 'sawtooth'); view.sparks(...pos()); if (e.hard > .2) navigator.vibrate?.(40); } else if (e.type === 'crash') { beep(90, .35, .3, 'square'); navigator.vibrate?.(120); face('oops'); const m = HIT[e.what] || (/^(suchy|jarabina)/.test(e.what) || stage.forest.some((f) => f[0] === e.what) ? ['To bol strom.', 'C\'était un arbre.'] : ['To bola značka.', 'C\'était un panneau.']); chat('🐰', ...m, true); view.puff(...pos(), 8, 1.6); } else if (e.type === 'reset') { chat('🧭', 'Prepočítavam trasu…', 'Recalcul de l\'itinéraire…', true); face('oops'); } else if (e.type === 'jump') chat('🧢', 'Juchú!', 'Youhou !', false);
     else if (e.type === 'land') { beep(120, .15, .2, 'square'); view.puff(...pos(), 5, 1.1); } else if (e.type === 'finish') finish(e.time);
   }
 }
