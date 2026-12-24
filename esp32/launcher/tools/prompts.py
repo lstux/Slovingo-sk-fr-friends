@@ -50,6 +50,17 @@ Under his feet, only the roof and a strip of the red and cream side of the tram 
 
 {STYLE}""",
   check="**Gab très grand et reconnaissable** même en plissant les yeux ; ciel clair derrière lui ; rien de coupé en haut des oreilles ; **aucun texte** (le launcher écrit le nom à côté)."),
+ dict(n=4, title="La vignette de la manette Bluetooth", file="manette_src.png", kind="vignette 16:9, image pleine", ref=None,
+  attach="À la suite de la vignette de Zajko Run, dans la même conversation. Elle remplace le petit dessin provisoire de la dernière ligne de la liste.",
+  prompt=f"""Now draw another thumbnail of the same series: same drawing style, same thickness of outlines, same way of filling the picture as the Zajko Run thumbnail. {WIDE}
+
+Close-up of a small white handheld game console, seen from the front, held firmly by the two orange paws of the fox Gab, with the cuffs of his royal blue hoodie visible at the bottom left and right corners. The console is wider than tall, with rounded corners: a black cross-shaped direction pad on the left, a dark blank screen in the middle, two round orange buttons on the right. It is BIG: it fills about 80% of the width. From its top edge, three simple thick white curved radio waves go up, to show that it is a wireless controller. Gab's face is not visible.
+Plain warm yellow background, nothing else. No logo, no brand and no letters on the console or its buttons.
+
+{TINY}
+
+{STYLE}""",
+  check="on comprend **« manette sans fil »** en un coup d'œil ; écran **vide** ; aucune lettre sur les boutons ; fond jaune, bien différent du bleu de Zajko Run."),
  dict(title="Modèle pour le prochain jeu", file="<id-du-jeu>_src.png", kind="vignette 16:9, image pleine", ref=None,
   attach="**À garder pour plus tard** : rien à générer aujourd'hui. À la suite de la vignette 2, dans la même conversation, pour que toutes se ressemblent. Remplace la phrase entre crochets.",
   prompt=f"""Now draw the thumbnail of another game, as part of the same series: same drawing style, same thickness of outlines, same way of filling the picture as the Zajko Run thumbnail. {WIDE}
@@ -63,10 +74,11 @@ The main subject fills about 85% of the height. The main colour of the backgroun
 {STYLE}""",
   check="une couleur de fond **différente des autres vignettes** ; un seul sujet, très grand ; aucun texte."),
 ]
-for i, c in enumerate(CARDS, 1):
-    c.update(n=i, g=G if i < 3 else "Pour plus tard")
+# numeros fixes : la page de suivi garde les cases cochees par numero
+for n, c in zip((1, 2, 4, 3), CARDS):
+    c.update(n=n, g=G if n != 3 else "Pour plus tard")
 
-INTRO = """Deux images pour habiller le launcher de l'ODROID-GO, et un modèle pour les jeux à venir.
+INTRO = """Trois images pour habiller le launcher de l'ODROID-GO, et un modèle pour les jeux à venir.
 
 • Une seule conversation ChatGPT, dans l'ordre : le style suit d'une image à l'autre.
 • L'image à joindre s'ouvre avec le bouton « Ouvrir la référence » de chaque carte.
@@ -99,7 +111,7 @@ def page(path):
     t = re.sub(r'(<meta name="claude:search" content=")[^"]*', r"\1Page de suivi des prompts d'images du launcher ODROID-GO : fond d'écran, vignette de Zajko Run et modèle pour les jeux suivants. Une carte par image, avec la référence à joindre, le prompt à copier, les points à vérifier, une case « générée » et une note.", t, count=1)
     # la premiere ligne de la page parle de l'essai graphique de Zajko Run
     a, b = t.index("el('p', {}, ed < essai.length"), t.index("const root = $('#root')")
-    t = t[:a] + "el('p', {}, ed < essai.length ? ed + ' image' + (ed > 1 ? 's' : '') + ' sur ' + essai.length + ' générée' + (ed > 1 ? 's' : '') + '.' : 'Les deux images sont prêtes : envoie-les à Claude dans la conversation.')));\n  " + t[b:]
+    t = t[:a] + "el('p', {}, ed < essai.length ? ed + ' image' + (ed > 1 ? 's' : '') + ' sur ' + essai.length + ' générée' + (ed > 1 ? 's' : '') + '.' : 'Les images sont prêtes : envoie-les à Claude dans la conversation.')));\n  " + t[b:]
     t = t.replace("100 * done / cards.length", "100 * ed / essai.length").replace("}, 'Image à joindre')", "}, c.ref ? 'Image à joindre' : 'Rien à joindre')")
     open(path, "w", encoding="utf-8").write(t.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")))
 

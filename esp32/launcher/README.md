@@ -13,6 +13,8 @@ existants s'installent tels quels. En plus, il télécharge les jeux d'un **cata
 | MENU | reprendre le jeu installé |
 | B tenu à l'allumage | revenir au launcher depuis n'importe quel jeu |
 
+La dernière ligne de la liste, **Manette Bluetooth**, change la console en manette sans fil (voir plus bas).
+
 ## Installer
 
 Depuis [la page de flash](https://lstux.github.io/Slovingo-sk-fr-friends/games/odroid/) (Chrome ou Edge, sur un
@@ -47,6 +49,20 @@ Seul https est accepté, certificats vérifiés ; un fichier incomplet ou diffé
 
 Un jeu qui veut revenir au launcher choisit la partition `factory` et redémarre (voir `backToLauncher()` dans
 `../zajko-run/src/main_odroid_idf.cpp`) : c'est la règle du firmware d'origine.
+
+## Manette Bluetooth
+
+A sur « Manette Bluetooth » : la console redémarre en manette et y reste, même éteinte et rallumée. Sur l'ordinateur ou le
+téléphone, ajouter l'appareil **Zajko Pad**. On en sort en tenant MENU deux secondes, ou B à l'allumage.
+
+- C'est une manette BLE (profil HID) : Windows, Linux, macOS, Android. Pas iPhone ni iPad, pas les consoles de salon.
+- Croix : stick gauche tout ou rien et chapeau. Boutons : A 1, B 2, VOLUME 7, SELECT 11, START 12, MENU (appui court) 13.
+- Trois appareils gardés au plus ; le plus ancien laisse sa place. Les clés sont dans `nvs`, avec les sauvegardes des jeux.
+- Le Wi-Fi et le Bluetooth ne tiennent pas ensemble en mémoire vive, d'où les redémarrages (`src/bt.cpp`, `src/net.cpp`).
+- Après un plantage, la console revient au launcher plutôt que de redémarrer en boucle.
+- Zajko Run et le rallye, sur le web, reconnaissent ces boutons. Le navigateur ne voit la manette qu'après un premier appui.
+
+`src/core/pad.h` contient la description HID et le rapport, testés sur PC : `make -C sim pad`.
 
 ## Flash (16 Mo)
 

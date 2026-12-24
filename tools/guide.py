@@ -333,6 +333,8 @@ RUN["sections"] = [
         test("la3", "Télécharger et lancer Zajko Run", "A dans le catalogue, puis A et A. Noter la durée de l'installation. La sauvegarde du jeu est-elle toujours là ?"),
         test("la4", "Revenir au launcher", "MENU tenu une seconde dans Zajko Run ; et B tenu en allumant."),
         test("la5", "Un autre .fw", "Un émulateur ou un autre jeu déjà sur la carte s'installe et démarre."),
+        test("la7", "Manette Bluetooth", "Dernière ligne de la liste, A. Sur l'ordinateur ou Android, ajouter « Zajko Pad ». Chaque bouton s'allume à l'écran ; essayer Zajko Run et le rallye en version web."),
+        test("la8", "Manette : se reconnecter, puis en sortir", "Éteindre et rallumer : elle se reconnecte seule. Puis MENU tenu deux secondes : le launcher revient, et le Wi-Fi marche toujours."),
         test("la6", "Éteindre pendant une installation", "Au rallumage, le launcher revient et permet de recommencer."),
     ]),
     ("ecarts", "3 · Écarts avec le scénario v2 « Circuit fermé »", "À vérifier en jouant : le jeu suit l'ancienne histoire. Noter ce qui doit changer.", [

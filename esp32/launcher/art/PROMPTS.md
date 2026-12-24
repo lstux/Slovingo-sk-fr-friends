@@ -2,7 +2,7 @@
 
 *Généré par `tools/prompts.py` : modifier le script, pas ce fichier.*
 
-Deux images pour habiller le launcher de l'ODROID-GO, et un modèle pour les jeux à venir.
+Trois images pour habiller le launcher de l'ODROID-GO, et un modèle pour les jeux à venir.
 
 • Une seule conversation ChatGPT, dans l'ordre : le style suit d'une image à l'autre.
 • L'image à joindre s'ouvre avec le bouton « Ouvrir la référence » de chaque carte.
@@ -48,6 +48,23 @@ Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean 
 ```
 
 À vérifier : **Gab très grand et reconnaissable** même en plissant les yeux ; ciel clair derrière lui ; rien de coupé en haut des oreilles ; **aucun texte** (le launcher écrit le nom à côté).
+
+## 4. La vignette de la manette Bluetooth : `art/manette_src.png` (vignette 16:9, image pleine)
+
+**À joindre** : À la suite de la vignette de Zajko Run, dans la même conversation. Elle remplace le petit dessin provisoire de la dernière ligne de la liste.
+
+```
+Now draw another thumbnail of the same series: same drawing style, same thickness of outlines, same way of filling the picture as the Zajko Run thumbnail. Landscape 16:9 (1536x864 pixels), a full picture right to the edges, no frame, no rounded corners.
+
+Close-up of a small white handheld game console, seen from the front, held firmly by the two orange paws of the fox Gab, with the cuffs of his royal blue hoodie visible at the bottom left and right corners. The console is wider than tall, with rounded corners: a black cross-shaped direction pad on the left, a dark blank screen in the middle, two round orange buttons on the right. It is BIG: it fills about 80% of the width. From its top edge, three simple thick white curved radio waves go up, to show that it is a wireless controller. Gab's face is not visible.
+Plain warm yellow background, nothing else. No logo, no brand and no letters on the console or its buttons.
+
+This picture will be shrunk to a TINY thumbnail, only 86x48 pixels: ONE big subject, a strong readable silhouette, thick outlines, very few big shapes, bright clear colours, strong contrast between the subject and the background. No small details.
+
+Style: Classic 2D hand-drawn animated-film style (not 3D, not pixel art): clean ink outlines, flat colours with soft cel shading. No text, no letters, no numbers, no labels, no watermark.
+```
+
+À vérifier : on comprend **« manette sans fil »** en un coup d'œil ; écran **vide** ; aucune lettre sur les boutons ; fond jaune, bien différent du bleu de Zajko Run.
 
 ## 3. Modèle pour le prochain jeu : `art/<id-du-jeu>_src.png` (vignette 16:9, image pleine)
 
