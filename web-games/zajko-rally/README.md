@@ -38,6 +38,7 @@ Sept spéciales de 2 à 3 minutes, dans l'ordre du roadtrip :
 | `js/sim.js` | la conduite, sans affichage, et le robot de test |
 | `js/zvuk.js` | tous les sons, fabriqués par le code : moteur et boîte de vitesses, pneus, revêtements, turbo, fanfare |
 | `js/okolo.js` | ce qu'on entend autour : arbres, public, animaux, clochers, trams, d'après la position des décors |
+| `js/radio.js` | Rádio Zajko : six morceaux composés pour le jeu (partitions et petit synthétiseur), calculés dans un worker |
 | `js/view.js` | la 3D (Three.js 0.170, copié dans `vendor/`, pas de CDN) |
 | `js/art.js` | les planches d'images ; un dessin provisoire remplace chaque image pas encore peinte |
 | `js/main.js` | écrans, commandes, voix, sons |
@@ -52,5 +53,6 @@ Tester : `python3 -m http.server` dans `web-games/`, puis `http://localhost:8000
 
 ## À faire
 
+- Images des casques (`art/PROMPTS_prilby.md`, 5 cartes) : `pilot`, `kopilot`, puis les retouches `auto`, `smyk`, `titul`.
 - **Slovaque à faire relire par un natif**, surtout `vracák` et `horizont` (jargon de rallye) et `Pomaly ďalej zájdeš`.
 - Essais sur un vrai téléphone : fluidité, taille des boutons, moment des annonces.
