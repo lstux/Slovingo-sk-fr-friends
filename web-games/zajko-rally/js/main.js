@@ -65,6 +65,8 @@ nav.addEventListener('contextmenu', (e) => e.preventDefault());
 function input() {
   const p = [...(navigator.getGamepads?.() || [])].find((g) => g && g.connected), ax = p ? p.axes[0] : 0;
   const steer = (keys.l ? 1 : 0) - (keys.r ? 1 : 0) || (Math.abs(ax) > .15 ? -ax : 0), brake = keys.b || (p && p.buttons[6]?.value) || 0, hand = keys.h || (p && p.buttons[0]?.pressed ? 1 : 0);
+  // l'ODROID-GO en manette (« Zajko Pad ») n'a pas de gachettes : memes boutons que le rallye de la console
+  if (p && /zajko|02e5/i.test(p.id)) { const on = (i) => !!p.buttons[i]?.pressed, b = brake || (p.axes[1] > .5 ? 1 : 0); return { steer, brake: b, hand: hand && !on(0) || on(1) || keys.h ? 1 : 0, gas: !b && (keys.g || on(0) || p.axes[1] < -.5) ? 1 : 0 }; }
   return { steer, brake, hand, gas: brake ? 0 : (touch && auto && !p) || keys.g || (p && p.buttons[7]?.value) || 0 };
 }
 

@@ -83,7 +83,7 @@ def safe(f):
 shutil.copy(os.path.join(HERE, "..", "..", "zajko-run", "tools", "mkfw.py"), W)
 new_flash()
 run("sans_carte", "A", opts=("--sd", "/n/existe/pas"))
-run("carte_vide", "D", "A", "E")
+run("carte_vide", "D", "E")
 
 one = make_fw(os.path.join(FWDIR, "Alpha.fw"), 10)
 two = make_fw(os.path.join(FWDIR, "beta.fw"), 11, 400000, "Un autre jeu")
