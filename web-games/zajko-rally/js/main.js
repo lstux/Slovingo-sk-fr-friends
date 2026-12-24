@@ -1,12 +1,13 @@
 // Zajko Rally : ecrans, commandes, voix et sons. La conduite est dans sim.js, l'image dans view.js.
-import { STAGES } from './stages.js?v=20';
-import { buildTrack } from './track.js?v=20';
-import { Sim, bot, MODES, params } from './sim.js?v=20';
-import { garage, sliders, effects } from './garage.js?v=20';
-import { View } from './view.js?v=20';
+import { STAGES } from './stages.js?v=21';
+import { buildTrack } from './track.js?v=21';
+import { Sim, bot, MODES, params } from './sim.js?v=21';
+import { garage, sliders, effects } from './garage.js?v=21';
+import { sound as makeSound } from './zvuk.js?v=21';
+import { View } from './view.js?v=21';
 
 // Une ancienne page gardee en memoire par le telephone, avec ce code plus recent : on recharge la bonne page (une seule fois).
-const VERSION = '20';
+const VERSION = '21';
 if (document.body.dataset.v !== VERSION) {
   const l = document.querySelector('#loading'), again = location.search.includes('maj=' + VERSION);
   l.textContent = again ? 'Une ancienne version est restée en mémoire : ferme cet onglet et rouvre le jeu.' : 'Mise à jour du jeu…';
@@ -24,23 +25,19 @@ if (!MODES[mode]) mode = 'lahke';
 const fmt = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 
 // ---------------------------------------------------------------- voix et sons
-let ac = null, eng, engG, skidG, windG, rumG, rumF, lfo, lfoG, voice = null;
+let ac = null, snd = null, voice = null, talkT = 0, motorVol = store.get('motor', .7);   // talkT : jusqu'a quand quelqu'un parle
 const pickVoice = () => { if ('speechSynthesis' in window) voice = speechSynthesis.getVoices().find((v) => /^sk/i.test(v.lang)) || null; };
 pickVoice(); if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
 function speak(sk, force) {
   if (!sound && !force) return; if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(sk.replace(/[!…]/g, '')); u.lang = 'sk-SK'; if (voice) u.voice = voice; u.rate = 1.12 * (stage.rate || 1); u.pitch = 1.12; speechSynthesis.speak(u);
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(sk.replace(/[!…]/g, '')); u.lang = 'sk-SK'; if (voice) u.voice = voice; u.rate = 1.12 * (stage.rate || 1); u.pitch = 1.12; talkT = performance.now() + 500 + sk.length * 85; u.onend = () => { talkT = Math.min(talkT, performance.now() + 120); }; speechSynthesis.speak(u);
 }
-function audio() {
-  if (ac || !(window.AudioContext || window.webkitAudioContext)) return; ac = new (window.AudioContext || window.webkitAudioContext)();
-  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; engG = ac.createGain(); engG.gain.value = 0; eng = ['sawtooth', 'square'].map((ty, i) => { const o = ac.createOscillator(); o.type = ty; o.detune.value = i * 9; o.connect(lp); o.start(); return o; }); lp.connect(engG).connect(ac.destination);
-  const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = ac.createBufferSource(); n.buffer = b; n.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; skidG = ac.createGain(); skidG.gain.value = 0; n.connect(bp).connect(skidG).connect(ac.destination); const wl = ac.createBiquadFilter(); wl.type = 'lowpass'; wl.frequency.value = 420; windG = ac.createGain(); windG.gain.value = 0; n.connect(wl).connect(windG).connect(ac.destination);
-  rumF = ac.createBiquadFilter(); rumF.type = 'bandpass'; rumF.Q.value = .8; rumG = ac.createGain(); rumG.gain.value = 0; lfo = ac.createOscillator(); lfo.type = 'square'; lfoG = ac.createGain(); lfoG.gain.value = 0; lfo.connect(lfoG).connect(rumG.gain); lfo.start(); n.connect(rumF).connect(rumG).connect(ac.destination); n.start();   // le bruit du revetement ; paves : hache par lfo
+function audio() { if (ac || !(window.AudioContext || window.webkitAudioContext)) return; ac = new (window.AudioContext || window.webkitAudioContext)(); snd = makeSound(ac); snd.level = motorVol; }
+function beep(...a) { if (snd && sound) snd.beep(...a); }
+function engine(run, dt = .016) {
+  if (!snd) return; const on = run && sound, z = sim.surf && (stage.surf || []).find((u) => sim.s >= u.a && sim.s < u.b);
+  snd.frame(dt, on ? { v: sim.v, vmax: sim.m.vmax, gas: sim.gas ? 1 : 0, brake: sim.braking, air: sim.air, off: sim.off, drift: sim.drift, slip: sim.slip, surf: z?.type, loose: z && z.type !== 'macky', turbo: shop.on.zadok === 'chladnicka' } : null, performance.now() < talkT);
 }
-function beep(f, t = .12, v = .12, ty = 'triangle') { if (!ac || !sound) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = ty; o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + t); }
-function engine(run) { if (!ac) return; const on = run && sound, r = sim.v / sim.m.vmax, gear = Math.min(4, Math.floor(r * 5)), rev = (r * 5 - gear) * .55 + .45; eng.forEach((o, i) => o.frequency.setTargetAtTime((46 + rev * 88 + gear * 13) * (i ? .5 : 1), ac.currentTime, .05)); engG.gain.setTargetAtTime(on ? .05 : 0, ac.currentTime, .1); windG.gain.setTargetAtTime(on ? .3 * r * r : 0, ac.currentTime, .15); skidG.gain.setTargetAtTime(on ? Math.min(.17, (sim.drift ? .05 + Math.abs(sim.slip) * .12 : 0) + (sim.off && sim.v > 5 ? .06 : 0)) : 0, ac.currentTime, .06);
-  const R = sim.surf && !sim.air && RUM[(stage.surf || []).find((z) => sim.s >= z.a && sim.s < z.b)?.type], T = ac.currentTime, vol = on && R ? R[1] * Math.min(1, sim.v / 25) : 0; if (R) { rumF.frequency.setTargetAtTime(R[0], T, .08); lfo.frequency.setTargetAtTime(6 + sim.v * .7, T, .05); } rumG.gain.setTargetAtTime(vol, T, .08); lfoG.gain.setTargetAtTime(R ? vol * R[2] : 0, T, .08); }
-const RUM = { sotolina: [2300, .13, .15], polna: [260, .3, .45], blato: [520, .2, .2], macky: [330, .26, .85] };   // hauteur, volume, saccade
 
 // ---------------------------------------------------------------- commandes
 const keys = {}, KEY = { ArrowLeft: 'l', KeyA: 'l', KeyQ: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'g', KeyW: 'g', KeyZ: 'g', ArrowDown: 'b', KeyS: 'b', Space: 'h' };
@@ -100,15 +97,15 @@ function finish(t) {
 }
 const COUNT = [['Štart!', 'Partez !'], ['Jeden', 'Un'], ['Dva', 'Deux'], ['Tri', 'Trois']];
 function tick(dt) {
-  if (state === 'title') { const i = bot(sim, .8); sim.braking = i.brake; sim.step(dt, i); sim.events.length = 0; if (sim.done) fresh('lahke'), sim.running = true; } else if (state === 'count') { const a = Math.ceil(count); count -= dt; const b = Math.ceil(count); if (b !== a && b >= 0 && b < 4) { const c = COUNT[b]; if (c) { $('#count').textContent = c[0]; $('#count').classList.remove('pop'); void $('#count').offsetWidth; $('#count').classList.add('pop'); speak(c[0]); beep(b ? 440 : 880, b ? .15 : .4, .2); } } if (count <= 0) { state = 'race'; document.body.dataset.state = state; sim.running = true; setTimeout(() => { $('#count').textContent = ''; }, 700); } } else if (state === 'race') {
-    const i = input(); sim.braking = i.brake; sim.step(dt, i); events(); const p = stage.places[placeI]; if (p && sim.s > p.s) { placeI++; $('#place').innerHTML = ''; const b = document.createElement('b'), f = document.createElement('span'); b.textContent = p.sk; f.textContent = p.fr; $('#place').append(b, f); $('#place').classList.add('on'); setTimeout(() => $('#place').classList.remove('on'), 4200); }
+  if (state === 'count') sim.gas = input().gas; if (state === 'title') { const i = bot(sim, .8); sim.braking = i.brake; sim.step(dt, i); sim.events.length = 0; if (sim.done) fresh('lahke'), sim.running = true; } else if (state === 'count') { const a = Math.ceil(count); count -= dt; const b = Math.ceil(count); if (b !== a && b >= 0 && b < 4) { const c = COUNT[b]; if (c) { $('#count').textContent = c[0]; $('#count').classList.remove('pop'); void $('#count').offsetWidth; $('#count').classList.add('pop'); speak(c[0]); beep(b ? 440 : 880, b ? .15 : .4, .2); } } if (count <= 0) { if (snd && sound && shop.on.motor === 'kazeta') snd.brass(.75); state = 'race'; document.body.dataset.state = state; sim.running = true; setTimeout(() => { $('#count').textContent = ''; }, 700); } } else if (state === 'race') {
+    const i = input(); sim.braking = i.brake; sim.gas = sim.done ? 0 : i.gas; sim.step(dt, i); events(); const p = stage.places[placeI]; if (p && sim.s > p.s) { placeI++; $('#place').innerHTML = ''; const b = document.createElement('b'), f = document.createElement('span'); b.textContent = p.sk; f.textContent = p.fr; $('#place').append(b, f); $('#place').classList.add('on'); setTimeout(() => $('#place').classList.remove('on'), 4200); }
     const w = stage.talk[talkI]; if (w && sim.s > w[0]) { talkI++; chat(w[1], w[2], w[3], false); }
     if (!saidKids && sim.s > track.len * .52) { saidKids = true; chat('🐇', 'Už sme tam?', 'On est arrivés ?', false); }
   }
   if (chatT > 0 && (chatT -= dt) <= 0) $('#chat').classList.remove('on');
 }
 function hud() { $('#speed').textContent = Math.round(sim.v * 3.6); $('#time').textContent = fmt(sim.time); $('#bar i').style.width = (100 * Math.min(1, sim.s / track.finish)).toFixed(1) + '%'; }
-function loop(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (state !== 'pause' && state !== 'load' && !busy) { acc += dt; while (acc >= 1 / 120) { tick(1 / 120); acc -= 1 / 120; } } if (state !== 'load' && !busy) { view.frame(sim, state === 'pause' ? 0 : dt); if (state !== 'title') { hud(); engine(state === 'race' && !sim.done); } } requestAnimationFrame(loop); }
+function loop(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (state !== 'pause' && state !== 'load' && !busy) { acc += dt; while (acc >= 1 / 120) { tick(1 / 120); acc -= 1 / 120; } } if (state !== 'load' && !busy) { view.frame(sim, state === 'pause' ? 0 : dt); if (state !== 'title') { hud(); engine(state === 'race' || state === 'count', dt); } } requestAnimationFrame(loop); }
 
 let back = 'title'; const open = (id) => { back = state === 'pause' ? 'pause' : 'title'; if (id === 'garage') shop.open(); show(id); }; const close = () => { if (back === 'title') title(); else show(back); };
 $('#toGarage').addEventListener('click', () => { audio(); open('garage'); }); document.querySelectorAll('[data-tune]').forEach((b) => b.addEventListener('click', () => open('tune'))); document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', close));
@@ -117,6 +114,7 @@ for (const b of document.querySelectorAll('[data-title]')) b.addEventListener('c
 document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode; store.set('mode', mode); title(); }));
 $('#subs').addEventListener('click', () => { subs = (subs + 1) % 3; store.set('subs', subs); $('#subs').textContent = SUBS[subs][0]; });
 const syncAuto = () => { $('#auto').textContent = auto ? 'Plyn : sám (accélération automatique)' : 'Plyn : tvoj palec (tu accélères)'; document.body.dataset.auto = auto ? 1 : 0; }; $('#auto').addEventListener('click', () => { auto = !auto; store.set('auto', auto); syncAuto(); }); syncAuto();
+const vol = $('#motor'); vol.value = motorVol; vol.addEventListener('input', () => { motorVol = +vol.value; store.set('motor', motorVol); if (snd) snd.level = motorVol; });
 const syncSound = () => { $('#snd').textContent = sound ? '🔊' : '🔇'; }; $('#snd').addEventListener('click', () => { sound = !sound; store.set('sound', sound); syncSound(); if (!sound && 'speechSynthesis' in window) speechSynthesis.cancel(); }); syncSound();
 addEventListener('resize', () => view.resize());
 (async () => { track = buildTrack(stage); await view.load(stage, track); title(); requestAnimationFrame(loop); window.__rally = { get sim() { return sim; }, get state() { return state; }, get track() { return track; }, get stage() { return stage; }, choose, STAGES, shop, view, start, bot, tick, hud, setTouch: (v) => { touch = v; }, keys }; })().catch((e) => { $('#loading').textContent = 'Le jeu n\'a pas pu démarrer : ' + e.message; console.error(e); });

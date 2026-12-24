@@ -38,3 +38,4 @@ body[data-state=title] #hud,body[data-state=title] #note,body[data-state=load] #
 .sliders{width:min(100%,560px);display:grid;gap:4px}.sliders label{display:grid;grid-template-columns:128px 1fr 58px;gap:10px;align-items:center;text-align:left;min-height:46px}.sliders small{display:block;opacity:.75;font-size:12px}.sliders input{width:100%;height:34px;accent-color:#f2c14b}.sliders output{text-align:right;font-weight:800}
 @media(min-aspect-ratio:1/1){#title .start{justify-content:flex-start;padding-left:min(6vw,64px)}#title .start .big{margin-left:0}}
 body[data-state=end] #place,body[data-state=end] #chat{display:none}
+.vol{display:grid;justify-items:center;gap:2px;margin:6px 0;font-weight:700}.vol small{opacity:.8;font-weight:400}.vol input{width:min(70vw,260px);height:38px;accent-color:#f2c14b}

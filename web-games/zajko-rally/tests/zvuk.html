@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>Mesure des sons</title><pre id="o"></pre>
+<script type="module">
+// Rend chaque situation sans haut-parleur et mesure : volume efficace, part au-dessus de 300 Hz (ce qu'un telephone sait jouer), crete.
+import { sound } from '../js/zvuk.js';
+const base = { v: 0, vmax: 47, gas: 0, brake: 0, air: false, off: false, drift: 0, slip: 0 };
+const CAS = { ralenti: {}, 'gaz au depart': { gas: 1 }, '60 km/h': { v: 17, gas: 1 }, '140 km/h': { v: 39, gas: 1 }, '140 lache': { v: 39 }, 'derapage asphalte': { v: 18, gas: 1, drift: 1, slip: .6 }, 'derapage gravier': { v: 18, gas: 1, drift: 1, slip: .6, surf: 'sotolina', loose: true }, paves: { v: 35, gas: 1, surf: 'macky' }, boue: { v: 25, gas: 1, surf: 'blato', loose: true }, turbo: { v: 39, gas: 1, turbo: true }, 'Andrea parle': { v: 39, gas: 1, talk: true }, 'moteur a 0': { v: 39, gas: 1, lvl: 0 }, fanfare: { cut: true, brass: true }, coupe: { cut: true } };
+export async function render(c, sec = 2) {
+  const R = 44100, ac = new OfflineAudioContext(1, R * sec, R), s = sound(ac), S = { ...base, ...c }; if (c.lvl !== undefined) s.level = c.lvl; if (c.brass) s.brass(.1);
+  for (let i = 0; i < 90; i++) s.box.step(1 / 60, S);
+  for (let t = 0; t < sec; t += .02) ac.suspend(t).then(() => { s.frame(.02, c.cut ? null : S, c.talk); ac.resume(); });
+  return (await ac.startRendering()).getChannelData(0);
+}
+window.render = render; window.CAS = CAS; const L = [];
+for (const [n, c] of Object.entries(CAS)) {
+  const d = await render(c), a = Math.exp(-6.2832 * 300 / 44100); let e = 0, h = 0, lo = 0, pk = 0, k = 0; for (let i = 0; i < d.length; i++) { lo = a * lo + (1 - a) * d[i]; if (i < 13000) continue; k++; e += d[i] ** 2; h += (d[i] - lo) ** 2; pk = Math.max(pk, Math.abs(d[i])); }
+  const db = (x) => (10 * Math.log10(x / k + 1e-12)).toFixed(1); L.push(`${n.padEnd(20)} volume ${db(e)} dB   >300 Hz ${db(h)} dB   crete ${pk.toFixed(2)}`);
+}
+document.querySelector('#o').textContent = L.join('\n'); window.done = true;
+</script>

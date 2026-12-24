@@ -36,6 +36,7 @@ Sept spéciales de 2 à 3 minutes, dans l'ordre du roadtrip :
 | `js/docasne.js` | les dessins et horizons provisoires |
 | `js/track.js` | la route et le carnet de notes d'Andrea, calculé à partir des virages |
 | `js/sim.js` | la conduite, sans affichage, et le robot de test |
+| `js/zvuk.js` | tous les sons, fabriqués par le code : moteur et boîte de vitesses, pneus, revêtements, turbo, fanfare |
 | `js/view.js` | la 3D (Three.js 0.170, copié dans `vendor/`, pas de CDN) |
 | `js/art.js` | les planches d'images ; un dessin provisoire remplace chaque image pas encore peinte |
 | `js/main.js` | écrans, commandes, voix, sons |
@@ -44,6 +45,7 @@ Sept spéciales de 2 à 3 minutes, dans l'ordre du roadtrip :
 | `tools/make_route.mjs` | aide à tracer une route qui ne se croise pas |
 | `tools/version.py` | **à lancer avant chaque mise en ligne** : change le numéro de version partout |
 | `tests/rally_test.mjs` | `node web-games/zajko-rally/tests/rally_test.mjs` : chaque spéciale se termine dans les trois modes, et il faut vraiment tourner le volant |
+| `tests/zvuk.html` | à ouvrir dans un navigateur : mesure chaque son (volume, et part audible sur un téléphone) |
 
 Tester : `python3 -m http.server` dans `web-games/`, puis `http://localhost:8000/zajko-rally/`.
 
