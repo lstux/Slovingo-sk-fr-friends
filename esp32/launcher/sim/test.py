@@ -83,7 +83,7 @@ def safe(f):
 shutil.copy(os.path.join(HERE, "..", "..", "zajko-run", "tools", "mkfw.py"), W)
 new_flash()
 run("sans_carte", "A", opts=("--sd", "/n/existe/pas"))
-run("carte_vide", "D", "A", "E")
+run("carte_vide", "D", "E")
 
 one = make_fw(os.path.join(FWDIR, "Alpha.fw"), 10)
 two = make_fw(os.path.join(FWDIR, "beta.fw"), 11, 400000, "Un autre jeu")
@@ -103,6 +103,17 @@ o = run("menu_reprend", "M")
 assert "redemarrage" in o
 o = run("casse", "D", "A", "A", "R", "L", "U")
 assert "redemarrage" not in o
+check_game(two)
+
+# la manette : derniere ligne, un redemarrage pour entrer, un pour sortir, et le jeu installe reste choisi nulle part
+o = run("manette_choix", "U", "U", "A")
+kv = open(FLASH + ".kv").read()
+assert "redemarrage" in o and "mode=manette" in kv and flash()[0xD000:0xF000] == b"\xFF" * 0x2000
+safe(flash())
+o = run("manette", "A", "U", "R", "B", "M", "Q", opts=("--sd", "/n/existe/pas"))
+assert "manette Zajko Pad" in o and "redemarrage" in o and "mode=" not in open(FLASH + ".kv").read()
+o = run("manette_reprise", "M")   # MENU dans la liste : le jeu installe repart, sans reinstallation
+assert "redemarrage" in o
 check_game(two)
 
 # un .fw abime : la flash n'est pas touchee

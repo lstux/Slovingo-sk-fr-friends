@@ -7,5 +7,9 @@ $(OUT): $(SRC) $(wildcard ../src/core/*)
 	@mkdir -p ../build
 	$(CXX) -std=gnu++17 -O2 -g -fsanitize=address,undefined -Wall -Wextra -Wno-unused-parameter -I/usr/include/cjson -o $@ $(SRC) -lcjson
 
+pad: test_pad.cpp ../src/core/pad.h
+	@mkdir -p ../build
+	$(CXX) -std=gnu++17 -Wall -Wextra -o ../build/test_pad test_pad.cpp && ../build/test_pad
+
 clean:
 	rm -f $(OUT)

@@ -79,9 +79,12 @@
         if (btn(0)) b |= BTN_A;                  // A (bas)
         if (btn(1) || btn(2)) b |= BTN_B;        // B, X
         if (btn(3)) b |= BTN_A;                  // Y
-        if (btn(9)) b |= BTN_START;
-        if (btn(8)) b |= BTN_SELECT;
-        if (btn(4) || btn(5)) b |= BTN_VOLUME;
+        // manette que le navigateur ne connait pas (l'ODROID-GO en « Zajko Pad ») : numeros bruts, 11 et 12 pour
+        // SELECT et START, 7 pour VOLUME. Sur une manette connue, 10 et 11 sont les sticks enfonces.
+        const raw = p.mapping !== 'standard';
+        if (btn(9) || (raw && btn(11))) b |= BTN_START;
+        if (btn(8) || (raw && btn(10))) b |= BTN_SELECT;
+        if (btn(4) || btn(5) || (raw && btn(6))) b |= BTN_VOLUME;
       }
       this.pad = b;
     }

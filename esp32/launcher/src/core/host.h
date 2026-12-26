@@ -37,4 +37,9 @@ class Host {
   virtual bool portalPoll(std::string& ssid, std::string& pass) = 0;   // true : le formulaire est arrive
   virtual void portalStop() = 0;
   virtual uint32_t random() = 0;
+  // manette Bluetooth : une fois lancee, elle lit elle-meme les boutons, jusqu'au redemarrage
+  struct PadState { bool connected; uint16_t held; int menuPercent; };   // menuPercent = 100 : MENU a ete tenu, on quitte
+  virtual bool padStart(const char* name) = 0;
+  virtual PadState padState() = 0;
+  virtual void brightness(int percent) = 0;
 };

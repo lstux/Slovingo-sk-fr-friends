@@ -20,12 +20,15 @@ class App {
   void run();   // ne rend la main que pour redemarrer
 
  private:
-  struct Item { std::string file, title, sub; std::unique_ptr<FwInfo> fw; };
+  struct Item { std::string file, title, sub; std::unique_ptr<FwInfo> fw; bool pad = false; };   // pad : la manette, derniere ligne
   void scan();
   void loadPage(int first);
   void drawList();
   bool installScreen(const Item& it);   // true : on redemarre
   void catalogueScreen();
+  void padScreen();                     // mode manette Bluetooth : on n'en sort que par un redemarrage
+  void drawPad(const Host::PadState& s);
+  int games() const { return (int)items_.size() - (items_.empty() || !items_.back().pad ? 0 : 1); }
   void drawCatalogue(const std::vector<Jeu>& jeux, int sel);
   bool online();                        // connecte au Wi-Fi, en le reglant s'il le faut
   bool connect(const std::string& ssid, const std::string& pass);

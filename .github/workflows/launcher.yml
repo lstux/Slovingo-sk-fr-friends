@@ -38,6 +38,7 @@ jobs:
       - name: Simulateur PC (catalogue, installation, pannes)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libcjson-dev
+          make -C sim pad
           make -C sim
           python3 sim/test.py
 
@@ -61,6 +62,7 @@ jobs:
           test $(stat -c %s dist/launcher-firmware.bin) -le 2031616
           grep -E 'FACTORY_RESET|DANGEROUS_WRITE_ALLOWED|^CONFIG_SPIRAM=|LFN_HEAP|PHY_CALIBRATION_AND' sdkconfig.odroid-go
           grep -q '^CONFIG_BOOTLOADER_DATA_FACTORY_RESET=""' sdkconfig.odroid-go
+          grep -q '^CONFIG_BT_NIMBLE_ENABLED=y' sdkconfig.odroid-go
           grep -q '^CONFIG_BOOTLOADER_NUM_PIN_FACTORY_RESET=33' sdkconfig.odroid-go
 
       - uses: actions/upload-artifact@v4
