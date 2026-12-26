@@ -32,10 +32,11 @@
 <main>
 <p><a href="../index.html">‹ Jeux</a></p>
 <h1>Zajko Launcher</h1>
-<p>Il remplace le firmware d'origine de l'ODROID-GO. Il lance les mêmes jeux <code>.fw</code> depuis la carte SD, et il sait télécharger les nôtres tout seul, en Wi-Fi.</p>
+<p>Il remplace le firmware d'origine de l'ODROID-GO. Il lance les mêmes jeux <code>.fw</code> depuis la carte SD, et il sait télécharger les nôtres tout seul, en Wi-Fi. Il peut aussi changer la console en manette Bluetooth.</p>
 <div class="screens">
-  <img src="liste.png" width="320" height="240" alt="La liste des jeux de la carte SD">
-  <img src="catalogue.png" width="320" height="240" alt="Le catalogue en ligne, avec Zajko Run">
+  <img src="liste.png?v=12" width="320" height="240" alt="La liste des jeux de la carte SD">
+  <img src="catalogue.png?v=12" width="320" height="240" alt="Le catalogue en ligne, avec Zajko Run et Zajko Rally">
+  <img src="manette.png" width="320" height="240" alt="Le mode manette, connecté, bouton A enfoncé">
 </div>
 
 <h2>Installer</h2>
@@ -71,6 +72,14 @@ esptool.py --baud 460800 read_flash 0 0x1000000 odroid-go.bin</code></pre>
   <tr><td>B à l'allumage</td><td>Revenir au launcher depuis n'importe quel jeu : tiens B deux secondes en allumant.</td></tr>
 </table>
 <p style="margin-top:14px">Tes propres <code>.fw</code> se posent dans <code>/odroid/firmware</code> sur la carte SD, comme avant.</p>
+
+<h2>La manette Bluetooth</h2>
+<ol>
+  <li>Choisis la dernière ligne de la liste, « Manette Bluetooth », puis A.</li>
+  <li>Sur l'ordinateur ou le téléphone Android, ajoute l'appareil <b>Zajko Pad</b>. Ensuite, il se reconnecte tout seul.</li>
+  <li>Pour revenir au launcher, tiens <b>MENU</b> deux secondes.</li>
+</ol>
+<p class="dim">Elle ne marche pas avec un iPhone, un iPad ou une console de salon. Dans le navigateur, appuie d'abord sur un bouton pour que le jeu voie la manette.</p>
 
 <h2>Le catalogue</h2>
 <ul id="jeux"><li class="dim">Chargement…</li></ul>

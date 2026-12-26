@@ -247,7 +247,7 @@ RUN["parts"] = [
     ("Conception v2 « Circuit fermé »", "ok", "docs/Run-conception.md : 6 mondes de 2 niveaux, validée le 20 déc."),
     ("Réécriture des niveaux et des images", "wip", "mondes 1 à 6 codés et peints ; même moteur, rendu console et rendu web fin"),
     ("Éditeur de niveaux", "wip", "web-games/zajko-run-editeur ; les .txt se jouent sur le web et depuis la carte SD ; à essayer"),
-    ("Launcher ODROID-GO", "wip", "esp32/launcher, remplace le firmware d'origine ; 1.1 validée par Eric sur la vraie console le 26 déc. 2026 ; 1.2 (manette Bluetooth) à essayer"),
+    ("Launcher ODROID-GO", "ok", "esp32/launcher, remplace le firmware d'origine ; 1.1 puis 1.2 (manette Bluetooth) validées par Eric sur la vraie console le 26 déc. 2026"),
     ("Finitions", "todo", "tactile, sons de la version web, équilibrage"),
 ]
 
@@ -270,8 +270,8 @@ RUN["now"] = [
     ("Tâche en cours : éditeur de niveaux et launcher", [
         ("L.1 Écrire l'éditeur, la lecture des .txt et le launcher", "ok", "24 déc. 2026. Simulateurs et tests au vert, les deux firmwares compilent."),
         ("L.2 Flasher la vraie console", "ok", "26 déc. 2026, launcher 1.1 : « c'est tout bon »."),
-        ("L.3 Essayer la manette Bluetooth", "wip", "Eric : reflasher en 1.2 depuis la page des jeux, sans effacer, puis dernière ligne de la liste."),
-        ("L.3 Dessiner un premier niveau et y jouer sur la console", "todo", "Éditeur, « Télécharger .txt », dossier zajko-run/ de la carte SD, puis gauche sur l'écran titre."),
+        ("L.3 Essayer le launcher 1.2 et sa manette Bluetooth", "ok", "26 déc. 2026, sur la vraie console : « c'est bon pour le firmware 1.2 »."),
+        ("L.4 Dessiner un premier niveau et y jouer sur la console", "todo", "Éditeur, « Télécharger .txt », dossier zajko-run/ de la carte SD, puis gauche sur l'écran titre."),
     ]),
     ("En parallèle : réécrire le jeu sur « Circuit fermé »", [
         ("R.1 Relire la conception", "ok", "Décisions en section 11 de docs/Run-conception.md."),
@@ -328,7 +328,7 @@ RUN["sections"] = [
         test("ed3", "Au téléphone", "Un doigt dessine, deux doigts déplacent et zooment. Est-ce assez précis ?"),
         test("ed4", "Sur la carte SD", "Le .txt dans le dossier zajko-run/, puis gauche depuis le premier niveau. Un fichier abîmé affiche sa raison en orange."),
     ]),
-    ("launcher", "2 ter · Le launcher de l'ODROID-GO", "La 1.1 tourne sur la vraie console. Reste la manette Bluetooth de la 1.2.", [
+    ("launcher", "2 ter · Le launcher de l'ODROID-GO", "La 1.2 tourne sur la vraie console. Ces essais resservent à chaque nouvelle version.", [
         test("la1", "Installer", "Page « Installer sur l'ODROID-GO », Chrome ou Edge sur un ordinateur, sans effacer. La console redémarre sur la liste des jeux."),
         test("la2", "Wi-Fi depuis le téléphone", "START : scanner le code, choisir le réseau, le catalogue s'affiche."),
         test("la3", "Télécharger et lancer Zajko Run", "A dans le catalogue, puis A et A. Noter la durée de l'installation. La sauvegarde du jeu est-elle toujours là ?"),
@@ -366,7 +366,6 @@ RUN["limits"] = [
     "Le firmware n'a pas été revu depuis l'arrivée de la v2 du point & click.",
 ]
 RUN["pending"] = [
-    "Manette Bluetooth du launcher 1.2 (24 déc.) : écrite sans la console ; l'appairage est le premier point à vérifier.",
     "Voile sur les décors (23 déc.) : les objets ressortent-ils bien sur la vraie console, dont l'écran est moins contrasté ?",
     "Réapparition : rester immobile à un point de passage (3-1, 4-1), on clignote et rien ne nous touche ; bouger, la partie reprend.",
     "6-1 : perdre une vie après chacun des 3 points de passage et vérifier qu'on repart bien d'un toit (deux étaient au-dessus d'un trou jusqu'au 23 déc.).",
