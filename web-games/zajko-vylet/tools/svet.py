@@ -106,6 +106,8 @@ for k,[p] in enumerate(L):
     if np.hypot(*np.diff(q,axis=0).T).sum()<16: continue
     roads.append(dict(k='ulica',w=5.2,p=[[round(float(wx(x+.5)),1),round(float(wz(y+.5)),1)] for x,y in q])); ns+=1
 print('routes',len(roads),'rues',ns)
+rail=trace('polna',[(748,540),(757,640),(767,722),(764,752),(735,790),(700,828),(650,884),(600,942),(560,1020),(535,1090),(530,1160),(556,1225),(582,1262),(612,1310),(628,1380),(639,1448)])
+rail=[[round(float(wx(x+.5)),1),round(float(wz(y+.5)),1)] for x,y in rail]
 def ras(ks,extra=0):
     m=np.zeros((H*2,W*2),np.uint8)
     for d in roads:
@@ -197,6 +199,6 @@ soft=lambda m,s:(gaussian_filter(m.astype(np.float32),s)*255).clip(0,255).astype
 z=lambda a:cv2.resize(a,(W//2,H//2),interpolation=cv2.INTER_AREA)
 cv2.imwrite(O+'/plochy.png',np.dstack([z(soft(np.maximum(quarry,cm),2)),z(soft(town,5)),z(soft(forest,3))]),[cv2.IMWRITE_PNG_COMPRESSION,9])
 cv2.imwrite(O+'/lucky.png',z(soft(light,5)))
-json.dump(dict(mpp=MPP,ox=OX,oy=OY,w=W,h=H,st=ST,gw=gw,gh=gh,hmin=hmin,roads=roads,bat=B),open(O+'/svet.json','w'),separators=(',',':'),default=lambda o:round(float(o),2))
+json.dump(dict(mpp=MPP,ox=OX,oy=OY,w=W,h=H,st=ST,gw=gw,gh=gh,hmin=hmin,roads=roads,rail=rail,bat=B),open(O+'/svet.json','w'),separators=(',',':'),default=lambda o:round(float(o),2))
 v=np.full((H,W,3),(150,200,170),np.uint8); v[forest>0]=(70,130,60); v[light>0]=(120,190,120); v[town>0]=(170,190,190); v[quarry>0]=(200,220,230); v[cv2.resize(water,(W,H))>0]=(230,140,40); v[cv2.resize(track,(W,H))>0]=(80,120,160); v[cv2.resize(road,(W,H))>0]=(60,60,60); v[bm>0]=(40,60,190)
 cv2.imwrite('apercu.png',cv2.resize(v,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA))

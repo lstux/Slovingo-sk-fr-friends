@@ -3,14 +3,15 @@ import * as THREE from '../vendor/three.module.min.js';
 import { loadWorld, buildTerrain, buildLines, clamp, lerp } from './svet.js';
 import { textures, buildTown } from './stavby.js';
 import { buildNature, buildSky } from './priroda.js';
+import { buildStreets } from './ulice.js';
 import { carModel, Car } from './auto.js';
-import { PLACES, CHAT, SHEEP, BALE, CRASH, FIELD, EDGE, SHOTS } from './miesta.js';
+import { PLACES, CHAT, SHEEP, BALE, CRASH, FIELD, EDGE, SHOTS, FENCE } from './miesta.js';
 import { sound } from './zvuk.js';
 import { radio } from './radio.js';
 
 const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search), touch = matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches; if (touch) document.body.classList.add('touch');
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('vylet_' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('vylet_' + k, JSON.stringify(v)); } catch { /* prive */ } } };
-let W, terrain, town, nature, sky, car, model, scene, cam, ren, sunL, snd, rad, mapImg, state = 'load', t = 0, last = 0, acc = 0;
+let W, terrain, town, nature, streets, sky, car, model, scene, cam, ren, sunL, snd, rad, mapImg, state = 'load', t = 0, last = 0, acc = 0;
 const SUN = new THREE.Vector3(-.52, .62, .58).normalize(), FOG = new THREE.Color(0xc3d9e8);
 
 async function init() {
@@ -22,7 +23,7 @@ async function init() {
   sunL = new THREE.DirectionalLight(0xfff0d4, 2.7); sunL.castShadow = true; sunL.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048); Object.assign(sunL.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 10, far: 700 }); sunL.shadow.bias = -.00012; sunL.shadow.normalBias = .05; scene.add(sunL, sunL.target, new THREE.HemisphereLight(0xcfe4f7, 0x8a8a58, 1.55));
   await step(.62, 'On plie la carte…'); sky = buildSky(scene, SUN); terrain = buildTerrain(W, scene, touch); buildLines(W, scene);
   await step(.74, 'On construit le château…'); town = buildTown(W, scene, textures()); W.solids = town.solids;
-  await step(.86, 'On plante les arbres…'); nature = buildNature(W, scene);
+  await step(.86, 'On plante les arbres…'); nature = buildNature(W, scene); W.trees = nature.trees; streets = buildStreets(W, scene);
   await step(.95, 'On gonfle les pneus…'); model = carModel(); model.root.scale.setScalar(1.12); scene.add(model.root); car = new Car(W, town.solids, nature.trees); const S0 = nearestRoad(...START); car.place(S0.x, S0.z, Math.atan2(-S0.x, 20 - S0.z) ); { const a = S0.a, d = Math.atan2(-S0.x, 20 - S0.z); car.yaw = Math.cos(a - d) > 0 ? a : a + Math.PI; }
   drawMap(); resize(); addEventListener('resize', resize); state = 'menu'; bar.style.width = '100%'; const b = $('.go'); b.disabled = false; b.textContent = 'Ideme!'; b.onclick = start; b.focus({ preventScroll: true }); album(); requestAnimationFrame(loop);
 }
@@ -82,10 +83,10 @@ function puff(dt) { if (!dustM) dustInit(); const v = Math.abs(car.v), sl = Math
 
 let crashT = 0, nat = 5; function tick(dt) {
   t += dt; const open = !$('#map').hidden || !$('#alb').hidden, I = state === 'play' && !photo && !open ? input() : (input(), { steer: 0, gas: 0, brake: 0, hand: state !== 'play' || open }); if (!open) { acc = Math.min(acc + dt, .1); while (acc >= 1 / 120) { car.step(1 / 120, I); acc -= 1 / 120; crashT = Math.max(crashT, car.crash); } }
-  const bleat = nature.update(dt, car, t); if (state === 'play') { places(dt); if (bleat) { once('sheep', SHEEP); if (snd && Math.random() < dt * 2) snd.pass('sheep', Math.random() < .5 ? -1 : 1, .8); } for (const b of nature.bales) if (b.hit > 5) { once('bale', BALE, 25); if (snd) snd.beep(90, .15, .3, 'sine'); b.hit = 0; } if (crashT > 4) { once('crash', CRASH, 12); if (snd) { snd.beep(70, .2, .4, 'square'); } } if (car.off && Math.abs(car.v) > 11 && W.forest(car.x, car.z) < .2) once('field', FIELD, 150); if (car.edge) once('edge', EDGE, 20); }
-  crashT = 0; dress(dt); puff(dt); camera(dt); terrain.update(cam.position.x, cam.position.z, t, car.y); if (!photo) terrain.update(car.x, car.z, t, car.y); town.update(car.x, car.z); sky.uniforms.t.value = t; const s = 24; sunL.target.position.set(Math.round((car.x + Math.sin(car.yaw) * 45) / s * 8) * s / 8, car.y, Math.round((car.z + Math.cos(car.yaw) * 45) / s * 8) * s / 8); sunL.position.copy(sunL.target.position).addScaledVector(SUN, 330);
+  const bleat = nature.update(dt, car, t), knock = streets.update(dt, car); if (knock && state === 'play') { once('fence', FENCE, 30); snd?.beep(130, .09, .35, 'square'); } if (state === 'play') { places(dt); if (bleat) { once('sheep', SHEEP); if (snd && Math.random() < dt * 2) snd.pass('sheep', Math.random() < .5 ? -1 : 1, .8); } for (const b of nature.bales) if (b.hit > 5) { once('bale', BALE, 25); if (snd) snd.beep(90, .15, .3, 'sine'); b.hit = 0; } if (crashT > 4) { once('crash', CRASH, 12); if (snd) { snd.beep(70, .2, .4, 'square'); } } if (car.off && Math.abs(car.v) > 11 && W.forest(car.x, car.z) < .2) once('field', FIELD, 150); if (car.edge) once('edge', EDGE, 20); }
+  crashT = 0; dress(dt); puff(dt); camera(dt); terrain.update(cam.position.x, cam.position.z, t, car.y); if (!photo) terrain.update(car.x, car.z, t, car.y); town.update(car.x, car.z); sky.uniforms.t.value = t; W.flag?.(t); const s = 24; sunL.target.position.set(Math.round((car.x + Math.sin(car.yaw) * 45) / s * 8) * s / 8, car.y, Math.round((car.z + Math.cos(car.yaw) * 45) / s * 8) * s / 8); sunL.position.copy(sunL.target.position).addScaledVector(SUN, 330);
   if (snd) { const v = Math.abs(car.v), [gx, gz] = W.slope(car.x, car.z); snd.frame(dt, state === 'play' && !open ? { v, vmax: 41, gas: car.gas > .1, air: car.air > .1, off: car.off, surf: car.surf, drift: Math.abs(car.slip) > .14, slip: car.slip, brake: car.brake > .1 && car.v > 1, climb: gx * Math.sin(car.yaw) + gz * Math.cos(car.yaw), echo: W.town(car.x, car.z) } : null, talkT > 0); rad?.frame(state === 'play', talkT > 0); if ((nat -= dt) < 0 && state === 'play') { nat = 4 + Math.random() * 7; snd.pass(W.town(car.x, car.z) > .3 ? (Math.random() < .25 ? 'bells' : 'bird') : W.water(car.x, car.z) > -20 ? 'stork' : 'bird', Math.random() < .5 ? -1 : 1, .5); } }
 }
 function loop(now) { const ms = last ? now - last : 16; last = now; governor(ms); const dt = Math.min(.05, ms / 1000); tick(dt); ren.render(scene, cam); if (want) { if (want.shot) { const id = here?.id; if (id) { snap(id); album(); hint('Photo rangée avec la carte postale de ' + here.sk + '.', 4); } else hint('Belle vue, mais il faut être près d’un lieu pour garder la carte postale.', 4); } else snap(want.id); want = null; } if (state !== 'load') { mini(); $('#spd span').textContent = Math.round(Math.abs(car.v) * 3.6); } if (!Q.has('test')) requestAnimationFrame(loop); }
-window.__g = { get car() { return car; }, get W() { return W; }, get cam() { return cam; }, get ren() { return ren; }, get scene() { return scene; }, get nature() { return nature; }, K, orbit, tick, loop, PLACES, start, set mode(m) { camMode = m; }, get state() { return state; }, view(x, y, z, tx, ty, tz) { cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); terrain.update(x, z, t, y); ren.render(scene, cam); }, info: () => ren.info.render };
+window.__g = { get car() { return car; }, get W() { return W; }, get cam() { return cam; }, get ren() { return ren; }, get scene() { return scene; }, get nature() { return nature; }, get streets() { return streets; }, K, orbit, tick, loop, PLACES, start, set mode(m) { camMode = m; }, get state() { return state; }, view(x, y, z, tx, ty, tz) { cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); terrain.update(x, z, t, y); ren.render(scene, cam); }, info: () => ren.info.render };
 init().catch((e) => { console.error(e); $('.go').textContent = 'Impossible de démarrer'; $('#err').textContent = /WebGL/i.test(e.message) ? 'Ce navigateur n’arrive pas à ouvrir la 3D (WebGL). Essaie Chrome ou Firefox sur ton PC.' : 'Le jeu n’a pas pu se charger : ' + e.message; });
