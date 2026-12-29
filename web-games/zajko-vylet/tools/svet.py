@@ -182,7 +182,7 @@ num=np.zeros_like(F); den=np.zeros_like(F)
 for d in roads:
     if d['k']=='ulica' : continue
     p=px(d['p']); ln=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]; s=np.arange(0,ln[-1],2.); X=np.interp(s,ln,p[:,0]); Y=np.interp(s,ln,p[:,1]); h=map_coordinates(F,[Y/ST,X/ST],order=1)
-    h=gaussian_filter(h,14 if d['k']!='polna' else 7,mode='nearest'); hw=d['w']/2/MPP+2.6; rr=int(hw+6)
+    h=gaussian_filter(h,14,mode='nearest'); hw=d['w']/2/MPP+2.6; rr=int(hw+6)
     for x,y,v in zip(X,Y,h):
         i0,i1=max(0,int((x-rr)/ST)),min(gw,int((x+rr)/ST)+2); j0,j1=max(0,int((y-rr)/ST)),min(gh,int((y+rr)/ST)+2)
         q=np.hypot(xx[j0:j1,i0:i1]-x,yy[j0:j1,i0:i1]-y); w=np.clip((hw+5-q)/5,0,1)**2*np.exp(-(q/6)**2)+1e-9*(q<rr); m=np.clip((hw+5-q)/5,0,1)
