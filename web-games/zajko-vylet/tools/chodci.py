@@ -1,0 +1,26 @@
+"""Les passants de « Zajko na vylete » : assemble les personnages du jeu d'aventure en une seule planche.
+python3 web-games/zajko-vylet/tools/chodci.py  ->  art/tex/chodci.webp, data/chodci.json, art/ch_*.webp (portraits)"""
+import cv2,numpy as np,json,os
+R=os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..')); S=R+'/web-games/aventure/art/'; O=R+'/web-games/zajko-vylet/'
+L="jez_a jez_b jezci_a jezci_b mato_boxes mato_eat mato_talk mato_cheer mato_idle svist_a svist_b jan_talk jelen_a jelen_b jelen8_a jelen8_b kominar_a kominar_b kozol_a kozol_b orol_idle orol_talk bobor2_talk vydra_read babka_a babka_b mys6_b macka_ide macka_a veverica_a veverica_b lisiak_a lisiak_b technik_a zajace_a zajace_b zajace6_c skupina6_b pudel_a kacka_talk kacky_a bocian_a bocian_b jezkovia_a".split()
+F=dict(jez='jez_a',jezci='jezci_a',mato='mato_talk',svist='svist_a',jan='jan_talk',jelen='jelen_a',jelen8='jelen8_a',kominar='kominar_a',kozol='kozol_a',orol='orol_talk',bobor='bobor2_talk',vydra='vydra_read',babka='babka_a',mys='mys6_b',macka='macka_ide',veverica='veverica_a',lisiak='lisiak_a',technik='technik_a',zajace='zajace_a',pudel='pudel_a',kacka='kacka_talk',bocian='bocian_a',jezkovia='jezkovia_a',zajacez='zajace6_c',skupina='skupina6_b')
+im={}
+for n in L:
+    i=cv2.imread(S+n+'.png',-1); a=(i[...,3]>40).astype(np.uint8); k,l,s,_=cv2.connectedComponentsWithStats(a); big=s[1:,4].max(); ok=np.isin(l,[q for q in range(1,k) if s[q,4]>big*.03]); i[~ok]=0
+    ys,xs=np.nonzero(i[...,3]>40); i=i[ys.min():ys.max()+1,xs.min():xs.max()+1]
+    # couleur etendue sous le transparent : pas de lisere clair au loin
+    m=(i[...,3]<250).astype(np.uint8); _,lb=cv2.distanceTransformWithLabels(m,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); c=np.zeros((lb.max()+1,3),np.uint8); c[lb[m==0]]=i[...,:3][m==0]; i[...,:3]=c[lb]; im[n]=i
+def fit(i,h,w=1e9):
+    k=min(h/i.shape[0],w/i.shape[1],1); return cv2.resize(i,None,fx=k,fy=k,interpolation=cv2.INTER_AREA)
+im={n:fit(i,236,300) for n,i in im.items()}; W=2048; x=y=8; row=0; pos={}
+for n in sorted(im,key=lambda n:-im[n].shape[0]):
+    h,w=im[n].shape[:2]
+    if x+w+8>W: x=8; y+=row+16; row=0
+    pos[n]=(x,y); x+=w+16; row=max(row,h)
+H=2048 if y+row+8>1024 else 1024; print('hauteur',y+row); T=np.zeros((H,W,4),np.uint8); J={}
+for n,(x,y) in pos.items():
+    i=im[n]; h,w=i.shape[:2]; p=cv2.copyMakeBorder(i,6,6,6,6,cv2.BORDER_REPLICATE); p[:6,:,3]=p[-6:,:,3]=0; p[:,:6,3]=p[:,-6:,3]=0; T[y-6:y+h+6,x-6:x+w+6]=p; J[n]=[round(x/W,5),round(1-(y+h)/H,5),round((x+w)/W,5),round(1-y/H,5),h,w]
+cv2.imwrite(O+'art/tex/chodci.webp',T,[cv2.IMWRITE_WEBP_QUALITY,88]); json.dump(J,open(O+'data/chodci.json','w'),separators=(',',':'))
+for n,f in F.items():
+    i=im[f]; c=np.zeros((156,156,4),np.uint8); i=fit(i,150,150); h,w=i.shape[:2]; c[153-h:153,(156-w)//2:(156-w)//2+w]=i; cv2.imwrite(O+f'art/ch_{n}.webp',c,[cv2.IMWRITE_WEBP_QUALITY,84])
+print(os.path.getsize(O+'art/tex/chodci.webp')//1024,'ko',len(J))

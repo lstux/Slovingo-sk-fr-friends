@@ -1,6 +1,7 @@
 // Les coins de Slovaquie : ou sont les donnees, d'ou l'on part, ce qu'on y trouve et ce qu'on y dit.
 import { PLACES as SPIS, CHAT as SPIS_CHAT } from './miesta.js';
 import { buildCity } from './mesto.js';
+import { buildBratislava } from './bratislava.js';
 
 const KE = [
   { id: 'dom', p: [-32, 38], r: 30, sk: 'Dóm svätej Alžbety', fr: 'la cathédrale Sainte-Élisabeth', who: 'andrea-bravo', line: ['Najväčší kostol na Slovensku!', 'La plus grande église de Slovaquie !'] },
@@ -16,10 +17,26 @@ const KE = [
   { id: 'domin', p: [-240, 14], r: 34, sk: 'Dominikánske námestie', fr: 'la place des Dominicains, et son marché', who: 'andrea-content', line: ['Kúpime čerstvé jablká?', 'On achète des pommes fraîches ?'] },
   { id: 'aupark', p: [160, 335], r: 50, sk: 'Námestie osloboditeľov', fr: 'la place des Libérateurs', who: 'andrea-think', line: ['Pozor na električky!', 'Attention aux tramways !'] },
 ];
+const BA = [
+  { id: 'hrad', p: [-548, 92], r: 30, sk: 'Bratislavský hrad', fr: 'le château de Bratislava', who: 'andrea-bravo', line: ['Odtiaľto vidno tri krajiny!', 'D’ici, on voit trois pays !'] },
+  { id: 'dom', p: [-150, 105], r: 26, sk: 'Dóm svätého Martina', fr: 'la cathédrale Saint-Martin', who: 'andrea-content', line: ['Tu korunovali kráľov.', 'Ici, on couronnait des rois.'] },
+  { id: 'michal', p: [-58, -270], r: 20, sk: 'Michalská brána', fr: 'la porte Saint-Michel', who: 'gab-content', line: ['Táto brána je stredoveká.', 'Cette porte date du Moyen Âge.'] },
+  { id: 'namestie', p: [55, -115], r: 24, sk: 'Hlavné námestie', fr: 'la grand-place', who: 'gab-bravo', line: ['Stretneme sa pri fontáne!', 'On se retrouve à la fontaine !'] },
+  { id: 'cumil', p: [97, -47], r: 13, sk: 'Čumil', fr: 'le curieux de la bouche d’égout', who: 'andrea-think', line: ['Ahoj, Čumil! Čo tam robíš?', 'Salut, Čumil ! Qu’est-ce que tu fais là ?'] },
+  { id: 'snd', p: [160, 42], r: 22, sk: 'Hviezdoslavovo námestie', fr: 'la place Hviezdoslav et l’opéra', who: 'andrea-content', line: ['Dnes večer hrajú balet.', 'Ce soir, il y a un ballet.'] },
+  { id: 'modry', p: [682, -124], r: 36, sk: 'Modrý kostolík', fr: 'la petite église bleue', who: 'gab-bravo', line: ['Celý kostol je modrý!', 'L’église est toute bleue !'] },
+  { id: 'grasa', p: [15, -690], r: 40, sk: 'Grasalkovičov palác', fr: 'le palais présidentiel', who: 'andrea-think', line: ['Tu pracuje prezident.', 'C’est ici que travaille le président.'] },
+  { id: 'most', p: [-220, 500], r: 60, sk: 'Most SNP', fr: 'le pont SNP et sa soucoupe', who: 'gab-bravo', line: ['Pozri, UFO! Hore je reštaurácia.', 'Regarde, un OVNI ! Il y a un restaurant en haut.'] },
+  { id: 'stary', p: [724, 460], r: 60, sk: 'Starý most', fr: 'le vieux pont', who: 'gab-content', line: ['Po tomto moste jazdia električky.', 'Sur ce pont, il y a des tramways.'] },
+  { id: 'sad', p: [150, 690], r: 60, sk: 'Sad Janka Kráľa', fr: 'le grand parc au bord du Danube', who: 'andrea-bravo', line: ['Tento park má vyše dvesto rokov.', 'Ce parc a plus de deux cents ans.'] },
+  { id: 'nabrezie', p: [60, 285], r: 40, sk: 'Nábrežie Dunaja', fr: 'le quai du Danube', who: 'andrea-content', line: ['Dunaj je tu veľmi široký.', 'Le Danube est très large, ici.'] },
+];
 const VIAN = [['andrea-bravo', 'Veselé Vianoce!', 'Joyeux Noël !'], ['gab-content', 'Dáme si detský punč?', 'On prend un punch sans alcool ?'], ['andrea-content', 'Vonia tu škorica.', 'Ça sent la cannelle, ici.'], ['gab-bravo', 'Sneží! Konečne!', 'Il neige ! Enfin !'], ['andrea-think', 'Kúpime medovníky pre babku?', 'On achète des pains d’épices pour mamie ?']];
 export const KRAJE = {
-  spis: { id: 'spis', dir: 'data/', start: [310, 42], places: SPIS, chat: SPIS_CHAT, hint: 'Le château est devant toi. Tout ce que tu vois, tu peux y aller.', load: ['On construit le château…', 'On plante les arbres…'], hill: 470, tatry: true, edge: 140 },
-  ke: { id: 'ke', dir: 'data/ke/', start: [92, 262], look: [40, 80], places: KE, hint: 'La Hlavná est devant toi. Normalement elle est piétonne, mais le renard a une dérogation.', load: ['On monte les façades…', 'On plante le parc…'], hill: 215, edge: 45, mesto: buildCity,
+  spis: { id: 'spis', medaily: [175, 205, 260], dir: 'data/', start: [310, 42], places: SPIS, chat: SPIS_CHAT, hint: 'Le château est devant toi. Tout ce que tu vois, tu peux y aller.', load: ['On construit le château…', 'On plante les arbres…'], hill: 470, tatry: true, edge: 140 },
+  ke: { id: 'ke', medaily: [195, 235, 300], dir: 'data/ke/', start: [92, 262], look: [40, 80], places: KE, hint: 'La Hlavná est devant toi. Normalement elle est piétonne, mais le renard a une dérogation.', load: ['On monte les façades…', 'On plante le parc…'], hill: 215, edge: 45, mesto: buildCity,
     chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['andrea-content', 'Košice sú krásne.', 'Košice, c’est beau.'], ['gab-content', 'Kde sa dá zaparkovať?', 'On peut se garer où ?'], ['andrea-think', 'Dóm vidno odvšadiaľ.', 'On voit la cathédrale de partout.'], ['gab-bravo', 'Som hladný. Kde je cukráreň?', 'J’ai faim. Elle est où, la pâtisserie ?']] },
 };
-KRAJE.kez = { ...KRAJE.ke, id: 'kez', zima: true, chat: VIAN, hint: 'Košice sous la neige. Doucement dans les virages, ça glisse !', load: ['On allume les vitrines…', 'On installe le marché de Noël…'], places: [...KE.filter((p) => p.id !== 'fontana'), { id: 'trhy', p: [38, 118], r: 34, sk: 'Vianočné trhy', fr: 'le marché de Noël', who: 'gab-bravo', line: ['Lokše! Dám si dve.', 'Des lokše ! J’en prends deux.'] }, { id: 'stromcek', p: [-10, -22], r: 22, sk: 'Vianočný stromček', fr: 'le sapin de Noël', who: 'andrea-bravo', line: ['Ten je ale vysoký!', 'Qu’est-ce qu’il est haut !'] }] };
+KRAJE.ba = { id: 'ba', medaily: [205, 240, 300], dir: 'data/ba/', start: [-20, 290], look: [-215, 285], places: BA, hint: 'Le château est en haut, le Danube en bas, et on peut traverser les deux ponts.', load: ['On remplit le Danube…', 'On fleurit les quais…'], hill: 140, edge: 45, mesto: buildCity, pamiatky: buildBratislava,
+  chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['andrea-content', 'Dáme si bratislavský rožok?', 'On prend un croissant de Bratislava ?'], ['gab-content', 'Kde sa tu dá zaparkovať?', 'On peut se garer où, ici ?'], ['andrea-bravo', 'Hrad vidno odvšadiaľ!', 'On voit le château de partout !'], ['andrea-think', 'Viedeň je odtiaľto hodinu cesty.', 'Vienne est à une heure de route d’ici.']] };
+KRAJE.kez = { ...KRAJE.ke, id: 'kez', medaily: [195, 235, 300], zima: true, chat: VIAN, hint: 'Košice sous la neige. Doucement dans les virages, ça glisse !', load: ['On allume les vitrines…', 'On installe le marché de Noël…'], places: [...KE.filter((p) => p.id !== 'fontana'), { id: 'trhy', p: [38, 118], r: 34, sk: 'Vianočné trhy', fr: 'le marché de Noël', who: 'gab-bravo', line: ['Lokše! Dám si dve.', 'Des lokše ! J’en prends deux.'] }, { id: 'stromcek', p: [-10, -22], r: 22, sk: 'Vianočný stromček', fr: 'le sapin de Noël', who: 'andrea-bravo', line: ['Ten je ale vysoký!', 'Qu’est-ce qu’il est haut !'] }] };

@@ -20,9 +20,9 @@ P.ROOT = ROOT; P.RAW = "https://raw.githubusercontent.com/lstux/slovingo-sk-fr-f
 
 def sheet(name, rows, w=1600):
     """rows : lignes de (image, boite ou None). Numerote et assemble."""
-    f = ImageFont.load_default(26); out, n = [], 0
+    f = ImageFont.load_default(26); out, n = [], 0; rgb = lambda i: (lambda j: (Image.alpha_composite(Image.new("RGBA", j.size, "#FF00FF"), j).convert("RGB")))(i.convert("RGBA"))
     for row in rows:
-        ims = [Image.open(os.path.join(RALLY, "art", p)).convert("RGB") for p, b in row]; ims = [i.crop(b) if b else i for i, (p, b) in zip(ims, row)]
+        ims = [rgb(Image.open(os.path.join(RALLY, "art", p))) for p, b in row]; ims = [i.crop(b) if b else i for i, (p, b) in zip(ims, row)]
         r = sum(i.width / i.height for i in ims); h = int((w - 8 * (len(ims) - 1)) / r); s = Image.new("RGB", (w, h + 38), "#181c20"); d = ImageDraw.Draw(s); x = 0
         for i in ims:
             n += 1; q = i.resize((int(i.width / i.height * h), h), Image.LANCZOS); s.paste(q, (x, 38)); d.text((x + 8, 4), str(n), fill="#f2d272", font=f); x += q.width + 8

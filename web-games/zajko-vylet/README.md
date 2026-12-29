@@ -17,3 +17,10 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - Régions : `js/kraje.js` (départ, lieux, répliques). `ke` = Košice, `kez` = Košice à Noël (`js/zima.js` : neige, lumières, sapin, marché). `?m=ke` ouvre directement une région.
 - Données : `data/ke/`, fabriquées par `tools/mapa_ke.py` puis `tools/svet_ke.py` à partir de vues OpenStreetMap (Overpass turbo). Murs et toits des 2953 bâtiments dans `domy.bin`, dessinés par `js/mesto.js`.
 - Monuments, façades et marché de Noël : planches `ke_*`, découpées par `tools/import_ke.py` → `kosice.webp`, `hlavna.webp`, `panel.webp`, `verejne.webp`, `vianoce.webp`. `js/mesto.js` les colle sur des volumes (`pic`) ou les tourne en volume (`turned`). Prompts : `python3 tools/prompts_ke.py page.html`.
+
+## Bratislava, courses et passants
+
+- `ba` = Bratislava. Données `data/ba/` fabriquées par `tools/mapa_ba.py` puis `tools/svet_ba.py`. Monuments et ponts dans `js/bratislava.js` (provisoires, en attendant les images de `art/PROMPTS_bratislava.md`).
+- Ponts : un deuxième niveau de sol (`W.na` = pont sous la voiture, `W.deckAt`). `bas` sur un obstacle = on passe dessous. Voiture à l'eau : retour à la route sèche la plus proche.
+- Courses (`js/preteky.js`, bouton « Preteky » ou touche T) : un circuit par région, calculé sur les vraies rues par `tools/preteky.py` → `data/preteky.json`. À Noël, celui de Košice est couru à l'envers. Médailles : `medaily` dans `js/kraje.js`, calées sur un pilote automatique (il finit à peu près en argent).
+- Passants (`js/chodci.js`) : personnages du jeu d'aventure, assemblés par `tools/chodci.py`. Ils marchent sur les trottoirs, sautent de côté, et parlent si on s'arrête près d'eux.
