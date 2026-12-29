@@ -29,7 +29,13 @@ h1{margin:0;font-size:clamp(40px,7vw,66px);line-height:.98;font-weight:800;color
 #map>div,#alb>div{width:min(1120px,100%);padding:18px 20px}#map canvas{max-width:100%;max-height:calc(100vh - 210px);margin:0 auto;display:block;border-radius:12px}#map,#alb,#menu{background:rgba(20,40,70,.6)}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin:14px 0}#cards div{background:#fff;padding:8px 8px 10px;border-radius:6px;box-shadow:0 3px 10px rgba(29,43,63,.25);line-height:1.25}#cards img,#cards i{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#cfdbe6;margin-bottom:8px}#cards b{display:block;font-size:19px}#cards span{color:var(--ink2);font-size:15px}
 #touch{position:absolute;inset:auto 0 0 0;height:190px;display:none}#touch button{position:absolute;width:78px;height:78px;border-radius:50%;border:4px solid var(--paper);background:rgba(29,43,63,.45);color:#fff;font-weight:800;pointer-events:auto;touch-action:none;user-select:none;font-size:15px}
-body.touch #touch{display:block}body.touch #mm{width:112px;height:112px;bottom:auto;top:70px}body.touch #spd{bottom:auto;top:66px;font-size:40px}body.touch #talk{bottom:200px;max-width:92vw}body.touch #hint{display:none}
+body.touch #touch{display:block}body.touch #mm{width:112px;height:112px;bottom:auto;top:70px}body.touch #spd{bottom:auto;top:66px;font-size:40px}body.touch #tl,body.touch #rad{font-size:15px;padding:6px 13px;left:max(12px,env(safe-area-inset-left));top:10px}body.touch #rad{left:auto;max-width:calc(100vw - 207px);right:max(12px,env(safe-area-inset-right))}
+/* sur telephone, les dialogues restent en haut, dans le ciel : jamais devant la route ni sous les pouces */
+body.touch #talk{bottom:auto;top:192px;width:max-content;max-width:calc(100vw - 24px);gap:9px;padding:5px 15px 5px 6px;font-size:14px;line-height:1.25}body.touch #talk.off{translate:0 -20px}body.touch #talk img{width:46px;height:46px}body.touch #talk b{font-size:17px}
+body.touch #place{top:262px}body.touch #place b{font-size:30px}body.touch #place span{font-size:16px}
+@media(orientation:landscape){body.touch #rad{max-width:23vw}body.touch #talk{top:8px;max-width:calc(100vw - 390px)}body.touch #place{top:74px}}
+@media(orientation:landscape) and (max-width:760px){body.touch #talk b{font-size:15px}body.touch #talk{font-size:13px}body.touch #place{top:98px}body.touch #place b{font-size:24px}}
+body.touch #hint{display:none}
 #err{color:var(--red);font-weight:700}
 @media(max-width:700px){#start>div{padding:18px}.keys{gap:2px 14px}}
 </style></head><body>
