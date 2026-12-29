@@ -11,3 +11,9 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - Arbres et plantes : dessins du rallye, `tools/import_stromy.py` → `art/tex/stromy.webp`, dressés face à la caméra.
 - Crédits à garder à l'écran : © contributeurs OpenStreetMap (ODbL), relief SRTM et Sonny, carte OpenTopoMap (CC-BY-SA).
 - Suite prévue : Košice, puis les autres régions (Bratislava plus tard). Slovaque à faire relire par un natif.
+
+## Košice
+
+- Régions : `js/kraje.js` (départ, lieux, répliques). `ke` = Košice, `kez` = Košice à Noël (`js/zima.js` : neige, lumières, sapin, marché). `?m=ke` ouvre directement une région.
+- Données : `data/ke/`, fabriquées par `tools/mapa_ke.py` puis `tools/svet_ke.py` à partir de vues OpenStreetMap (Overpass turbo). Murs et toits des 2953 bâtiments dans `domy.bin`, dessinés par `js/mesto.js`.
+- Monuments provisoires en attendant les images : `python3 tools/prompts_ke.py page.html`.

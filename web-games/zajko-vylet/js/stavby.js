@@ -46,7 +46,8 @@ class Mesh { constructor() { this.p = []; this.u = []; this.c = []; this.i = [];
 const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 
 export function buildTown(W, scene, T) {
-  const mats = {}; for (const k of Object.keys(T)) mats[k] = new THREE.MeshLambertMaterial({ map: T[k], vertexColors: true, side: k.startsWith('stone') ? THREE.DoubleSide : THREE.FrontSide, alphaTest: k === 'okno' ? .5 : 0 });
+  const mats = {}; for (const k of Object.keys(T)) mats[k] = new THREE.MeshLambertMaterial({ map: T[k], vertexColors: true, side: k.startsWith('stone') ? THREE.DoubleSide : THREE.FrontSide, alphaTest: k === 'okno' ? .5 : 0 }); // le soir : les vitres (le bleu des facades) s'allument, une fenetre sur deux
+  if (W.K.zima) for (const [k, pas, part] of [['mesto', 2.3, .62], ['obchody', 60, 1], ['wall', 3.3, .5], ['balkon', 3, .55], ['fas', 3, .6], ['pam', 4, .6], ['okno', 50, 1]]) { const m = mats[k]; if (!m) continue; m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ vec3 q = texture2D(map, vMapUv).rgb; float g = ${k === 'obchody' ? 'smoothstep(.05, .30, vMapUv.y * 2. - floor(vMapUv.y * 2.)) * (1. - smoothstep(.62, .72, vMapUv.y * 2. - floor(vMapUv.y * 2.))) * .55 * (.4 + q.r)' : 'smoothstep(.015, .06, q.b - q.r) * (1. - smoothstep(.22, .34, q.g))'}; vec3 w = floor(vWp / vec3(${pas.toFixed(1)}, 3.5, ${pas.toFixed(1)})); float h = fract(sin(dot(w, vec3(12.99, 78.23, 37.7))) * 43758.5); g *= step(h, ${part.toFixed(2)}); totalEmissiveRadiance += g * mix(vec3(1., .62, .22), vec3(1., .78, .45), fract(h * 7.)) * .95; }`); }; }
   const solids = new Grid(24), cells = new Map(), cell = (x, z) => { const k = `${Math.floor(x / 260)},${Math.floor(z / 260)}`; if (!cells.has(k)) cells.set(k, Object.fromEntries(Object.keys(T).map((t) => [t, new Mesh()]))); return cells.get(k); };
   const box = (o) => solids.add(o, o.x, o.z, Math.hypot(o.w, o.d) / 2 + 3);
 
@@ -70,6 +71,8 @@ export function buildTown(W, scene, T) {
   const plaque = (X, Z, an, Y, q, H, id, m, cut) => { const nx = Math.cos(an), nz = Math.sin(an), [c0, c1] = cut || [0, 1], e = .003, u0 = (id % 3 + c0) / 3 + e, u1 = (id % 3 + c1) / 3 - e, v0 = 1 - ((id / 3 | 0) + 1) / 2 + e; q *= c1 - c0; cell(X, Z)[m].quad([X - nz * q, Y, Z + nx * q], [X + nz * q, Y, Z - nx * q], [X + nz * q, Y + H, Z - nx * q], [X - nz * q, Y + H, Z + nx * q], [u0, v0, u1, v0, u1, v0 + .494, u0, v0 + .494], [1, 1, 1]); };
   const spire = (x, z, y, r, h, col, ang, rt = 'roof') => { const M = cell(x, z)[rt], c = lin(col), q = (i) => { const a = ang + Math.PI / 4 + i * Math.PI / 2; return [x + Math.cos(a) * r * 1.414, y, z + Math.sin(a) * r * 1.414]; }; for (let i = 0; i < 4; i++) M.tri(q(i + 1), q(i), [x, y + h, z], [0, 0, r, 0, r / 2, h / 2.4], c); cross(x, z, y + h - .2); };
   const ONION = (r, k) => [[r * 1.12, 0], [r * .75, r * .5], [r * .55, r * .95], [r * .9, r * 1.35], [r * 1.05, r * 1.85], [r * .82, r * 2.45], [r * .35, r * 2.95], [r * .12, r * 3.5], [.02, r * 4.3 * k]];
+
+  if (W.K.mesto) { W.K.mesto(W, { cell, box, block, lathe, cross, spire, plaque, lin, scene }); return finish(); }
 
   // --- les maisons
   const fronts = [];
@@ -156,6 +159,7 @@ export function buildTown(W, scene, T) {
     for (let i = 0; i < n; i++) for (let r = 0; r < R - 1; r++) { const a = i * R + r, b = (i + 1) * R + r; ix.push(a, b, a + 1, b, b + 1, a + 1); } const g0 = new THREE.BufferGeometry(); g0.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g0.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g0.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g0.setIndex(ix); const g = g0.toNonIndexed(); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: T.rock, vertexColors: true, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; scene.add(m);
     for (let i = 0; i < n; i += 1) { const [x, z] = S[i], [x2, z2] = S[(i + 1) % n], l = Math.hypot(x - cx, z - cz); box({ x: (x + x2) / 2 + (x - cx) / l * 2, z: (z + z2) / 2 + (z - cz) / l * 2, w: Math.hypot(x2 - x, z2 - z) + 1.5, d: 5, a: Math.atan2(z2 - z, x2 - x), top: topY }); } }
 
-  const groups = []; for (const [k, C] of cells) { const [i, j] = k.split(',').map(Number), g = new THREE.Group(); for (const t of Object.keys(C)) if (C[t].i.length) g.add(C[t].build(mats[t])); scene.add(g); groups.push({ g, x: (i + .5) * 260, z: (j + .5) * 260 }); }
-  return { solids, fronts, mats, block, wall, update(x, z) { for (const c of groups) { const s = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) < 300; if (s !== c.s) { c.s = s; for (const m of c.g.children) m.castShadow = s; } } } };
+  return finish();
+  function finish() { const groups = []; for (const [k, C] of cells) { const [i, j] = k.split(',').map(Number), g = new THREE.Group(); for (const t of Object.keys(C)) if (C[t].i.length) g.add(C[t].build(mats[t])); scene.add(g); groups.push({ g, x: (i + .5) * 260, z: (j + .5) * 260 }); }
+  return { solids, update(x, z) { for (const c of groups) { const s = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) < 300; if (s !== c.s) { c.s = s; for (const m of c.g.children) m.castShadow = s; } } } }; }
 }
