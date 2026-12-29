@@ -70,4 +70,5 @@ def main():
     v = np.hstack([np.tile(cv2.imread(f"{O}/{n}.webp"), (2, 2, 1))[::3, ::3] for n in ("mur", "mur2", "skala", "kvader", "skridla")]); v2 = np.hstack([np.tile(T[i], (2, 2, 1))[::3, ::3] for i in (0, 1, 2, 5, 6)]).astype(np.uint8); cv2.imwrite("/tmp/zr/tuiles.jpg", np.vstack([v, v2]))
 
 
-main()
+if __name__ == "__main__":
+    main()

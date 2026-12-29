@@ -27,7 +27,7 @@ export async function loadWorld(step, K) {
   const W = { K, D, H, gw, gh, cell, X0, Z0, X1, Z1, height, road: sd(0), track: sd(1), water: sd(2), forest: (x, z) => bil(plo, x, z, 0) / 255, town: (x, z) => bil(plo, x, z, 1) / 255, quarry: (x, z) => bil(plo, x, z, 2) / 255, meadow: (x, z) => bil(luk, x, z, 0) / 255,
     slope: (x, z) => { const e = 4; return [(height(x + e, z) - height(x - e, z)) / (2 * e), (height(x, z + e) - height(x, z - e)) / (2 * e)]; },
     tex: { cesty: tex(ces), plochy: tex(plo), lucky: tex(luk), polia: tex(pol, false), okraj: tex(pol), pody }, img: { plo, luk, ces } };
-  W.stromy = await (await fetch('data/stromy.json')).json(); { const i = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Image introuvable : stromy')); i.src = 'art/tex/stromy.webp'; }), t = W.stromyTex = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; } return W;
+  W.stromy = await (await fetch(`data/stromy${K.zima ? '_zima' : ''}.json`)).json(); { const i = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Image introuvable : stromy')); i.src = `art/tex/stromy${K.zima ? '_zima' : ''}.webp`; }), t = W.stromyTex = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; } return W;
 }
 
 /** Texture de bruit repetable, pour donner du grain a l'herbe et a la pierre. */
