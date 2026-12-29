@@ -8,5 +8,6 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
   Pour un relief plus fin : remplacer `Z.npy` par le modèle national DMR 5.0 (1 m, CC-BY 4.0).
 - Repère : mètres, x vers l'est, z vers le sud, origine au château. Relief en différences horizontales sur 16 bits dans `relief.png`.
 - Images peintes : `art/sources/vy_*_src.png` → `tools/import_vylet.py` (matières, façades) et `tools/objemy.py` (voiture et famille en volume, d'après leurs silhouettes).
+- Arbres et plantes : dessins du rallye, `tools/import_stromy.py` → `art/tex/stromy.webp`, dressés face à la caméra.
 - Crédits à garder à l'écran : © contributeurs OpenStreetMap (ODbL), relief SRTM et Sonny, carte OpenTopoMap (CC-BY-SA).
 - Suite prévue : Košice, puis les autres régions (Bratislava plus tard). Slovaque à faire relire par un natif.

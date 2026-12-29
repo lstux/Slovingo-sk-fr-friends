@@ -35,7 +35,7 @@ def trace(kind,pts):
         out+= [(x+X0,y+Y0) for y,x in p][(1 if out else 0):]
     from scipy.ndimage import gaussian_filter1d as gf
     o=np.array(out,float); n=len(o); o=np.vstack([2*o[0]-o[1:25][::-1],o,2*o[-1]-o[-25:-1][::-1]]) if n>60 else o
-    g=gf(o,6 if kind!='polna' else 4,axis=0,mode='nearest'); g=g[24:-24] if n>60 else g; g[0],g[-1]=out[0],out[-1]
+    g=gf(o,9 if kind!='polna' else 5,axis=0,mode='nearest'); g=g[24:-24] if n>60 else g; g[0],g[-1]=out[0],out[-1]
     return simp(g,.3)
 R=[('dialnica',22,[(95,112),(205,122),(400,142),(640,156),(880,148),(1000,165),(1200,197),(1400,208),(1600,185),(1710,163)]),
 ('rychla',10,[(95,132),(180,128),(260,136),(330,146),(400,152),(500,159),(565,162),(650,165),(750,162),(850,159),(890,161),(940,172),(1000,184),(1060,193),(1120,202),(1240,223),(1320,238),(1400,250),(1710,250)]),
@@ -102,7 +102,12 @@ for k,[p] in enumerate(L):
         if c: m=np.mean([q]+c,0); t=m
         elif d<16: t=np.array([rx[i],ry[i]],float)
         if t is not None: p.insert(0,t) if e==0 else p.append(t)
-    q=simp(smooth(p,6),.5); 
+    p=np.array(p); 
+    if (np.array([RT.query(t_)[0] for t_ in p])<4.5).mean()>.55: continue   # double d'une grande route
+    ln_=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]; s_=np.arange(0,ln_[-1]+.5,1.); r_=np.c_[np.interp(s_,ln_,p[:,0]),np.interp(s_,ln_,p[:,1])]; e_=r_.copy()
+    if len(r_)>8:
+        w_=min(24,len(r_)-2); pad=np.vstack([2*r_[0]-r_[1:w_+1][::-1],r_,2*r_[-1]-r_[-w_-1:-1][::-1]]); r_=gaussian_filter(pad,(7,0))[w_:-w_]; r_[0],r_[-1]=e_[0],e_[-1]
+    q=simp(r_,.3)
     if np.hypot(*np.diff(q,axis=0).T).sum()<16: continue
     roads.append(dict(k='ulica',w=5.2,p=[[round(float(wx(x+.5)),1),round(float(wz(y+.5)),1)] for x,y in q])); ns+=1
 print('routes',len(roads),'rues',ns)
@@ -113,8 +118,8 @@ def ras(ks,extra=0):
     for d in roads:
         if d['k'] in ks: cv2.polylines(m,[np.round(px(d['p'])*2*8).astype(np.int32)],False,1,max(1,round((d['w']+extra)/MPP*2)),cv2.LINE_8,3)
     return m
-def sdf(m2,scale=8.):   # distance signee en metres, + dedans ; 128 = bord
-    d=(edt(m2)-edt(1-m2)); d=cv2.resize(d.astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)*MPP/2
+def sdf(m2,scale=8.,sm=0):   # distance signee en metres, + dedans ; 128 = bord
+    d=(edt(m2)-edt(1-m2)); d=gaussian_filter(d,sm) if sm else d; d=cv2.resize(d.astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)*MPP/2
     return np.clip(128+d*127/scale,0,255).astype(np.uint8)
 road=ras(('dialnica','rychla','hlavna','cesta','ulica')); track=ras(('polna',))
 # eau : traits bleus de la carte
@@ -178,23 +183,30 @@ quarry=np.zeros((H,W),np.uint8); cv2.fillPoly(quarry,[np.array([(1045,665),(1085
 Z=np.load('Z.npy'); Z=np.clip(Z,395,640); Z=gaussian_filter(Z,.7); ST=3; gh,gw=(H)//ST+1,(W)//ST+1
 yy,xx=np.mgrid[0:gh,0:gw]*ST; F=map_coordinates(Z,[yy/6,xx/6],order=3,mode='nearest').astype(np.float32)
 cf=cv2.resize(cm.astype(np.float32),(gw,gh),interpolation=cv2.INTER_AREA)
-num=np.zeros_like(F); den=np.zeros_like(F)
-for d in roads:
-    if d['k']=='ulica' : continue
-    p=px(d['p']); ln=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]; s=np.arange(0,ln[-1],2.); X=np.interp(s,ln,p[:,0]); Y=np.interp(s,ln,p[:,1]); h=map_coordinates(F,[Y/ST,X/ST],order=1)
-    h=gaussian_filter(h,14,mode='nearest'); hw=d['w']/2/MPP+2.6; rr=int(hw+6)
-    for x,y,v in zip(X,Y,h):
-        i0,i1=max(0,int((x-rr)/ST)),min(gw,int((x+rr)/ST)+2); j0,j1=max(0,int((y-rr)/ST)),min(gh,int((y+rr)/ST)+2)
-        q=np.hypot(xx[j0:j1,i0:i1]-x,yy[j0:j1,i0:i1]-y); w=np.clip((hw+5-q)/5,0,1)**2*np.exp(-(q/6)**2)+1e-9*(q<rr); m=np.clip((hw+5-q)/5,0,1)
-        num[j0:j1,i0:i1]+=w*v; den[j0:j1,i0:i1]+=w
-dist=cv2.resize(rd.astype(np.float32),(gw,gh)); 
-rm2=ras(('dialnica','rychla','hlavna','cesta','polna')); D2=edt(1-cv2.resize(rm2,(W,H),interpolation=cv2.INTER_NEAREST))*MPP; D2=map_coordinates(D2,[yy.clip(0,H-1),xx.clip(0,W-1)],order=1); bl2=np.clip(1-(D2-2.5)/9,0,1); bl2=bl2*bl2*(3-2*bl2); T=np.where(den>1e-7,num/np.maximum(den,1e-9),F); F=F*(1-bl2)+T*bl2
+for ks_ in (('dialnica','rychla','hlavna'),('cesta',),('polna',)):   # les petites voies se raccordent aux grandes
+    num=np.zeros_like(F); den=np.zeros_like(F)
+    for d in roads:
+        if d['k'] not in ks_: continue
+        p=px(d['p']); ln=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]; s=np.arange(0,ln[-1],2.); X=np.interp(s,ln,p[:,0]); Y=np.interp(s,ln,p[:,1]); h=map_coordinates(F,[Y/ST,X/ST],order=1)
+        h0=h; lim=.27 if d['k']=='polna' else .24
+        for sg in (14,20,28,40,55,75):
+            h=gaussian_filter(h0,sg,mode='nearest'); k_=np.minimum(np.minimum(s,ln[-1]-s)/40,1); h=h0*(1-k_)+h*k_
+            if len(h)<12 or np.abs(h[8:]-h[:-8]).max()/(16*MPP)<lim: break
+        if sg>20: print('adouci',d['k'],sg,round(float(np.abs(h[8:]-h[:-8]).max()/(16*MPP)),2))
+        if len(h): pass
+        hw_=0; hw=d['w']/2/MPP+2.6; rr=int(hw+6)
+        for x,y,v in zip(X,Y,h):
+            i0,i1=max(0,int((x-rr)/ST)),min(gw,int((x+rr)/ST)+2); j0,j1=max(0,int((y-rr)/ST)),min(gh,int((y+rr)/ST)+2)
+            q=np.hypot(xx[j0:j1,i0:i1]-x,yy[j0:j1,i0:i1]-y); w=np.clip((hw+5-q)/5,0,1)**2*np.exp(-(q/6)**2)+1e-9*(q<rr); m=np.clip((hw+5-q)/5,0,1)
+            num[j0:j1,i0:i1]+=w*v; den[j0:j1,i0:i1]+=w
+    rm2=ras(ks_); D2=edt(1-cv2.resize(rm2,(W,H),interpolation=cv2.INTER_NEAREST))*MPP; D2=map_coordinates(D2,[yy.clip(0,H-1),xx.clip(0,W-1)],order=1); bl2=np.clip(1-(D2-2.5)/9,0,1); bl2=bl2*bl2*(3-2*bl2); T=np.where(den>1e-7,num/np.maximum(den,1e-9),F); F=F*(1-bl2)+T*bl2
+D2=edt(1-cv2.resize(ras(('dialnica','rychla','hlavna','cesta','polna')),(W,H),interpolation=cv2.INTER_NEAREST))*MPP; D2=map_coordinates(D2,[yy.clip(0,H-1),xx.clip(0,W-1)],order=1)
 wd=edt(1-cv2.resize(water,(W,H),interpolation=cv2.INTER_NEAREST))*MPP; wd=map_coordinates(wd,[yy.clip(0,H-1),xx.clip(0,W-1)],order=1); F-=np.clip(1-wd/7,0,1)*1.1*np.clip(D2/10,0,1)
 F=F.astype(np.float32); hmin=float(F.min()); q=np.round((F-hmin)*200).astype(np.uint16); print('relief',F.shape,F.min(),F.max())
 import os; O='site/data'; os.makedirs(O,exist_ok=True); 
 d=q.astype(np.int32); d[:,1:]-=q[:,:-1].astype(np.int32); d=((d+32768)%65536).astype(np.uint16)   # differences : PNG compresse mieux
 cv2.imwrite(O+'/relief.png',np.dstack([np.zeros_like(d)//1,(d&255),(d>>8)]).astype(np.uint8),[cv2.IMWRITE_PNG_COMPRESSION,9])
-cv2.imwrite(O+'/cesty.png',np.dstack([sdf(water),sdf(track),sdf(road)]),[cv2.IMWRITE_PNG_COMPRESSION,9])
+cv2.imwrite(O+'/cesty.png',np.dstack([sdf(water),sdf(track,sm=2),sdf(road,sm=4.5)]),[cv2.IMWRITE_PNG_COMPRESSION,9])
 soft=lambda m,s:(gaussian_filter(m.astype(np.float32),s)*255).clip(0,255).astype(np.uint8)
 z=lambda a:cv2.resize(a,(W//2,H//2),interpolation=cv2.INTER_AREA)
 cv2.imwrite(O+'/plochy.png',np.dstack([z(soft(np.maximum(quarry,cm),2)),z(soft(town,5)),z(soft(forest,3))]),[cv2.IMWRITE_PNG_COMPRESSION,9])
