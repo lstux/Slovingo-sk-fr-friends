@@ -103,7 +103,7 @@ for z in WZ: F = np.minimum(F, np.maximum(np.hypot(Y - WY, Z - z) - (WR + .035),
 box = np.maximum.reduce([np.abs(X) - .70, np.abs(Z + .22) - .92, .46 - Y]); F = np.minimum(F, box)
 v, f, n, fn = mesh(gaussian_filter(F, .6), (xs[0], ys[0], zs[0]), st); c = v[f].mean(1); ins = (np.abs(c[:, 0]) < .74) & (np.abs(c[:, 2] + .22) < .96) & (c[:, 1] > .44) & (fn[:, 1] < .8) & ((fn * (np.c_[c[:, 0], c[:, 1] * 0, c[:, 2] + .22])).sum(1) < 0) | (np.abs(c[:, 0]) < .74) & (np.abs(c[:, 2] + .22) < .94) & (c[:, 1] < .6) & (fn[:, 1] > .5)
 arch = np.zeros(len(c), bool)
-for z in WZ: arch |= (np.hypot(c[:, 1] - WY, c[:, 2] - z) < WR + .055) & (np.abs(c[:, 0]) > .55) & (np.abs(fn[:, 0]) < .6)
+for z in WZ: arch |= (np.hypot(c[:, 1] - WY, c[:, 2] - z) < WR + .055) & (np.abs(c[:, 0]) > .55) & (np.abs(fn[:, 0]) < .3)
 view = np.where(fn[:, 1] > .72, 3, np.where(np.abs(fn[:, 2]) > np.abs(fn[:, 0]) * 1.1, np.where(fn[:, 2] > 0, 0, 2), 1)); view[(fn[:, 1] < -.7) | arch] = 4; view[ins] = 5
 N = 1024; A = np.zeros((N, N, 3), np.uint8)
 
@@ -122,7 +122,9 @@ for r in [(893, 226, 936, 294), (914, 292, 938, 324), (1484, 246, 1516, 316)]: p
 crop = lambda x0, y0, x1, y1, e=5: fill(im[y0:y1, x0:x1], M[y0:y1, x0:x1], e)
 SX, SY, FX, FY, BX, TX, TY = 890, 190, 40, 190, 474, 60, 520
 A[0:235, 0:634] = crop(SX, SY, SX + 634, SY + 235); A[240:475, 0:350] = crop(FX, FY, FX + 350, FY + 235); A[240:475, 356:720] = crop(BX, FY, BX + 364, FY + 235); A[0:490, 740:1010] = crop(TX, TY, TX + 270, TY + 490)
-A[500:660, 0:160] = cv2.resize(im[342 - 74:342 + 74, 1030 - 74:1030 + 74], (160, 160)); d = im[735:905, 1003:1497]; A[500:670, 170:664] = d; A[700:740, 0:40] = (40, 34, 30); A[700:740, 60:100] = (70, 92, 122); A[700:740, 120:160] = (178, 218, 240)
+RIM = im[342 - 74:342 + 74, 1030 - 74:1030 + 74].copy()
+for cx in (1030, 1395): cv2.circle(im, (cx, 342), 84, SB, -1)
+M[:] = mask(im); A[0:235, 0:634] = crop(SX, SY, SX + 634, SY + 235); A[500:660, 0:160] = cv2.resize(RIM, (160, 160)); d = im[735:905, 1003:1497]; A[500:670, 170:664] = d; A[700:740, 0:40] = (40, 34, 30); A[700:740, 60:100] = (70, 92, 122); A[700:740, 120:160] = (178, 218, 240)
 cv2.imwrite(os.path.join(R, "art", "tex", "auto.webp"), A, [cv2.IMWRITE_WEBP_QUALITY, 92])
 
 
