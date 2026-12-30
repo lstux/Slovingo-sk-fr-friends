@@ -33,6 +33,16 @@ for f_,n,r,X in (('or_chodci','baca',0,(0,400,780)),('or_chodci','rysica',0,(780
     # meme cadre pour les deux pas, cale sur la tete
     hx=[int(np.nonzero(q[:200,:,3].max(0)>40)[0].max()) for q in c]; x0=min(y[1].min()-h for y,h in zip(ys,hx)); x1=max(y[1].max()-h for y,h in zip(ys,hx)); y0=min(y[0].min() for y in ys); y1=max(y[0].max() for y in ys)
     for q in (0,1): p=np.zeros((y1-y0+1,x1-x0+1,4),np.uint8); a=hx[q]+x0; b=max(0,-a); g=c[q][y0:y1+1,max(0,a):a+x1-x0+1]; p[:,b:b+g.shape[1]]=g; im[f'{n}_c{q+1}']=p
+# Prešov : le deuxieme pas de la taupe et de la pie, redessine en plus grand ; on le cale sur la tete du premier
+Z=cut(O+'art/sources/po_kroky_src.png').astype(np.uint8); fond=lambda q:(q[...,:3]*(q[...,3:]/255.)+128*(1-q[...,3:]/255.)).astype(np.uint8)
+for n,(x0,x1) in dict(krtko=(0,768),straka=(768,1536)).items():
+    a=im[n+'_c1']; b=Z[:,x0:x1].copy()
+    if n=='krtko': b=np.vstack([b[:772],cv2.resize(b[772:976],(b.shape[1],152),interpolation=cv2.INTER_AREA)])   # jambe d'appui raccourcie : sinon il sautille
+    K,l,st,_=cv2.connectedComponentsWithStats((b[...,3]>40).astype(np.uint8)); b[l!=1+st[1:,4].argmax()]=0; T=fond(a[4:int(a.shape[0]*.55),4:-4]); best=(-1,)
+    for k in np.arange(.42,.56,.004):
+        q=cv2.copyMakeBorder(cv2.resize(b,None,fx=k,fy=k,interpolation=cv2.INTER_AREA),60,60,60,60,cv2.BORDER_CONSTANT); r=cv2.minMaxLoc(cv2.matchTemplate(fond(q),T,cv2.TM_CCOEFF_NORMED)); best=max(best,(r[1],k,r[3]),key=lambda t:t[0])
+    c,k,(dx,dy)=best; q=cv2.copyMakeBorder(cv2.resize(b,None,fx=k,fy=k,interpolation=cv2.INTER_AREA),60,60,60,60,cv2.BORDER_CONSTANT); dx-=4; dy-=4; ys,xs=np.nonzero(q[...,3]>40); L_,R_=min(0,xs.min()-dx),max(a.shape[1],xs.max()+1-dx); U_=min(0,ys.min()-dy); h=max(a.shape[0]-U_,ys.max()+1-dy-U_)
+    A=np.zeros((h,R_-L_,4),np.uint8); B=A.copy(); A[h-a.shape[0]:,-L_:-L_+a.shape[1]]=a; g=q[ys.min():ys.max()+1,xs.min():xs.max()+1]; B[h-g.shape[0]:,xs.min()-dx-L_:xs.max()+1-dx-L_]=g; im[n+'_c1'],im[n+'_c2']=A,B; print(n,'calage',round(c,3),round(k,3),'pieds',a.shape[0]-(ys.max()+1-dy))
 F.update({n:n+'_c1' for n in ('matoz','jezz','veverz','boborz','mikulas','koledn','babkaz','medvedik','riman','dama','vodnikz','sova','duchna','kral','zoopan','kupelnik','koniar','krtko','hasic','straka')}); F.update(baca='baca_c1',rysica='rysica_c1',pltnik='pltnik_c1',diviak='diviak_c1')
 def fit(i,h,w=1e9):
     k=min(h/i.shape[0],w/i.shape[1],1); return cv2.resize(i,None,fx=k,fy=k,interpolation=cv2.INTER_AREA)
