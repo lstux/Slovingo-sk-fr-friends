@@ -45,3 +45,8 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - `conf.json` = `{"meno": "prénom", "slovo": ["ligne 1", "ligne 2"], "od": "signature"}`. **À garder hors du dépôt** : c'est personnel.
 - Page dans `darcek.html`, jeu dans `js/darcek.js` (chargé seulement si `window.DARCEK` existe).
 - Polices Baloo 2 et Caveat dans `vendor/fonts` (licence OFL).
+
+## La page de départ
+
+- `js/uvod.js` : les six cartes postales ; celle qu'on choisit s'anime en grand avec `art/film/<région>.mp4` (et `.webp` en attendant, ou si l'appareil demande moins d'animations).
+- Les films sont tournés dans le jeu par `tools/film.mjs` (plan de chaque région en tête de fichier), puis assemblés par `tools/film.sh`. Nouvelle région : ajouter un plan, tourner, et une ligne dans `MIESTA` de `js/uvod.js`.

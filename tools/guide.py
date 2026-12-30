@@ -54,7 +54,7 @@ AV["parts"] = [  # niveau 1 : grandes lignes
     ("Chapitre 7", "ok", "chantier, plan, panneau en carton, cabine, bon de livraison, silence des 20 km"),
     ("Chapitre 8", "ok", "fête devant le datacentre, hall (guide et agent), salle des pompes, Marek, derrière les arbres"),
     ("Chapitres 9 à 12", "ok", "lac du haut, offre, voiture noire, cinq minutes"),
-    ("Revue visuelle", "ok", "35 points relevés et corrigés, cinq nouvelles images intégrées"),
+    ("Revue visuelle", "ok", "36 points relevés et corrigés (le dernier, le 30 déc. : Janko avait trois mains), cinq nouvelles images intégrées"),
     ("Épilogue", "wip", "le pommier : trois images à générer, puis le code"),
     ("Finitions du jeu entier", "todo", "sons, relecture slovaque, crédits, 🏰 final"),
 ]
