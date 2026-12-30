@@ -11,6 +11,10 @@ const LUDIA = {
   jezt: { h: 1.3, a: 'jez_c1', b: 'jez_c2', krok: 1, ide: 1, who: 'jez', v: ['Idem na trh.', 'Je vais au marché.'] },
   svistt: { h: 1.25, a: 'svist_c1', b: 'svist_c2', krok: 1, ide: 1.1, who: 'svist', leto: 1, v: ['Idem do hôr.', 'Je pars à la montagne.'] },
   technik: { h: 1.6, a: 'technik_a', ide: 1.3, v: ['Idem do práce.', 'Je vais au travail.'] },
+  baca: { h: 1.75, a: 'baca_c1', b: 'baca_c2', krok: 1, ide: 1, kraj: 'or', v: ['Dáte si žinčicu?', 'Vous voulez de la žinčica, la boisson des bergers ?'] },
+  rysica: { h: 1.5, a: 'rysica_c1', b: 'rysica_c2', krok: 1, ide: .8, kraj: 'or', v: ['Pozrite, aké krásne hríby!', 'Regardez-moi ces beaux cèpes !'] },
+  pltnik: { h: 1.65, a: 'pltnik_c1', b: 'pltnik_c2', krok: 1, ide: 1.1, kraj: 'or', v: ['Plť už čaká pri moste.', 'Le radeau attend déjà près du pont.'] },
+  diviak: { h: 1.5, a: 'diviak_c1', b: 'diviak_c2', krok: 1, ide: 1.2, kraj: 'or', v: ['Kadiaľ sa ide na hrad?', 'Par où on va au château ?'] },
   mato2: { h: 1.95, a: 'mato_boxes', ide: .9, who: 'mato', v: ['Sťahujem sa.', 'Je déménage.'] },
   veverica: { h: 1.5, a: 'veverica_a', b: 'veverica_b', ide: .9, v: ['Psst, malý spí.', 'Chut, le petit dort.'] },
   pudel: { h: 1.45, a: 'pudel_a', ide: 2.3, v: ['Meškám!', 'Je suis en retard !'] },
@@ -39,7 +43,7 @@ const LUDIA = {
 
 export async function buildWalkers(W, scene, places, few) {
   const [A, tex] = await Promise.all([fetch('data/chodci.json').then((r) => r.json()), new Promise((ok, no) => new THREE.TextureLoader().load('art/tex/chodci.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, no))]);
-  const city = W.K.mesto, zi = W.K.zima, ok = (d) => !(zi ? d.leto : d.zima), IDU = Object.values(LUDIA).filter((d) => d.ide && ok(d)), STOJA = Object.values(LUDIA).filter((d) => !d.ide && ok(d)); for (const k in LUDIA) LUDIA[k].who ||= k;
+  const city = W.K.mesto, zi = W.K.zima, ok = (d) => !(zi ? d.leto : d.zima) && (!d.kraj || d.kraj === W.K.id), IDU = Object.values(LUDIA).filter((d) => d.ide && ok(d)), MIEST = IDU.filter((d) => d.kraj), STOJA = Object.values(LUDIA).filter((d) => !d.ide && ok(d)); for (const k in LUDIA) LUDIA[k].who ||= k;
   const house = (x, z, m) => W.solids.near(x, z).some((b) => { if (b.bas !== undefined) return false; const c = Math.cos(b.a), s = Math.sin(b.a), u = x - b.x, v = z - b.z; return Math.abs(u * c + v * s) < b.w / 2 + m && Math.abs(v * c - u * s) < b.d / 2 + m; });
   const free = (x, z, m = .55) => !house(x, z, m) && W.water(x, z) < -1.2 && !W.trees.near(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < t.r + .45), gy = W.teren || W.height;
   // --- les trottoirs : des bouts de chemin libres, de chaque cote des rues (au milieu dans les rues pietonnes)
@@ -51,7 +55,7 @@ export async function buildWalkers(W, scene, places, few) {
   // --- quelqu'un a qui parler pres de chaque lieu, et des canards sur l'eau
   { let k = 3; for (const p of places) { const near = []; for (const r of runs) for (const [x, z] of r) { const d = Math.hypot(x - p.p[0], z - p.p[1]); if (d < p.r + 14 && d > 4) near.push([d, x, z]); } if (!near.length) for (let i = 0; i < 80 && near.length < 4; i++) { const a = i * 2.4, d = 6 + i * .5, x = p.p[0] + Math.cos(a) * d, z = p.p[1] + Math.sin(a) * d; if (free(x, z, 1) && W.road(x, z) < -.8) near.push([d, x, z]); } near.sort((a, b) => a[0] - b[0]); for (let i = 0, last = null; i < near.length && (!last || last.n < 2); i++) { const [, x, z] = near[i]; if (last && Math.hypot(last.x - x, last.z - z) < 7) continue; add(STOJA[k % STOJA.length], x, z, { fix: 1 }); k += 5; last = { x, z, n: (last?.n || 0) + 1 }; } } }
   if (W.D.mosty) { const [u] = [{ h: .85, a: 'kacky_a', who: null }]; for (let i = 0, n = 0; i < 4000 && n < 16; i++) { const x = W.X0 + 60 + Math.random() * (W.X1 - W.X0 - 120), z = W.Z0 + 60 + Math.random() * (W.Z1 - W.Z0 - 120), w = W.water(x, z); if (w > 1.5 && w < 7.5) { add(u, x, z, { fix: 1, plava: 1 }); n++; } } }
-  const N = few ? 52 : 96, spawn = (g, x, z, r0, r1) => { const q = find(x, z, r0, r1); if (!q) return false; const [n, i] = q, p = runs[n][i], w = Math.random() < .62; if (L.some((o) => o !== g && !o.off && Math.hypot(o.x - p[0], o.z - p[1]) < 6)) return false; Object.assign(g, { d: pick(w ? IDU : STOJA), x: p[0], z: p[1], y: gy(...p), n, i, s: Math.random() < .5 ? 1 : -1, grow: 0, sk: 0, stop: 0, off: 0 }); return true; };
+  const N = few ? 52 : 96, spawn = (g, x, z, r0, r1) => { const q = find(x, z, r0, r1); if (!q) return false; const [n, i] = q, p = runs[n][i], w = Math.random() < .62; if (L.some((o) => o !== g && !o.off && Math.hypot(o.x - p[0], o.z - p[1]) < 6)) return false; Object.assign(g, { d: pick(w ? MIEST.length && Math.random() < .5 ? MIEST : IDU : STOJA), x: p[0], z: p[1], y: gy(...p), n, i, s: Math.random() < .5 ? 1 : -1, grow: 0, sk: 0, stop: 0, off: 0 }); return true; };
   const crowd = []; if (runs.length) for (let i = 0; i < N; i++) crowd.push(add(STOJA[0], 0, 0, { off: 1 }));
   const rows = L.map((g) => { const r = A[g.d.a]; return [g.x, g.y, g.z, r[0], r[1], r[2], r[3], 1, 1, 1, 0]; }), mesh = W.boards(tex, rows), at = mesh.geometry.attributes, right = new THREE.Vector3(); for (const k of ['aP', 'aU', 'aS']) at[k].setUsage(THREE.DynamicDrawUsage);
   let started = false, sayer = null; const v2 = { sees: 0 };

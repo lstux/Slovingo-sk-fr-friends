@@ -30,4 +30,4 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - `or` = Oravský Podzámok, monde « campagne » comme Spiš. Données `data/or/` : `tools/mapa_or.py` (assemble les vues de carte et les tuiles d'altitude rangées dans `shots/`), puis `tools/svet_or.py` (relief, rivière, ponts, rails, champs, maisons ; paliers du rocher dans `tools/hrad_or.json`). À lancer dans un dossier de travail, puis copier `out/` dans `data/or/`.
 - Château, ponts, viaduc et train dans `js/orava.js`. Le train s'arrête et klaxonne si la voiture est sur les rails.
 - Une région « campagne » se règle dans `js/kraje.js` avec `vidiek` (panneaux des villages, gare, moutons, cigognes) et `pamiatky` (la fonction qui construit les monuments).
-- Images à venir : `tools/prompts_or.py` → `art/PROMPTS_orava.md`.
+- Planches `or_*` découpées par `tools/import_or.py` → `orava.webp` (château, train, radeau, objets), `drevo.webp` / `drevo2.webp` (maisons en rondins), `skala_or.webp` (rocher). Montagnards : `tools/chodci.py`, réservés à Orava par `kraj: 'or'` dans `js/chodci.js`. Prompts : `tools/prompts_or.py`.

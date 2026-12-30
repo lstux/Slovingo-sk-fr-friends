@@ -13,12 +13,12 @@ async function pixels(url) {
 const tex = (p, linear = true) => { const t = new THREE.DataTexture(new Uint8Array(p.d.buffer), p.w, p.h); t.magFilter = linear ? THREE.LinearFilter : THREE.NearestFilter; t.minFilter = linear ? THREE.LinearFilter : THREE.NearestFilter; t.needsUpdate = true; return t; };
 
 /** Les matieres peintes du sol : une bande de carres, rangee en couches pour la carte graphique. */
-async function layers(url) { const p = await pixels(url), n = p.w, k = p.h / n, t = new THREE.DataArrayTexture(new Uint8Array(p.d.buffer), n, n, k); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; }
+async function layers(url, skala) { const p = await pixels(url); if (skala) { const q = await pixels(skala); p.d.set(q.d.subarray(0, p.w * p.w * 4), 9 * p.w * p.w * 4); } const n = p.w, k = p.h / n, t = new THREE.DataArrayTexture(new Uint8Array(p.d.buffer), n, n, k); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; }
 
 export async function loadWorld(step, K) {
   const D = await (await fetch(K.dir + 'svet.json')).json(); step(.1);
   const [rel, ces, plo, luk, pol] = await Promise.all(['relief', 'cesty', 'plochy', 'lucky', 'polia'].map((n) => pixels(`${K.dir}${n}.png`).then((p) => { step(.15); return p; })));
-  const pody = await layers('art/tex/pody.webp'); const { gw, gh, st, mpp, ox, oy } = D, H = new Float32Array(gw * gh), cell = st * mpp;
+  const pody = await layers('art/tex/pody.webp', K.skala); const { gw, gh, st, mpp, ox, oy } = D, H = new Float32Array(gw * gh), cell = st * mpp;
   for (let j = 0; j < gh; j++) { let a = 0; for (let i = 0; i < gw; i++) { const k = (j * gw + i) * 4, v = rel.d[k] * 256 + rel.d[k + 1]; a = i ? (a + v - 32768 + 65536) & 65535 : (v - 32768 + 65536) & 65535; H[j * gw + i] = D.hmin + a / (D.hk || 200); } }
   const X0 = -ox * mpp, Z0 = -oy * mpp, X1 = X0 + (gw - 1) * cell, Z1 = Z0 + (gh - 1) * cell;
   const height = (x, z) => { const u = clamp((x - X0) / cell, 0, gw - 1.001), v = clamp((z - Z0) / cell, 0, gh - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * gw + i; return (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + gw] * (1 - a) + H[k + gw + 1] * a) * b; };
@@ -62,7 +62,7 @@ export function buildTerrain(W, scene, onlyFar) {
       if (uSp < .5) isF = smoothstep(1., 1.8, edge) * (1. - smoothstep(.35, .6, P.r)) * (1. - smoothstep(.02, .12, P.g)) * (1. - smoothstep(.06, .12, slope)); isF *= (1. - smoothstep(.02, .2, P.b)) * (1. - smoothstep(-5.5, -3.5, max(C.r, max(C.g, C.b))));
       vec3 c = mix(grass, f, isF); c = mix(c, vec3(.58, .62, .28) * (.82 + .3 * n2.g) * mix(D(1., g1 * .9), D(1., g2 * .9), gm), L * .62 * (1. - isF));
       c = mix(c, vec3(.36, .32, .17) * (.8 + .35 * n2.b) * D(2., g1 * .95), smoothstep(.4, .75, P.r) * .9); c = mix(c, mix(grass, vec3(.62, .58, .48), .38 * n2.g + .1), smoothstep(.2, .8, P.g));
-      vec3 an = abs(vN2); vec2 ru = an.x > an.z ? vW.zy : vW.xy; if (an.y > .86) ru = vW.xz; vec3 rock = mix(vec3(.70, .65, .55), vec3(.84, .79, .69), n2.g) * mix(vec3(.86, .89, .93), vec3(1.), uSp) * D(9., ru / 9.);
+      vec3 an = abs(vN2); vec2 ru = an.x > an.z ? vW.zy : vW.xy; if (an.y > .86) ru = vW.xz; vec3 rock = mix(vec3(.70, .65, .55), vec3(.84, .79, .69), n2.g) * mix(vec3(.86, .89, .93), vec3(1.), uSp) * D(9., ru / mix(17., 9., uSp));
       c = mix(c, rock, max(smoothstep(.2, .34, slope + (n2.b - .5) * .12), smoothstep(.45, .8, P.b) * (1. - uCity) * (.35 + .5 * n2.g)));
       float pz = smoothstep(.45, .6, P.b) * uCity; if (uCity > .5) { vec3 yard = vec3(.64, .62, .58) * (.9 + .14 * n2.g) * mix(vec3(1.), D(7., vW.xz / 5.2), .6), slab = vec3(.78, .73, .65) * (.93 + .1 * n1.g) * mix(vec3(1.), D(8., vW.xz / 3.1), .8); c = mix(grass, mix(yard, slab, pz), smoothstep(.42, .58, P.g)); }
       float tr = smoothstep(-.35, .25, C.g + (n3.g - .5) * .7); vec3 dirt = vec3(.66, .52, .35) * (.9 + .16 * n2.b) * D(6., vW.xz / 3.4); c = mix(c, mix(dirt, grass * .9, smoothstep(.95, 1.35, C.g) * .75), tr);

@@ -131,7 +131,9 @@ for ks in (('hlavna','rail'),('cesta',),('ulica',),('polna',)):
             if i0>=i1 or j0>=j1: continue
             q_=np.hypot(xx[j0:j1,i0:i1]-x,yy[j0:j1,i0:i1]-y); w=np.clip((hw+5-q_)/5,0,1)**2*np.exp(-(q_/6)**2)+1e-9*(q_<rr); num[j0:j1,i0:i1]+=w*v; den[j0:j1,i0:i1]+=w
     D2=edt(1-ras(allr,ks))*MP/2; D2=map_coordinates(D2,[(yy*2).clip(0,H*2-1),(xx*2).clip(0,W*2-1)],order=1); b=np.clip(1-(D2-2.5)/8,0,1); b=b*b*(3-2*b); T_=np.where(den>1e-7,num/np.maximum(den,1e-9),F); F=(F*(1-b)+T_*b).astype(np.float32)
-F=np.where(rg,L-1.4*np.clip(edt(rg)*ST*MP/8,0,1),F).astype(np.float32)
+# des berges en pente douce, tracees sur la carte fine : pas de dents de scie
+rs=(gaussian_filter(np.pad(riv,20,mode='edge').astype(np.float32),2.5)>.5); sg=gaussian_filter((edt(~rs)-edt(rs))*MP,2.)[20:-20,20:-20]; sg=map_coordinates(sg,[yy.clip(0,H-1),xx.clip(0,W-1)],order=1); rd2=edt(1-ras(allr,('hlavna','rail','cesta','ulica'),3)[::2,::2])*MP; rd2=map_coordinates(rd2,[yy.clip(0,H-1),xx.clip(0,W-1)],order=1)
+bk=np.where(sg<0,L-1.4+1.2*np.clip(1+sg/8,0,1)**2*.35,L-.98+sg*.5); k_=np.clip(rd2/5,0,1)*np.clip((26-sg)/8,0,1); F=np.where(sg<0,bk,np.where(F>bk,F*(1-k_)+bk*k_,np.maximum(F,np.minimum(bk,L+.6)))).astype(np.float32)
 sd2=edt(1-cv2.resize(stream,(W,H)))*MP; sd2=map_coordinates(sd2,[yy.clip(0,H-1),xx.clip(0,W-1)],order=1); D2=edt(1-ras(allr,('hlavna','rail','cesta','ulica','polna')))*MP/2; D2=map_coordinates(D2,[(yy*2).clip(0,H*2-1),(xx*2).clip(0,W*2-1)],order=1); F-=np.clip(1-sd2/7,0,1)*1.*np.clip((D2-3)/8,0,1)*(~rg)
 alt=lambda p:float(at(F,[PX(p)])[0]); w2=lambda q:[[rnd(x*MP+X0),rnd(y*MP+Z0)] for x,y in q]
 R2=[dict(k=d['k'],w=d['w'],p=w2(d['q'])) for d in roads]; MO={}

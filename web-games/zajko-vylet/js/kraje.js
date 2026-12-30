@@ -2,7 +2,7 @@
 import { PLACES as SPIS, CHAT as SPIS_CHAT } from './miesta.js';
 import { buildCity } from './mesto.js';
 import { buildBratislava } from './bratislava.js';
-import { buildOrava } from './orava.js';
+import { buildOrava, oravaTextures } from './orava.js';
 
 const KE = [
   { id: 'dom', p: [-32, 38], r: 30, sk: 'Dóm svätej Alžbety', fr: 'la cathédrale Sainte-Élisabeth', who: 'andrea-bravo', line: ['Najväčší kostol na Slovensku!', 'La plus grande église de Slovaquie !'] },
@@ -56,6 +56,6 @@ const OR = [
   { id: 'luka', p: [900, -900], r: 90, sk: 'Horská lúka', fr: 'la prairie d’altitude', who: 'andrea-bravo', line: ['Tu by som zostala celý deň.', 'Je resterais bien ici toute la journée.'] },
   { id: 'kopec', p: [330, 1620], r: 110, sk: 'Na kopci', fr: 'en haut de la colline', who: 'gab-bravo', line: ['Zvládli sme to až hore!', 'On a réussi à monter jusqu’en haut !'] },
 ];
-KRAJE.or = { id: 'or', medaily: [230, 268, 340], dir: 'data/or/', start: [-60, 82], look: [-5, 15], places: OR, hint: 'Le château est juste au-dessus. La rue qui grimpe mène au portail.', load: ['On empile le château…', 'On plante les épicéas…'], hill: 620, tatry: true, edge: 140, pamiatky: buildOrava,
-  vidiek: { dediny: [['Oravský Podzámok', -120, 100], ['Oravský Podzámok', 800, 0], ['Dolná Lehota', 1200, -420], ['Dolná Lehota', 1850, 100], ['Istebné', -1450, 1550]], stanica: ['Oravský Podzámok', 392, 120], bociany: [[-60, 330], [620, 120], [1300, -330]], ovce: [[900, -880, 16], [1120, -960, 12], [330, 1560, 14], [560, 1050, 10]], znacky: [] },
+KRAJE.or = { id: 'or', medaily: [230, 268, 340], dir: 'data/or/', start: [-60, 82], look: [-5, 15], places: OR, hint: 'Le château est juste au-dessus. La rue qui grimpe mène au portail.', load: ['On empile le château…', 'On plante les épicéas…'], hill: 620, tatry: true, edge: 140, pamiatky: buildOrava, obrazky: oravaTextures, skala: 'art/tex/skala_or.webp',
+  vidiek: { drevo: .62, dediny: [['Oravský Podzámok', -120, 100], ['Oravský Podzámok', 800, 0], ['Dolná Lehota', 1200, -420], ['Dolná Lehota', 1850, 100], ['Istebné', -1450, 1550]], stanica: ['Oravský Podzámok', 392, 120], bociany: [[-60, 330], [620, 120], [1300, -330]], ovce: [[900, -880, 16], [1120, -960, 12], [330, 1560, 14], [560, 1050, 10]], znacky: [] },
   chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['andrea-content', 'Tu vonia les.', 'Ça sent la forêt, ici.'], ['gab-bravo', 'Dáme si bryndzové halušky?', 'On mange des halušky au fromage de brebis ?'], ['andrea-think', 'Rieka Orava je studená.', 'La rivière Orava est froide.'], ['gab-content', 'V tom hrade natočili film o upírovi!', 'Dans ce château, on a tourné un film de vampire !']] };

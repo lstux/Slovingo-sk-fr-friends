@@ -20,6 +20,18 @@ for k,n in enumerate(('mato','jez','svist','jelen')):
         K,l,st,_=cv2.connectedComponentsWithStats((q[...,3]>40).astype(np.uint8)); q[l!=1+st[1:,4].argmax()]=0
     m=(c[0][...,3]>40)|(c[1][...,3]>40); ys,xs=np.nonzero(m)
     for q in(0,1): im[f'{n}_c{q+1}']=c[q][ys.min():ys.max()+1,xs.min():xs.max()+1]
+# les gens de la montagne (Orava)
+C=cut(O+'art/sources/or_chodci_src.png').astype(np.uint8)
+for n,r,X in (('baca',0,(0,400,780)),('rysica',0,(780,1150,1536)),('pltnik',1,(0,394,790)),('diviak',1,(790,1150,1536))):
+    c=[C[r*512:(r+1)*512,X[q]:X[q+1]].copy() for q in (0,1)]
+    for q in c:
+        K,l,st,_=cv2.connectedComponentsWithStats((q[...,3]>40).astype(np.uint8)); q[l!=1+st[1:,4].argmax()]=0
+        if n=='rysica': f=q.astype(int); p=(np.minimum(f[...,0],f[...,2])-f[...,1]>18)&(q[...,3]>0)&(np.arange(512)[:,None]<140); q[p,:3]=(232,226,214)
+    ys=[np.nonzero(q[...,3]>40) for q in c]
+    # meme cadre pour les deux pas, cale sur la tete
+    hx=[int(np.nonzero(q[:200,:,3].max(0)>40)[0].max()) for q in c]; x0=min(y[1].min()-h for y,h in zip(ys,hx)); x1=max(y[1].max()-h for y,h in zip(ys,hx)); y0=min(y[0].min() for y in ys); y1=max(y[0].max() for y in ys)
+    for q in (0,1): p=np.zeros((y1-y0+1,x1-x0+1,4),np.uint8); a=hx[q]+x0; b=max(0,-a); g=c[q][y0:y1+1,max(0,a):a+x1-x0+1]; p[:,b:b+g.shape[1]]=g; im[f'{n}_c{q+1}']=p
+F.update(baca='baca_c1',rysica='rysica_c1',pltnik='pltnik_c1',diviak='diviak_c1')
 def fit(i,h,w=1e9):
     k=min(h/i.shape[0],w/i.shape[1],1); return cv2.resize(i,None,fx=k,fy=k,interpolation=cv2.INTER_AREA)
 im={n:fit(i,236,300) for n,i in im.items()}; W=2048; x=y=8; row=0; pos={}
