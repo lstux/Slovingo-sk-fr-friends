@@ -51,6 +51,9 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - `js/obraz.js` : trois niveaux, Léger (rendu direct), Beau et Superbe (petites ombres dans les coins, halos, reflets dans l'eau, retouche des couleurs). Choix dans le jeu (bouton curseurs ou touche G), ou `?q=0|1|2`.
 - « Auto » choisit selon l'appareil, puis baisse la finesse et le niveau si ça saccade (`js/hra.js`).
 - Reflet : la scène est redessinée depuis une caméra sous l'eau. Ce qui est sur le calque 1 (herbe, petites plantes, poussière) n'y figure pas.
+- Herbe (`svet.js`, `trava` et `hustota`) : nombre de brins selon le niveau, plantés devant la caméra ; ombre du décor lue dans la carte d'ombre du soleil ; couchés sous la voiture. Vent commun à l'herbe et aux arbres : `VIETOR`.
+- Arbres (`priroda.js`, `LIST`) : côté clair et côté sombre selon le soleil, feuillage qui frémit, lumière à contre-jour. Vaut pour tout dessin dont le balancement dépasse .11.
+- Carrosserie (`auto.js`, `lesk`) : une petite vue à 360° autour de la voiture, refaite face par face (`zrkadlo` dans `obraz.js`). Brume, ombres des nuages et rayons du soleil : passe finale `kon` et `luc`.
 - « Fin de journée » (`svetlo`) change le soleil, le ciel et le brouillard ; ignoré à Noël. `?vecer` pour forcer.
 - À Noël, la famille en manteaux vient de `objemy_zima` et `rodina_zima` (planches `vz_*`), les passants de `chodci_zima`.
 
