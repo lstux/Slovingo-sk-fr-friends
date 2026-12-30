@@ -103,7 +103,7 @@ function compute(id) {
 
 /** L'autoradio : un morceau par speciale pour commencer, puis les autres a la suite. */
 export function radio(ac, { level = .5, on = true, changed } = {}) {
-  const g = ac.createGain(); g.gain.value = 0; g.connect(ac.destination); const cache = new Map(); let cur = null, src = null, turn = 0, live = false;
+  const g = ac.createGain(); g.gain.value = 0; g.connect(ac.out || ac.destination); const cache = new Map(); let cur = null, src = null, turn = 0, live = false;
   const get = (id) => { if (!cache.has(id)) { cache.set(id, compute(id).then((d) => { const b = ac.createBuffer(1, d.length, RATE); b.copyToChannel(d, 0); return b; })); for (const k of cache.keys()) if (cache.size > 2 && k !== id && k !== cur) { cache.delete(k); break; } } return cache.get(id); };
   const next = (id) => ORDER[(ORDER.indexOf(id) + 1) % ORDER.length], stop = () => { turn++; if (src) { src.onended = null; try { src.stop(); } catch (e) { /* deja fini */ } src = null; } };
   const api = {

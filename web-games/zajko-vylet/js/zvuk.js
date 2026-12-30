@@ -37,7 +37,7 @@ function loop(ac, rpm, tones, seed) {
 export function sound(ac) {
   const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, filt = (type, f, q = .7) => { const x = ac.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x; };
   const osc = (type, f) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; o.start(); return o; }, set = (p, v, t = .05) => p.setTargetAtTime(v, ac.currentTime, t);
-  const out = ac.createDynamicsCompressor(); out.threshold.value = -12; out.ratio.value = 6; const master = gain(1, out); out.connect(ac.destination); const duck = gain(1, master);
+  const out = ac.createDynamicsCompressor(); out.threshold.value = -12; out.ratio.value = 6; const master = gain(1, out); out.connect(ac.out || ac.destination); const duck = gain(1, master);
   const nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   const noise = ac.createBufferSource(); noise.buffer = nb; noise.loop = true; noise.start();
 
