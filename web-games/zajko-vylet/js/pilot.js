@@ -4,7 +4,7 @@ import { clamp } from './svet.js';
 const CENA = { hlavna: 1, rychla: 1, cesta: 1, ulica: 1.15, most: 1, polna: 1.7, pesia: 2.6, sluzba: 3.5 }, VMAX = { hlavna: 16, rychla: 18, cesta: 17, ulica: 13, most: 12, polna: 10, pesia: 7.5, sluzba: 7 };
 
 /** Le plan des rues : un point tous les 4 m, relie a ses voisins. */
-function siet(W) {
+export function siet(W) {
   const P = [], own = [], K = [], E = [], C = 6, G = new Map(), key = (x, z) => Math.floor(x / C) * 100003 + Math.floor(z / C), end = [];
   const link = (a, b, c) => { E[a].push([b, c]); E[b].push([a, c]); };
   W.D.roads.forEach((R, r) => { if (R.k === 'dialnica' || R.k === 'most' && R.w < 4 || R.p.length < 2) return; /* pas d'autoroute, pas de passerelle */ let s = 0; const S = [0]; for (let i = 1; i < R.p.length; i++) S.push(s += Math.hypot(R.p[i][0] - R.p[i - 1][0], R.p[i][1] - R.p[i - 1][1])); const n = Math.max(1, Math.round(s / 4)); let j = 1; for (let i = 0; i <= n; i++) { const d = s * i / n; while (j < S.length - 1 && S[j] < d) j++; const u = (d - S[j - 1]) / (S[j] - S[j - 1] || 1), a = R.p[j - 1], b = R.p[j], x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u, q = P.push([x, z]) - 1; own.push(r); K.push(R.k); E.push([]); end.push(i === 0 || i === n); if (i) link(q - 1, q, s / n * (CENA[R.k] || 2)); const k = key(x, z); if (!G.has(k)) G.set(k, []); G.get(k).push(q); } });
@@ -15,7 +15,8 @@ function siet(W) {
   /** Le plus court chemin de a vers b (tas binaire) ; null si on ne passe pas. */
   const cesta = (a, b) => { const D = new Float64Array(P.length).fill(Infinity), pr = new Int32Array(P.length).fill(-1), H = [[0, a]]; D[a] = 0; const up = (i) => { while (i) { const p = (i - 1) >> 1; if (H[p][0] <= H[i][0]) break; [H[p], H[i]] = [H[i], H[p]]; i = p; } }, down = () => { let i = 0; for (;;) { let m = i; for (const c of [2 * i + 1, 2 * i + 2]) if (c < H.length && H[c][0] < H[m][0]) m = c; if (m === i) break; [H[m], H[i]] = [H[i], H[m]]; i = m; } };
     while (H.length) { const [d, i] = H[0], l = H.pop(); if (H.length) { H[0] = l; down(); } if (d > D[i]) continue; if (i === b) break; for (const [q, c] of E[i]) if (d + c < D[q]) { D[q] = d + c; pr[q] = i; H.push([d + c, q]); up(H.length - 1); } } if (D[b] === Infinity) return null; const o = [b]; while (o[0] !== a) o.unshift(pr[o[0]]); return o; };
-  return { P, K, bod, cesta };
+  const dosah = (a) => { const v = new Array(P.length).fill(false), q = [a]; v[a] = true; while (q.length) for (const [j] of E[q.pop()]) if (!v[j]) { v[j] = true; q.push(j); } return v; };
+  return { P, K, bod, cesta, dosah };
 }
 
 export function buildPilot(W, places) {

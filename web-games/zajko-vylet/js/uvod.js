@@ -2,8 +2,8 @@
 import { KRAJE } from './kraje.js';
 import { cas } from './preteky.js';
 
-const FR = window.FRANCE || ['sm', 'pn'].includes(new URLSearchParams(location.search).get('m'));   // la version d'essai francaise
-const MIESTA = FR ? [['sm', 'Saint-Marc-sur-Mer', 'More, pláž a chodník po útesoch.'], ['pn', 'Pontrieux', 'Práčovne plné kvetov a parný vláčik.']] : [['spis', 'Spišský hrad', 'Un château immense au milieu des champs.'], ['or', 'Oravský hrad', 'Le château perché, la rivière et le petit train.'], ['tn', 'Trenčín', 'Le château au-dessus des toits et le Váh.'], ['bo', 'Bojnice', 'Le château de conte de fées, son étang et le zoo.'], ['ba', 'Bratislava', 'Le Danube, ses ponts et la vieille ville.'], ['po', 'Prešov', 'La place en fuseau, Neptune et le calvaire.'], ['ke', 'Košice', 'La grande rue pavée et sa cathédrale.'], ['kez', 'Košice na Vianoce', 'La neige, le sapin et le marché de Noël.']];
+const FR = window.FRANCE || ['sm', 'pn', 'ly'].includes(new URLSearchParams(location.search).get('m'));   // la version d'essai francaise
+const MIESTA = FR ? [['sm', 'Saint-Marc-sur-Mer', 'More, pláž a chodník po útesoch.'], ['pn', 'Pontrieux', 'Práčovne plné kvetov a parný vláčik.'], ['ly', 'Lyon', 'Dve rieky, bazilika na kopci a ruské kolo.']] : [['spis', 'Spišský hrad', 'Un château immense au milieu des champs.'], ['or', 'Oravský hrad', 'Le château perché, la rivière et le petit train.'], ['tn', 'Trenčín', 'Le château au-dessus des toits et le Váh.'], ['bo', 'Bojnice', 'Le château de conte de fées, son étang et le zoo.'], ['ba', 'Bratislava', 'Le Danube, ses ponts et la vieille ville.'], ['po', 'Prešov', 'La place en fuseau, Neptune et le calvaire.'], ['ke', 'Košice', 'La grande rue pavée et sa cathédrale.'], ['kez', 'Košice na Vianoce', 'La neige, le sapin et le marché de Noël.']];
 const $ = (s) => document.querySelector(s);
 
 export function uvod({ store, go }) {

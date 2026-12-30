@@ -7,6 +7,7 @@ import { buildBratislava } from './bratislava.js';
 import { buildTrencin } from './trencin.js';
 import { buildOrava, oravaTextures } from './orava.js';
 import { buildSaintMarc, buildPontrieux } from './bretagne.js';
+import { buildLyon } from './lyon.js';
 
 const KE = [
   { id: 'dom', p: [-32, 38], r: 30, sk: 'Dóm svätej Alžbety', fr: 'la cathédrale Sainte-Élisabeth', who: 'andrea-bravo', line: ['Najväčší kostol na Slovensku!', 'La plus grande église de Slovaquie !'] },
@@ -128,7 +129,7 @@ const SM = [
   { id: 'skaly', p: [250, 0], r: 26, sk: 'Skaly', fr: 'Les rochers', who: 'andrea-think', line: ['Pod kameňom býva krab.', 'Sous le caillou, il y a un crabe.'] },
   { id: 'chodnik', p: [-234, -40], r: 30, sk: 'Pobrežný chodník', fr: 'Le sentier côtier', who: 'andrea-bravo', line: ['Odtiaľto vidno celé pobrežie!', 'D’ici, on voit toute la côte !'] },
 ];
-KRAJE.sm = { id: 'sm', franc: 'vapno', medaily: [90, 110, 140], dir: 'data/sm/', start: [60, -40], look: [95, -20], places: SM, hint: 'La plage est devant toi. Le sentier côtier part vers l’ouest.', load: ['On attend la marée basse…', 'On gonfle les bouées…'], hill: 26, vrch: true, edge: 24, more: () => 60, mesto: buildCity, pamiatky: buildSaintMarc, skala: 'art/tex/skala_or.webp',
+KRAJE.sm = { id: 'sm', franc: 'vapno', medaily: [92, 112, 145], dir: 'data/sm/', start: [60, -40], look: [95, -20], places: SM, hint: 'La plage est devant toi. Le sentier côtier part vers l’ouest.', load: ['On attend la marée basse…', 'On gonfle les bouées…'], hill: 26, vrch: true, edge: 24, more: () => 60, mesto: buildCity, pamiatky: buildSaintMarc, skala: 'art/tex/skala_or.webp',
   chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['gab-bravo', 'Spolieham sa na teba, GPS nepozná všetky adresy!', 'Je compte sur toi, le GPS n’a pas toutes les adresses !'], ['andrea-content', 'Cítiš more?', 'Tu sens l’odeur de la mer ?'], ['gab-content', 'Teraz je odliv.', 'Là, c’est marée basse.'], ['andrea-bravo', 'Dáme si palacinku?', 'On se prend une crêpe ?']] };
 
 const PN = [
@@ -145,5 +146,22 @@ const PN = [
   { id: 'pristav', p: [-85, -560], r: 34, sk: 'Prístav', fr: 'Le port de plaisance', who: 'gab-bravo', line: ['Ktorá loď je naša?', 'C’est lequel, notre bateau ?'] },
   { id: 'most', p: [-50, -657], r: 26, sk: 'Severný most', fr: 'Le pont du nord', who: 'gab-content', line: ['Pozor, kapitán pláva dole!', 'Attention, un capitaine passe en dessous !'] },
 ];
-KRAJE.pn = { id: 'pn', franc: 'granit', medaily: [90, 110, 140], dir: 'data/pn/', start: [0, -224], look: [-40, -214], places: PN, hint: 'La rivière et ses lavoirs sont juste devant. Le train à vapeur passe à l’ouest.', load: ['On fleurit les lavoirs…', 'On chauffe la locomotive…'], hill: 62, vrch: true, edge: 24, mesto: buildCity, pamiatky: buildPontrieux, skala: 'art/tex/skala_or.webp',
+KRAJE.pn = { id: 'pn', franc: 'granit', medaily: [82, 100, 130], dir: 'data/pn/', start: [0, -224], look: [-40, -214], places: PN, hint: 'La rivière et ses lavoirs sont juste devant. Le train à vapeur passe à l’ouest.', load: ['On fleurit les lavoirs…', 'On chauffe la locomotive…'], hill: 62, vrch: true, edge: 24, mesto: buildCity, pamiatky: buildPontrieux, skala: 'art/tex/skala_or.webp',
   chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['gab-bravo', 'Spolieham sa na teba, GPS nepozná všetky adresy!', 'Je compte sur toi, le GPS n’a pas toutes les adresses !'], ['andrea-content', 'Tie kvety krásne voňajú.', 'Elles sentent bon, ces fleurs.'], ['andrea-bravo', 'Dáme si palacinku?', 'On se prend une crêpe ?']] };
+
+const LY = [
+  { id: 'bellecour', p: [42, 402], r: 34, sk: 'Námestie Bellecour', fr: 'La place Bellecour', who: 'gab-bravo', line: ['Ideme na ruské kolo?', 'On fait un tour de grande roue ?'] },
+  { id: 'jacobins', p: [145, 170], r: 24, sk: 'Fontána Jakobínov', fr: 'La fontaine des Jacobins', who: 'andrea-content', line: ['Sú tu štyri sirény!', 'Il y a quatre sirènes !'] },
+  { id: 'nizier', p: [118, -262], r: 26, sk: 'Kostol svätého Niziera', fr: 'L’église Saint-Nizier', who: 'andrea-think', line: ['Jeho veže nie sú rovnaké!', 'Ses flèches ne sont pas pareilles !'] },
+  { id: 'terreaux', p: [150, -560], r: 34, sk: 'Námestie Terreaux', fr: 'La place des Terreaux', who: 'gab-content', line: ['Tá fontána váži dvadsať ton!', 'Elle pèse vingt tonnes, cette fontaine !'] },
+  { id: 'opera', p: [350, -600], r: 30, sk: 'Opera', fr: 'L’opéra', who: 'andrea-bravo', line: ['Strecha je zo skla!', 'Le toit est en verre !'] },
+  { id: 'dieu', p: [492, 330], r: 30, sk: 'Hôtel-Dieu', fr: 'Le Grand Hôtel-Dieu', who: 'andrea-content', line: ['Kedysi to bola nemocnica.', 'Autrefois, c’était un hôpital.'] },
+  { id: 'rhona', p: [650, -146], r: 34, sk: 'Rieka Rhôna', fr: 'Le Rhône', who: 'gab-content', line: ['Rhôna je širšia ako Saôna.', 'Le Rhône est plus large que la Saône.'] },
+  { id: 'saona', p: [-64, -116], r: 34, sk: 'Rieka Saôna', fr: 'La Saône', who: 'andrea-bravo', line: ['Lyon má dve rieky!', 'Lyon a deux fleuves… enfin, un fleuve et une rivière !'] },
+  { id: 'justica', p: [-212, 40], r: 24, sk: 'Justičný palác', fr: 'Le palais des vingt-quatre colonnes', who: 'gab-bravo', line: ['Dvadsaťdva, dvadsaťtri, dvadsaťštyri!', 'Vingt-deux, vingt-trois, vingt-quatre !'] },
+  { id: 'jan', p: [-372, 140], r: 26, sk: 'Katedrála svätého Jána', fr: 'La cathédrale Saint-Jean', who: 'andrea-content', line: ['Vnútri sú staré hodiny.', 'À l’intérieur, il y a une très vieille horloge.'] },
+  { id: 'bouchon', p: [-300, -120], r: 26, sk: 'Starý Lyon', fr: 'Le Vieux Lyon', who: 'gab-bravo', line: ['Dáme si niečo v bouchone?', 'On mange dans un bouchon ?'] },
+  { id: 'fourviere', p: [-755, 0], r: 32, sk: 'Bazilika Fourvière', fr: 'La basilique de Fourvière', who: 'andrea-bravo', line: ['Celé mesto máme pod nohami!', 'Toute la ville est à nos pieds !'] },
+];
+KRAJE.ly = { id: 'ly', franc: 'lyon', medaily: [178, 215, 280], dir: 'data/ly/', start: [40, 396], look: [10, 470], places: LY, hint: 'La grande roue est sur la place Bellecour. La basilique est en haut de la colline, de l’autre côté de la Saône.', load: ['On monte la basilique…', 'On remplit les deux fleuves…'], hill: 178, vrch: true, edge: 3, mesto: buildCity, pamiatky: buildLyon, skala: 'art/tex/skala_or.webp',
+  chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['gab-bravo', 'Spolieham sa na teba, GPS nepozná všetky adresy!', 'Je compte sur toi, le GPS n’a pas toutes les adresses !'], ['andrea-think', 'Čo je tá vysoká veža tam vzadu?', 'C’est quoi, la grande tour, là-bas ?'], ['gab-content', 'Neviem… asi ceruzka?', 'Je ne sais pas… un crayon ?'], ['andrea-content', 'Prejdeme cez traboulu?', 'On passe par une traboule ?']] };

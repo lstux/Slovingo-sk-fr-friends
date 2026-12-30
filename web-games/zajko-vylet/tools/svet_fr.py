@@ -1,4 +1,4 @@
-# Les cartes de France : python3 svet_fr.py sm|pn (Saint-Marc-sur-Mer, Pontrieux). Vues Overpass turbo et altitudes dans <carte>/shots/. Sort tout dans site/data/<carte>/
+# Les cartes de France : python3 svet_fr.py sm|pn|ly (Saint-Marc-sur-Mer, Pontrieux, Lyon). Vues Overpass turbo et altitudes dans <carte>/shots/. Sort tout dans site/data/<carte>/
 import cv2,numpy as np,json,math,os
 from skimage.morphology import skeletonize
 from skimage.measure import label,regionprops
@@ -11,12 +11,18 @@ import shapely,mapbox_earcut as earcut,sys
 ID=sys.argv[1]
 HOT=[(142,-37)] if ID=='sm' else []
 MOSTY_=dict(sm={},pn=dict(centre=dict(w=8,k='ulica',p=[[-48,-211.5,0],[-31,-215,5.6],[-12,-221,0]]),nord=dict(w=7,k='ulica',p=[[-70,-648,0],[-50,-657.5,5.8],[-32,-668,0]]),lavka=dict(w=2.6,k='pesia',p=[[-131.5,-134,0],[-129.5,-116,5.4],[-128,-98,0]]),hat=dict(w=2.6,k='pesia',p=[[-88,-470,0],[-65,-488,5.4],[-40,-508,0]])))
-SPEC_=dict(sm=dict(fara=(8,-232,9.5)),pn=dict(fara=(14,-193,11)))   # l'eglise : x, z, hauteur des murs
+_L=lambda a,b,w,k='hlavna':dict(w=w,k=k,p=[[round((a[0]-581)*1.513,1),round((a[1]-516.5)*1.513,1),0],[round((a[0]+b[0]-1162)*.7565,1),round((a[1]+b[1]-1033)*.7565,1),0.01],[round((b[0]-581)*1.513,1),round((b[1]-516.5)*1.513,1),0]])
+MOSTY_['ly']=dict(vincent=_L((407,104),(383,150),3.4,'pesia'),feuillee=_L((501,185),(443,216),10),juin=_L((486,438),(592,441),12),justice=_L((461,557),(553,580),3.6,'pesia'),bonaparte=_L((398,705),(476,734),12),georges=_L((285,877),(341,911),3.4,'pesia'),college=_L((945,276),(1075,260),3.6,'pesia'),lafayette=_L((948,418),(1075,416),13),wilson=_L((922,671),(1058,681),13),guillotiere=_L((871,888),(993,941),13))
+for k_,m_ in MOSTY_['ly'].items():   # les ponts vont jusqu'aux rues du quai, pas seulement jusqu'a l'eau
+    if m_['w']>5:
+        a_,b_=m_['p'][0],m_['p'][-1]; l_=math.hypot(b_[0]-a_[0],b_[1]-a_[1]); e_=dict(juin=13).get(k_,8)/l_; u_=[(b_[0]-a_[0])*e_,(b_[1]-a_[1])*e_]; m_['p'][0]=[round(a_[0]-u_[0],1),round(a_[1]-u_[1],1),0]; m_['p'][-1]=[round(b_[0]+u_[0],1),round(b_[1]+u_[1],1),0]
+SPEC_=dict(sm=dict(fara=(8,-232,9.5)),pn=dict(fara=(14,-193,11)),ly=dict(fourviere=(-694,-9,22),jean=(-316,165,19),justice=(-276,34,13),opera=(398,-620,18),radnica=(277,-605,19),pierre=(163,-515,18),nizier=(171,-280,17),dieu=(394,373,17),burza=(377,-197,18),bonaventure=(422,-98,15),celestins=(-13,251,17),georges=(-475,505,13),paul=(-341,-488,11)))   # l'eglise : x, z, hauteur des murs
 CFG=dict(sm=dict(la=47.2378,lo=-2.2815,box=(-760,800,-850,480),bat=[('b00',-405,-560),('b10',405,-560),('b01',-405,-180),('b11',405,-180)],ces=(0,-165),dem=(4043,2873)),
- pn=dict(la=48.6953,lo=-3.1597,box=(-700,620,-690,120),bat=[('b0',-390,-330),('b1',390,-330)],ces=(0,0),dem=(4023,2823)))[ID]
+ pn=dict(la=48.6953,lo=-3.1597,box=(-700,620,-690,120),bat=[('b0',-390,-330),('b1',390,-330)],ces=(0,0),dem=(4023,2823)),
+ ly=dict(la=45.7622,lo=4.8315,box=(-810,810,-720,720),bat=[('b00',-410,-400),('b10',410,-400),('b01',-410,0),('b11',410,0),('b02',-410,400),('b12',410,400)],ces=(0,0),dem=(4205,2921)))[ID]
 X0,X1,Z0,Z1=CFG['box']; rng=np.random.default_rng(5); LA,LO=CFG['la'],CFG['lo']; Hr,Wr=Z1-Z0,X1-X0; SC=1162/1055; MZ=lambda z:156543.034*math.cos(math.radians(LA))/2**z
 def pose(f,cx,cz,m,out,M,ok,fond):
-    i=cv2.imread(f'{ID}/shots/{f}.png'); k=np.ones(i.shape[:2],np.uint8); k[:52,655:]=0; k[:262,:50]=0; k[972:,872:]=0; k[1005:,:76]=0; k[:2]=0; k[-2:]=0; k[:,:2]=0; k[:,-2:]=0
+    i=cv2.imread(f'{ID}/shots/{f}.png'); k=np.ones(i.shape[:2],np.uint8); k[:52,655:]=0; k[:262,:50]=0; k[972:,858:]=0; k[1005:,:76]=0; k[:2]=0; k[-2:]=0; k[:,:2]=0; k[:,-2:]=0
     q=m/SC; A=np.float32([[q/out,0,(cx-(1392.5-865)*SC*q-X0)/out],[0,q/out,(cz-(521-52)*SC*q-Z0)/out]]); W_,H_=M.shape[1],M.shape[0]
     w=cv2.warpAffine(i,A,(W_,H_),flags=cv2.INTER_CUBIC,borderValue=(255,255,255)); u=cv2.warpAffine(k,A,(W_,H_),flags=cv2.INTER_NEAREST)>0
     o=u&ok
@@ -27,7 +33,9 @@ for f,x,z in CFG['bat']: pose(f,x,z,MZ(17),.5,b,ok,1)
 r=np.full((Hr,Wr,3),255,np.uint8); ok2=np.zeros((Hr,Wr),bool); pose('c',*CFG['ces'],MZ(16),1.,r,ok2,1); print('trous rues',round(float((~ok2).mean()),4),'maisons',round(float((~ok).mean()),4))
 cv2.imwrite(f'{ID}/ces.png',r); cv2.imwrite(f'{ID}/bat.png',b); r=r.astype(int); b=b.astype(int); B,G,R=r[...,0],r[...,1],r[...,2]
 # altitudes : rouge*256+vert+bleu/256-32768 ; quatre pixels par point
-T_=np.hstack([cv2.imread(f'{ID}/shots/d{i}.png') for i in (0,1)]).astype(float); T_=np.median(T_.reshape(256,4,512,4,3).transpose(0,2,1,3,4)[:,:,1:3,1:3].reshape(256,512,4,3),2); DEM=T_[...,2]*256+T_[...,1]+T_[...,0]/256-32768
+T_=np.hstack([cv2.imread(f'{ID}/shots/d{i}.png') for i in (0,1)]).astype(float); T_=np.vstack([T_,np.hstack([cv2.imread(f'{ID}/shots/e{i}.png') for i in (0,1)]).astype(float)]) if ID=='ly' else T_; n4=len(T_)//4; T_=np.median(T_.reshape(n4,4,512,4,3).transpose(0,2,1,3,4)[:,:,1:3,1:3].reshape(n4,512,4,3),2); DEM=T_[...,2]*256+T_[...,1]+T_[...,0]/256-32768
+from scipy.ndimage import median_filter
+for _ in range(4): Dm=median_filter(DEM,7); bad_=np.abs(DEM-Dm)>14; DEM=np.where(bad_,Dm,DEM)   # au passage des 256 m, l'image melange deux couleurs : on repare
 print('alt',DEM.min(),DEM.max()); n_=2**13; PX=((LO+180)/360*n_-CFG['dem'][0])*256; PY=((1-math.asinh(math.tan(math.radians(LA)))/math.pi)/2*n_-CFG['dem'][1])*256; MD=MZ(13)
 near=lambda c,t:(np.abs(r-np.array(c)[::-1]).max(2)<t)
 mx=lambda c,t:near(c,t).astype(np.uint8)
@@ -47,6 +55,10 @@ if ID=='pn':
     wl=(np.abs(B-192)<45)&(np.abs(G-192)<45)&(R<120); w0=cv2.morphologyEx((water|wl).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3))); w0=cv2.morphologyEx(w0,cv2.MORPH_OPEN,np.ones((6,6)))>0; w0=zav(w0,21)&(w0|trait|water|wl); l0=label(w0); water=np.isin(l0,[g.label for g in regionprops(l0) if g.area>1500]); water=cv2.morphologyEx(water.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)))>0; 
     for m in MOSTY_['pn'].values(): water|=(cv2.morphologyEx(water.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((31,31)))>0)&sur([q[:2] for q in m['p']],m['w']/2+5)
     print('riviere',[g.area for g in regionprops(label(water))])
+if ID=='ly':
+    red=((R>200)&(G<80)&(B<80)).astype(np.uint8); w0=cv2.morphologyEx(water.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3)))>0; w0=zav(w0|(red>0)&(cv2.dilate(water.astype(np.uint8),np.ones((13,13)))>0),13); 
+    for m in MOSTY_['ly'].values(): w0|=(cv2.morphologyEx(w0.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((41,41)))>0)&sur([q[:2] for q in m['p']],m['w']/2+4)
+    l0=label(w0); water=np.isin(l0,[g.label for g in regionprops(l0) if g.area>20000]); print('fleuves',[int(g.area) for g in regionprops(label(water))]); red[:]=0; piesok=zav(grey,5)&(np.hypot(np.arange(Wr)[None]+X0-10,np.arange(Hr)[:,None]+Z0-470)<130)
 more=np.zeros((Hr,Wr),bool); breh=np.zeros((Hr,Wr),bool)
 if ID=='sm':
     # la mer : tout ce qui est au sud du trait de cote ; a maree basse, le sable et les rochers sortent de l'eau
@@ -70,6 +82,14 @@ for g in regionprops(L):
     if p.area>8: P.append(p)
 for L_ in ():
     b_=LineString(L_).buffer(3.6); P=[g for p in P for g in ([p] if not p.intersects(b_) else [k for k in (lambda d:d.geoms if d.geom_type=='MultiPolygon' else [d])(p.difference(b_)) if k.geom_type=='Polygon' and k.area>45 and k.buffer(-2).area>4])]
+LODE=[p for p in P if ID=='ly' and p.area>60 and water[min(Hr-1,max(0,int(p.centroid.y-Z0))),min(Wr-1,max(0,int(p.centroid.x-X0)))]]
+P=[p for p in P if not(ID=='ly' and p.area>900 and any(p.distance(Point(*q))<16 for q in((122,561),(-645,312))))]; P=[p for p in P if not(ID=='ly' and p.distance(Point(191,470))<9)]   # le metro et le funiculaire sont sous terre
+if ID=='ly': dw_=edt(water==0); P=[p for p in P if not(p.area<170 and dw_[min(Hr-1,max(0,int(p.centroid.y-Z0))),min(Wr-1,max(0,int(p.centroid.x-X0)))]<16)]   # les cabanes des quais genent les ponts
+if ID=='ly':
+    osy=[]
+    for m in MOSTY_['ly'].values():
+        A_,B_=np.array(m['p'][0][:2]),np.array(m['p'][-1][:2]); u_=(B_-A_)/np.hypot(*(B_-A_)); osy.append((LineString([A_-u_*28,B_+u_*28]),m['w']/2+3.5))
+    ro_=cv2.dilate((ora|blue),np.ones((3,3))); nr=lambda p:max(ro_[min(Hr-1,max(0,int(y-Z0))),min(Wr-1,max(0,int(x-X0)))] for x,y in [p.centroid.coords[0]]+list(p.exterior.coords)); P=[p for p in P if not(p.area<220 and (any(p.distance(l)<d for l,d in osy) or nr(p)))]
 P=[p for p in P if not water[min(Hr-1,max(0,int(p.centroid.y-Z0))),min(Wr-1,max(0,int(p.centroid.x-X0)))]]   # les bateaux et pontons du Danube ne sont pas des maisons
 KAP=[]; P=[p for p in P if p.area>14]   # les petites chapelles du calvaire sont dressees par js/presov.js
 print('batiments',len(P)); T=STRtree(P)
@@ -104,11 +124,13 @@ from scipy.interpolate import splprep,splev
 def hladke(a,tol=.42):
     s=np.r_[0,np.cumsum(np.hypot(*np.diff(a,axis=0).T))]; t=np.arange(0,s[-1]+.5,1.); q=np.c_[np.interp(t,s,a[:,0]),np.interp(t,s,a[:,1])]
     if len(q)<7: return np.array([q[0],q[-1]])
-    q=gf(np.vstack([2*q[0]-q[1:7][::-1],q,2*q[-1]-q[-7:-1][::-1]]),2.2,axis=0)[6:-6]; w=np.ones(len(q)); w[[0,-1]]=30; tck,_=splprep(q.T,s=len(q)*tol**2,w=w,k=3); return np.array(splev(np.linspace(0,1,max(3,int(s[-1]/1.5))),tck)).T
+    q=gf(np.vstack([2*q[0]-q[1:7][::-1],q,2*q[-1]-q[-7:-1][::-1]]),2.2,axis=0)[6:-6]; w=np.ones(len(q)); w[[0,-1]]=30; q=q[np.r_[True,np.hypot(*np.diff(q,axis=0).T)>1e-3]]; w=np.ones(len(q)); w[[0,-1]]=30
+    if len(q)<5: return q
+    tck,_=splprep(q.T,s=len(q)*tol**2,w=w,k=3); return np.array(splev(np.linspace(0,1,max(3,int(s[-1]/1.5))),tck)).T
 keep=[]
 for k,a,j0,j1 in SEG:
     ln=np.hypot(*np.diff(a,axis=0).T).sum(); dead=not(j0 and j1)
-    if ln<(16 if k=='sluzba' else 9) and dead or ln<2: continue
+    if ln<((30 if k in('sluzba','pesia') else 12) if ID=='ly' else 16 if k=='sluzba' else 9) and dead or ln<2: continue
     if np.mean([bmask[min(Hr-1,int(y)),min(Wr-1,int(x))] for x,y in a])>.22 and k in('sluzba','pesia'): continue
     keep.append([k,a,j0,j1])
 def smer(a,end): p=a if not end else a[::-1]; i=min(len(p)-1,14); d=p[i]-p[min(1,i-1)]; return d/(np.hypot(*d) or 1)
@@ -171,16 +193,18 @@ O='../site/data/'+ID; os.makedirs(O,exist_ok=True)
 cv2.imwrite(O+'/cesty.png',np.dstack([sdf(wat,1.5),np.zeros((Hm,Wm),np.uint8),sdf(road,2)]),[cv2.IMWRITE_PNG_COMPRESSION,9])
 green=np.ones((Hr,Wr),np.uint8); far=edt(1-(blue|ora|red|mag|grn).clip(0,1)); fb=edt(1-bmask); green[grey]=0
 # au coeur du bourg, le sol est goudronne ou pave entre les maisons serrees
-ZENTR=dict(sm=[(120,-215,60),(95,-60,36),(225,-250,60)],pn=[(-30,-240,120),(-130,-205,110),(-220,-180,90),(25,-150,80)])[ID]; zc=np.zeros((Hr,Wr),bool)
+ZENTR=dict(sm=[(120,-215,60),(95,-60,36),(225,-250,60)],pn=[(-30,-240,120),(-130,-205,110),(-220,-180,90),(25,-150,80)],ly=[(0,0,3000)])[ID]; zc=np.zeros((Hr,Wr),bool)
 for x,z,q in ZENTR: zc|=np.hypot(XX-x,YY-z)<q
 green[zc&(far<9)&(water==0)]=0; green[zc&(fb<3)]=0
+if ID=='ly': alti=map_coordinates(gaussian_filter(DEM,1),[ZZ_/MZ(13)+PY for ZZ_ in [YY]]+[XX/MZ(13)+PX],order=1,mode='nearest'); vrch_=alti>183; green=((park|wood|(vrch_&(far>7)&(fb>4)))&(water==0)).astype(np.uint8)
 paved=1-green; ped=np.zeros((Hr,Wr),np.uint8); q=cv2.resize(ras(('pesia',),9,1),(Wr,Hr),interpolation=cv2.INTER_NEAREST); ped[(q>0)|(pink>0)]=1
 ped[:]=0; ped[zc&(far<8)&(green==0)&(gaussian_filter(bmask.astype(np.float32),14)>.22)]=1
+if ID=='ly': ped[:]=0; ped[(cv2.dilate(mag,np.ones((9,9)))>0)&(green==0)&~piesok]=1
 soft=lambda m,s:(gaussian_filter(up(m)[::2,::2],s)*255).clip(0,255).astype(np.uint8)
-cv2.imwrite(O+'/plochy.png',np.dstack([soft(ped,.8),soft(paved,.7),soft(wood.astype(np.uint8),3)]),[cv2.IMWRITE_PNG_COMPRESSION,9]); les_=(wood|(ker&(ID=='sm')&(rng.random((Hr,Wr))<.0))); cv2.imwrite(O+'/lucky.png',np.dstack([soft(piesok.astype(np.uint8),1.),soft(skala.astype(np.uint8),1.),np.zeros((Hm//2,Wm//2),np.uint8)])[:Hm//2,:Wm//2]); cv2.imwrite(O+'/polia.png',np.zeros((Hm//8,Wm//8,3),np.uint8))
+cv2.imwrite(O+'/plochy.png',np.dstack([soft(ped,.8),soft(paved,.7),soft(wood.astype(np.uint8),3)]),[cv2.IMWRITE_PNG_COMPRESSION,9]); les_=(wood|(ker&(ID=='sm')&(rng.random((Hr,Wr))<.0))); cv2.imwrite(O+'/lucky.png',np.dstack([soft(piesok.astype(np.uint8),1.),soft(skala.astype(np.uint8),1.),np.zeros(soft(piesok.astype(np.uint8),1.).shape,np.uint8)])[:Hm//2,:Wm//2]); cv2.imwrite(O+'/polia.png',np.zeros((Hm//8,Wm//8,3),np.uint8))
 ST=4; gh,gw=Hm//ST+1,Wm//ST+1; yy,xx=np.mgrid[0:gh,0:gw]; wx=X0+xx*ST*MP; wz=Z0+yy*ST*MP
 
-Z_=gaussian_filter(np.maximum(DEM,-2),.7); F=map_coordinates(Z_,[wz/MD+PY,wx/MD+PX],order=3,mode='nearest'); LV=dict(sm=0.,pn=3.4)[ID]
+Z_=gaussian_filter(np.maximum(DEM,-2),.7); F=map_coordinates(Z_,[wz/MD+PY,wx/MD+PX],order=3,mode='nearest'); LV=dict(sm=0.,pn=3.4,ly=162.)[ID]
 ton=cv2.resize((gaussian_filter(bmask.astype(np.float32),25)>.10).astype(np.float32),(gw,gh)); F=np.where(ton>.3,gaussian_filter(F,3),gaussian_filter(F,1.2))
 rs_=lambda m:cv2.resize(m.astype(np.float32),(gw,gh),interpolation=cv2.INTER_AREA)
 sg=gaussian_filter(edt(water==0)-edt(water>0),1.5); sg=map_coordinates(sg,[(yy*ST*MP).clip(0,Hr-1),(xx*ST*MP).clip(0,Wr-1)],order=1); riv=(sg<0).astype(np.uint8)
@@ -192,7 +216,14 @@ if ID=='sm':
     Fg=gm(plz); Fp=gm(psz); m1=gaussian_filter(gm((breh).astype(float)),.6); m2=gaussian_filter(gm((piesok&~sud).astype(float)),.6); zz_=gm(zem); land=np.maximum(F,3.4+np.minimum(zz_*.8,4.6)); land=np.where(zz_<45,np.minimum(land,np.maximum(F,3.4+zz_*.9+1)),land)
     F=land*(1-m2)+Fp*m2; F=F*(1-m1)+Fg*m1; F=np.where(sg<0,LV-.8*np.clip(-sg/6,0,1),F)
 else:
-    F=np.maximum(F,LV+1.7); F=np.where(sg<0,LV-.8*np.clip(-sg/5,0,1),np.minimum(F,LV+1.1+np.maximum(sg,0)*.35))   # des quais
+    F=np.maximum(F,LV+1.7); F=np.where(sg<0,LV-.8*np.clip(-sg/5,0,1),np.minimum(F,LV+1.1+np.maximum(sg,0)*(.9 if ID=='ly' else .35)))   # des quais
+if ID=='ly':   # les ponts arrivent au niveau du quai haut : on remonte le sol autour des culees
+    from scipy.ndimage import maximum_filter
+    af=lambda x,z:float(map_coordinates(F,[[(z-Z0)/(ST*MP)],[(x-X0)/(ST*MP)]],order=1,mode='nearest')[0]); F0=F.copy()
+    for m in MOSTY.values():
+        A,B=m['p'][0],m['p'][-1]; l_=math.hypot(B[0]-A[0],B[1]-A[1]); ux,uz=(B[0]-A[0])/l_,(B[1]-A[1])/l_; wd=m['w']/2+3
+        for (ex,ez,_),sgn in((A,-1),(B,1)):
+            y=max(af(ex+ux*sgn*d,ez+uz*sgn*d) for d in(0,6,12,18,24,32,42)); y=min(y,LV+7.5); du=((wx-ex)*ux+(wz-ez)*uz)*sgn; dv=np.abs((wx-ex)*-uz+(wz-ez)*ux); d_=np.maximum(np.maximum(-du-3,0),np.maximum(dv-wd,0))+np.maximum(du-14,0)*.6; k_=np.clip(1-d_/17,0,1); k_=k_*k_*(3-2*k_)*(sg>-2); F=np.maximum(F,F*(1-k_)+y*k_)
 small_w=np.zeros((gh,gw),np.float32)
 # les rues en pente : bien a plat en travers
 def chaussee(F,L_):
@@ -242,7 +273,16 @@ for i,p in enumerate(P):
         m=(a+c)/2; l=np.hypot(*(c-a)); nx,nz=(c-a)[1]/l,-(c-a)[0]/l
         if not p.contains(Point(m[0]-nx*.4,m[1]-nz*.4)): nx,nz=-nx,-nz
         if l>3 and at(rd,m[0]+nx*5,m[1]+nz*5,2)<8 and not at(bmask,m[0]+nx*3,m[1]+nz*3): front+=l
-    if old:
+    if ID=='ly':
+        c_=p.centroid; hill=at0(vrch_.astype(np.uint8),c_.x,c_.y); vl=c_.x<-120 and not hill and c_.y>-560
+        sam=A<260 and not any(j!=i and P[j].distance(p)<1.2 for j in T.query(p.buffer(1.5)))   # tout seul : un kiosque, pas un immeuble
+        if A<30 or sam and A<60: f,t=1,'garaz'
+        elif sam and not hill: f,t=1 if A<130 else 2,'dom'
+        elif hill: f,t=(3 if h>.6 and A>90 else 2),'mesto'
+        elif not front and A<160: f,t=2,'dvor'
+        elif vl: f,t=(5 if h>.72 else 4 if h>.2 else 3),'mesto'
+        else: f,t=(6 if h>.62 else 5 if h>.12 else 4),'mesto'
+    elif old:
         if A<34: f,t=1,'garaz'
         elif not front: f,t=1,'dvor'
         elif A>1300: f,t=2,'hala'
@@ -332,5 +372,5 @@ bt=np.zeros((len(t),10),'<i2'); bt[:,0]=t[:,0]
 for k in range(3): bt[:,1+3*k:3+3*k]=q5(t[:,1+3*k:3+3*k]); bt[:,3+3*k]=np.round(t[:,3+3*k]*100)
 open(O+'/domy.bin','wb').write(bw.tobytes()+bt.tobytes())
 D=[[round(q['e'],2),q['f'],'mesto dvor dom garaz hala panelak pamiatka'.split().index(q['t']),round(p.centroid.x),round(p.centroid.y),round(q['h'],2)] for p,q in zip(P,info)]
-cv2.imwrite('/tmp/F.png',np.clip((F+1)*5,0,255).astype(np.uint8)); json.dump(dict(kap=[[round(p.centroid.x,1),round(p.centroid.y,1),round(p.area)] for p in KAP],mosty=MOSTY,mpp=MP,ox=-X0/MP,oy=-Z0/MP,w=Wm,h=Hm,st=ST,gw=gw,gh=gh,hmin=hm,roads=roads,rail=[],kolaj=ra,tram=tr,bat=[],domy=D,nw=len(bw),nt=len(bt),spec={k:i for i,k in spec.items()},stromy=[[round(v,1) for v in q] for q in trees]),open(O+'/svet.json','w'),separators=(',',':'),default=float)
+cv2.imwrite('/tmp/F.png',np.clip((F+1)*5,0,255).astype(np.uint8)); json.dump(dict(lode=[[round(p.centroid.x,1),round(p.centroid.y,1),round(max(np.hypot(*(np.array(p.minimum_rotated_rectangle.exterior.coords)[i+1]-np.array(p.minimum_rotated_rectangle.exterior.coords)[i])) for i in(0,1)),1),(lambda e:round(max(((np.hypot(*(e[i+1]-e[i])),math.atan2(*(e[i+1]-e[i])[::-1])) for i in(0,1)))[1],3))(np.array(p.minimum_rotated_rectangle.exterior.coords))] for p in LODE],kap=[[round(p.centroid.x,1),round(p.centroid.y,1),round(p.area)] for p in KAP],mosty=MOSTY,mpp=MP,ox=-X0/MP,oy=-Z0/MP,w=Wm,h=Hm,st=ST,gw=gw,gh=gh,hmin=hm,roads=roads,rail=[],kolaj=ra,tram=tr,bat=[],domy=D,nw=len(bw),nt=len(bt),spec={k:i for i,k in spec.items()},stromy=[[round(v,1) for v in q] for q in trees]),open(O+'/svet.json','w'),separators=(',',':'),default=float)
 os.system(f'ls -la {O}')
