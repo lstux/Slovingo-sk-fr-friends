@@ -7,7 +7,7 @@ const PRIATELIA = ['babkaz', 'mikulas', 'koledn', 'medvedik', 'matoz', 'veverz',
 
 export function buildVitanie({ W, scene, meno, say, snd, walkers, start, more }) {
   const $hud = document.querySelector('#hud'), few = innerWidth < innerHeight || matchMedia('(pointer: coarse)').matches, POCET = few ? 12 : 16, { crowd, runs, free, LUDIA } = walkers, hostia = [];
-  const SLOVA = ['Veselé Vianoce, ' + meno + '!', 'Ahoj, ' + meno + '!', 'Pozri, aké krásne sú Košice!', 'Hurá!', 'Krásne sviatky!', 'Daj si punč s nami!', meno + '! ' + meno + '!', 'Vianočné pozdravy z Košíc!', 'Veselé Vianoce!', 'To je ale prekvapenie!', 'Pekné auto!', 'Dobrú zábavu!'];
+  const SLOVA = ['Šťastný nový rok!', 'Ahoj!', 'Pozri, aké krásne sú Košice!', 'Hurá!', 'Všetko najlepšie!', 'Daj si punč s nami!', 'Vitaj!', 'Pozdravy z Košíc!', 'Veľa šťastia!', 'To je ale prekvapenie!', 'Pekné auto!', 'Dobrú zábavu!'];
   let faza = 0, cas = 0, ja = null, slovo = 0, dalsie = 0, zvon = 0, cam = null; const pv = new THREE.Vector3();   // faza : 0 en vol, 1 le herisson attend, 2 il la reconnait, 3 tout le monde accourt, 4 feu d'artifice, 5 fini
   const rel = (car, x, z) => { const s = Math.sin(car.yaw), c = Math.cos(car.yaw), dx = x - car.x, dz = z - car.z; return [dx * s + dz * c, dx * c - dz * s]; };
   /** Une place libre au bord de la rue, devant la voiture, entre f0 et f1 metres. */
@@ -33,7 +33,7 @@ export function buildVitanie({ W, scene, meno, say, snd, walkers, start, more })
       if (faza === 0) { if (vzduch) return; faza = 1; cas = 0; }
       cas += dt; const D = Math.hypot(ja.x - car.x, ja.z - car.z);
       if (faza === 1 && (cas > 1.2 && D < 11 || cas > 5)) { faza = 2; cas = 0; ja.host.skok = .32; say(['ch_jezz', meno + ', si to ty?!', meno + ', c’est toi ?!'], 3); snd()?.hlas(ja.d, true, { v: .6 }); if (D > 14) { const m = miesto(car, 6, 14, 0); if (m) posli(ja, m, { v: 8, skok: .3 }); } }
-      else if (faza === 2 && cas > 2.8) { faza = 3; cas = 0; say(['ch_jezz', 'Hej, kamaráti, ' + meno + ' je tu!', 'Eh, les amis, ' + meno + ' est là !'], 4); zvolaj(car); dalsie = 2.6; }
+      else if (faza === 2 && cas > 2.8) { faza = 3; cas = 0; say(['ch_jezz', 'Hej, kamaráti, poďte sem!', 'Eh, les amis, venez voir !'], 4); zvolaj(car); dalsie = 2.6; }
       else if (faza === 3) { const trh = (W.trhy || []).some(([x, z]) => Math.hypot(x - car.x, z - car.z) < 20); if (cas > 9 && trh || cas > 16) { faza = 4; cas = 0; start(52); zvon = 0; } }
       else if (faza === 4) { if ((zvon -= dt) < 0 && cas < 30) { zvon = 11.5; snd()?.zvuk('vianoce', { v: .45 }); } if (!more()) { faza = 5; for (const g of hostia) { g.host = null; if (g.n === undefined) g.off = 1; } for (const b of bubliny) b.s.remove(); return; } }
       if (faza >= 3) { const s = Math.sin(car.yaw), c = Math.cos(car.yaw), v = Math.max(0, car.v);

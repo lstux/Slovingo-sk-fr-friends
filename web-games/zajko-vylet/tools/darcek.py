@@ -17,6 +17,7 @@ st = I[I.index('<style>') + 7:I.index('</style>')]
 P = P.replace('/*__STYL__*/', st).replace('<!--__HUD__-->', hud).replace('<!--__SLOVO__-->', ''.join(f'<p>{e(x)}</p>' for x in C['slovo'])).replace('/*__CONF__*/{}', json.dumps({'meno': C['meno']}, ensure_ascii=False)).replace('__MENO__', e(C['meno'])).replace('__OD__', e(C['od']))
 open(f'{O}/index.html', 'w', encoding='utf-8').write(P)
 open(f'{O}/slovo.txt', 'w', encoding='utf-8').write('\n\n'.join(C['slovo']) + '\n\n— ' + C['od'] + '\n')
+open(f'{O}/bubliny.txt', 'w', encoding='utf-8').write('\n'.join(['# Les bulles du renard, dans l’ordre. Une ligne = une bulle : slovaque = français', '# Commence une ligne par « hasa: » pour la faire dire à la hase. Une ligne qui commence par # est ignorée.', ''] + C.get('bubliny', ['Nasadať! Ideme na výlet. = En voiture ! On part en balade.'])) + '\n')
 def cp(p):
     q = f'{O}/{p}'; os.makedirs(os.path.dirname(q), exist_ok=True)
     if p.endswith('.bin'): json.dump({'b': base64.b64encode(open(f'{R}/{p}', 'rb').read()).decode()}, open(q + '.json', 'w'))
@@ -26,7 +27,7 @@ for d in ('js', 'vendor', 'vendor/fonts', 'art', 'art/tex', 'data', 'data/ke'):
     for f in sorted(os.listdir(f'{R}/{d}')):
         if not os.path.isfile(f'{R}/{d}/{f}') or f.endswith('.md') or f.startswith('kraj_') or f.startswith('film') or d == 'art/tex' and f.split('.')[0] in VON or d == 'data' and f.split('.')[0] in ('svet', 'relief', 'cesty', 'plochy', 'lucky', 'polia', 'bratislava', 'orava', 'hrad', 'stromy', 'trencin', 'bojnice', 'chodci', 'chodci_or', 'chodci_tn', 'chodci_bo', 'presov', 'chodci_po'): continue
         cp(f'{d}/{f}')
-for m in ('krabicka', 'noc', 'rolnicky', 'ticha', 'cardas'): cp(f'hudba/{m}.mp3')
+for m in ('krabicka2', 'noc', 'polka', 'cardas'): cp(f'hudba/{m}.mp3')
 for m in ('kabrio.mp3', 'motor.json'): cp(f'hudba/motor/{m}')
 for m in ('zvuky.mp3', 'zvuky.json'): cp(f'hudba/{m}')
 n = [(os.path.join(a, f)) for a, _, F in os.walk(O) for f in F]; print(len(n), 'fichiers', round(sum(map(os.path.getsize, n)) / 1e6, 1), 'Mo')

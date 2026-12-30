@@ -36,13 +36,13 @@ def ticha():
     return mix(dict(ha=(p('ha'), -20, -.25, .34, (60, None)), vln=(p('vln'), -18, -.1, .42, (180, 9500)), vl2=(p('vl2'), -25, .3, .42, (180, 9000)), fl=(p('fl'), -21, .25, .42, (240, 9500)), vs=(p('vs'), -25, -.35, .45, (150, 8000)), ce=(p('ce'), -24, .35, .38, (60, 7000)), cb=(p('cb'), -25, 0, .15, (36, 4500)), gl=(p('gl'), -31, .45, .5, (400, None))), sala(2.6, seed=5) * .6, sec, 'ticha.wav', -18.), t, [('vln', M, o1, P)]
 
 def krabicka():
-    """La boite a musique du paquet : Ticha noc, une lame par note."""
-    M = [(b / 2, n + 12, d / 2) for b, n, d in seq('67:3 69:1 67:2 64:6 67:3 69:1 67:2 64:6 74:4 74:2 71:6 72:4 72:2 67:6 69:4 69:2 72:3 71:1 69:2 67:3 69:1 67:2 64:6 69:4 69:2 72:3 71:1 69:2 67:3 69:1 67:2 64:6 74:4 74:2 77:3 74:1 71:2 72:6 76:6 72:3 67:1 64:2 67:3 65:1 62:2 60:12')]
-    c = 'C C C C G7 G7 C C F F C C F F C C G7 G7 C C C G7 C C'.split(); t = Cas(1.35); t.add(66, 108, 106); t.add(6, 100, 84); sec = t.T[-1] + 1.6; N = []; P = zem('gl', sec)
-    for i, n in enumerate((79, 84, 88, 91, 96)): N.append((.12 + i * .1, 1.6, n, .55))
-    for b, n, d in M: N.append((t(b) + j(.004), max(1.6, d), n, .72 + j(.05))); P['gl'].put(t(b), GL.note(n, 1.6, .4))
+    """La boite a musique du paquet : le theme de Nocna jazda, une lame par note (il revient a la radio des qu'on roule)."""
+    A = seq('76:2 74:1 72:1 | 69:3 72:1 | 79:2 76:1 74:1 | 74:3 71:1 | 72:1 74:1 76:2 | 77:1 76:1 72:2 | 74:2 71:1 74:1 | 72:4'); B = seq('81:3 79:1 | 79:2 74:2 | 76:1 77:1 76:1 72:1 | 76:2 79:2 | 81:3 84:1 | 83:2 79:2 | 84:1 83:1 79:1 76:1 | 79:4')
+    c = 'C F C G C F G C'.split() + 'F G C C F G C G'.split() + 'C F C G C F G C'.split(); M = [(b + o, n + 12, d) for o, S in ((0, A), (32, B), (64, A)) for b, n, d in S]
+    t = Cas(1.35); t.add(88, 122, 120); t.add(8, 114, 84); sec = t.T[-1] + 1.8; N = [(.12 + i * .1, 1.6, n, .55) for i, n in enumerate((79, 84, 88, 91, 96))]; P = zem('gl', sec)
+    for b, n, d in M: N.append((t(b) + j(.004), max(1.6, d * .5), n, .72 + j(.05))); P['gl'].put(t(b), GL.note(n, 1.6, .4))
     for k, a in enumerate(c):
-        for i, n in enumerate(dict(C=(60, 67, 76), F=(65, 69, 72), G7=(59, 65, 74))[a]): N.append((t(k * 3 + i) + j(.004), 1.6, n + 0, .4 + j(.04)))
+        for i, n in enumerate(dict(C=(60, 67, 76, 67), F=(65, 69, 72, 69), G=(59, 65, 74, 67))[a]): N.append((t(k * 4 + i) + j(.004), 1.6, n, .38 + j(.04)))
     return mix(dict(mb=(gm(N, 10, sec), -18, 0, .3, (180, None)), gl=(P['gl'].a, -31, .2, .4, (500, None))), sala(1.5, seed=9) * .45, sec, 'krabicka.wav', -19.), t, []
 
 def rolnicky():
