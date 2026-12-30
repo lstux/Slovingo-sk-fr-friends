@@ -21,9 +21,9 @@ for k,n in enumerate(('mato','jez','svist','jelen')):
     m=(c[0][...,3]>40)|(c[1][...,3]>40); ys,xs=np.nonzero(m)
     for q in(0,1): im[f'{n}_c{q+1}']=c[q][ys.min():ys.max()+1,xs.min():xs.max()+1]
 # les gens de la montagne (Orava), puis ceux de Noel
-G=(0,365,750,1145,1536); PL={f:cut(O+f'art/sources/{f}_src.png').astype(np.uint8) for f in ('or_chodci','vz_chodci','vz_vianoce','tn_chodci','bo_chodci')}
+G=(0,365,750,1145,1536); PL={f:cut(O+f'art/sources/{f}_src.png').astype(np.uint8) for f in ('or_chodci','vz_chodci','vz_vianoce','tn_chodci','bo_chodci','po_chodci')}
 for f_,n,r,X in (('or_chodci','baca',0,(0,400,780)),('or_chodci','rysica',0,(780,1150,1536)),('or_chodci','pltnik',1,(0,394,790)),('or_chodci','diviak',1,(790,1150,1536)),
-  *((f,n,k//2,G[k%2*2:k%2*2+3]) for f,N in (('vz_chodci',('matoz','jezz','veverz','boborz')),('vz_vianoce',('mikulas','koledn','babkaz','medvedik')),('tn_chodci',('riman','dama','vodnikz','sova')),('bo_chodci',('duchna','kral','zoopan','kupelnik'))) for k,n in enumerate(N))):
+  *((f,n,k//2,G[k%2*2:k%2*2+3]) for f,N in (('vz_chodci',('matoz','jezz','veverz','boborz')),('vz_vianoce',('mikulas','koledn','babkaz','medvedik')),('tn_chodci',('riman','dama','vodnikz','sova')),('bo_chodci',('duchna','kral','zoopan','kupelnik')),('po_chodci',('koniar','krtko','hasic','straka'))) for k,n in enumerate(N))):
     C=PL[f_]
     c=[C[r*512:(r+1)*512,X[q]:X[q+1]].copy() for q in (0,1)]
     for q in c:
@@ -33,7 +33,7 @@ for f_,n,r,X in (('or_chodci','baca',0,(0,400,780)),('or_chodci','rysica',0,(780
     # meme cadre pour les deux pas, cale sur la tete
     hx=[int(np.nonzero(q[:200,:,3].max(0)>40)[0].max()) for q in c]; x0=min(y[1].min()-h for y,h in zip(ys,hx)); x1=max(y[1].max()-h for y,h in zip(ys,hx)); y0=min(y[0].min() for y in ys); y1=max(y[0].max() for y in ys)
     for q in (0,1): p=np.zeros((y1-y0+1,x1-x0+1,4),np.uint8); a=hx[q]+x0; b=max(0,-a); g=c[q][y0:y1+1,max(0,a):a+x1-x0+1]; p[:,b:b+g.shape[1]]=g; im[f'{n}_c{q+1}']=p
-F.update({n:n+'_c1' for n in ('matoz','jezz','veverz','boborz','mikulas','koledn','babkaz','medvedik','riman','dama','vodnikz','sova','duchna','kral','zoopan','kupelnik')}); F.update(baca='baca_c1',rysica='rysica_c1',pltnik='pltnik_c1',diviak='diviak_c1')
+F.update({n:n+'_c1' for n in ('matoz','jezz','veverz','boborz','mikulas','koledn','babkaz','medvedik','riman','dama','vodnikz','sova','duchna','kral','zoopan','kupelnik','koniar','krtko','hasic','straka')}); F.update(baca='baca_c1',rysica='rysica_c1',pltnik='pltnik_c1',diviak='diviak_c1')
 def fit(i,h,w=1e9):
     k=min(h/i.shape[0],w/i.shape[1],1); return cv2.resize(i,None,fx=k,fy=k,interpolation=cv2.INTER_AREA)
 im={n:fit(i,236,300) for n,i in im.items()}
@@ -49,7 +49,7 @@ def planche(nom,N):   # une planche pour l'ete, une pour Noel
     for n,(x,y) in pos.items():
         i=im[n]; h,w=i.shape[:2]; p=cv2.copyMakeBorder(i,6,6,6,6,cv2.BORDER_REPLICATE); p[:6,:,3]=p[-6:,:,3]=0; p[:,:6,3]=p[:,-6:,3]=0; T[y-6:y+h+6,x-6:x+w+6]=p; J[n]=[round(x/W,5),round(1-(y+h)/H,5),round((x+w)/W,5),round(1-y/H,5),h,w]
     cv2.imwrite(O+f'art/tex/{nom}.webp',T,[cv2.IMWRITE_WEBP_QUALITY,88]); json.dump(J,open(O+f'data/{nom}.json','w'),separators=(',',':')); print(nom,H,os.path.getsize(O+f'art/tex/{nom}.webp')//1024,'ko',len(J))
-KRAJ=dict(or_=('baca','rysica','pltnik','diviak'),tn=('riman','dama','vodnikz','sova'),bo=('duchna','kral','zoopan','kupelnik')); MIEST={n+k for q in KRAJ.values() for n in q for k in ('_c1','_c2')}
+KRAJ=dict(or_=('baca','rysica','pltnik','diviak'),tn=('riman','dama','vodnikz','sova'),bo=('duchna','kral','zoopan','kupelnik'),po=('koniar','krtko','hasic','straka')); MIEST={n+k for q in KRAJ.values() for n in q for k in ('_c1','_c2')}
 planche('chodci',[n for n in im if n not in LEN_ZIMA|MIEST])
 for k,q in KRAJ.items(): planche('chodci_'+k.strip('_'),[n for n in im if n not in LEN_ZIMA|MIEST or n[:-3] in q])
 planche('chodci_zima',[n for n in im if n in ZIMA])

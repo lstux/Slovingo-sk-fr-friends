@@ -50,7 +50,7 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 
 La grande rue en fuseau, la cathédrale Saint-Nicolas, Neptune, le palais Rákoczi, le 49ᵉ parallèle, la porte Saint-Florian (on passe dessous), Preško le cheval en fleurs et le calvaire sur sa colline. Carte de 2 080 × 1 800 m, origine 48,9978 N 21,2345 E.
 `tools/mapa_po.py` (vues de la carte OpenStreetMap et relief) → `tools/svet_po.py` → `data/po/` → `js/presov.js`. Les six petites chapelles du calvaire sont retirées de la carte des maisons (`kap` dans `svet.json`) et dressées par `js/presov.js`.
-`volno` dans `js/kraje.js` : les ronds sans arbres autour des monuments. Course : « Od Neptúna až na Kalváriu », 3 km. Images à venir : `tools/prompts_po.py`.
+`volno` dans `js/kraje.js` : les ronds sans arbres autour des monuments. Course : « Od Neptúna až na Kalváriu », 3 km. Images : `tools/prompts_po.py` (prompts), `tools/import_tnbo.py presov` et `tools/chodci.py` (découpe).
 
 ## Image et réglages
 

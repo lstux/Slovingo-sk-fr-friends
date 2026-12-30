@@ -18,6 +18,7 @@ KE, HRA = (V + "sources/ke_pamiatky_src.png", None), (V + "refs/hra_po.jpg", Non
 def refs():
     sheet("vpo_1", [[F("rakoci"), F("synagoga")], [F("dom"), F("brana"), KE]])
     sheet("vpo_2", [[F("neptun"), F("dom"), HRA], [(D + n, None) for n in ("svist_a.png", "jez_a.png")]])
+    sheet("vpo_4", [[(V + "sources/po_chodci_src.png", (768, 60, 1120, 510)), (V + "sources/po_chodci_src.png", (768, 520, 1120, 1024))]])
     sheet("vpo_3", [[(D + n, None) for n in ("mato_idle.png", "veverica_a.png", "jez_a.png", "svist_a.png")]])
 
 
@@ -60,11 +61,23 @@ In the two drawings of the same character, everything is EXACTLY the same except
 
 {STYLE}""",
          check="les deux dessins d’un même personnage **identiques sauf les jambes et les bras**, tous **de profil vers la droite**, casque et masque **entiers**."),
+    dict(g=G2, title="Deux pas à refaire : la taupe et la pie", file="po_kroky_src.png", kind=KC, ref="vpo_4", attach="tes deux dessins de la taupe et de la pie.",
+         prompt=f"""The reference sheet shows two WALKERS of our 3D game, a mole selling salt and an elegant magpie: the game shows two drawings one after the other, so that the character walks. The first drawing (a big step, legs wide apart) is already perfect. We need the SECOND drawing of the step. {REF}
+
+One image in 3:2 landscape format (1536x1024 pixels), a grid of 2 columns x 1 row of equal cells, ONE drawing per cell, centred, with a margin all around, no cell borders drawn. Each character is seen exactly from the SIDE, walking to the RIGHT, whole from head to feet, standing on the same invisible ground line. No shadow under it.
+1 the same mole in the middle of a step: standing on ONE straight leg under the body, the OTHER leg bent behind, its foot lifted off the ground;
+2 the same magpie in the middle of a step: the red dress falls almost straight down, ONE shoe flat on the ground under the body, the OTHER shoe lifted behind.
+The legs must be clearly CLOSE TOGETHER, not wide apart. Everything else is EXACTLY the same as in the reference: same size, same head, same clothes, same bag, same mask.
+
+{MAG}
+
+{STYLE}""",
+         check="les jambes **serrées**, un pied **levé derrière** ; tout le reste identique."),
 ]
 INTRO = """Zajko na výlete : Prešov.
 
-• 3 cartes, dans l'ordre d'utilité. Tu peux m'envoyer les images au fur et à mesure, le jeu marche déjà sans elles.
-• Une conversation ChatGPT pour la ville (cartes 1 et 2), une autre pour les passants (3).
+• 4 cartes ; les 3 premières sont déjà dans le jeu, il ne reste que la 4.
+• Une conversation ChatGPT pour la ville (cartes 1 et 2), une autre pour les passants (3 et 4).
 • Une image de référence à joindre par carte : le bouton « Ouvrir la référence » l'affiche en entier.
 • Aucun texte dans les images : le jeu l'écrit lui-même.
 • Les photos de référence viennent de Wikimedia Commons (auteurs : art/refs/CREDITS_presov.md)."""

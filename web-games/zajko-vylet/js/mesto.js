@@ -5,7 +5,7 @@ import { board } from './priroda.js';
 
 const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const load = (n) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { const t = new THREE.Texture(i); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; ok(t); }; i.onerror = () => no(new Error('Image introuvable : ' + n)); i.src = `art/tex/${n}.webp`; });
-const KDE = { ba: 'bratislava', tn: 'trencin', bo: 'bojnice' };
+const KDE = { ba: 'bratislava', tn: 'trencin', bo: 'bojnice', po: 'presov' };
 /** Matieres propres a la ville : tes planches ke_* (decoupees par tools/import_ke.py). */
 export async function cityTextures(T, W) {
   T.sneh = canvas(256, 256, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); const r = rnd(8); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(150,175,210,${r() * .10})`; g.beginPath(); g.ellipse(r() * w, r() * h, 6 + r() * 26, 3 + r() * 8, 0, 0, 7); g.fill(); } });

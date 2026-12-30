@@ -23,6 +23,10 @@ const LUDIA = {
   kral: { h: 1.75, a: 'kral_c1', b: 'kral_c2', krok: 1, ide: .9, kraj: 'bo', v: ['Moja lipa je najkrajšia!', 'Mon tilleul est le plus beau !'] },
   zoopan: { h: 1.6, a: 'zoopan_c1', b: 'zoopan_c2', krok: 1, ide: 1.1, kraj: 'bo', v: ['Slony majú dnes jablká.', 'Aujourd’hui, les éléphants ont des pommes.'] },
   kupelnik: { h: 1.55, a: 'kupelnik_c1', b: 'kupelnik_c2', krok: 1, ide: .8, kraj: 'bo', v: ['Po kúpeli je mi krásne teplo.', 'Après le bain, j’ai bien chaud.'] },
+  koniar: { h: 1.85, a: 'koniar_c1', b: 'koniar_c2', krok: 1, ide: 1.1, kraj: 'po', v: ['My sme koňare!', 'Nous, on est les gens aux chevaux !'] },
+  krtko: { h: 1.4, a: 'krtko_c1', b: 'krtko_c2', krok: 1, ide: .8, kraj: 'po', v: ['Soľ nad zlato!', 'Le sel vaut mieux que l’or !'] },
+  hasic: { h: 1.75, a: 'hasic_c1', b: 'hasic_c2', krok: 1, ide: 1, kraj: 'po', v: ['Nikde nehorí. Dobrý deň!', 'Rien ne brûle nulle part. Bonne journée !'] },
+  straka: { h: 1.65, a: 'straka_c1', b: 'straka_c2', krok: 1, ide: .9, kraj: 'po', v: ['Dnes večer hrám v divadle.', 'Ce soir, je joue au théâtre.'] },
   mato2: { h: 1.95, a: 'mato_boxes', ide: .9, who: 'mato', leto: 1, v: ['Sťahujem sa.', 'Je déménage.'] },
   veverica: { h: 1.5, a: 'veverica_a', b: 'veverica_b', ide: .9, leto: 1, v: ['Psst, malý spí.', 'Chut, le petit dort.'] },
   pudel: { h: 1.45, a: 'pudel_a', ide: 2.3, leto: 1, v: ['Meškám!', 'Je suis en retard !'] },
@@ -61,7 +65,7 @@ const LUDIA = {
 };
 
 export async function buildWalkers(W, scene, places, few) {
-  const pl = W.K.zima ? '_zima' : ['or', 'tn', 'bo'].includes(W.K.id) ? '_' + W.K.id : '';
+  const pl = W.K.zima ? '_zima' : ['or', 'tn', 'bo', 'po'].includes(W.K.id) ? '_' + W.K.id : '';
   const [A, tex] = await Promise.all([fetch(`data/chodci${pl}.json`).then((r) => r.json()), new Promise((ok, no) => new THREE.TextureLoader().load(`art/tex/chodci${pl}.webp`, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, no))]);
   const city = W.K.mesto, zi = W.K.zima, ok = (d) => !(zi ? d.leto : d.zima) && (!d.kraj || d.kraj === W.K.id), IDU = Object.values(LUDIA).filter((d) => d.ide && ok(d)), MIEST = IDU.filter((d) => d.kraj), STOJA = Object.values(LUDIA).filter((d) => !d.ide && ok(d)); for (const k in LUDIA) LUDIA[k].who ||= k;
   const house = (x, z, m) => W.solids.near(x, z).some((b) => { if (b.bas !== undefined) return false; const c = Math.cos(b.a), s = Math.sin(b.a), u = x - b.x, v = z - b.z; return Math.abs(u * c + v * s) < b.w / 2 + m && Math.abs(v * c - u * s) < b.d / 2 + m; });
