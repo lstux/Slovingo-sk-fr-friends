@@ -1,4 +1,4 @@
-# Zajko na výlete (prototype)
+# Zajko na výlete (alpha)
 
 Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, manette ; tactile de secours.
 
@@ -10,7 +10,8 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - Images peintes : `art/sources/vy_*_src.png` → `tools/import_vylet.py` (matières, façades) et `tools/objemy.py` (voiture et famille en volume, d'après leurs silhouettes).
 - Arbres et plantes : planches `vy_stromy`, `vy_kriky` et `vy_zima`, `tools/import_ke.py` → `art/tex/stromy.webp` (et `stromy_zima.webp` à Noël), dressés face à la caméra.
 - Crédits à garder à l'écran : © contributeurs OpenStreetMap (ODbL), relief SRTM et Sonny, carte OpenTopoMap (CC-BY-SA).
-- Suite prévue : Prešov, puis nature (herbe, vent, arbres) et reflets sur la voiture. Slovaque à faire relire par un natif.
+- En ligne dans `/games/zajko-vylet/` (page des jeux) et à la fin du cours adulte Slovingo-sk-fr.
+- Suite prévue pour la bêta : retours d'essai, slovaque relu par un natif, films de la page de départ.
 
 ## Košice
 
