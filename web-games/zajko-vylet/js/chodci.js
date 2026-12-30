@@ -52,7 +52,7 @@ const LUDIA = {
   matoz: { h: 2.05, a: 'matoz_c1', b: 'matoz_c2', krok: 1, ide: 1.1, zima: 1, v: ['Vybral som ten najkrajší!', 'J’ai choisi le plus beau !'] },
   jezz: { h: 1.35, a: 'jezz_c1', b: 'jezz_c2', krok: 1, ide: .9, zima: 1, v: ['Dobrý večer, susedia!', 'Bonsoir, les voisins !'] },
   veverz: { h: 1.55, a: 'veverz_c1', b: 'veverz_c2', krok: 1, ide: 1.1, zima: 1, v: ['Psst, to sú darčeky pre deti!', 'Chut, ce sont les cadeaux des enfants !'] },
-  boborz: { h: 1.5, a: 'boborz_c1', b: 'boborz_c2', krok: 1, ide: 1, zima: 1, v: ['Zase nasnežilo!', 'Il a encore neigé !'] },
+  boborz: { h: 1.5, a: 'boborz_c1', b: 'boborz_c2', krok: 1, ide: 1, zima: 1, v: ['Zase nasnežilo!', 'Il a encore neigé !'], frfle: [['Zase nasnežilo!', 'Il a encore neigé !'], ['Práve som to odhádzal!', 'Je viens juste de déblayer !'], ['A kto to má odpratať? Ja!', 'Et qui doit dégager tout ça ? Moi !'], ['Pozor na moju kopu!', 'Attention à mon tas !']] },
   mikulas: { h: 2.15, a: 'mikulas_c1', b: 'mikulas_c2', krok: 1, ide: .9, zima: 1, v: ['Boli ste dobrí?', 'Vous avez été sages ?'] },
   koledn: { h: 1.75, a: 'koledn_c1', b: 'koledn_c2', krok: 1, ide: 1, zima: 1, v: ['Zaspievame vám koledu?', 'On vous chante un chant de Noël ?'] },
   babkaz: { h: 1.3, a: 'babkaz_c1', b: 'babkaz_c2', krok: 1, ide: .8, zima: 1, v: ['Vezmite si medovník!', 'Prenez donc un pain d’épices !'] },
@@ -104,5 +104,5 @@ export async function buildWalkers(W, scene, places, few) {
       { const q = (g.fx * right.x + g.fz * right.z) / (Math.hypot(g.fx, g.fz) || 1); if (g.fl === undefined || Math.abs(q) > .22) g.fl = q < 0; } g.y = gy(g.x, g.z); const r = A[b === 2 ? d.s || (d.krok ? d.a : d.b || d.a) : b && d.b || d.a], fl = g.fl, h = d.h * g.grow, big = A[d.a], k2 = r[4] / big[4]; at.aP.setXYZ(k, g.x, g.y + bob - .03, g.z); at.aU.setXYZW(k, fl ? r[2] : r[0], r[1], fl ? r[0] : r[2], r[3]); at.aS.setXYZW(k, h * k2 * r[5] / r[4], h * k2, 1, 0); });
     at.aP.needsUpdate = at.aU.needsUpdate = at.aS.needsUpdate = true; return { talk, jump };
   }
-  return { update, L, runs, crowd, free, LUDIA, n: L.length, line: (g) => ['ch_' + g.d.who, ...g.d.v], ow: (g) => ['ch_' + g.d.who, 'Hej, pozor!', 'Hé, attention !'] };
+  return { update, L, runs, crowd, free, LUDIA, n: L.length, line: (g) => ['ch_' + g.d.who, ...(g.d.frfle ? g.d.frfle[(g.frf = (g.frf ?? -1) + 1) % g.d.frfle.length] : g.d.v)], ow: (g) => ['ch_' + g.d.who, 'Hej, pozor!', 'Hé, attention !'] };
 }

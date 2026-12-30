@@ -55,6 +55,8 @@ def vsetko():
     # l'eglise : trois cloches qui se balancent, chacune a son pas ; de loin
     L = [(t0 + i * p, m, v * (1 - .12 * (i % 2))) for m, p, v, t0, k in ((46, 1.55, 1, 0, 6), (50, 1.28, .7, .55, 7), (53, 1.09, .5, 1.05, 8)) for i in range(k)]; Z['kostol'] = (zvony(L, 4.5, 1500, .55, 5), .075)
     L = [(t0 + i * p, m, v) for m, p, v, t0, k in ((50, 1.2, .9, 0, 7), (54, 1.0, .7, .3, 8), (57, .86, .6, .62, 9), (62, .74, .4, .9, 10)) for i in range(k)]; Z['vianoce'] = (zvony(L, 4.5, 2600, .45, 0), .085)
+    # le castor ronchon : ca grogne et ca descend, avec un soupir a la fin
+    for i, s in enumerate(([('u', .2, 1.12), ('o', .2, .95), ('m', .3, .74)], [('o', .13, 1.05), ('u', .11, 1.1), ('o', .15, .92), ('a', .3, .72)], [('m', .28, 1.0), ('o', .4, .7)], [('a', .12, 1.15), ('o', .12, 1.0), ('a', .12, 1.08), ('u', .34, .7)])): Z[f'bobor{i}'] = (hlas(148, .95, s, 200 + i, .5, .12, 1.1), .10)
     return Z
 if __name__ == '__main__':
     out = sys.argv[1]; P = [np.zeros(int(.2 * SR))]; t = .2; J = {}
