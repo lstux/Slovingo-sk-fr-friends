@@ -2,6 +2,7 @@
 import { PLACES as SPIS, CHAT as SPIS_CHAT } from './miesta.js';
 import { buildCity } from './mesto.js';
 import { buildBratislava } from './bratislava.js';
+import { buildOrava } from './orava.js';
 
 const KE = [
   { id: 'dom', p: [-32, 38], r: 30, sk: 'Dóm svätej Alžbety', fr: 'la cathédrale Sainte-Élisabeth', who: 'andrea-bravo', line: ['Najväčší kostol na Slovensku!', 'La plus grande église de Slovaquie !'] },
@@ -40,3 +41,21 @@ export const KRAJE = {
 KRAJE.ba = { id: 'ba', medaily: [205, 240, 300], dir: 'data/ba/', start: [-20, 290], look: [-215, 285], places: BA, hint: 'Le château est en haut, le Danube en bas, et on peut traverser les deux ponts.', load: ['On remplit le Danube…', 'On fleurit les quais…'], hill: 140, edge: 45, mesto: buildCity, pamiatky: buildBratislava,
   chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['andrea-content', 'Dáme si bratislavský rožok?', 'On prend un croissant de Bratislava ?'], ['gab-content', 'Kde sa tu dá zaparkovať?', 'On peut se garer où, ici ?'], ['andrea-bravo', 'Hrad vidno odvšadiaľ!', 'On voit le château de partout !'], ['andrea-think', 'Viedeň je odtiaľto hodinu cesty.', 'Vienne est à une heure de route d’ici.']] };
 KRAJE.kez = { ...KRAJE.ke, id: 'kez', medaily: [195, 235, 300], zima: true, chat: VIAN, hint: 'Košice sous la neige. Doucement dans les virages, ça glisse !', load: ['On allume les vitrines…', 'On installe le marché de Noël…'], places: [...KE.filter((p) => p.id !== 'fontana'), { id: 'trhy', p: [38, 118], r: 34, sk: 'Vianočné trhy', fr: 'le marché de Noël', who: 'gab-bravo', line: ['Lokše! Dám si dve.', 'Des lokše ! J’en prends deux.'] }, { id: 'stromcek', p: [-10, -22], r: 22, sk: 'Vianočný stromček', fr: 'le sapin de Noël', who: 'andrea-bravo', line: ['Ten je ale vysoký!', 'Qu’est-ce qu’il est haut !'] }] };
+
+const OR = [
+  { id: 'hrad', p: [-20, 17], r: 26, sk: 'Oravský hrad', fr: 'le château d’Orava', who: 'andrea-bravo', line: ['Ten hrad visí nad riekou!', 'Ce château est suspendu au-dessus de la rivière !'] },
+  { id: 'podzamok', p: [-128, 160], r: 55, sk: 'Oravský Podzámok', fr: 'le village au pied du château', who: 'gab-content', line: ['Podzámok znamená „pod zámkom“.', 'Podzámok, ça veut dire « sous le château ».'] },
+  { id: 'most', p: [128, 138], r: 45, sk: 'Most cez Oravu', fr: 'le pont sur l’Orava', who: 'andrea-think', line: ['Voda je ľadová!', 'L’eau est glacée !'] },
+  { id: 'stanica', p: [385, 130], r: 60, sk: 'Železničná stanica', fr: 'la gare', who: 'gab-bravo', line: ['Pozri, ide vláčik!', 'Regarde, voilà le petit train !'] },
+  { id: 'pila', p: [780, -390], r: 80, sk: 'Píla', fr: 'la scierie', who: 'gab-content', line: ['Tu vonia drevo.', 'Ça sent le bois, ici.'] },
+  { id: 'lehota', p: [1165, -440], r: 60, sk: 'Dolná Lehota', fr: 'le village de l’autre rive', who: 'andrea-content', line: ['Aké pekné drevenice!', 'Quelles jolies maisons en bois !'] },
+  { id: 'polia', p: [1500, -270], r: 70, sk: 'Políčka', fr: 'les petits champs en lanières', who: 'andrea-think', line: ['Každé pole je iné.', 'Chaque champ est différent.'] },
+  { id: 'dolina', p: [1640, 960], r: 90, sk: 'Lesná dolina', fr: 'la vallée dans la forêt', who: 'gab-content', line: ['Psst! Možno tu býva medveď.', 'Chut ! Il y a peut-être un ours, ici.'] },
+  { id: 'viadukt', p: [80, 480], r: 70, sk: 'Viadukt', fr: 'le viaduc', who: 'gab-bravo', line: ['Odtiaľto je najkrajší výhľad na hrad!', 'C’est d’ici qu’on voit le mieux le château !'] },
+  { id: 'zeliezo', p: [-1440, 1500], r: 90, sk: 'Istebné', fr: 'le village de la vieille usine', who: 'andrea-think', line: ['Tá fabrika je obrovská.', 'Cette usine est immense.'] },
+  { id: 'luka', p: [900, -900], r: 90, sk: 'Horská lúka', fr: 'la prairie d’altitude', who: 'andrea-bravo', line: ['Tu by som zostala celý deň.', 'Je resterais bien ici toute la journée.'] },
+  { id: 'kopec', p: [330, 1620], r: 110, sk: 'Na kopci', fr: 'en haut de la colline', who: 'gab-bravo', line: ['Zvládli sme to až hore!', 'On a réussi à monter jusqu’en haut !'] },
+];
+KRAJE.or = { id: 'or', medaily: [230, 268, 340], dir: 'data/or/', start: [-60, 82], look: [-5, 15], places: OR, hint: 'Le château est juste au-dessus. La rue qui grimpe mène au portail.', load: ['On empile le château…', 'On plante les épicéas…'], hill: 620, tatry: true, edge: 140, pamiatky: buildOrava,
+  vidiek: { dediny: [['Oravský Podzámok', -120, 100], ['Oravský Podzámok', 800, 0], ['Dolná Lehota', 1200, -420], ['Dolná Lehota', 1850, 100], ['Istebné', -1450, 1550]], stanica: ['Oravský Podzámok', 392, 120], bociany: [[-60, 330], [620, 120], [1300, -330]], ovce: [[900, -880, 16], [1120, -960, 12], [330, 1560, 14], [560, 1050, 10]], znacky: [] },
+  chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['andrea-content', 'Tu vonia les.', 'Ça sent la forêt, ici.'], ['gab-bravo', 'Dáme si bryndzové halušky?', 'On mange des halušky au fromage de brebis ?'], ['andrea-think', 'Rieka Orava je studená.', 'La rivière Orava est froide.'], ['gab-content', 'V tom hrade natočili film o upírovi!', 'Dans ce château, on a tourné un film de vampire !']] };

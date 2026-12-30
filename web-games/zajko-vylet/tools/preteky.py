@@ -8,7 +8,8 @@ O=os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 TR=dict(
  spis=('data/svet.json','Výstup na hrad','la montée au château',[[-1240,-40],[-1010,150],[-871,1024],[24,971],[223,640],[137,125],[70,60]]),
  ke=('data/ke/svet.json','Okruh okolo Hlavnej','le tour du centre',[[92,262],[-70,283],[-250,185],[-325,-125],[-200,-125],[-20,-175],[90,-205],[30,-405],[185,-495],[295,-240],[505,150],[92,262]]),
- ba=('data/ba/svet.json','Okruh dvoch mostov','le circuit des deux ponts',[[-60,290],[-231,130],[-216,600],[60,650],[400,790],[731,740],[733,290],[420,250],[-60,290]]))
+ ba=('data/ba/svet.json','Okruh dvoch mostov','le circuit des deux ponts',[[-60,290],[-231,130],[-216,600],[60,650],[400,790],[731,740],[733,290],[420,250],[-60,290]]),
+ **{"or":('data/or/svet.json','Okruh pod hradom','le tour sous le château',[[-128,137],[128,138],[620,-15],[1190,10],[1230,235],[1905,285],[1700,60],[1165,-430],[640,-565],[60,-190],[-140,-60],[-128,137]])})
 # coins ou la voiture ne passe pas (releves par le robot)
 BLOK=dict(ke=[(-125,72,30),(105,-420,26),(-81,-575,15),(235,-318,15),(262,-265,15)])
 COST=dict(hlavna=1,rychla=1,cesta=1,ulica=1.25,most=.9,polna=1.6,pesia=3.2,sluzba=5,dialnica=50); out={}

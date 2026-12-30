@@ -24,3 +24,10 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - Ponts : un deuxième niveau de sol (`W.na` = pont sous la voiture, `W.deckAt`). `bas` sur un obstacle = on passe dessous. Voiture à l'eau : retour à la route sèche la plus proche.
 - Courses (`js/preteky.js`, bouton « Preteky » ou touche T) : un circuit par région, calculé sur les vraies rues par `tools/preteky.py` → `data/preteky.json`. À Noël, celui de Košice est couru à l'envers. Médailles : `medaily` dans `js/kraje.js`, calées sur un pilote automatique (il finit à peu près en argent).
 - Passants (`js/chodci.js`) : personnages du jeu d'aventure, assemblés par `tools/chodci.py`. Ils marchent sur les trottoirs, sautent de côté, et parlent si on s'arrête près d'eux.
+
+## Orava
+
+- `or` = Oravský Podzámok, monde « campagne » comme Spiš. Données `data/or/` : `tools/mapa_or.py` (assemble les vues de carte et les tuiles d'altitude rangées dans `shots/`), puis `tools/svet_or.py` (relief, rivière, ponts, rails, champs, maisons ; paliers du rocher dans `tools/hrad_or.json`). À lancer dans un dossier de travail, puis copier `out/` dans `data/or/`.
+- Château, ponts, viaduc et train dans `js/orava.js`. Le train s'arrête et klaxonne si la voiture est sur les rails.
+- Une région « campagne » se règle dans `js/kraje.js` avec `vidiek` (panneaux des villages, gare, moutons, cigognes) et `pamiatky` (la fonction qui construit les monuments).
+- Images à venir : `tools/prompts_or.py` → `art/PROMPTS_orava.md`.
