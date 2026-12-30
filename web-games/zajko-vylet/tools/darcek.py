@@ -28,4 +28,5 @@ for d in ('js', 'vendor', 'vendor/fonts', 'art', 'art/tex', 'data', 'data/ke'):
         cp(f'{d}/{f}')
 for m in ('krabicka', 'noc', 'rolnicky', 'ticha', 'cardas'): cp(f'hudba/{m}.mp3')
 for m in ('kabrio.mp3', 'motor.json'): cp(f'hudba/motor/{m}')
+for m in ('zvuky.mp3', 'zvuky.json'): cp(f'hudba/{m}')
 n = [(os.path.join(a, f)) for a, _, F in os.walk(O) for f in F]; print(len(n), 'fichiers', round(sum(map(os.path.getsize, n)) / 1e6, 1), 'Mo')
