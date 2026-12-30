@@ -12,6 +12,8 @@ TR=dict(
  **{"or":('data/or/svet.json','Okruh pod hradom','le tour sous le château',[[-128,137],[128,138],[620,-15],[1190,10],[1230,235],[1905,285],[1700,60],[1165,-430],[640,-565],[60,-190],[-140,-60],[-128,137]]),
  "tn":('data/tn/svet.json','Od Váhu až na hrad','du Váh jusqu’au château',[[-930,-600],[-775,-325],[-600,-127],[-508,-29],[-560,40],[-900,480],[-640,300],[-400,340],[-343,292],[-284,230],[-204,114],[-187,24],[-169,-23],[-60,-106],[64,-178],[78,-150],[30,-45],[-2,13],[112,-81],[184,-125],[211,-36],[148,32]]),
  "bo":('data/bo/svet.json','Od kruháča až na zámok','du rond-point jusqu’au château',[[858,400],[640,470],[400,545],[68,690],[95,540],[-10,350],[2,142],[-150,235],[-245,275],[-410,130],[-500,45],[-497,-60],[-515,-205],[-440,-160],[-200,-150],[-12,-186],[80,-176],[192,-108],[300,-52],[430,12],[424,24],[300,-30],[190,-85],[192,-112],[80,-176],[32,-171],[38,-134],[78,-126]]),
+ "sm":('data/sm/svet.json','Okruh pri mori','le tour du bourg et des falaises',[[60,-40],[229,-190],[240,-332],[233,-439],[-107,-510],[-398,-495],[-618,-34],[-193,-162],[-86,-205],[60,-40]]),
+ "pn":('data/pn/svet.json','Okruh okolo Trieux','le tour du Trieux',[[0,-224],[-120,-202],[-192,-226],[-312,-338],[-390,-335],[-398,-296],[-300,-182],[-192,-190],[-120,-202],[-132,-392],[-108,-620],[-42,-656],[-12,-548],[46,-356],[42,-215],[0,-224]]),
  "po":('data/po/svet.json','Od Neptúna až na Kalváriu','de Neptune jusqu’au calvaire',[[455,25],[640,360],[720,540],[620,600],[497,650],[330,740],[140,690],[-30,640],[-190,330],[-330,400],[-300,560],[-402,892],[-430,920],[-445,945],[-460,985],[-476,1022],[-502,1031],[-560,1023],[-619,1003],[-627,1018],[-575,1042],[-655,1047]])})
 # coins ou la voiture ne passe pas (releves par le robot)
 BLOK=dict(ke=[(-125,72,30),(105,-420,26),(-81,-575,15),(235,-318,15),(262,-265,15)])
@@ -46,7 +48,7 @@ for k,(f,sk,fr,wp) in TR.items():
         cut.append(n)
     if wp[0]==wp[-1]:
         for i in range(120):   # meme chose au depart d'une boucle
-            if np.hypot(*(P[cut[1]]-P[cut[-2]]))<1.5: cut=cut[1:-1]
+            if len(cut)>9 and np.hypot(*(P[cut[1]]-P[cut[-2]]))<1.5: cut=cut[1:-1]
             else: break
     path=cut; q=P[path]; mq=most[path]; keep=np.r_[True,np.hypot(*np.diff(q,axis=0).T)>.3]; q=q[keep]; mq=mq[keep]; s=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))]; t=np.arange(0,s[-1],3.); mq=np.interp(t,s,mq.astype(float))>.5; q=np.c_[np.interp(t,s,q[:,0]),np.interp(t,s,q[:,1])]
     out[k]=dict(sk=sk,fr=fr,km=round(s[-1]/1000,2),p=[[round(float(x),1),round(float(z),1)]+[1]*int(b) for (x,z),b in zip(q,mq)]); print(k,out[k]['km'],'km',len(q),'demi-tours',int(sum(np.dot(q[i+4]-q[i],q[i+8]-q[i+4])<0 for i in range(len(q)-8))))

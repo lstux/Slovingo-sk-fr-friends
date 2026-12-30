@@ -6,10 +6,10 @@ const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.widt
 const speck = (g, w, h, n, a, r) => { for (let i = 0; i < n; i++) { const v = r() < .5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},${a * r()})`; g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3); } };
 const image = (url) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Image introuvable : ' + url)); i.src = url; });
 /** Les matieres peintes (art/tex) ; les facades sont des planches de 3 x 2 cases. */
-export async function painted(T) {
+export async function painted(T, franc) {
   const N = { roof: 'skridla', shingle: 'sindel', slate: 'bridlica', stone: 'mur', stone2: 'mur2', rock: 'skala', ashlar: 'kvader', plain: 'omietka', gravel: 'strk', mesto: 'mesto', dedina: 'dedina', obchody: 'obchody', pam: 'pamiatky', okno: 'okno' };
   await document.fonts?.load('800 60px "Baloo 2"').catch(() => 0);
-  await Promise.all(Object.entries(N).map(async ([k, f]) => { let i = await image(`art/tex/${f}.webp`); if (k === 'obchody') { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; [['POTRAVINY', '#fff3d6'], ['CUKRÁREŇ', '#1f4a36'], ['KNIHY', '#fff6df'], ['HOSTINEC', '#f6e3a8'], ['KVETY', '#2d5a8a'], ['POŠTA', '#2b2b3a']].forEach(([t, col], n) => { let px = 66; do g.font = `800 ${px -= 2}px "Baloo 2","Trebuchet MS",sans-serif`; while (g.measureText(t).width > 370); g.fillStyle = col; g.fillText(t, (n % 3 + .5) * 512 + (n % 3 === 1 ? 0 : 0), (n / 3 | 0) * 512 + (n < 3 ? 91 : 85)); }); i = c; }
+  await Promise.all(Object.entries(N).map(async ([k, f]) => { let i = await image(`art/tex/${f}.webp`); if (k === 'obchody') { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; [['POTRAVINY', '#fff3d6', 'ÉPICERIE'], ['CUKRÁREŇ', '#1f4a36', 'BOULANGERIE'], ['KNIHY', '#fff6df', 'LIBRAIRIE'], ['HOSTINEC', '#f6e3a8', 'CRÊPERIE'], ['KVETY', '#2d5a8a', 'FLEURS'], ['POŠTA', '#2b2b3a', 'LA POSTE']].map(([t, col, f]) => [franc ? f : t, col]).forEach(([t, col], n) => { let px = 66; do g.font = `800 ${px -= 2}px "Baloo 2","Trebuchet MS",sans-serif`; while (g.measureText(t).width > 370); g.fillStyle = col; g.fillText(t, (n % 3 + .5) * 512 + (n % 3 === 1 ? 0 : 0), (n / 3 | 0) * 512 + (n < 3 ? 91 : 85)); }); i = c; }
     const t = new THREE.Texture(i); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; T[k] = t; })); { const w = await image('art/tex/okno2.webp'), g = T.fas.image.getContext('2d'); for (const [x, y] of [[0, 0], [0, 512]]) { g.fillStyle = '#fff'; g.fillRect(x, y, 512, 512); g.drawImage(w, x + 256 - w.width * .5, y + 80, w.width, w.height); if (y) { g.fillStyle = 'rgba(255,250,238,.9)'; g.fillRect(x, y + 488, 512, 24); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x, y + 484, 512, 4); } } T.fas.needsUpdate = true; } return T;
 }
 export function textures() {
@@ -72,7 +72,7 @@ export function buildTown(W, scene, T) {
   const spire = (x, z, y, r, h, col, ang, rt = 'roof') => { const M = cell(x, z)[rt], c = lin(col), q = (i) => { const a = ang + Math.PI / 4 + i * Math.PI / 2; return [x + Math.cos(a) * r * 1.414, y, z + Math.sin(a) * r * 1.414]; }; for (let i = 0; i < 4; i++) M.tri(q(i + 1), q(i), [x, y + h, z], [0, 0, r, 0, r / 2, h / 2.4], c); cross(x, z, y + h - .2); };
   const ONION = (r, k) => [[r * 1.12, 0], [r * .75, r * .5], [r * .55, r * .95], [r * .9, r * 1.35], [r * 1.05, r * 1.85], [r * .82, r * 2.45], [r * .35, r * 2.95], [r * .12, r * 3.5], [.02, r * 4.3 * k]];
 
-  if (W.K.mesto) { W.K.mesto(W, { cell, box, block, lathe, cross, spire, plaque, lin, scene }); return finish(); }
+  if (W.K.mesto) { W.K.mesto(W, { volne: (x, z, m) => !solids.near(x, z).some((b) => { const c = Math.cos(b.a), s = Math.sin(b.a), u = x - b.x, v = z - b.z; return Math.abs(u * c + v * s) < b.w / 2 + m && Math.abs(v * c - u * s) < b.d / 2 + m; }),  cell, box, block, lathe, cross, spire, plaque, lin, scene }); return finish(); }
 
   // --- les maisons
   const fronts = [], Q1 = Math.PI / 2, sp = W.K.id === 'spis', V = W.K.vidiek || {};

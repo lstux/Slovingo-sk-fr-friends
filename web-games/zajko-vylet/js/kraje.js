@@ -6,6 +6,7 @@ import { buildCity } from './mesto.js';
 import { buildBratislava } from './bratislava.js';
 import { buildTrencin } from './trencin.js';
 import { buildOrava, oravaTextures } from './orava.js';
+import { buildSaintMarc, buildPontrieux } from './bretagne.js';
 
 const KE = [
   { id: 'dom', p: [-32, 38], r: 30, sk: 'Dóm svätej Alžbety', fr: 'la cathédrale Sainte-Élisabeth', who: 'andrea-bravo', line: ['Najväčší kostol na Slovensku!', 'La plus grande église de Slovaquie !'] },
@@ -113,3 +114,36 @@ const PO = [
 ];
 KRAJE.po = { id: 'po', volno: [[491.5, 638, 11], [445.4, 62.4, 9], [402, 50, 5], [420, 9, 6], [626.8, 383.8, 6], [694.8, 523.6, 8], [350, -184, 8], [806, 178, 9]], medaily: [129, 155, 201], dir: 'data/po/', start: [463, 48], look: [438, -20], places: PO, hint: 'La cathédrale est droit devant. Le calvaire est de l’autre côté de la rivière, au sud-ouest, tout en haut.', load: ['On plante la flèche de la cathédrale…', 'On arrose le cheval en fleurs…'], hill: 262, vrch: true, edge: 30, mesto: buildCity, pamiatky: buildPresov, skala: 'art/tex/skala_or.webp',
   chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['gab-bravo', 'Prešovčania majú prezývku Koňare!', 'Les gens de Prešov ont un surnom : les Koňare, les gens aux chevaux !'], ['andrea-content', 'Soľ zo Solivaru je slávna.', 'Le sel de Solivar est célèbre.'], ['gab-content', 'Kde sa tu dá zaparkovať?', 'On peut se garer où, ici ?'], ['andrea-bravo', 'Táto ulica vyzerá ako vreteno.', 'Vue d’en haut, cette rue ressemble à un fuseau.']] };
+
+// La France, pour le cours de francais (fr-sk) : `franc` met le francais en grand et le slovaque dessous.
+const SM = [
+  { id: 'plaz', p: [70, -12], r: 26, sk: 'Pláž', fr: 'La plage', who: 'andrea-bravo', line: ['Pozri, more!', 'Regarde, la mer !'] },
+  { id: 'socha', p: [97, -22], r: 13, sk: 'Bronzový dovolenkár', fr: 'Le vacancier de bronze', who: 'gab-content', line: ['Ten už dlho čaká na leto.', 'Celui-là, il attend l’été depuis longtemps.'] },
+  { id: 'hotel', p: [160, -22], r: 17, sk: 'Hotel pri pláži', fr: 'L’hôtel de la plage', who: 'andrea-content', line: ['Izba s výhľadom na more, prosím!', 'Une chambre avec vue sur la mer, s’il vous plaît !'] },
+  { id: 'kostol', p: [8, -212], r: 26, sk: 'Kostol', fr: 'L’église de Saint-Marc', who: 'andrea-content', line: ['Počuješ čajky aj zvony?', 'Tu entends les mouettes et les cloches ?'] },
+  { id: 'pekaren', p: [229, -211], r: 18, sk: 'Pekáreň', fr: 'La boulangerie', who: 'gab-bravo', line: ['Dve bagety a štyri croissanty, prosím!', 'Deux baguettes et quatre croissants, s’il vous plaît !'] },
+  { id: 'radnica', p: [225, -340], r: 24, sk: 'Radnica', fr: 'La mairie', who: 'gab-content', line: ['Kde sa tu dá zaparkovať?', 'On peut se garer où, ici ?'] },
+  { id: 'skola', p: [84, -270], r: 24, sk: 'Škola', fr: 'L’école', who: 'andrea-think', line: ['Dnes sa neučíme, sú prázdniny!', 'Pas d’école aujourd’hui, c’est les vacances !'] },
+  { id: 'courance', p: [411, -99], r: 28, sk: 'Pláž La Courance', fr: 'La plage de la Courance', who: 'gab-bravo', line: ['Kto bude v mori prvý?', 'Le premier à l’eau a gagné !'] },
+  { id: 'skaly', p: [250, 0], r: 26, sk: 'Skaly', fr: 'Les rochers', who: 'andrea-think', line: ['Pod kameňom býva krab.', 'Sous le caillou, il y a un crabe.'] },
+  { id: 'chodnik', p: [-234, -40], r: 30, sk: 'Pobrežný chodník', fr: 'Le sentier côtier', who: 'andrea-bravo', line: ['Odtiaľto vidno celé pobrežie!', 'D’ici, on voit toute la côte !'] },
+];
+KRAJE.sm = { id: 'sm', franc: 'vapno', medaily: [90, 110, 140], dir: 'data/sm/', start: [60, -40], look: [95, -20], places: SM, hint: 'La plage est devant toi. Le sentier côtier part vers l’ouest.', load: ['On attend la marée basse…', 'On gonfle les bouées…'], hill: 26, vrch: true, edge: 24, more: () => 60, mesto: buildCity, pamiatky: buildSaintMarc, skala: 'art/tex/skala_or.webp',
+  chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['gab-bravo', 'Spolieham sa na teba, GPS nepozná všetky adresy!', 'Je compte sur toi, le GPS n’a pas toutes les adresses !'], ['andrea-content', 'Cítiš more?', 'Tu sens l’odeur de la mer ?'], ['gab-content', 'Teraz je odliv.', 'Là, c’est marée basse.'], ['andrea-bravo', 'Dáme si palacinku?', 'On se prend une crêpe ?']] };
+
+const PN = [
+  { id: 'lavoirs', p: [-48, -208], r: 20, sk: 'Staré práčovne', fr: 'Les lavoirs', who: 'andrea-bravo', line: ['Toľko kvetov!', 'Il y en a, des fleurs !'] },
+  { id: 'fontana', p: [22, -230], r: 15, sk: 'Fontána', fr: 'La fontaine', who: 'gab-content', line: ['Voda je studená!', 'Elle est froide, l’eau !'] },
+  { id: 'veza', p: [28, -258], r: 12, sk: 'Dom so štvorcovou vežou', fr: 'La maison à la tour carrée', who: 'andrea-think', line: ['Kto býval v tej veži?', 'Qui habitait dans cette tour ?'] },
+  { id: 'eiffel', p: [65, -248], r: 14, sk: 'Dom „Eiffelova veža“', fr: 'La maison « Tour Eiffel »', who: 'gab-bravo', line: ['Eiffelova veža? Tá je v Paríži!', 'La tour Eiffel ? Mais elle est à Paris !'] },
+  { id: 'kostol', p: [14, -176], r: 22, sk: 'Kostol Panny Márie', fr: 'L’église Notre-Dame-des-Fontaines', who: 'andrea-content', line: ['Tá strecha je z bridlice.', 'Ce toit est en ardoise.'] },
+  { id: 'radnica', p: [-222, -190], r: 24, sk: 'Radnica', fr: 'La mairie', who: 'gab-content', line: ['Kde sa tu dá zaparkovať?', 'On peut se garer où, ici ?'] },
+  { id: 'palacinky', p: [-132, -212], r: 18, sk: 'Palacinkáreň', fr: 'La crêperie', who: 'gab-bravo', line: ['Jednu so šunkou a jednu s čokoládou!', 'Une au jambon et une au chocolat !'] },
+  { id: 'halta', p: [-345, -300], r: 26, sk: 'Vláčik na paru', fr: 'Le train à vapeur', who: 'andrea-bravo', line: ['Už ide! Vidíš tú paru?', 'Il arrive ! Tu vois la vapeur ?'] },
+  { id: 'lavka', p: [-131, -142], r: 18, sk: 'Lávka cez Trieux', fr: 'La passerelle sur le Trieux', who: 'andrea-content', line: ['Rieka Trieux tečie do mora.', 'Le Trieux coule jusqu’à la mer.'] },
+  { id: 'ilis', p: [-181, -24], r: 26, sk: 'Coz Ilis', fr: 'Coz Ilis, « la vieille église » en breton', who: 'andrea-think', line: ['To je po bretónsky!', 'Ça, c’est du breton !'] },
+  { id: 'pristav', p: [-85, -560], r: 34, sk: 'Prístav', fr: 'Le port de plaisance', who: 'gab-bravo', line: ['Ktorá loď je naša?', 'C’est lequel, notre bateau ?'] },
+  { id: 'most', p: [-50, -657], r: 26, sk: 'Severný most', fr: 'Le pont du nord', who: 'gab-content', line: ['Pozor, kapitán pláva dole!', 'Attention, un capitaine passe en dessous !'] },
+];
+KRAJE.pn = { id: 'pn', franc: 'granit', medaily: [90, 110, 140], dir: 'data/pn/', start: [0, -224], look: [-40, -214], places: PN, hint: 'La rivière et ses lavoirs sont juste devant. Le train à vapeur passe à l’ouest.', load: ['On fleurit les lavoirs…', 'On chauffe la locomotive…'], hill: 62, vrch: true, edge: 24, mesto: buildCity, pamiatky: buildPontrieux, skala: 'art/tex/skala_or.webp',
+  chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['gab-bravo', 'Spolieham sa na teba, GPS nepozná všetky adresy!', 'Je compte sur toi, le GPS n’a pas toutes les adresses !'], ['andrea-content', 'Tie kvety krásne voňajú.', 'Elles sentent bon, ces fleurs.'], ['andrea-bravo', 'Dáme si palacinku?', 'On se prend une crêpe ?']] };
