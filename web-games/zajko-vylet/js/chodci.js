@@ -49,7 +49,7 @@ const LUDIA = {
   zajace: { h: 1.6, a: 'zajace_a', b: 'zajace_b', leto: 1, v: ['Ideme na zmrzlinu!', 'On va manger une glace !'] },
   kacka: { h: .75, a: 'kacka_talk', leto: 1, v: ['Kde je tu voda?', 'Il y a de l’eau, par ici ?'] },
   bocian: { h: 1.7, a: 'bocian_a', b: 'bocian_b', leto: 1, v: ['Mám pre vás balík.', 'J’ai un colis pour vous.'] },
-  matoz: { h: 2.05, a: 'matoz_c1', b: 'matoz_c2', krok: 1, ide: 1.1, zima: 1, v: ['Nesiem stromček domov.', 'Je ramène le sapin à la maison.'] },
+  matoz: { h: 2.05, a: 'matoz_c1', b: 'matoz_c2', krok: 1, ide: 1.1, zima: 1, v: ['Vybral som ten najkrajší!', 'J’ai choisi le plus beau !'] },
   jezz: { h: 1.35, a: 'jezz_c1', b: 'jezz_c2', krok: 1, ide: .9, zima: 1, v: ['Dobrý večer, susedia!', 'Bonsoir, les voisins !'] },
   veverz: { h: 1.55, a: 'veverz_c1', b: 'veverz_c2', krok: 1, ide: 1.1, zima: 1, v: ['Psst, to sú darčeky pre deti!', 'Chut, ce sont les cadeaux des enfants !'] },
   boborz: { h: 1.5, a: 'boborz_c1', b: 'boborz_c2', krok: 1, ide: 1, zima: 1, v: ['Zase nasnežilo!', 'Il a encore neigé !'] },
