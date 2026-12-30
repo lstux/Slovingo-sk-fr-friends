@@ -64,15 +64,14 @@ body.touch #dar{left:auto;right:max(12px,env(safe-area-inset-right));top:120px;f
 <script>
 window.DARCEK = /*__CONF__*/{};
 (() => {
-  const $ = (s) => document.querySelector(s), dk = $('#dk'), D = window.DARCEK; let ac = null, out = null, go = null;
-  // la boite a musique : Ticha noc (Gruber, 1818)
-  const NOTY = '67:3 69:1 67:2 64:6 67:3 69:1 67:2 64:6 74:4 74:2 71:6 72:4 72:2 67:6 69:4 69:2 72:3 71:1 69:2 67:3 69:1 67:2 64:6 69:4 69:2 72:3 71:1 69:2 67:3 69:1 67:2 64:6 74:4 74:2 77:3 74:1 71:2 72:6 76:6 72:3 67:1 64:2 67:3 65:1 62:2 60:12'.split(' ').map((x) => x.split(':').map(Number));
-  const BAS = ['60 64 67', '60 64 67', '60 64 67', '60 64 67', '55 59 65', '55 59 65', '60 64 67', '60 64 67', '53 57 60', '53 57 60', '60 64 67', '60 64 67', '53 57 60', '53 57 60', '60 64 67', '60 64 67', '55 59 65', '55 59 65', '60 64 67', '60 64 67', '60 64 67', '55 59 65', '60 64 67', '60 64 67'].map((s) => s.split(' ').map(Number));
-  const ton = (n, t, v, d = 2.2) => { const f = 440 * 2 ** ((n - 69) / 12); for (const [k, a, q] of [[1, 1, d], [3.01, .22, d * .4], [6.3, .07, .15]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .006); g.gain.exponentialRampToValueAtTime(.0004, t + q); o.connect(g).connect(out); o.start(t); o.stop(t + q + .05); } };
-  let hra = 0; function hudba(t0) { if (!hra) return; const e = .245; let t = t0; for (const [n, d] of NOTY) { ton(n + 12, t, .15); t += d * e; } BAS.forEach((c, i) => c.forEach((n, j) => ton(n, t0 + (i * 6 + j * 2) * e, .045, 1.4))); hra = setTimeout(() => hudba(t + .6), (t - ac.currentTime - .4) * 1000); }
-  $('#bal').onclick = () => { if (dk.classList.contains('o')) return; dk.classList.remove('z'); dk.classList.add('o'); try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = .8; out.connect(ac.destination); ac.resume(); hra = 1; [79, 84, 88, 91, 96].forEach((n, i) => ton(n, ac.currentTime + .15 + i * .09, .1, 1.2)); hudba(ac.currentTime + 1.5); } catch (e) { console.warn(e); } setTimeout(() => { dk.classList.add('l'); $('#bal').disabled = true; }, 2700); };
-  D.ticho = () => { if (!ac) return; out.gain.setTargetAtTime(0, ac.currentTime, 1.1); setTimeout(() => { clearTimeout(hra); hra = 0; ac.close(); }, 6000); };
-  document.addEventListener('visibilitychange', () => { if (ac && ac.state !== 'closed') document.hidden ? ac.suspend() : ac.resume(); });
+  const $ = (s) => document.querySelector(s), dk = $('#dk'), D = window.DARCEK;
+  // le mot se modifie dans slovo.txt, a cote de cette page : une ligne = un paragraphe, « — Prenom » = la signature
+  fetch('slovo.txt', { cache: 'no-store' }).then((r) => r.ok ? r.text() : '').then((t) => { const L = t.split(/\r?\n/).map((x) => x.trim()).filter(Boolean); if (!L.length || L[0][0] === '<') return; const od = $('#list .od'), P = L.filter((x) => !/^[—–-]/.test(x)), p = L.find((x) => /^[—–-]/.test(x)); if (P.length) { document.querySelectorAll('#list p:not(.od):not(#chyba)').forEach((q) => q.remove()); for (const x of P) { const q = document.createElement('p'); q.textContent = x; od.before(q); } } if (p) od.textContent = p.replace(/^[—–-]+\s*/, ''); }).catch(() => {});
+  // la boite a musique : Ticha noc (Gruber, 1818), enregistree d'avance
+  const mb = new Audio('hudba/krabicka.mp3'); mb.loop = true; mb.preload = 'auto'; let koniec = false;
+  $('#bal').onclick = () => { if (dk.classList.contains('o')) return; dk.classList.remove('z'); dk.classList.add('o'); mb.volume = .8; mb.play().catch(() => {}); setTimeout(() => { dk.classList.add('l'); $('#bal').disabled = true; }, 2700); };
+  D.ticho = () => { if (koniec) return; koniec = true; let v = mb.volume; const f = setInterval(() => { v -= .05; if (v <= 0) { clearInterval(f); mb.pause(); mb.removeAttribute('src'); mb.load(); } else mb.volume = v; }, 140); };
+  document.addEventListener('visibilitychange', () => { if (!koniec && dk.classList.contains('o')) document.hidden ? mb.pause() : mb.play().catch(() => {}); });
   const b = $('#ide'), sl = setInterval(() => { b.querySelector('i').style.width = $('#bar i').style.width; const e = $('#err').textContent; if (e) { $('#chyba').textContent = /WebGL|3D/i.test(e) ? 'Tento prehliadač nevie otvoriť 3D. Skús to v Chrome alebo vo Firefoxe na počítači.' : 'Nepodarilo sa načítať Košice. Skús obnoviť stránku.'; clearInterval(sl); } }, 200);
   D.ready = (start) => { clearInterval(sl); b.querySelector('i').style.width = 0; b.querySelector('span').textContent = 'Poďme do Košíc!'; b.disabled = false; b.onclick = () => { b.disabled = true; dk.classList.add('prec'); setTimeout(() => dk.remove(), 1300); start(); }; };
 })();

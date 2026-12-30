@@ -7,7 +7,7 @@ const PRIATELIA = ['babkaz', 'mikulas', 'koledn', 'medvedik', 'matoz', 'veverz',
 
 export function buildVitanie({ W, scene, meno, say, snd, walkers, start, more }) {
   const $hud = document.querySelector('#hud'), few = innerWidth < innerHeight || matchMedia('(pointer: coarse)').matches, POCET = few ? 12 : 16, { crowd, runs, free, LUDIA } = walkers, hostia = [];
-  const SLOVA = ['Vitaj doma, ' + meno + '!', 'Konečne si tu!', 'Čakali sme na teba!', 'Hurá!', 'Chýbala si nám!', 'Daj si punč s nami!', meno + '! ' + meno + '!', 'Košice ťa vítajú!', 'Veselé Vianoce!', 'To je ale prekvapenie!', 'Pekné auto!', 'Ako dobre, že si tu!'];
+  const SLOVA = ['Veselé Vianoce, ' + meno + '!', 'Ahoj, ' + meno + '!', 'Pozri, aké krásne sú Košice!', 'Hurá!', 'Krásne sviatky!', 'Daj si punč s nami!', meno + '! ' + meno + '!', 'Vianočné pozdravy z Košíc!', 'Veselé Vianoce!', 'To je ale prekvapenie!', 'Pekné auto!', 'Dobrú zábavu!'];
   let faza = 0, cas = 0, ja = null, slovo = 0, dalsie = 0, zvon = 0, cam = null; const pv = new THREE.Vector3();   // faza : 0 en vol, 1 le herisson attend, 2 il la reconnait, 3 tout le monde accourt, 4 feu d'artifice, 5 fini
   const rel = (car, x, z) => { const s = Math.sin(car.yaw), c = Math.cos(car.yaw), dx = x - car.x, dz = z - car.z; return [dx * s + dz * c, dx * c - dz * s]; };
   /** Une place libre au bord de la rue, devant la voiture, entre f0 et f1 metres. */
