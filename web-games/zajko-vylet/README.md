@@ -31,3 +31,10 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - Château, ponts, viaduc et train dans `js/orava.js`. Le train s'arrête et klaxonne si la voiture est sur les rails.
 - Une région « campagne » se règle dans `js/kraje.js` avec `vidiek` (panneaux des villages, gare, moutons, cigognes) et `pamiatky` (la fonction qui construit les monuments).
 - Planches `or_*` découpées par `tools/import_or.py` → `orava.webp` (château, train, radeau, objets), `drevo.webp` / `drevo2.webp` (maisons en rondins), `skala_or.webp` (rocher). Montagnards : `tools/chodci.py`, réservés à Orava par `kraj: 'or'` dans `js/chodci.js`. Prompts : `tools/prompts_or.py`.
+
+## Trenčín
+
+- `tn` = Trenčín, monde « ville » comme Bratislava. Données `data/tn/` : `tools/mapa_tn.py` (assemble les vues de carte et les tuiles d'altitude), puis `tools/svet_tn.py` (relief réel, Váh, rocher et montée du château, bâtiments). À lancer dans un dossier de travail voisin de `site/` ; le dossier de sortie est la variable `O`.
+- Château, tour de ville (la rue passe dessous), synagogue, fontaines et ponts dans `js/trencin.js`.
+- `skala` dans `js/kraje.js` donne une vraie matière de rocher aux pentes d'une ville.
+- Pas encore de planches dessinées : les prompts sont dans `art/PROMPTS_trencin.md` (`tools/prompts_tn.py`).

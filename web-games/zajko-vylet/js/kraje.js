@@ -2,6 +2,7 @@
 import { PLACES as SPIS, CHAT as SPIS_CHAT } from './miesta.js';
 import { buildCity } from './mesto.js';
 import { buildBratislava } from './bratislava.js';
+import { buildTrencin } from './trencin.js';
 import { buildOrava, oravaTextures } from './orava.js';
 
 const KE = [
@@ -59,3 +60,20 @@ const OR = [
 KRAJE.or = { id: 'or', medaily: [230, 268, 340], dir: 'data/or/', start: [-60, 82], look: [-5, 15], places: OR, hint: 'Le château est juste au-dessus. La rue qui grimpe mène au portail.', load: ['On empile le château…', 'On plante les épicéas…'], hill: 620, tatry: true, edge: 140, pamiatky: buildOrava, obrazky: oravaTextures, skala: 'art/tex/skala_or.webp',
   vidiek: { drevo: .62, dediny: [['Oravský Podzámok', -120, 100], ['Oravský Podzámok', 800, 0], ['Dolná Lehota', 1200, -420], ['Dolná Lehota', 1850, 100], ['Istebné', -1450, 1550]], stanica: ['Oravský Podzámok', 392, 120], bociany: [[-60, 330], [620, 120], [1300, -330]], ovce: [[900, -880, 16], [1120, -960, 12], [330, 1560, 14], [560, 1050, 10]], znacky: [] },
   chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['andrea-content', 'Tu vonia les.', 'Ça sent la forêt, ici.'], ['gab-bravo', 'Dáme si bryndzové halušky?', 'On mange des halušky au fromage de brebis ?'], ['andrea-think', 'Rieka Orava je studená.', 'La rivière Orava est froide.'], ['gab-content', 'V tom hrade natočili film o upírovi!', 'Dans ce château, on a tourné un film de vampire !']] };
+
+const TN = [
+  { id: 'hrad', p: [152, 32], r: 26, sk: 'Trenčiansky hrad', fr: 'le château de Trenčín', who: 'andrea-bravo', line: ['Odtiaľto vidno celé mesto aj Váh!', 'D’ici, on voit toute la ville et le Váh !'] },
+  { id: 'studna', p: [184, -118], r: 24, sk: 'Studňa lásky', fr: 'le puits de l’amour', who: 'andrea-think', line: ['Omar ju vraj kopal tri roky. Pre Fatimu!', 'On raconte qu’Omar l’a creusé pendant trois ans. Pour Fatima !'] },
+  { id: 'namestie', p: [-66, -104], r: 26, sk: 'Mierové námestie', fr: 'la grand-place', who: 'gab-bravo', line: ['Kde je tu zmrzlina?', 'Elles sont où, les glaces ?'] },
+  { id: 'veza', p: [-169, -23], r: 15, sk: 'Mestská veža', fr: 'la tour de ville', who: 'gab-content', line: ['Prejdeme rovno popod vežu!', 'On passe pile sous la tour !'] },
+  { id: 'synagoga', p: [-222, -20], r: 24, sk: 'Synagóga', fr: 'la synagogue et sa grande coupole', who: 'andrea-content', line: ['Tá kupola je krásna.', 'Cette coupole est magnifique.'] },
+  { id: 'vodnik', p: [-208, 115], r: 26, sk: 'Vodník Valentín', fr: 'la fontaine du vodník, le génie des eaux', who: 'gab-bravo', line: ['Ahoj, vodník! Nestriekaj na nás!', 'Salut, vodník ! Ne nous arrose pas !'] },
+  { id: 'fara', p: [-6, 14], r: 20, sk: 'Farský kostol', fr: 'l’église paroissiale, à mi-pente', who: 'andrea-think', line: ['Sme už v polovici kopca.', 'On est déjà à mi-chemin de la colline.'] },
+  { id: 'park', p: [380, -190], r: 60, sk: 'Park generála Štefánika', fr: 'le grand parc près de la gare', who: 'andrea-content', line: ['Tu by sme mohli mať piknik.', 'On pourrait pique-niquer ici.'] },
+  { id: 'stanica', p: [800, -180], r: 60, sk: 'Železničná stanica', fr: 'la gare', who: 'gab-content', line: ['Do Bratislavy je to vlakom hodina a kúsok.', 'En train, Bratislava est à un peu plus d’une heure.'] },
+  { id: 'most', p: [-600, -127], r: 60, sk: 'Most cez Váh', fr: 'le pont sur le Váh', who: 'gab-bravo', line: ['Váh je najdlhšia rieka Slovenska!', 'Le Váh est la plus longue rivière de Slovaquie !'] },
+  { id: 'stadion', p: [40, -520], r: 70, sk: 'Štadión', fr: 'le stade', who: 'gab-content', line: ['Dnes sa hrá futbal?', 'Il y a un match, aujourd’hui ?'] },
+  { id: 'brezina', p: [222, 440], r: 80, sk: 'Lesopark Brezina', fr: 'la forêt derrière le château', who: 'andrea-bravo', line: ['Počuješ ďatľa?', 'Tu entends le pic-vert ?'] },
+];
+KRAJE.tn = { id: 'tn', medaily: [192, 223, 285], dir: 'data/tn/', start: [92, -190], look: [30, -164], places: TN, hint: 'Le château est juste au-dessus de toi. La rue qui grimpe part de l’église, à mi-pente.', load: ['On pose le château sur son rocher…', 'On remplit le Váh…'], hill: 205, edge: 45, mesto: buildCity, pamiatky: buildTrencin, skala: 'art/tex/skala_or.webp',
+  chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['andrea-bravo', 'Hrad je priamo nad nami!', 'Le château est juste au-dessus de nous !'], ['andrea-content', 'Trenčín bol v roku 2026 európskym hlavným mestom kultúry.', 'En 2026, Trenčín était capitale européenne de la culture.'], ['gab-content', 'Kde sa tu dá zaparkovať?', 'On peut se garer où, ici ?'], ['andrea-think', 'Rimania sa tu podpísali na skalu!', 'Les Romains ont laissé une inscription sur le rocher, ici !']] };
