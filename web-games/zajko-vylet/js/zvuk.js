@@ -40,6 +40,7 @@ export function sound(ac) {
   const eg = gain(0, duck), d1 = ac.createDelay(.3), fb = gain(.38, d1); d1.delayTime.value = .085; motor.connect(d1); d1.connect(fb); { const f = filt('lowpass', 1800); d1.connect(f); f.connect(eg); }
   const pop = (at) => { const b = ac.createBufferSource(), f = filt('lowpass', 500 + Math.random() * 700, 3), g = gain(0, duck), t = ac.currentTime + at, a = .2 + Math.random() * .22; b.buffer = nb; b.connect(f).connect(g); g.gain.setValueAtTime(a, t); g.gain.exponentialRampToValueAtTime(.001, t + .06); b.start(t, Math.random() * .8, .08); };
   nacitaj('kabrio');
+  let zv = null, rec = 0; Promise.all([fetch('hudba/zvuky.json').then((r) => r.json()), fetch('hudba/zvuky.mp3').then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b))]).then(([J, b]) => { zv = { J, b }; }).catch(() => {});
 
   // --- vent, pneus, revetements
   const wind = gain(0, master); { const f = filt('lowpass', 420); noise.connect(f); f.connect(wind); }
@@ -55,7 +56,7 @@ export function sound(ac) {
   const psch = () => { const s = ac.createBufferSource(), f = filt('highpass', 2600), g = gain(0, duck), t = ac.currentTime; s.buffer = nb; s.connect(f).connect(g); g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); s.start(t, Math.random() * .5, .3); };
 
   // --- autour de la route. Chaque son traverse la stereo : il vient de devant et file derriere
-  const VOL = { whoosh: 4.2, crowd: 2.2, sheep: 5, cow: 2.6, cowbell: 4, stork: 4.5, owl: 3, squeak: 4, cat: 4.5, bells: 2.4, tram: 3, train: 2.2, horn: 1.5, tractor: 8, boom: 4, fountain: 1, bird: 3.6, cricket: 4.5, thunder: 3.2, splash: 2.4 };   // pour que chacun passe par-dessus le moteur
+  const VOL = { whoosh: 4.2, sheep: 5, cow: 2.6, cowbell: 4, stork: 4.5, owl: 3, squeak: 4, cat: 4.5, tram: 3, train: 2.2, horn: 1.5, tractor: 8, boom: 4, fountain: 1, bird: 3.6, cricket: 4.5, thunder: 3.2, splash: 2.4 };   // pour que chacun passe par-dessus le moteur
   let bus = duck; const pan = (side, dur, to = bus) => { if (!ac.createStereoPanner) return to; const p = ac.createStereoPanner(), t = ac.currentTime; p.pan.setValueAtTime(-side * .3, t); p.pan.linearRampToValueAtTime(-side * .95, t + dur); p.connect(to); return p; };
   const env = (to, pts) => { const g = gain(0, to), t = ac.currentTime; g.gain.setValueAtTime(0.0001, t); for (const [at, x] of pts) g.gain.linearRampToValueAtTime(Math.max(.0001, x), t + at); return g; };
   const hiss = (to, dur, type, f0, f1, q, at = 0) => { const b = ac.createBufferSource(), f = filt(type, f0, q), t = ac.currentTime + at; b.buffer = nb; b.loop = true; f.frequency.setValueAtTime(f0, t); f.frequency.linearRampToValueAtTime(f1, t + dur); b.connect(f).connect(to); b.start(t, Math.random()); b.stop(t + dur); };
@@ -64,7 +65,7 @@ export function sound(ac) {
   const bell = (to, f, v, at = 0, dur = 2.6) => { for (const [m, a, k] of [[1, 1, 1], [2, .6, .7], [2.4, .45, .5], [3, .25, .4], [.5, .5, 1.2]]) { const o = ac.createOscillator(), g = gain(0, to), t = ac.currentTime + at; o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .008); g.gain.exponentialRampToValueAtTime(.0004, t + dur * k); o.connect(g); o.start(t); o.stop(t + dur * k); } };
   const NATURE = {
     whoosh(v, side, speed) { const d = clamp(7 / speed, .13, .4); hiss(env(pan(side, d), [[d * .35, .34 * v * clamp(speed / 38, .25, 1)], [d, 0]]), d, 'bandpass', 1500, 420, .9); },
-    crowd(v, side) { const D = 1.7, p = pan(side, D), g = env(p, [[.35, .13 * v], [1.1, .15 * v], [D, 0]]), m = mouth(g, [620, 5, 1], [1180, 7, .8], [2600, 6, .3]); for (let i = 0; i < 6; i++) { const f = 210 + Math.random() * 260; voice(m, 'sawtooth', [[0, f * .8], [.4, f * 1.25], [1.1, f * 1.15], [D, f * .85]], D, Math.random() * .12); } hiss(env(p, [[.3, .05 * v], [D, 0]]), D, 'bandpass', 1900, 1500, .8); if (Math.random() < .5) voice(env(p, [[.05, .035 * v], [.35, .035 * v], [.5, 0]]), 'sine', [[0, 1500], [.18, 2500], [.45, 1700]], .5); },
+    crowd(v, side) { api.zvuk('dav', { v: .5 * v, side, rate: side < 0 ? .93 : 1.05, at: side < 0 ? 0 : .12 }); },
     sheep(v, side) { [[0, 330], [.75, 395]].forEach(([at, f], i) => { const g = env(pan(i ? side : side, 1.4), [[at + .01, 0], [at + .06, .3 * v], [at + .5, .2 * v], [at + .62, 0]]), a = gain(.55, mouth(g, [720, 5, 1], [1700, 6, .7])), l = ac.createOscillator(), lg2 = gain(.45, a.gain); l.frequency.value = 8.5; l.connect(lg2); l.start(); l.stop(ac.currentTime + 1.6); voice(a, 'sawtooth', [[0, f], [.6, f * .9]], .65, at); }); },
     cow(v, side) { const g = env(pan(side, 1.6), [[.15, .34 * v], [1.1, .3 * v], [1.5, 0]]); voice(mouth(g, [330, 3, 1], [760, 4, .7], [1500, 5, .25]), 'sawtooth', [[0, 118], [.4, 158], [1.5, 104]], 1.5); },
     cowbell(v, side) { for (let i = 0; i < 6; i++) bell(pan(side, 1.6), 620 + (i % 3) * 95, .05 * v, i * .19 + Math.random() * .09, .5); },
@@ -72,7 +73,6 @@ export function sound(ac) {
     owl(v, side) { const p = pan(side, 1.6); [[0, .28], [.5, .16], [.72, .6]].forEach(([at, d]) => voice(env(p, [[at, 0], [at + .06, .16 * v], [at + d - .05, .13 * v], [at + d, 0]]), 'triangle', [[0, 400], [d, 365]], d, at)); },
     squeak(v, side) { const p = pan(side, .8); for (let i = 0; i < 3; i++) voice(env(p, [[i * .2, 0], [i * .2 + .02, .11 * v], [i * .2 + .11, 0]]), 'sine', [[0, 3100], [.1, 3700]], .12, i * .2); },
     cat(v, side) { voice(mouth(env(pan(side, .8), [[.1, .3 * v], [.45, .24 * v], [.7, 0]]), [900, 5, 1], [2100, 6, .7]), 'sawtooth', [[0, 480], [.25, 760], [.7, 430]], .7); },
-    bells(v, side) { const p = pan(side, 3.4); [392, 494, 330, 392, 494].forEach((f, i) => bell(p, f, .085 * v, i * .62)); },
     tram(v, side) { const p = pan(side, 1.6); [0, .16, .42].forEach((t) => bell(p, 1480, .07 * v, t, .7)); hiss(env(p, [[.5, .2 * v], [1.6, 0]]), 1.6, 'lowpass', 300, 200, 1); },
     train(v, side) { const p = pan(side, 2.6); for (const [at, d] of [[0, .3], [.45, 1]]) for (const f of [587, 740, 880]) voice(env(p, [[at, 0], [at + .05, .055 * v], [at + d - .08, .05 * v], [at + d, 0]]), 'square', [[0, f * .97], [.06, f]], d, at); for (let i = 0; i < 9; i++) hiss(env(p, [[1.2 + i * .15, 0], [1.22 + i * .15, .2 * v], [1.31 + i * .15, 0]]), .13, 'bandpass', 700, 420, 1, 1.2 + i * .15); },
     horn(v, side) { const g = env(pan(side, 2.4), [[.15, .2 * v], [1.7, .18 * v], [2.2, 0]]), m = mouth(g, [260, 2, 1], [620, 2, .8]); for (const f of [110, 138.6]) voice(m, 'sawtooth', [[0, f]], 2.2); },
@@ -106,6 +106,10 @@ export function sound(ac) {
       if (S.turbo) { boost += ((S.gas ? k : 0) - boost) * Math.min(1, dt * (S.gas ? 1.8 : 7)); ready -= dt; if (was && !S.gas && boost > .3 && ready <= 0) { psch(); ready = .5; } set(to.frequency, 1300 + boost * 2300); set(to2.frequency, 1950 + boost * 3450); }
       set(tur.gain, S.turbo ? boost * .03 : 0); was = S.gas;
     },
+    /** Un petit son enregistre (tools/hudba/zvuky.py) : side -1 a droite, 1 a gauche ; rate le rend plus grave ou plus aigu. */
+    zvuk(id, { v = 1, side = 0, rate = 1, at = 0 } = {}) { const q = zv?.J[id]; if (!q) return false; const s = ac.createBufferSource(), g = gain(v, master); s.buffer = zv.b; s.playbackRate.value = rate; if (side && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = -side * .5; s.connect(p); p.connect(g); } else s.connect(g); s.start(ac.currentTime + at, q[0], q[1]); return true; },
+    /** La voix d'un passant, a sa taille : un petit murmure sans mots. hej : content de te voir. */
+    hlas(d, hej, o = {}) { const n = (d.a || '').split('_')[0], t = n.startsWith('bobor') ? 'bobor' + (Math.random() * 4 | 0) : ['macka', 'kacka', 'sova'].includes(n) ? n : null, h = d.h || 1.5, k = h >= 1.9 ? 'medved' : h >= 1.6 ? 'velky' : h >= 1.35 ? 'stredny' : h >= 1.2 ? 'maly' : 'mys'; rec = (rec + 1 + (Math.random() * 3 | 0)) % 4; api.zvuk(t || (hej ? k + '_hej' : k + rec), { v: .45, rate: .95 + Math.random() * .1, ...o }); },
     beep(f, t = .12, v = .12, ty = 'triangle') { const o = ac.createOscillator(), g = gain(v, master), n = ac.currentTime; o.type = ty; o.frequency.value = f; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g); o.start(); o.stop(n + t); },
     /** Le vrai Sputnik faisait bip-bip, trois dixiemes de seconde a la fois. */
     sputnik() { for (let i = 0; i < 7; i++) setTimeout(() => api.beep(1420, .3, .1 * Math.sin((i + 1) / 8 * 3.14), 'sine'), i * 600); },
