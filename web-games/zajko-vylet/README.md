@@ -53,6 +53,12 @@ La grande rue en fuseau, la cathédrale Saint-Nicolas, Neptune, le palais Rákoc
 `tools/mapa_po.py` (vues de la carte OpenStreetMap et relief) → `tools/svet_po.py` → `data/po/` → `js/presov.js`. Les six petites chapelles du calvaire sont retirées de la carte des maisons (`kap` dans `svet.json`) et dressées par `js/presov.js`.
 `volno` dans `js/kraje.js` : les ronds sans arbres autour des monuments. Course : « Od Neptúna až na Kalváriu », 3 km. Images : `tools/prompts_po.py` (prompts), `tools/import_tnbo.py presov` et `tools/chodci.py` (découpe).
 
+## Musique
+
+`hudba/*.mp3` : huit morceaux et la boîte à musique du cadeau, enregistrés d'avance par `tools/hudba/` (`python3 kusy.py csardas noc`, `python3 kusy2.py ticha krabicka rolnicky tanec vracak polka dazd`, puis `ffmpeg -c:a libmp3lame -q:a 4`). `js/radio.js` les lit au fil de l'eau.
+Vraies notes enregistrées : VSCO 2 CE et VCSL (Versilian Studios, CC0), à cloner à côté des scripts ; accordéon, cymbalum, guitares, basse électrique, batterie et boîte à musique : FluidR3 GM (Frank Wen, licence MIT), jouée par FluidSynth. `noty2.py` contrôle la justesse, `kontrola.py` les niveaux.
+Mélodies originales, sauf *Tichá noc* (F. X. Gruber, 1818) et *Rolničky* (J. Pierpont, 1857), du domaine public.
+
 ## Image et réglages
 
 - `js/obraz.js` : trois niveaux, Léger (rendu direct), Beau et Superbe (petites ombres dans les coins, halos, reflets dans l'eau, retouche des couleurs). Choix dans le jeu (bouton curseurs ou touche G), ou `?q=0|1|2`.

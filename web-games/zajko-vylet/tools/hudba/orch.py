@@ -69,11 +69,11 @@ class Stopa:
         m = min(len(y), len(s.a) - i)
         if m > 0: s.a[i:i + m] += y[:m] * g
 
-def gm(notes, prog, sec, bank=0, cc=(), sf2='/usr/share/sounds/sf2/FluidR3_GM.sf2'):
+def gm(notes, prog, sec, bank=0, cc=(), sf2='/usr/share/sounds/sf2/FluidR3_GM.sf2', chan=0):
     """Une piste jouee par une banque General MIDI : notes = [(t, duree, midi, 0..1)], cc = [(t, controleur, valeur)]"""
     import mido
-    E = [(t, 1, mido.Message('note_on', note=int(n), velocity=max(1, min(127, int(v * 127))))) for t, d, n, v in notes] + [(t + d, 0, mido.Message('note_off', note=int(n))) for t, d, n, v in notes] + [(t, -1, mido.Message('control_change', control=c, value=int(v))) for t, c, v in cc]
-    M = mido.MidiFile(ticks_per_beat=960); T = mido.MidiTrack(); M.tracks.append(T); T.append(mido.MetaMessage('set_tempo', tempo=500000)); T.append(mido.Message('program_change', program=prog)); p = 0
+    E = [(t, 1, mido.Message('note_on', channel=chan, note=int(n), velocity=max(1, min(127, int(v * 127))))) for t, d, n, v in notes] + [(t + d, 0, mido.Message('note_off', channel=chan, note=int(n))) for t, d, n, v in notes] + [(t, -1, mido.Message('control_change', channel=chan, control=c, value=int(v))) for t, c, v in cc]
+    M = mido.MidiFile(ticks_per_beat=960); T = mido.MidiTrack(); M.tracks.append(T); T.append(mido.MetaMessage('set_tempo', tempo=500000)); T.append(mido.Message('program_change', channel=chan, program=prog)); p = 0
     for t, _, m in sorted(E, key=lambda e: (e[0], e[1])): k = max(p, int(t * 1920)); T.append(m.copy(time=k - p)); p = k
     d = tempfile.mkdtemp(); M.save(d + '/a.mid'); subprocess.run(['fluidsynth', '-ni', '-g', '.6', '-R', '0', '-C', '0', '-r', str(SR), '-F', d + '/a.wav', sf2, d + '/a.mid'], check=True, capture_output=True); x, _ = sf.read(d + '/a.wav', dtype='float32'); y = np.zeros((int(sec * SR), 2), 'float32'); m = min(len(x), len(y)); y[:m] = x[:m]; return y
 
