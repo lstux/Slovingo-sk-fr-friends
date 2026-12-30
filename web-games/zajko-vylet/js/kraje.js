@@ -1,5 +1,6 @@
 // Les coins de Slovaquie : ou sont les donnees, d'ou l'on part, ce qu'on y trouve et ce qu'on y dit.
 import { PLACES as SPIS, CHAT as SPIS_CHAT } from './miesta.js';
+import { buildBojnice } from './bojnice.js';
 import { buildCity } from './mesto.js';
 import { buildBratislava } from './bratislava.js';
 import { buildTrencin } from './trencin.js';
@@ -75,5 +76,22 @@ const TN = [
   { id: 'stadion', p: [40, -520], r: 70, sk: 'Štadión', fr: 'le stade', who: 'gab-content', line: ['Dnes sa hrá futbal?', 'Il y a un match, aujourd’hui ?'] },
   { id: 'brezina', p: [222, 440], r: 80, sk: 'Lesopark Brezina', fr: 'la forêt derrière le château', who: 'andrea-bravo', line: ['Počuješ ďatľa?', 'Tu entends le pic-vert ?'] },
 ];
-KRAJE.tn = { id: 'tn', medaily: [192, 223, 285], dir: 'data/tn/', start: [92, -190], look: [30, -164], places: TN, hint: 'Le château est juste au-dessus de toi. La rue qui grimpe part de l’église, à mi-pente.', load: ['On pose le château sur son rocher…', 'On remplit le Váh…'], hill: 205, edge: 45, mesto: buildCity, pamiatky: buildTrencin, skala: 'art/tex/skala_or.webp',
+KRAJE.tn = { id: 'tn', medaily: [192, 223, 285], dir: 'data/tn/', start: [92, -190], look: [30, -164], places: TN, hint: 'Le château est juste au-dessus de toi. La rue qui grimpe part de l’église, à mi-pente.', load: ['On pose le château sur son rocher…', 'On remplit le Váh…'], hill: 205, vrch: true, edge: 45, mesto: buildCity, pamiatky: buildTrencin, skala: 'art/tex/skala_or.webp',
   chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['andrea-bravo', 'Hrad je priamo nad nami!', 'Le château est juste au-dessus de nous !'], ['andrea-content', 'Trenčín bol v roku 2026 európskym hlavným mestom kultúry.', 'En 2026, Trenčín était capitale européenne de la culture.'], ['gab-content', 'Kde sa tu dá zaparkovať?', 'On peut se garer où, ici ?'], ['andrea-think', 'Rimania sa tu podpísali na skalu!', 'Les Romains ont laissé une inscription sur le rocher, ici !']] };
+
+const BO = [
+  { id: 'hrad', p: [48, -129], r: 15, sk: 'Bojnický zámok', fr: 'le château de Bojnice', who: 'andrea-bravo', line: ['Ako z rozprávky!', 'On se croirait dans un conte de fées !'] },
+  { id: 'lipa', p: [26, -172], r: 14, sk: 'Lipa kráľa Mateja', fr: 'le tilleul du roi Mathias', who: 'andrea-think', line: ['Táto lipa má vraj viac ako sedemsto rokov!', 'On dit que ce tilleul a plus de sept cents ans !'] },
+  { id: 'jazierko', p: [128, 6], r: 22, sk: 'Zámocké jazierko', fr: 'l’étang du château', who: 'andrea-content', line: ['Pozri, labute!', 'Regarde, des cygnes !'] },
+  { id: 'namestie', p: [300, -55], r: 26, sk: 'Hurbanovo námestie', fr: 'la place Hurban', who: 'gab-bravo', line: ['Najprv zmrzlina, potom zámok.', 'D’abord une glace, ensuite le château.'] },
+  { id: 'kostol', p: [418, 40], r: 24, sk: 'Kostol svätého Martina', fr: 'l’église Saint-Martin', who: 'andrea-content', line: ['Počuješ zvony?', 'Tu entends les cloches ?'] },
+  { id: 'zoo', p: [12, -254], r: 30, sk: 'Zoo Bojnice', fr: 'le zoo de Bojnice', who: 'gab-bravo', line: ['Ten slon je väčší ako naše auto!', 'Cet éléphant est plus gros que notre voiture !'] },
+  { id: 'cajka', p: [-165, 135], r: 40, sk: 'Kúpalisko Čajka', fr: 'la piscine Čajka, « la mouette »', who: 'gab-content', line: ['Zabudol som si plavky!', 'J’ai oublié mon maillot de bain !'] },
+  { id: 'kupele', p: [-330, 490], r: 60, sk: 'Kúpele Bojnice', fr: 'les thermes', who: 'andrea-content', line: ['Teplá voda priamo zo zeme!', 'De l’eau chaude qui sort toute seule de la terre !'] },
+  { id: 'parkovisko', p: [70, 330], r: 50, sk: 'Veľké parkovisko', fr: 'le grand parking', who: 'gab-bravo', line: ['Konečne voľné miesto!', 'Enfin une place libre !'] },
+  { id: 'les', p: [-620, -190], r: 70, sk: 'Lesná cesta', fr: 'le chemin forestier', who: 'andrea-think', line: ['Pomaly, tu bývajú srnky.', 'Doucement, il y a des chevreuils, par ici.'] },
+  { id: 'kruhac', p: [858, 386], r: 34, sk: 'Kruhový objazd', fr: 'le rond-point', who: 'gab-content', line: ['Ešte jedno kolečko?', 'On refait un petit tour ?'] },
+  { id: 'rieka', p: [934, 602], r: 34, sk: 'Rieka Handlovka', fr: 'la rivière Handlovka', who: 'gab-content', line: ['Malá rieka, malý most.', 'Petite rivière, petit pont.'] },
+];
+KRAJE.bo = { id: 'bo', medaily: [171, 198, 253], dir: 'data/bo/', start: [226, -92], look: [90, -100], places: BO, hint: 'Le château est juste devant toi. La route passe à côté du zoo : l’entrée est au nord.', load: ['On hisse les toits turquoise…', 'On réveille les cygnes…'], hill: 270, vrch: true, edge: 26, mesto: buildCity, pamiatky: buildBojnice, skala: 'art/tex/skala_or.webp', stromy: [['lipa', 33, -188, 2.1]],
+  chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['andrea-bravo', 'Tie veže sú tyrkysové!', 'Ces tours sont turquoise !'], ['gab-bravo', 'Dáme si langoš?', 'On prend un langoš ?'], ['andrea-think', 'V zámku vraj straší…', 'Il paraît que le château est hanté…'], ['andrea-content', 'Pod zámkom je jaskyňa.', 'Il y a une grotte sous le château.']] };

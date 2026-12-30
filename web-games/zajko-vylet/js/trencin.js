@@ -1,15 +1,11 @@
 // Trenčín : le chateau sur son rocher, la tour de ville, la synagogue, les ponts du Váh.
 import * as THREE from '../vendor/three.module.min.js';
 import { lerp } from './svet.js';
+import { nastroje } from './nastroje.js';
 
 export function buildTrencin(W, K, { gy, pic, dome, base }) {
   const { cell, box, block, lathe, cross, spire, plaque, lin, scene } = K, S = W.D.spec, Q = Math.PI / 2;
-  const ST = { col: '#ffffff', tex: 'stone', bay: 5, fl: 5, open: 0 }, PL = { tex: 'plain', bay: 4, fl: 4 }, DK = '#4a4c52';
-  /** Des fenetres sur une face : centre de la face, orientation, largeur, colonnes, rangees de hauteurs. */
-  const okna = (x, z, an, w, n, ys, s = 1.25, h = 1.9, c = '#4a5a68') => { const nx = Math.cos(an), nz = Math.sin(an), M = cell(x, z).plain, q = (o, y, W1, H1, d, k) => { const a = o - W1 / 2, b = o + W1 / 2, P = (t, v) => [x - nz * t + nx * d, v, z + nx * t + nz * d]; M.quad(P(b, y), P(a, y), P(a, y + H1), P(b, y + H1), [0, 0, .2, 0, .2, .2, 0, .2], lin(k)); M.quad(P(a, y), P(b, y), P(b, y + H1), P(a, y + H1), [0, 0, .2, 0, .2, .2, 0, .2], lin(k)); };
-    for (const y of ys) for (let i = 0; i < n; i++) { const o = (i + .5 - n / 2) * w / n; q(o, y - .16, s + .4, h + .32, .06, '#c9bda2'); q(o, y, s, h, .1, c); q(o, y + h * .62, s, .1, .13, '#efe7d6'); q(o, y, .1, h, .13, '#efe7d6'); } };
-  /** Un mur de pierre qui suit une ligne, avec ou sans creneaux. */
-  const mur = (P, h, { t = 1.8, zub = true, dno = 6, col = '#ffffff' } = {}) => { for (let i = 1; i < P.length; i++) { const [x0, z0, d0 = 0] = P[i - 1], [x1, z1, d1 = 0] = P[i], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 9)), a = Math.atan2(z1 - z0, x1 - x0); for (let k = 0; k < n; k++) { const u = (k + .5) / n, x = lerp(x0, x1, u), z = lerp(z0, z1, u), H = h + lerp(d0, d1, u), y = W.height(x, z); block({ ...ST, x, z, w: L / n + .5, d: t, ang: a, h: H + dno, y0: y - dno, col, roof: 'flat', rcol: '#a79f8c' }); if (zub) for (let q = 0; q < 3; q++) { const v = (k + (q + .5) / 3) / n; block({ ...ST, x: lerp(x0, x1, v), z: lerp(z0, z1, v), w: L / n / 3 * .55, d: t, ang: a, h: 1.1, y0: y + H, roof: 'flat', rcol: '#a79f8c', solid: false, open: 1 }); } } } };
+  const { ST, PL, okna, mur, most } = nastroje(W, K), DK = '#4a4c52';
   const Y = 271;
   // --- horny hrad : les palais blancs aux trois pignons, le vieux palais, la grosse tour
   { const y0 = Y - 9; // Barborin palac, cote ville
@@ -74,15 +70,6 @@ export function buildTrencin(W, K, { gy, pic, dome, base }) {
 
   // --- les ponts
   for (const m of Object.values(W.D.mosty)) most(m); zelezny();
-  function most(m) {
-    const P = [], u = m.w / 2; for (let i = 1; i < m.p.length; i++) { const a = m.p[i - 1], b = m.p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 6)); for (let k = i === 1 ? 0 : 1; k <= n; k++) { const t = k / n; P.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]); } }
-    const N = P.map((_, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }), at = (i, o, h) => [P[i][0] + N[i][0] * o, P[i][2] + h, P[i][1] + N[i][1] * o], side = '#cfcabd', rail = m.k === 'cesta' ? '#7d8fa0' : '#a9c2b6';
-    const strip = (o0, h0, o1, h1, c) => { const k = lin(c); for (let i = 1; i < P.length; i++) cell(P[i][0], P[i][1]).plain.quad(at(i - 1, o0, h0), at(i - 1, o1, h1), at(i, o1, h1), at(i, o0, h0), [0, i * 2, 1, i * 2, 1, i * 2 + 2, 0, i * 2 + 2], k); }, two = (a, b, c, d, e) => { strip(a, b, c, d, e); strip(c, d, a, b, e); };
-    two(u, .02, -u, .02, '#5d5d61'); for (const q of [-1, 1]) { two(q * u, .02, q * (u + .9), .18, side); two(q * (u + .9), .18, q * (u + .9), -1.3, side); two(q * (u + .9), -1.3, q * u * .5, -2, side); for (const h of [.5, 1]) two(q * (u + .6), h, q * (u + .6), h + .12, rail); two(q * (u - .35), .035, q * (u - .2), .035, '#f2efe4'); } two(u * .5, -2, -u * .5, -2, side);
-    for (let i = 1; i < P.length; i += 2) { const j = Math.min(P.length - 1, i + 1), k = lin('#f2efe4'), a = at(i, -.08, .035), b = at(i, .08, .035), c = at(j, .08, .035), d = at(j, -.08, .035); for (const V of [[b, a, d, c], [a, b, c, d]]) cell(P[i][0], P[i][1]).plain.quad(...V, [0, 0, 1, 0, 1, 1, 0, 1], k); }
-    let last = -99, s = 0; for (let i = 1; i < P.length; i++) { const [x0, z0, y0] = P[i - 1], [x1, z1, y1] = P[i], y = Math.min(y0, y1), hi = Math.max(y0, y1), X = (x0 + x1) / 2, Z = (z0 + z1) / 2, g = W.teren(X, Z), L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0); s += L;
-      if (hi - g > .5) for (const q of [-1, 1]) box({ x: X + N[i][0] * q * (u + .7), z: Z + N[i][1] * q * (u + .7), w: L + .6, d: .7, a, top: hi + 1.3, bas: y - 2 }); for (const q of [-1, 1]) { const p = at(i, q * (u + .6), 0), M = cell(p[0], p[2]).plain, k = lin(rail); for (const e of [-1, 1]) M.quad([p[0] - .06 * e, p[1], p[2]], [p[0] + .06 * e, p[1], p[2]], [p[0] + .06 * e, p[1] + 1.1, p[2]], [p[0] - .06 * e, p[1] + 1.1, p[2]], [0, 0, 1, 0, 1, 1, 0, 1], k); }
-      if (y - g > 1.2 && y - g < 4.4) box({ x: X, z: Z, w: L, d: 3, a, top: y - 1.6 }); if (y - g > 4 && s - last > 27 && i < P.length - 2 && W.road(X, Z) < -3) { last = s; block({ ...PL, x: X, z: Z, w: 2, d: m.w * .8, ang: a, h: y - 1.5 - g + 3, y0: g - 3, col: side, roof: 'flat', rcol: side }); } } }
   /** Le pont du chemin de fer : des arcs d'acier sur le Váh. On passe dessous, pas dessus. */
   function zelezny() {
     const A = [-560, -590], B = [-160, -465], L = Math.hypot(B[0] - A[0], B[1] - A[1]), a = Math.atan2(B[1] - A[1], B[0] - A[0]), y = 215.5, c = Math.cos(a), s = Math.sin(a), at = (t, o, h) => [A[0] + c * t - s * o, y + h, A[1] + s * t + c * o], m = new THREE.MeshLambertMaterial({ color: 0x5f8f86 }), Lz = []; const beam = (p, q, r) => { const v = new THREE.Vector3(...q).sub(new THREE.Vector3(...p)), o = new THREE.Object3D(); o.position.set((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2); o.scale.set(r, v.length(), r); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); o.updateMatrix(); Lz.push(o.matrix); };

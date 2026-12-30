@@ -10,7 +10,7 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - Images peintes : `art/sources/vy_*_src.png` → `tools/import_vylet.py` (matières, façades) et `tools/objemy.py` (voiture et famille en volume, d'après leurs silhouettes).
 - Arbres et plantes : planches `vy_stromy`, `vy_kriky` et `vy_zima`, `tools/import_ke.py` → `art/tex/stromy.webp` (et `stromy_zima.webp` à Noël), dressés face à la caméra.
 - Crédits à garder à l'écran : © contributeurs OpenStreetMap (ODbL), relief SRTM et Sonny, carte OpenTopoMap (CC-BY-SA).
-- Suite prévue : Košice, puis les autres régions (Bratislava plus tard). Slovaque à faire relire par un natif.
+- Suite prévue : Prešov, puis un meilleur rendu avec un réglage de qualité. Slovaque à faire relire par un natif.
 
 ## Košice
 
@@ -39,6 +39,12 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - `skala` dans `js/kraje.js` donne une vraie matière de rocher aux pentes d'une ville.
 - Pas encore de planches dessinées : les prompts sont dans `art/PROMPTS_trencin.md` (`tools/prompts_tn.py`).
 
+## Bojnice
+
+- `bo` : données `data/bo/` par `tools/mapa_bo.py` puis `tools/svet_bo.py` (étangs mis bien à plat, parc du château planté) ; château, zoo, piscine et pont dans `js/bojnice.js`. Fenêtres, remparts et ponts communs avec Trenčín : `js/nastroje.js`.
+- `vrch: true` dans `js/kraje.js` = ville en pente (murs prolongés sous le sol, horizon à la hauteur `hill`).
+- Prompts : `art/PROMPTS_bojnice.md` (`tools/prompts_bo.py`). Personnages de Noël : `art/PROMPTS_vianoce_postavy.md` (`tools/prompts_zima.py`).
+
 ## Le mode cadeau (Košice à Noël)
 
 - `python3 tools/darcek.py conf.json dossier` fabrique une page à part : un paquet à ouvrir, un petit mot, un survol de Košice, huit paquets cachés, un feu d'artifice à la fin. Interface en slovaque.
@@ -48,5 +54,5 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 
 ## La page de départ
 
-- `js/uvod.js` : les six cartes postales ; celle qu'on choisit s'anime en grand avec `art/film/<région>.mp4` (et `.webp` en attendant, ou si l'appareil demande moins d'animations).
+- `js/uvod.js` : les sept cartes postales ; celle qu'on choisit s'affiche en grand (`art/film/<région>.webp`). Les films ont été retirés en attendant la bêta : à refaire avec `tools/film.mjs` et une conduite plus souple (le pilote donnait des petits coups de volant).
 - Les films sont tournés dans le jeu par `tools/film.mjs` (plan de chaque région en tête de fichier), puis assemblés par `tools/film.sh`. Nouvelle région : ajouter un plan, tourner, et une ligne dans `MIESTA` de `js/uvod.js`.
