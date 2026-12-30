@@ -61,6 +61,7 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 
 - `python3 tools/darcek.py conf.json dossier` fabrique une page à part : un paquet à ouvrir, un petit mot, un survol de Košice, huit paquets cachés, un feu d'artifice à la fin. Interface en slovaque.
 - `conf.json` = `{"meno": "prénom", "slovo": ["ligne 1", "ligne 2"], "od": "signature"}`. **À garder hors du dépôt** : c'est personnel.
+- L'accueil (`js/vitanie.js`) : le hérisson reconnaît la personne, les passants accourent et l'accompagnent, puis feu d'artifice au marché (ou après une vingtaine de secondes, même à l'arrêt). Les huit paquets sont un bonus.
 - Page dans `darcek.html`, jeu dans `js/darcek.js` (chargé seulement si `window.DARCEK` existe).
 - Polices Baloo 2 et Caveat dans `vendor/fonts` (licence OFL).
 
