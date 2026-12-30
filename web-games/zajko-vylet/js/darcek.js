@@ -13,7 +13,7 @@ const BALIKY = [
   { id: 'zvoncek', p: [330, -112], who: 'andrea-bravo', line: ['Zvonček! Keď zazvoní, Košice na teba myslia.', 'Une clochette ! Quand elle sonne, c’est que Košice pense à toi.'] },
   { id: 'listok', p: [596, -150], who: 'gab-content', line: ['Lístok na vlak domov. Platí navždy.', 'Un billet de train pour la maison. Valable pour toujours.'] },
 ];
-export const SK = { 'Cartes postales': 'Pohľadnice', 'Radio : ': 'Rádio: ', 'Radio éteinte': 'Rádio vypnuté', 'à trouver': 'ešte ťa čaká', 'Toutes les cartes postales ! Výborne!': 'Máš všetky pohľadnice! Výborne!',
+export const SK = { 'images/s': 'snímok/s', 'Léger': 'Ľahká', 'Beau': 'Pekná', 'Superbe': 'Nádherná', 'Cartes postales': 'Pohľadnice', 'Radio : ': 'Rádio: ', 'Radio éteinte': 'Rádio vypnuté', 'à trouver': 'ešte ťa čaká', 'Toutes les cartes postales ! Výborne!': 'Máš všetky pohľadnice! Výborne!',
   'Mode photo : flèches pour voler, souris pour viser, molette pour zoomer, Entrée pour la photo, P pour sortir': 'Fotoaparát: šípkami lietaš, myšou mieriš, Enter odfotí, P skončí', 'Belle vue, mais il faut être près d’un lieu pour garder la carte postale.': 'Pekný výhľad! Pohľadnica sa uloží iba pri známom mieste.' };
 
 export function buildGift({ W, scene, snd, say, big, store, onCount }) {

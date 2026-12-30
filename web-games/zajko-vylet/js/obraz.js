@@ -1,0 +1,53 @@
+// L'image finale : petites ombres des coins, halos de lumiere, etalonnage, et le reflet dans l'eau. Trois niveaux : 0 leger, 1 beau, 2 superbe.
+import * as THREE from '../vendor/three.module.min.js';
+
+export const UROVNE = ['Léger', 'Beau', 'Superbe'];
+const VS = 'varying vec2 u; void main() { u = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+const pas = (fs, U, d = {}) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: 'varying vec2 u;\n' + fs, uniforms: U, defines: d, depthTest: false, depthWrite: false });
+
+export function buildObraz(ren, scene, W, { touch, noc, U }) {
+  const tri = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)).setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2))), fs = new THREE.Scene(), fc = new THREE.Camera(); tri.frustumCulled = false; fs.add(tri);
+  const run = (m, t) => { tri.material = m; ren.setRenderTarget(t); ren.render(fs, fc); }, px = new THREE.Vector2();
+  let lvl = 0, R = null, nf = 0, golden = 0;
+  const rt = (w, h, o = {}) => new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: THREE.HalfFloatType, depthBuffer: false, ...o });
+  const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true; const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); black.needsUpdate = true;
+
+  // --- les petites ombres : la ou deux surfaces se touchent
+  const ZL = 'float zl(float d) { return P.w / (d * 2. - 1. + P.z); }';   // profondeur -> distance
+  const ao = pas(`uniform sampler2D tD; uniform vec4 P; uniform vec2 S; ${ZL}
+    vec3 pos(vec2 q) { float z = zl(texture2D(tD, q).r); return vec3((q * 2. - 1.) * P.xy * z, -z); }
+    void main() { float d = texture2D(tD, u).r; if (d > .99999) { gl_FragColor = vec4(1., 9999., 0., 1.); return; } vec3 p = pos(u); vec2 e = 3. / S; vec3 a = pos(u + vec2(e.x, 0.)) - p, b = p - pos(u - vec2(e.x, 0.)), c = pos(u + vec2(0., e.y)) - p, f = p - pos(u - vec2(0., e.y)); vec3 n = normalize(cross(abs(a.z) < abs(b.z) ? a : b, abs(c.z) < abs(f.z) ? c : f));
+      float z = -p.z, s = 0., j = (4. * mod(floor(gl_FragCoord.x) + 2. * floor(gl_FragCoord.y), 4.) + mod(floor(gl_FragCoord.y), 4.)) / 16. * 6.2832, k = 1. - smoothstep(70., 150., z); if (k <= 0.) { gl_FragColor = vec4(1., z, 0., 1.); return; }
+      for (int i = 0; i < N; i++) { float t = (float(i) + .5) / float(N), g = float(i) * 2.399963 + j, r = mix(.12, RAD, t * t); vec2 q = u + vec2(cos(g), sin(g)) * min(r / z, .16) / P.xy * .5; vec3 v = pos(q) - p; float vv = dot(v, v), vn = dot(v, n); s += max(0., vn - .03 - .006 * z - .04 * sqrt(vv)) / (vv + .05) * smoothstep(RAD * RAD * 2.2, RAD * RAD * .4, vv) * (.35 + t); }
+      gl_FragColor = vec4(mix(1., clamp(1. - s * 1.9 / float(N), 0., 1.), k), z, 0., 1.); }`, { tD: { value: null }, P: { value: new THREE.Vector4() }, S: { value: new THREE.Vector2() } }, { N: 10, RAD: '1.7' });
+  const fl = pas(`uniform sampler2D t; uniform vec2 D; void main() { vec2 c = texture2D(t, u).rg; float s = c.r, w = 1.; float s1 = texture2D(t, u + D).g - c.g, s2 = c.g - texture2D(t, u - D).g, sl = abs(s1) < abs(s2) ? s1 : s2; for (int i = -2; i <= 2; i++) { if (i == 0) continue; vec2 q = texture2D(t, u + D * float(i)).rg; float k = (abs(i) == 2 ? .5 : 1.) * max(0., 1. - abs(q.g - c.g - sl * float(i)) / (.12 + .03 * c.g)); s += q.r * k; w += k; } gl_FragColor = vec4(s / w, c.g, 0., 1.); }`, { t: { value: null }, D: { value: new THREE.Vector2() } });
+  // --- les halos
+  const jas = pas(`uniform sampler2D t; uniform vec2 S; uniform float K; void main() { vec3 s = vec3(0.); for (int i = 0; i < 4; i++) { vec3 c = min(texture2D(t, u + (vec2(float(i & 1), float(i >> 1)) - .5) * S * 2.).rgb, vec3(6.)); float l = max(c.r, max(c.g, c.b)); s += c * smoothstep(K, K * 1.6, l) / (1. + l * .15); } gl_FragColor = vec4(s * .25, 1.); }`, { t: { value: null }, S: { value: new THREE.Vector2() }, K: { value: 1.2 } });
+  const dol = pas(`uniform sampler2D t; uniform vec2 S; void main() { gl_FragColor = (texture2D(t, u) * 4. + texture2D(t, u + S) + texture2D(t, u - S) + texture2D(t, u + vec2(S.x, -S.y)) + texture2D(t, u + vec2(-S.x, S.y))) / 8.; }`, { t: { value: null }, S: { value: new THREE.Vector2() } });
+  const hor = pas(`uniform sampler2D t; uniform vec2 S; void main() { vec4 s = texture2D(t, u + vec2(-2., 0.) * S) + texture2D(t, u + vec2(2., 0.) * S) + texture2D(t, u + vec2(0., 2.) * S) + texture2D(t, u + vec2(0., -2.) * S); s += 2. * (texture2D(t, u + S) + texture2D(t, u - S) + texture2D(t, u + vec2(S.x, -S.y)) + texture2D(t, u + vec2(-S.x, S.y))); gl_FragColor = vec4(s.rgb / 12., 1.); }`, { t: { value: null }, S: { value: new THREE.Vector2() } }); hor.blending = THREE.CustomBlending; hor.blendSrc = hor.blendDst = THREE.OneFactor; hor.transparent = true;
+  // --- l'assemblage : les blancs ne claquent plus, un peu plus de relief dans les couleurs
+  const kon = pas(`uniform sampler2D t, tA, tB; uniform float B, noc, gold; void main() { vec3 c = texture2D(t, u).rgb; float a = texture2D(tA, u).r; float l = dot(c, vec3(.3, .6, .1)); c *= mix(vec3(1.), mix(vec3(.30, .27, .36), vec3(1.), a), .85 - .25 * smoothstep(.5, 1.2, l)); c += texture2D(tB, u).rgb * B;
+      c = mix(c, .74 + .26 * (1. - exp(-(c - .74) / .26)), step(.74, c)); vec3 g = pow(max(c, 0.), vec3(1. / 2.2)); l = dot(g, vec3(.3, .59, .11)); g = mix(vec3(l), g, 1.08); vec3 s = g * g * (3. - 2. * g); g = mix(g, s, .16); g += mix(vec3(-.006, .0, .014), vec3(.016, .006, -.014), smoothstep(.2, .8, l)) * (1. - noc) * (1. + gold);
+      vec2 v = u - .5; g *= 1. - dot(v, v) * .26; gl_FragColor = vec4(pow(max(g, 0.), vec3(2.2)), 1.);\n#include <colorspace_fragment>\n }`, { t: { value: null }, tA: { value: white }, tB: { value: black }, B: { value: .5 }, noc: { value: noc ? 1 : 0 }, gold: { value: 0 } });
+
+  function uvolni() { if (R) { for (const k of ['s', 'a', 'b']) R[k]?.dispose(); R.s?.depthTexture?.dispose(); R.m.forEach((x) => x.dispose()); R.z?.dispose(); R = null; } U.uRefK.value = 0; U.uRef.value = black; }
+  function size() { uvolni(); if (!lvl) return; ren.getDrawingBufferSize(px); const w = px.x, h = px.y; R = { m: [] }; R.s = rt(w, h, { depthBuffer: true, samples: touch && lvl < 2 ? 2 : 4 }); R.s.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); const q = touch && lvl < 2 ? .4 : .5; R.a = rt(w * q, h * q, { minFilter: THREE.LinearFilter }); R.b = R.a.clone(); for (let i = 1; i <= (lvl > 1 ? 6 : 5); i++) R.m.push(rt(w / 2 ** i, h / 2 ** i)); const z = lvl > 1 ? .75 : touch ? .35 : .5; R.z = rt(w * z, h * z, { depthBuffer: true, samples: touch ? 0 : 2 }); }
+
+  // --- le reflet : la meme scene, vue de sous l'eau. On cherche d'abord quelle eau est devant nous
+  const body = []; { const s = 9; for (let x = W.X0 + 20; x < W.X1 - 20; x += s) for (let z = W.Z0 + 20; z < W.Z1 - 20; z += s) if (W.water(x, z) > 1.2) body.push([x, W.teren(x, z), z]); }
+  const zc = new THREE.PerspectiveCamera(), pl = new THREE.Plane(), cp = new THREE.Vector4(), qv = new THREE.Vector4(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), up = new THREE.Vector3(), dir = new THREE.Vector3(); let hy = null, look = 0;
+  function voda(cam) { if (!body.length) return null; if (look-- > 0) return hy; look = 8; cam.getWorldDirection(dir); const p = cam.position; let b = null, bd = 1e9; for (const q of body) { const dx = q[0] - p.x, dz = q[2] - p.z, d = Math.hypot(dx, dz); if (d > 340 || d > bd + 60) continue; const f = (dx * dir.x + dz * dir.z) / (d || 1), e = d * (f > .5 ? 1 : f > 0 ? 1.8 : 6) ; if (e < bd && p.y > q[1] + .2 && !(f < 0 && d > 25)) { bd = e; b = q; } } hy = b ? b[1] : null; return hy; }
+  function odraz(cam) { const y = voda(cam); if (y === null) { U.uRefK.value = 0; return; } if (touch && lvl < 2 && nf % 2 && U.uRefK.value) return;
+    v1.setFromMatrixPosition(cam.matrixWorld); zc.position.set(v1.x, 2 * y - v1.y, v1.z); cam.getWorldDirection(dir); v2.set(v1.x + dir.x, 2 * y - (v1.y + dir.y), v1.z + dir.z); up.set(0, 1, 0).transformDirection(cam.matrixWorld); zc.up.set(up.x, -up.y, up.z); zc.lookAt(v2); zc.near = cam.near; zc.far = cam.far; zc.updateMatrixWorld(); zc.projectionMatrix.copy(cam.projectionMatrix);
+    U.uRefM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(zc.projectionMatrix).multiply(zc.matrixWorldInverse);
+    pl.set(up.set(0, 1, 0), -(y - .12)).applyMatrix4(zc.matrixWorldInverse); cp.set(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant); const m = zc.projectionMatrix.elements; qv.set((Math.sign(cp.x) + m[8]) / m[0], (Math.sign(cp.y) + m[9]) / m[5], -1, (1 + m[10]) / m[14]); cp.multiplyScalar(2 / cp.dot(qv)); m[2] = cp.x; m[6] = cp.y; m[10] = cp.z + 1; m[14] = cp.w;
+    zc.projectionMatrixInverse.copy(zc.projectionMatrix).invert(); U.uRef.value = black; const au = ren.shadowMap.autoUpdate; ren.shadowMap.autoUpdate = false; ren.setRenderTarget(R.z); ren.clear(); ren.render(scene, zc); ren.shadowMap.autoUpdate = au; U.uRef.value = R.z.texture; U.uRefY.value = y; U.uRefK.value = 1; }
+
+  function render(cam) { nf++; cam.layers.enable(1); if (!lvl || !R) { ren.setRenderTarget(null); ren.render(scene, cam); return; }
+    cam.updateMatrixWorld(); odraz(cam); ren.setRenderTarget(R.s); ren.clear(); ren.render(scene, cam);
+    const e = cam.projectionMatrix.elements, A = ao.uniforms; A.tD.value = R.s.depthTexture; A.P.value.set(1 / e[0], 1 / e[5], e[10], e[14]); A.S.value.set(R.a.width, R.a.height); run(ao, R.a); fl.uniforms.t.value = R.a.texture; fl.uniforms.D.value.set(1 / R.a.width, 0); run(fl, R.b); fl.uniforms.t.value = R.b.texture; fl.uniforms.D.value.set(0, 1 / R.a.height); run(fl, R.a);
+    let src = R.s; R.m.forEach((m, i) => { const p = i ? dol : jas; p.uniforms.t.value = src.texture; p.uniforms.S.value.set(1 / src.width, 1 / src.height); run(p, m); src = m; }); ren.autoClear = false; for (let i = R.m.length - 1; i > 0; i--) { hor.uniforms.t.value = R.m[i].texture; hor.uniforms.S.value.set(.5 / R.m[i].width, .5 / R.m[i].height); run(hor, R.m[i - 1]); } ren.autoClear = true;
+    kon.uniforms.t.value = R.s.texture; kon.uniforms.tA.value = R.a.texture; kon.uniforms.tB.value = R.m[0].texture; run(kon, null); }
+  jas.uniforms.K.value = noc ? .55 : 1.15; kon.uniforms.B.value = noc ? .22 : .10;
+  return { render, size, set(l) { lvl = l; ao.defines.N = l > 1 ? 16 : touch ? 7 : 10; ao.needsUpdate = true; size(); }, gold(g) { golden = g; kon.uniforms.gold.value = g; }, get lvl() { return lvl; }, get R() { return R; }, get voda() { return hy; }, get golden() { return golden; } };
+}

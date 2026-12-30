@@ -10,7 +10,7 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - Images peintes : `art/sources/vy_*_src.png` → `tools/import_vylet.py` (matières, façades) et `tools/objemy.py` (voiture et famille en volume, d'après leurs silhouettes).
 - Arbres et plantes : planches `vy_stromy`, `vy_kriky` et `vy_zima`, `tools/import_ke.py` → `art/tex/stromy.webp` (et `stromy_zima.webp` à Noël), dressés face à la caméra.
 - Crédits à garder à l'écran : © contributeurs OpenStreetMap (ODbL), relief SRTM et Sonny, carte OpenTopoMap (CC-BY-SA).
-- Suite prévue : Prešov, puis un meilleur rendu avec un réglage de qualité. Slovaque à faire relire par un natif.
+- Suite prévue : Prešov, puis nature (herbe, vent, arbres) et reflets sur la voiture. Slovaque à faire relire par un natif.
 
 ## Košice
 
@@ -37,13 +37,22 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - `tn` = Trenčín, monde « ville » comme Bratislava. Données `data/tn/` : `tools/mapa_tn.py` (assemble les vues de carte et les tuiles d'altitude), puis `tools/svet_tn.py` (relief réel, Váh, rocher et montée du château, bâtiments). À lancer dans un dossier de travail voisin de `site/` ; le dossier de sortie est la variable `O`.
 - Château, tour de ville (la rue passe dessous), synagogue, fontaines et ponts dans `js/trencin.js`.
 - `skala` dans `js/kraje.js` donne une vraie matière de rocher aux pentes d'une ville.
-- Pas encore de planches dessinées : les prompts sont dans `art/PROMPTS_trencin.md` (`tools/prompts_tn.py`).
+- Planches `tn_*` découpées par `tools/import_tnbo.py` → `trencin.webp`. Prompts : `art/PROMPTS_trencin.md` (`tools/prompts_tn.py`).
 
 ## Bojnice
 
 - `bo` : données `data/bo/` par `tools/mapa_bo.py` puis `tools/svet_bo.py` (étangs mis bien à plat, parc du château planté) ; château, zoo, piscine et pont dans `js/bojnice.js`. Fenêtres, remparts et ponts communs avec Trenčín : `js/nastroje.js`.
 - `vrch: true` dans `js/kraje.js` = ville en pente (murs prolongés sous le sol, horizon à la hauteur `hill`).
+- Planches `bo_*` découpées par `tools/import_tnbo.py` → `bojnice.webp`.
 - Prompts : `art/PROMPTS_bojnice.md` (`tools/prompts_bo.py`). Personnages de Noël : `art/PROMPTS_vianoce_postavy.md` (`tools/prompts_zima.py`).
+
+## Image et réglages
+
+- `js/obraz.js` : trois niveaux, Léger (rendu direct), Beau et Superbe (petites ombres dans les coins, halos, reflets dans l'eau, retouche des couleurs). Choix dans le jeu (bouton curseurs ou touche G), ou `?q=0|1|2`.
+- « Auto » choisit selon l'appareil, puis baisse la finesse et le niveau si ça saccade (`js/hra.js`).
+- Reflet : la scène est redessinée depuis une caméra sous l'eau. Ce qui est sur le calque 1 (herbe, petites plantes, poussière) n'y figure pas.
+- « Fin de journée » (`svetlo`) change le soleil, le ciel et le brouillard ; ignoré à Noël. `?vecer` pour forcer.
+- À Noël, la famille en manteaux vient de `objemy_zima` et `rodina_zima` (planches `vz_*`), les passants de `chodci_zima`.
 
 ## Le mode cadeau (Košice à Noël)
 

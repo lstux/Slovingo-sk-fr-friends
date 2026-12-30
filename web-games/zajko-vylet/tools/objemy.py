@@ -43,45 +43,61 @@ FAM = [("gab", "gab_andrea", 0, 1.02, 42, 146, [(76, 150, 33)], 41, 25), ("andre
        ("hugo", "hugo_lola", 0, .80, 16, 172, [(98, 150, 31), (36, 78, 62)], 34, 25), ("lola", "hugo_lola", 1, .84, 100, 205, [(130, 188, 26)], 22, 22)]
 # les yeux : on garde ceux du dessin de face, qui debordent sur les cotes, et on efface ceux du profil (sinon il y en a quatre de trois quarts)
 OCI = dict(gab=((44, 65, 82, 108), (63, 106), 41), andrea=((30, 117, 76, 164), (117, 162), 46), hugo=((48, 70, 86, 119), (68, 119), 50), lola=((31, 112, 74, 161), (112, 161), 47))
-A = np.zeros((760, 1500, 3), np.uint8); CW, CH = 250, 380
-for q, (name, sh, row, hm, top, chin, snout, brow, et) in enumerate(FAM):
-    im = cv2.imread(f"{S}/vy_{sh}_src.png")[:, :, :3]; H, W = im.shape[:2]; m = mask(im); k, lab, st_, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8)); B = sorted([b for b in st_[1:] if b[4] > 3000 and (b[1] > H / 2 - 20) == bool(row)], key=lambda b: b[0]); V = []
-    y0 = min(b[1] for b in B[:3]); y1 = max(b[1] + b[3] for b in B[:3]); h = y1 - y0
-    for b in B[:3]:
-        c = im[y0:y1, b[0]:b[0] + b[2]]; mm = m[y0:y1, b[0]:b[0] + b[2]]; V.append((c, mm))
-    (fi, fm), (si, sm), (bi, bm) = V; (ex0, ey0, ex1, ey1), (vy0, vy1), vw = OCI[name]; em = np.zeros(sm.shape, np.uint8); cv2.rectangle(em, (ex0, ey0), (ex1, ey1), 255, -1); si = cv2.inpaint(si, em & (sm.astype(np.uint8) * 255), 4, cv2.INPAINT_TELEA); V[1] = (si, sm); fw, sw, bw = fm.shape[1], sm.shape[1], bm.shape[1]; px = hm / h; cxf = np.mean([np.nonzero(fm[y])[0][[0, -1]].mean() for y in range(chin - 30, chin)]); sc = np.mean(np.nonzero(sm[chin + 20:h - 60])[1])
-    t = 4.0; ys = np.arange(0, h, t); xs = np.arange(-fw / 2 - 8, fw / 2 + 8, t); zs = np.arange(-sw / 2 - 40, sw / 2 + 60, t); F = np.full((len(xs), len(ys), len(zs)), -1.); X, Z = np.meshgrid(xs, zs, indexing="ij")
-    for j, y in enumerate(ys):
-        y = int(y); r = np.flatnonzero(np.diff(np.r_[0, fm[y].astype(int), 0])); sp = r.reshape(-1, 2); sp = sp[(sp[:, 1] - sp[:, 0]) > 3]; s = np.nonzero(sm[y])[0]
-        if not len(sp) or not len(s): continue
-        G = np.full(X.shape, -1.); ear = y < top
-        if ear or (y < top + 26 and len(sp) > 1):
-            zc = sc - (s[-1] - min(26, (s[-1] - s[0]) / 2) if name in ("andrea", "lola") else (s[0] + s[-1]) / 2)
-            for a, b in sp:
-                if b - a < fw * .42: G = np.maximum(G, 1 - np.sqrt(((X - (a + b) / 2 + cxf) / ((b - a) / 2 + .5)) ** 2 + ((Z - zc) / min(et * .55, (b - a) * .36)) ** 2))
-        if not ear:
-            a, b = sp[0][0], sp[-1][1]; f0 = s[0]
-            if y < chin: f0 = max(f0, brow)
-            z1, z0 = sc - f0, sc - s[-1]; w, d = (b - a) / 2, (z1 - z0) / 2; e = 2.3 if y < chin else 2.6
-            if y >= chin + 12: d = min(d, w * .95)
-            G = np.maximum(G, 1 - (np.abs((X - (a + b) / 2 + cxf) / w) ** e + np.abs((Z - (z0 + z1) / 2) / d) ** e) ** (1 / e))
-            for a0, a1, ws in snout:
-                if a0 <= y <= a1 and s[0] < brow - 1:
-                    tip = sc - s[0]; back = sc - brow - 26; zc, d = (tip + back) / 2, (tip - back) / 2; f = np.clip((Z - (sc - brow)) / max(1, tip - (sc - brow)), 0, 1); ww = ws * (1 - (.38 if ws < 50 else .12) * f); G = np.maximum(G, 1 - (np.abs((X) / ww) ** 2.4 + np.abs((Z - zc) / d) ** 2.8) ** (1 / 2.6))
-        F[:, j] = G
-    F = gaussian_filter(F, (.8, .9, .8)); v, f, n, fn = mesh(F[:, ::-1], (xs[0], 0, zs[0]), t); v[:, 1] += h - ys[-1]
-    view = np.where(fn[:, 2] > np.abs(fn[:, 0]) * .75, 0, np.where(fn[:, 2] < -np.abs(fn[:, 0]) * .75, 2, 1)); ox, oy = (q % 2) * 750, (q // 2) * 380
-    fy = h - v[f][:, :, 1].mean(1); view[(fy > vy0) & (fy < vy1) & (fn[:, 2] > .1) & (np.abs(v[f][:, :, 0].mean(1)) < vw)] = 0
-    # lissage du choix de vue : la vue majoritaire autour
-    for i, (c, mm) in enumerate(V): e = fill(c, mm, 4); A[oy:oy + CH, ox + i * CW:ox + (i + 1) * CW] = cv2.copyMakeBorder(e, 0, CH - h, 0, CW - e.shape[1], cv2.BORDER_REPLICATE)
-    cxb = np.mean([np.nonzero(bm[y])[0][[0, -1]].mean() for y in range(chin - 30, chin)])
+# la planche d'hiver est dessinee a une autre echelle : (agrandissement, decalage du profil en px) mesures sur les tetes
+ZOOM, DX, H0 = dict(gab=1.05, andrea=1.06, hugo=1.035, lola=1.005), dict(gab=0, andrea=7, hugo=7, lola=-3), {}
 
-    def uvf(w, p, ox=ox, oy=oy):
-        y = h - p[:, 1]; x = [cxf + p[:, 0], sc - p[:, 2], cxb - p[:, 0]][w]; x = np.clip(x, 1, [fw, sw, bw][w] - 2); return np.stack([(ox + w * CW + x) / 1500, 1 - (oy + np.clip(y, 1, h - 2)) / 760], 1)
-    P_ = v.copy(); put(name, v, f, n, view, uvf); a = np.frombuffer(bytes(BIN[META[name]["o"]:META[name]["o"] + META[name]["v"] * 6]), "<i2").reshape(-1, 3)
-    # en metres : on reecrit les positions
-    o = META[name]["o"]; key = np.unique(np.stack([f.ravel(), np.repeat(view, 3)], 1), axis=0); BIN[o:o + len(key) * 6] = np.round(v[key[:, 0]] * px * 8000).astype("<i2").tobytes()
-cv2.imwrite(os.path.join(R, "art", "tex", "rodina.webp"), A, [cv2.IMWRITE_WEBP_QUALITY, 92])
+
+def planche(pre, sh, name):
+    im = cv2.imread(f"{S}/{pre}_{sh}_src.png")[:, :, :3]; k = ZOOM[name] if pre == "vz" else 1; return im if k == 1 else cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+
+
+def rodina(pre, out):
+    A = np.zeros((760, 1500, 3), np.uint8); CW, CH = 250, 380
+    for q, (name, sh, row, hm, top, chin, snout, brow, et) in enumerate(FAM):
+        im = planche(pre, sh, name); H, W = im.shape[:2]; m = mask(im); k, lab, st_, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8)); B = sorted([b for b in st_[1:] if b[4] > 3000 and (b[1] > H / 2 - 20) == bool(row)], key=lambda b: b[0]); V = []
+        y0 = min(b[1] for b in B[:3]); y1 = max(b[1] + b[3] for b in B[:3]); h = y1 - y0
+        for b in B[:3]:
+            c = im[y0:y1, b[0]:b[0] + b[2]]; mm = m[y0:y1, b[0]:b[0] + b[2]]; V.append((c, mm))
+        (fi, fm), (si, sm), (bi, bm) = V; (ex0, ey0, ex1, ey1), (vy0, vy1), vw = OCI[name]; dx = DX[name] if pre == 'vz' else 0; ex0 += dx; ex1 += dx; brow += dx; hm = hm * h / H0.setdefault(name, h); em = np.zeros(sm.shape, np.uint8); cv2.rectangle(em, (ex0, ey0), (ex1, ey1), 255, -1); si = cv2.inpaint(si, em & (sm.astype(np.uint8) * 255), 4, cv2.INPAINT_TELEA); V[1] = (si, sm); fw, sw, bw = fm.shape[1], sm.shape[1], bm.shape[1]; px = hm / h; cxf = np.mean([np.nonzero(fm[y])[0][[0, -1]].mean() for y in range(chin - 30, chin)]); sc = np.mean(np.nonzero(sm[chin + 20:h - 60])[1])
+        t = 4.0; ys = np.arange(0, h, t); xs = np.arange(-fw / 2 - 8, fw / 2 + 8, t); zs = np.arange(-sw / 2 - 40, sw / 2 + 60, t); F = np.full((len(xs), len(ys), len(zs)), -1.); X, Z = np.meshgrid(xs, zs, indexing="ij")
+        for j, y in enumerate(ys):
+            y = int(y); r = np.flatnonzero(np.diff(np.r_[0, fm[y].astype(int), 0])); sp = r.reshape(-1, 2); sp = sp[(sp[:, 1] - sp[:, 0]) > 3]; s = np.nonzero(sm[y])[0]
+            if not len(sp) or not len(s): continue
+            G = np.full(X.shape, -1.); ear = y < top
+            if ear or (y < top + 26 and len(sp) > 1):
+                zc = sc - (s[-1] - min(26, (s[-1] - s[0]) / 2) if name in ("andrea", "lola") else (s[0] + s[-1]) / 2)
+                for a, b in sp:
+                    if b - a < fw * .42: G = np.maximum(G, 1 - np.sqrt(((X - (a + b) / 2 + cxf) / ((b - a) / 2 + .5)) ** 2 + ((Z - zc) / min(et * .55, (b - a) * .36)) ** 2))
+            if not ear:
+                a, b = sp[0][0], sp[-1][1]; f0 = s[0]
+                if y < chin: f0 = max(f0, brow)
+                z1, z0 = sc - f0, sc - s[-1]; w, d = (b - a) / 2, (z1 - z0) / 2; e = 2.3 if y < chin else 2.6
+                if y >= chin + 12: d = min(d, w * .95)
+                G = np.maximum(G, 1 - (np.abs((X - (a + b) / 2 + cxf) / w) ** e + np.abs((Z - (z0 + z1) / 2) / d) ** e) ** (1 / e))
+                for a0, a1, ws in snout:
+                    if a0 <= y <= a1 and s[0] < brow - 1:
+                        tip = sc - s[0]; back = sc - brow - 26; zc, d = (tip + back) / 2, (tip - back) / 2; f = np.clip((Z - (sc - brow)) / max(1, tip - (sc - brow)), 0, 1); ww = ws * (1 - (.38 if ws < 50 else .12) * f); G = np.maximum(G, 1 - (np.abs((X) / ww) ** 2.4 + np.abs((Z - zc) / d) ** 2.8) ** (1 / 2.6))
+            F[:, j] = G
+        F = gaussian_filter(F, (.8, .9, .8)); v, f, n, fn = mesh(F[:, ::-1], (xs[0], 0, zs[0]), t); v[:, 1] += h - ys[-1]
+        view = np.where(fn[:, 2] > np.abs(fn[:, 0]) * .75, 0, np.where(fn[:, 2] < -np.abs(fn[:, 0]) * .75, 2, 1)); ox, oy = (q % 2) * 750, (q // 2) * 380
+        fy = h - v[f][:, :, 1].mean(1); view[(fy > vy0) & (fy < vy1) & (fn[:, 2] > .1) & (np.abs(v[f][:, :, 0].mean(1)) < vw)] = 0
+        # lissage du choix de vue : la vue majoritaire autour
+        for i, (c, mm) in enumerate(V): e = fill(c, mm, 4); A[oy:oy + CH, ox + i * CW:ox + (i + 1) * CW] = cv2.copyMakeBorder(e, 0, CH - h, 0, CW - e.shape[1], cv2.BORDER_REPLICATE)
+        cxb = np.mean([np.nonzero(bm[y])[0][[0, -1]].mean() for y in range(chin - 30, chin)])
+
+        def uvf(w, p, ox=ox, oy=oy):
+            y = h - p[:, 1]; x = [cxf + p[:, 0], sc - p[:, 2], cxb - p[:, 0]][w]; x = np.clip(x, 1, [fw, sw, bw][w] - 2); return np.stack([(ox + w * CW + x) / 1500, 1 - (oy + np.clip(y, 1, h - 2)) / 760], 1)
+        P_ = v.copy(); put(name, v, f, n, view, uvf); a = np.frombuffer(bytes(BIN[META[name]["o"]:META[name]["o"] + META[name]["v"] * 6]), "<i2").reshape(-1, 3)
+        # en metres : on reecrit les positions
+        o = META[name]["o"]; key = np.unique(np.stack([f.ravel(), np.repeat(view, 3)], 1), axis=0); BIN[o:o + len(key) * 6] = np.round((v[key[:, 0]] + [0, H0[name] - h, 0]) * px * 8000).astype("<i2").tobytes()
+    cv2.imwrite(os.path.join(R, "art", "tex", out + ".webp"), A, [cv2.IMWRITE_WEBP_QUALITY, 92])
+
+
+def ecrit(nom):
+    open(os.path.join(R, "data", nom + ".bin"), "wb").write(bytes(BIN)); json.dump(META, open(os.path.join(R, "data", nom + ".json"), "w")); print(nom, len(BIN))
+
+
+rodina("vy", "rodina")
 
 # --- la voiture
 im = cv2.imread(f"{S}/vy_auto_src.png")[:, :, :3]; M = mask(im); PX = 1 / 169.; GY = 417; st = .04
@@ -142,4 +158,4 @@ def uvc(w, p):
 
 
 put("auto", v, f, n, view, uvc); META["auto"]["wz"] = WZ; META["auto"]["wy"] = WY; META["auto"]["wr"] = WR
-open(os.path.join(R, "data", "objemy.bin"), "wb").write(bytes(BIN)); json.dump(META, open(os.path.join(R, "data", "objemy.json"), "w")); print(len(BIN), META["auto"])
+ecrit("objemy"); BIN.clear(); META.clear(); rodina("vz", "rodina_zima"); ecrit("objemy_zima")
