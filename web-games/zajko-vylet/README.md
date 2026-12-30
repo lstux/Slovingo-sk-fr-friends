@@ -20,7 +20,7 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 
 ## Bratislava, courses et passants
 
-- `ba` = Bratislava. Données `data/ba/` fabriquées par `tools/mapa_ba.py` puis `tools/svet_ba.py`. Monuments et ponts dans `js/bratislava.js` (provisoires, en attendant les images de `art/PROMPTS_bratislava.md`).
+- `ba` = Bratislava. Données `data/ba/` fabriquées par `tools/mapa_ba.py` puis `tools/svet_ba.py`. Monuments, ponts, tram et bateaux dans `js/bratislava.js`, d'après les planches `ba_*` découpées par `tools/import_ba.py` → `bratislava.webp`, `hlavna_ba.webp`. Le tram du vieux pont recule si on lui bloque le passage, et disparaît pendant la course.
 - Ponts : un deuxième niveau de sol (`W.na` = pont sous la voiture, `W.deckAt`). `bas` sur un obstacle = on passe dessous. Voiture à l'eau : retour à la route sèche la plus proche.
 - Courses (`js/preteky.js`, bouton « Preteky » ou touche T) : un circuit par région, calculé sur les vraies rues par `tools/preteky.py` → `data/preteky.json`. À Noël, celui de Košice est couru à l'envers. Médailles : `medaily` dans `js/kraje.js`, calées sur un pilote automatique (il finit à peu près en argent).
 - Passants (`js/chodci.js`) : personnages du jeu d'aventure, assemblés par `tools/chodci.py`. Ils marchent sur les trottoirs, sautent de côté, et parlent si on s'arrête près d'eux.

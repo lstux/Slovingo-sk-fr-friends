@@ -1,6 +1,6 @@
 """Les passants de « Zajko na vylete » : assemble les personnages du jeu d'aventure en une seule planche.
 python3 web-games/zajko-vylet/tools/chodci.py  ->  art/tex/chodci.webp, data/chodci.json, art/ch_*.webp (portraits)"""
-import cv2,numpy as np,json,os
+import cv2,numpy as np,json,os,sys
 R=os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..')); S=R+'/web-games/aventure/art/'; O=R+'/web-games/zajko-vylet/'
 L="jez_a jez_b jezci_a jezci_b mato_boxes mato_eat mato_talk mato_cheer mato_idle svist_a svist_b jan_talk jelen_a jelen_b jelen8_a jelen8_b kominar_a kominar_b kozol_a kozol_b orol_idle orol_talk bobor2_talk vydra_read babka_a babka_b mys6_b macka_ide macka_a veverica_a veverica_b lisiak_a lisiak_b technik_a zajace_a zajace_b zajace6_c skupina6_b pudel_a kacka_talk kacky_a bocian_a bocian_b jezkovia_a".split()
 F=dict(jez='jez_a',jezci='jezci_a',mato='mato_talk',svist='svist_a',jan='jan_talk',jelen='jelen_a',jelen8='jelen8_a',kominar='kominar_a',kozol='kozol_a',orol='orol_talk',bobor='bobor2_talk',vydra='vydra_read',babka='babka_a',mys='mys6_b',macka='macka_ide',veverica='veverica_a',lisiak='lisiak_a',technik='technik_a',zajace='zajace_a',pudel='pudel_a',kacka='kacka_talk',bocian='bocian_a',jezkovia='jezkovia_a',zajacez='zajace6_c',skupina='skupina6_b')
@@ -10,6 +10,16 @@ for n in L:
     ys,xs=np.nonzero(i[...,3]>40); i=i[ys.min():ys.max()+1,xs.min():xs.max()+1]
     # couleur etendue sous le transparent : pas de lisere clair au loin
     m=(i[...,3]<250).astype(np.uint8); _,lb=cv2.distanceTransformWithLabels(m,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); c=np.zeros((lb.max()+1,3),np.uint8); c[lb[m==0]]=i[...,:3][m==0]; i[...,:3]=c[lb]; im[n]=i
+# tes passants qui marchent : deux pas chacun, cadres pareil pour ne pas sauter
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from import_ke import cut
+C=cut(O+'art/sources/chodci_src.png').astype(np.uint8)
+for k,n in enumerate(('mato','jez','svist','jelen')):
+    c=[C[(k//2)*512:(k//2+1)*512,(k%2*2+q)*384-(40 if k==3 else 0):(k%2*2+q+1)*384-(40 if k==3 else 0)].copy() for q in(0,1)]
+    for q in c:
+        K,l,st,_=cv2.connectedComponentsWithStats((q[...,3]>40).astype(np.uint8)); q[l!=1+st[1:,4].argmax()]=0
+    m=(c[0][...,3]>40)|(c[1][...,3]>40); ys,xs=np.nonzero(m)
+    for q in(0,1): im[f'{n}_c{q+1}']=c[q][ys.min():ys.max()+1,xs.min():xs.max()+1]
 def fit(i,h,w=1e9):
     k=min(h/i.shape[0],w/i.shape[1],1); return cv2.resize(i,None,fx=k,fy=k,interpolation=cv2.INTER_AREA)
 im={n:fit(i,236,300) for n,i in im.items()}; W=2048; x=y=8; row=0; pos={}
