@@ -1,6 +1,6 @@
 // Une ville : murs et toits fabriques par svet_ke.py d'apres les vrais contours, facades peintes, monuments.
 import * as THREE from '../vendor/three.module.min.js';
-import { clamp, lerp, hash, rnd } from './svet.js';
+import { bin, clamp, lerp, hash, rnd } from './svet.js';
 import { board } from './priroda.js';
 
 const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -13,7 +13,7 @@ export async function cityTextures(T, W) {
   await Promise.all([['kam', 'kamen'], ['dom', 'strecha_dom'], ['balkon', 'panel'], ['hlavna', W.K.id === 'ba' ? 'hlavna_ba' : 'hlavna'], ['verejne', 'verejne'], ['ke', W.K.id === 'ba' ? 'bratislava' : 'kosice']].map(async ([k, f]) => { T[k] = await load(f); })); W.keTex = T.ke; if (W.K.zima) { const t = await load('vianoce'), c = document.createElement('canvas'); c.width = t.image.width; c.height = t.image.height; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [k, m] of [['chata1', 'MEDOVNÍKY'], ['chata2', 'PUNČ'], ['chata3', 'HRAČKY']]) { const [u0, v0, u1, v1] = W.vi[k], x = lerp(u0, u1, .5) * c.width, y = (1 - lerp(v1, v0, .297)) * c.height, w = (u1 - u0) * c.width * .34; let px = 40; do g.font = `800 ${px -= 1}px "Baloo 2","Trebuchet MS",sans-serif`; while (g.measureText(m).width > w); g.fillStyle = '#5a2c14'; g.fillText(m, x, y + 1); } W.viTex = new THREE.CanvasTexture(c); W.viTex.colorSpace = THREE.SRGBColorSpace; W.viTex.anisotropy = 8; }
 }
 
-export async function loadCity(W) { const b = await (await fetch(W.K.dir + 'domy.bin')).arrayBuffer(), n = W.D.nw; W.steny = new Int16Array(b, 0, n * 9); W.strechy = new Int16Array(b, n * 18, W.D.nt * 10); W.ke = await (await fetch(W.K.id === 'ba' ? 'data/bratislava.json' : 'data/kosice.json')).json(); if (W.K.zima) W.vi = await (await fetch('data/vianoce.json')).json(); }
+export async function loadCity(W) { const b = await bin(W.K.dir + 'domy.bin'), n = W.D.nw; W.steny = new Int16Array(b, 0, n * 9); W.strechy = new Int16Array(b, n * 18, W.D.nt * 10); W.ke = await (await fetch(W.K.id === 'ba' ? 'data/bratislava.json' : 'data/kosice.json')).json(); if (W.K.zima) W.vi = await (await fetch('data/vianoce.json')).json(); }
 
 export function buildCity(W, K) {
   const { cell, box, lathe, cross, spire, plaque, lin, block, scene } = K, D = W.D, S = D.spec, Hs = D.domy, isS = new Map(Object.entries(S).map(([k, i]) => [i, k]));

@@ -38,3 +38,10 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - Château, tour de ville (la rue passe dessous), synagogue, fontaines et ponts dans `js/trencin.js`.
 - `skala` dans `js/kraje.js` donne une vraie matière de rocher aux pentes d'une ville.
 - Pas encore de planches dessinées : les prompts sont dans `art/PROMPTS_trencin.md` (`tools/prompts_tn.py`).
+
+## Le mode cadeau (Košice à Noël)
+
+- `python3 tools/darcek.py conf.json dossier` fabrique une page à part : un paquet à ouvrir, un petit mot, un survol de Košice, huit paquets cachés, un feu d'artifice à la fin. Interface en slovaque.
+- `conf.json` = `{"meno": "prénom", "slovo": ["ligne 1", "ligne 2"], "od": "signature"}`. **À garder hors du dépôt** : c'est personnel.
+- Page dans `darcek.html`, jeu dans `js/darcek.js` (chargé seulement si `window.DARCEK` existe).
+- Polices Baloo 2 et Caveat dans `vendor/fonts` (licence OFL).

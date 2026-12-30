@@ -41,13 +41,15 @@ def mesh(F, org, st, level=0.):
 # --- la famille : (nom, planche, ligne, hauteur en m, haut du crane, bas du crane, museau [(y0, y1, demi-largeur)], front en px depuis le bord gauche du profil)
 FAM = [("gab", "gab_andrea", 0, 1.02, 42, 146, [(76, 150, 33)], 41, 25), ("andrea", "gab_andrea", 1, 1.06, 110, 205, [(140, 190, 27)], 24, 22),
        ("hugo", "hugo_lola", 0, .80, 16, 172, [(98, 150, 31), (36, 78, 62)], 34, 25), ("lola", "hugo_lola", 1, .84, 100, 205, [(130, 188, 26)], 22, 22)]
+# les yeux : on garde ceux du dessin de face, qui debordent sur les cotes, et on efface ceux du profil (sinon il y en a quatre de trois quarts)
+OCI = dict(gab=((44, 65, 82, 108), (63, 106), 41), andrea=((30, 117, 76, 164), (117, 162), 46), hugo=((48, 70, 86, 119), (68, 119), 50), lola=((31, 112, 74, 161), (112, 161), 47))
 A = np.zeros((760, 1500, 3), np.uint8); CW, CH = 250, 380
 for q, (name, sh, row, hm, top, chin, snout, brow, et) in enumerate(FAM):
     im = cv2.imread(f"{S}/vy_{sh}_src.png")[:, :, :3]; H, W = im.shape[:2]; m = mask(im); k, lab, st_, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8)); B = sorted([b for b in st_[1:] if b[4] > 3000 and (b[1] > H / 2 - 20) == bool(row)], key=lambda b: b[0]); V = []
     y0 = min(b[1] for b in B[:3]); y1 = max(b[1] + b[3] for b in B[:3]); h = y1 - y0
     for b in B[:3]:
         c = im[y0:y1, b[0]:b[0] + b[2]]; mm = m[y0:y1, b[0]:b[0] + b[2]]; V.append((c, mm))
-    (fi, fm), (si, sm), (bi, bm) = V; fw, sw, bw = fm.shape[1], sm.shape[1], bm.shape[1]; px = hm / h; cxf = np.mean([np.nonzero(fm[y])[0][[0, -1]].mean() for y in range(chin - 30, chin)]); sc = np.mean(np.nonzero(sm[chin + 20:h - 60])[1])
+    (fi, fm), (si, sm), (bi, bm) = V; (ex0, ey0, ex1, ey1), (vy0, vy1), vw = OCI[name]; em = np.zeros(sm.shape, np.uint8); cv2.rectangle(em, (ex0, ey0), (ex1, ey1), 255, -1); si = cv2.inpaint(si, em & (sm.astype(np.uint8) * 255), 4, cv2.INPAINT_TELEA); V[1] = (si, sm); fw, sw, bw = fm.shape[1], sm.shape[1], bm.shape[1]; px = hm / h; cxf = np.mean([np.nonzero(fm[y])[0][[0, -1]].mean() for y in range(chin - 30, chin)]); sc = np.mean(np.nonzero(sm[chin + 20:h - 60])[1])
     t = 4.0; ys = np.arange(0, h, t); xs = np.arange(-fw / 2 - 8, fw / 2 + 8, t); zs = np.arange(-sw / 2 - 40, sw / 2 + 60, t); F = np.full((len(xs), len(ys), len(zs)), -1.); X, Z = np.meshgrid(xs, zs, indexing="ij")
     for j, y in enumerate(ys):
         y = int(y); r = np.flatnonzero(np.diff(np.r_[0, fm[y].astype(int), 0])); sp = r.reshape(-1, 2); sp = sp[(sp[:, 1] - sp[:, 0]) > 3]; s = np.nonzero(sm[y])[0]
@@ -69,6 +71,7 @@ for q, (name, sh, row, hm, top, chin, snout, brow, et) in enumerate(FAM):
         F[:, j] = G
     F = gaussian_filter(F, (.8, .9, .8)); v, f, n, fn = mesh(F[:, ::-1], (xs[0], 0, zs[0]), t); v[:, 1] += h - ys[-1]
     view = np.where(fn[:, 2] > np.abs(fn[:, 0]) * .75, 0, np.where(fn[:, 2] < -np.abs(fn[:, 0]) * .75, 2, 1)); ox, oy = (q % 2) * 750, (q // 2) * 380
+    fy = h - v[f][:, :, 1].mean(1); view[(fy > vy0) & (fy < vy1) & (fn[:, 2] > .1) & (np.abs(v[f][:, :, 0].mean(1)) < vw)] = 0
     # lissage du choix de vue : la vue majoritaire autour
     for i, (c, mm) in enumerate(V): e = fill(c, mm, 4); A[oy:oy + CH, ox + i * CW:ox + (i + 1) * CW] = cv2.copyMakeBorder(e, 0, CH - h, 0, CW - e.shape[1], cv2.BORDER_REPLICATE)
     cxb = np.mean([np.nonzero(bm[y])[0][[0, -1]].mean() for y in range(chin - 30, chin)])

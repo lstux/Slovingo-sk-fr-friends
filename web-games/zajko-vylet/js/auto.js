@@ -1,12 +1,12 @@
 // Le cabriolet bleu et sa famille, et la conduite libre : on va ou on veut, meme dans les champs.
 import * as THREE from '../vendor/three.module.min.js';
-import { clamp, lerp } from './svet.js';
+import { bin, clamp, lerp } from './svet.js';
 
 const tex = (url) => new Promise((ok, no) => new THREE.TextureLoader().load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => no(new Error('Image introuvable : ' + url))));
 
 /** Le cabriolet et la famille, sculptes d'apres les dessins par tools/objemy.py. */
 export async function carModel() {
-  const [J, B, tc, tf] = await Promise.all([fetch('data/objemy.json').then((r) => r.json()), fetch('data/objemy.bin').then((r) => r.arrayBuffer()), tex('art/tex/auto.webp'), tex('art/tex/rodina.webp')]);
+  const [J, B, tc, tf] = await Promise.all([fetch('data/objemy.json').then((r) => r.json()), bin('data/objemy.bin'), tex('art/tex/auto.webp'), tex('art/tex/rodina.webp')]);
   const geo = (n) => { const m = J[n], g = new THREE.BufferGeometry(), v = m.v, p = new Int16Array(B, m.o, v * 3), P = new Float32Array(v * 3); for (let i = 0; i < v * 3; i++) P[i] = p[i] / 8000; g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(B, m.o + v * 6, v * 2), 2, true)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(B, m.o + v * 10, v * 3), 3, true)); g.setIndex(new THREE.BufferAttribute(new (m.w === 4 ? Uint32Array : Uint16Array)(B, m.x, m.i), 1)); return g; };
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body); const L = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o }), chrome = new THREE.MeshPhongMaterial({ color: 0xd3d9de, shininess: 110, specular: 0xffffff }), dark = L(0x2a2522), cream = L(0xf2dcae), glass = new THREE.MeshPhongMaterial({ color: 0xcfe9f6, transparent: true, opacity: .2, shininess: 160, side: THREE.DoubleSide, depthWrite: false });
   const add = (g, m, x = 0, y = 0, z = 0, p = body) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };

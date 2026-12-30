@@ -1,5 +1,7 @@
 // Le monde : relief, routes, eau, forets. Les fichiers de data/ sont fabriques par svet.py a partir de la carte.
 import * as THREE from '../vendor/three.module.min.js';
+/** Un fichier binaire ; dans le cadeau il voyage en texte (un lien public ne sert pas les .bin). */
+export const bin = async (u) => { if (!window.DARCEK) return (await fetch(u)).arrayBuffer(); const t = atob((await (await fetch(u + '.json')).json()).b), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a.buffer; };
 export const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 export const rnd = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const hash = (x, y) => { let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
