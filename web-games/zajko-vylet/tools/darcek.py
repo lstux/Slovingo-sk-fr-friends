@@ -2,6 +2,7 @@
 """Emballe Košice a Noel en cadeau : python3 tools/darcek.py conf.json dossier
 
 conf.json (a garder hors du depot, il contient un prenom et un mot personnel) : {"meno": "...", "slovo": ["...", "..."], "od": "..."}
+Le mot part aussi dans slovo.txt, que la page relit : on peut le changer sans refaire le cadeau.
 Les .bin partent en .json (base64) : un lien public ne sert pas les fichiers binaires inconnus."""
 import base64, html, json, os, re, shutil, sys
 R = os.path.dirname(os.path.dirname(os.path.realpath(__file__))); C = json.load(open(sys.argv[1], encoding='utf-8')); O = sys.argv[2]
@@ -15,6 +16,7 @@ hud = hud.replace('Mapa</h2><canvas width="1850" height="1475"></canvas>', 'Mapa
 st = I[I.index('<style>') + 7:I.index('</style>')]
 P = P.replace('/*__STYL__*/', st).replace('<!--__HUD__-->', hud).replace('<!--__SLOVO__-->', ''.join(f'<p>{e(x)}</p>' for x in C['slovo'])).replace('/*__CONF__*/{}', json.dumps({'meno': C['meno']}, ensure_ascii=False)).replace('__MENO__', e(C['meno'])).replace('__OD__', e(C['od']))
 open(f'{O}/index.html', 'w', encoding='utf-8').write(P)
+open(f'{O}/slovo.txt', 'w', encoding='utf-8').write('\n\n'.join(C['slovo']) + '\n\n— ' + C['od'] + '\n')
 def cp(p):
     q = f'{O}/{p}'; os.makedirs(os.path.dirname(q), exist_ok=True)
     if p.endswith('.bin'): json.dump({'b': base64.b64encode(open(f'{R}/{p}', 'rb').read()).decode()}, open(q + '.json', 'w'))

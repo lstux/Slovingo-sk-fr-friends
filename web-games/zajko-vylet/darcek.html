@@ -65,6 +65,8 @@ body.touch #dar{left:auto;right:max(12px,env(safe-area-inset-right));top:120px;f
 window.DARCEK = /*__CONF__*/{};
 (() => {
   const $ = (s) => document.querySelector(s), dk = $('#dk'), D = window.DARCEK; let ac = null, out = null, go = null;
+  // le mot se modifie dans slovo.txt, a cote de cette page : une ligne = un paragraphe, « — Prenom » = la signature
+  fetch('slovo.txt', { cache: 'no-store' }).then((r) => r.ok ? r.text() : '').then((t) => { const L = t.split(/\r?\n/).map((x) => x.trim()).filter(Boolean); if (!L.length || L[0][0] === '<') return; const od = $('#list .od'), P = L.filter((x) => !/^[—–-]/.test(x)), p = L.find((x) => /^[—–-]/.test(x)); if (P.length) { document.querySelectorAll('#list p:not(.od):not(#chyba)').forEach((q) => q.remove()); for (const x of P) { const q = document.createElement('p'); q.textContent = x; od.before(q); } } if (p) od.textContent = p.replace(/^[—–-]+\s*/, ''); }).catch(() => {});
   // la boite a musique : Ticha noc (Gruber, 1818)
   const NOTY = '67:3 69:1 67:2 64:6 67:3 69:1 67:2 64:6 74:4 74:2 71:6 72:4 72:2 67:6 69:4 69:2 72:3 71:1 69:2 67:3 69:1 67:2 64:6 69:4 69:2 72:3 71:1 69:2 67:3 69:1 67:2 64:6 74:4 74:2 77:3 74:1 71:2 72:6 76:6 72:3 67:1 64:2 67:3 65:1 62:2 60:12'.split(' ').map((x) => x.split(':').map(Number));
   const BAS = ['60 64 67', '60 64 67', '60 64 67', '60 64 67', '55 59 65', '55 59 65', '60 64 67', '60 64 67', '53 57 60', '53 57 60', '60 64 67', '60 64 67', '53 57 60', '53 57 60', '60 64 67', '60 64 67', '55 59 65', '55 59 65', '60 64 67', '60 64 67', '60 64 67', '55 59 65', '60 64 67', '60 64 67'].map((s) => s.split(' ').map(Number));
