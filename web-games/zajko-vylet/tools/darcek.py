@@ -19,9 +19,9 @@ def cp(p):
     q = f'{O}/{p}'; os.makedirs(os.path.dirname(q), exist_ok=True)
     if p.endswith('.bin'): json.dump({'b': base64.b64encode(open(f'{R}/{p}', 'rb').read()).decode()}, open(q + '.json', 'w'))
     else: shutil.copy(f'{R}/{p}', q)
-VON = {'bratislava', 'trencin', 'bojnice', 'chodci', 'chodci_or', 'chodci_tn', 'chodci_bo', 'rodina', 'hlavna_ba', 'orava', 'drevo', 'drevo2', 'skala_or', 'stromy'}
+VON = {'bratislava', 'trencin', 'bojnice', 'presov', 'chodci_po', 'chodci', 'chodci_or', 'chodci_tn', 'chodci_bo', 'rodina', 'hlavna_ba', 'orava', 'drevo', 'drevo2', 'skala_or', 'stromy'}
 for d in ('js', 'vendor', 'vendor/fonts', 'art', 'art/tex', 'data', 'data/ke'):
     for f in sorted(os.listdir(f'{R}/{d}')):
-        if not os.path.isfile(f'{R}/{d}/{f}') or f.endswith('.md') or f.startswith('kraj_') or f.startswith('film') or d == 'art/tex' and f.split('.')[0] in VON or d == 'data' and f.split('.')[0] in ('svet', 'relief', 'cesty', 'plochy', 'lucky', 'polia', 'bratislava', 'orava', 'hrad', 'stromy', 'trencin', 'bojnice', 'chodci', 'chodci_or', 'chodci_tn', 'chodci_bo'): continue
+        if not os.path.isfile(f'{R}/{d}/{f}') or f.endswith('.md') or f.startswith('kraj_') or f.startswith('film') or d == 'art/tex' and f.split('.')[0] in VON or d == 'data' and f.split('.')[0] in ('svet', 'relief', 'cesty', 'plochy', 'lucky', 'polia', 'bratislava', 'orava', 'hrad', 'stromy', 'trencin', 'bojnice', 'chodci', 'chodci_or', 'chodci_tn', 'chodci_bo', 'presov', 'chodci_po'): continue
         cp(f'{d}/{f}')
 n = [(os.path.join(a, f)) for a, _, F in os.walk(O) for f in F]; print(len(n), 'fichiers', round(sum(map(os.path.getsize, n)) / 1e6, 1), 'Mo')

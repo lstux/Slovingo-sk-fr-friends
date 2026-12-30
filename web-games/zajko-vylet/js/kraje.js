@@ -1,6 +1,7 @@
 // Les coins de Slovaquie : ou sont les donnees, d'ou l'on part, ce qu'on y trouve et ce qu'on y dit.
 import { PLACES as SPIS, CHAT as SPIS_CHAT } from './miesta.js';
 import { buildBojnice } from './bojnice.js';
+import { buildPresov } from './presov.js';
 import { buildCity } from './mesto.js';
 import { buildBratislava } from './bratislava.js';
 import { buildTrencin } from './trencin.js';
@@ -95,3 +96,20 @@ const BO = [
 ];
 KRAJE.bo = { id: 'bo', medaily: [171, 198, 253], dir: 'data/bo/', start: [226, -92], look: [90, -100], places: BO, hint: 'Le château est juste devant toi. La route passe à côté du zoo : l’entrée est au nord.', load: ['On hisse les toits turquoise…', 'On réveille les cygnes…'], hill: 270, vrch: true, edge: 26, mesto: buildCity, pamiatky: buildBojnice, skala: 'art/tex/skala_or.webp',
   chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['andrea-bravo', 'Tie veže sú tyrkysové!', 'Ces tours sont turquoise !'], ['gab-bravo', 'Dáme si langoš?', 'On prend un langoš ?'], ['andrea-think', 'V zámku vraj straší…', 'Il paraît que le château est hanté…'], ['andrea-content', 'Pod zámkom je jaskyňa.', 'Il y a une grotte sous le château.']] };
+
+const PO = [
+  { id: 'dom', p: [398, 14], r: 22, sk: 'Konkatedrála svätého Mikuláša', fr: 'la cathédrale Saint-Nicolas', who: 'andrea-bravo', line: ['Pozri, aká vysoká veža!', 'Regarde comme cette tour est haute !'] },
+  { id: 'neptun', p: [449, 66], r: 18, sk: 'Neptúnova fontána', fr: 'la fontaine de Neptune', who: 'gab-content', line: ['Neptún! Ale kde je more?', 'Neptune ! Mais elle est où, la mer ?'] },
+  { id: 'rakoci', p: [434, -36], r: 16, sk: 'Rákociho palác', fr: 'le palais Rákoczi', who: 'andrea-think', line: ['Strecha ako koruna!', 'Un toit en forme de couronne !'] },
+  { id: 'rovnobezka', p: [354, -183], r: 18, sk: '49. rovnobežka', fr: 'le 49ᵉ parallèle', who: 'gab-bravo', line: ['Polovica auta na severe, polovica na juhu!', 'La moitié de la voiture au nord, l’autre au sud !'] },
+  { id: 'synagoga', p: [270, -226], r: 22, sk: 'Synagóga', fr: 'la synagogue et son musée', who: 'andrea-content', line: ['Vnútri je celá maľovaná.', 'À l’intérieur, elle est entièrement peinte.'] },
+  { id: 'brana', p: [222, 131], r: 15, sk: 'Floriánova brána', fr: 'la porte Saint-Florian', who: 'andrea-think', line: ['Svätý Florián chráni pred ohňom.', 'Saint Florian protège du feu.'] },
+  { id: 'hradby', p: [812, 185], r: 26, sk: 'Mestské hradby', fr: 'les remparts de la ville', who: 'gab-content', line: ['Kedysi hradby stáli okolo celého mesta.', 'Autrefois, les remparts faisaient tout le tour de la ville.'] },
+  { id: 'stlp', p: [630, 374], r: 18, sk: 'Immaculata', fr: 'la colonne de la Vierge', who: 'andrea-content', line: ['Pozri hore!', 'Regarde là-haut !'] },
+  { id: 'divadlo', p: [700, 520], r: 30, sk: 'Divadlo Jonáša Záborského', fr: 'le théâtre et la fontaine nénuphar', who: 'andrea-bravo', line: ['Dnes večer ideme do divadla?', 'On va au théâtre, ce soir ?'] },
+  { id: 'presko', p: [497, 636], r: 24, sk: 'Kvetinový kôň Preško', fr: 'Preško, le cheval en fleurs', who: 'gab-bravo', line: ['Kôň z kvetov! Ten nám neutečie.', 'Un cheval en fleurs ! Celui-là ne va pas se sauver.'] },
+  { id: 'torysa', p: [-250, 363], r: 40, sk: 'Rieka Torysa', fr: 'la rivière Torysa', who: 'gab-content', line: ['Torysa tečie až do Hornádu.', 'La Torysa coule jusqu’au Hornád.'] },
+  { id: 'kalvaria', p: [-655, 1064], r: 34, sk: 'Prešovská kalvária', fr: 'le calvaire, sur sa colline', who: 'andrea-bravo', line: ['Odtiaľto vidno celý Prešov!', 'D’ici, on voit tout Prešov !'] },
+];
+KRAJE.po = { id: 'po', volno: [[491.5, 638, 11], [445.4, 62.4, 9], [402, 50, 5], [420, 9, 6], [640.4, 376, 7], [694.8, 523.6, 8], [350, -184, 8], [806, 178, 9]], medaily: [190, 220, 280], dir: 'data/po/', start: [463, 48], look: [438, -20], places: PO, hint: 'La cathédrale est droit devant. Le calvaire est de l’autre côté de la rivière, au sud-ouest, tout en haut.', load: ['On plante la flèche de la cathédrale…', 'On arrose le cheval en fleurs…'], hill: 262, vrch: true, edge: 30, mesto: buildCity, pamiatky: buildPresov, skala: 'art/tex/skala_or.webp',
+  chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['gab-bravo', 'Prešovčania majú prezývku Koňare!', 'Les gens de Prešov ont un surnom : les Koňare, les gens aux chevaux !'], ['andrea-content', 'Soľ zo Solivaru je slávna.', 'Le sel de Solivar est célèbre.'], ['gab-content', 'Kde sa tu dá zaparkovať?', 'On peut se garer où, ici ?'], ['andrea-bravo', 'Táto ulica vyzerá ako vreteno.', 'Vue d’en haut, cette rue ressemble à un fuseau.']] };

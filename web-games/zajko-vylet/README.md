@@ -46,6 +46,12 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 - Planches `bo_*` découpées par `tools/import_tnbo.py` → `bojnice.webp`.
 - Prompts : `art/PROMPTS_bojnice.md` (`tools/prompts_bo.py`). Personnages de Noël : `art/PROMPTS_vianoce_postavy.md` (`tools/prompts_zima.py`).
 
+## Prešov
+
+La grande rue en fuseau, la cathédrale Saint-Nicolas, Neptune, le palais Rákoczi, le 49ᵉ parallèle, la porte Saint-Florian (on passe dessous), Preško le cheval en fleurs et le calvaire sur sa colline. Carte de 2 080 × 1 800 m, origine 48,9978 N 21,2345 E.
+`tools/mapa_po.py` (vues de la carte OpenStreetMap et relief) → `tools/svet_po.py` → `data/po/` → `js/presov.js`. Les six petites chapelles du calvaire sont retirées de la carte des maisons (`kap` dans `svet.json`) et dressées par `js/presov.js`.
+`volno` dans `js/kraje.js` : les ronds sans arbres autour des monuments. Course : « Od Neptúna až na Kalváriu », 3 km. Images à venir : `tools/prompts_po.py`.
+
 ## Image et réglages
 
 - `js/obraz.js` : trois niveaux, Léger (rendu direct), Beau et Superbe (petites ombres dans les coins, halos, reflets dans l'eau, retouche des couleurs). Choix dans le jeu (bouton curseurs ou touche G), ou `?q=0|1|2`.
