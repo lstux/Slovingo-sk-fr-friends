@@ -1,7 +1,7 @@
 // Radio Zajko : les morceaux sont enregistres d'avance (tools/hudba, de vrais instruments note par note) et lus comme un disque, au fil de l'eau.
 // Melodies originales, sauf ticha (F. X. Gruber, 1818) et rolnicky (J. Pierpont, 1857). Slovaque a faire relire par un natif.
 export const SONGS = {
-  cardas: { sk: 'Čardáš na štvorke', fr: 'csardas en quatrième' }, noc: { sk: 'Nočná jazda', fr: 'conduite de nuit' }, polka: { sk: 'Marekova polka', fr: 'la polka de Marek' }, tanec: { sk: 'Plný plyn', fr: 'à fond' },
+  cardas: { sk: 'Čardáš na štvorke', fr: 'csardas en quatrième' }, noc: { sk: 'Nočná jazda', fr: 'conduite de nuit' }, polka: { sk: 'Dedinská polka', fr: 'la polka du village' }, tanec: { sk: 'Plný plyn', fr: 'à fond' },
   dazd: { sk: 'Dážď na Orave', fr: 'la pluie sur Orava' }, vracak: { sk: 'Vracák 95', fr: 'épingle 95' }, rolnicky: { sk: 'Rolničky', fr: 'Vive le vent' }, ticha: { sk: 'Tichá noc', fr: 'Douce nuit' },
 };
 export const LETO = ['cardas', 'tanec', 'polka', 'dazd', 'vracak', 'noc'], ZIMA = ['noc', 'rolnicky', 'ticha', 'cardas'];

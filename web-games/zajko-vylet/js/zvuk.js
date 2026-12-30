@@ -1,37 +1,28 @@
 // Tous les sons, fabriques par le code (Web Audio) : moteur, vent, pneus, revetements, bips, accessoires de Marek.
 // sound(ac) marche aussi avec un OfflineAudioContext : tests/zvuk.html mesure le resultat sans haut-parleur.
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
-const TOPS = [.24, .44, .64, .84, 1.1], RATIO = [.27, .47, .68, .92, 1.12], IDLE = 850, MAX = 5600;   // ou l'on passe la suivante, et la longueur de chaque rapport (part de la vitesse maximale)
+// deux moteurs, joues par des boucles enregistrees d'avance (tools/hudba/motor.py) : [ralenti, regime maxi, volume, vitesse maxi pour la boite]
+export const MOTORY = { kabrio: { idle: 800, max: 4300, level: .17 }, zajka: { idle: 1100, max: 7900, level: .46 } };
+const TOPS = [.24, .44, .64, .84, 1.1], RATIO = [.27, .47, .68, .92, 1.12];   // ou l'on passe la suivante, et la longueur de chaque rapport (part de la vitesse maximale)
 const RUM = { sotolina: [2300, .13, .15], polna: [260, .3, .45], blato: [520, .2, .2], macky: [330, .26, .85] };   // hauteur, volume, saccade
 
 /** Le regime : cinq vitesses, avec un petit creux au passage. Sans son, donc testable. */
 export class Gearbox {
-  constructor() { this.g = 0; this.rpm = IDLE; this.shift = 0; this.held = 9; this.t = 0; this.event = ''; }
+  constructor() { this.c = MOTORY.kabrio; this.g = 0; this.rpm = this.c.idle; this.shift = 0; this.held = 9; this.t = 0; this.event = ''; }
   /** climb : pente (0,05 = 5 %), bend : courbure (1/m). En cote et en virage, on retrograde pour garder du nerf. */
   step(dt, { v, vmax, gas, air, loose, climb = 0, bend = 0 }) {
-    const r = v / vmax, work = climb > .022 || Math.abs(bend) > .0042; this.t += dt; this.held += dt; this.event = '';
+    const { idle: IDLE, max: MAX } = this.c, r = v / vmax, work = climb > .022 || Math.abs(bend) > .0042; this.t += dt; this.held += dt; this.event = '';
     const down = (n) => { this.g = n; this.shift = .12; this.held = 0; this.event = 'down'; };
     if (this.shift > 0) this.shift -= dt;
     else if (r > TOPS[this.g] * .97 && this.g < 4 && !(this.g === 3 && work && r < 1.06) && (this.held > .9 || this.g < 3)) { this.g++; this.shift = .16; this.held = 0; this.event = 'up'; }
     else if (this.g && r < TOPS[this.g - 1] * .8) down(this.g - 1);
     else if (this.g === 4 && work && r < 1.06 && r > .5 && this.held > 1.3) down(3);
-    let want = v < 1.5 ? IDLE + gas * 3300 : Math.max(IDLE, 700 + r / RATIO[this.g] * (MAX - 900)) + (loose ? gas * 350 : 0);
+    let want = v < 1.5 ? IDLE + gas * (MAX - IDLE) * .55 : Math.max(IDLE, IDLE * .8 + r / RATIO[this.g] * (MAX - IDLE * .8)) + (loose ? gas * 350 : 0);
     want *= 1 - Math.max(-.05, Math.min(.06, climb * .7)) + .014 * Math.sin(this.t * 1.3) + .01 * Math.sin(this.t * 3.1);   // le moteur respire
     if (air) want = Math.min(MAX + 500, want + 500 + gas * 1500);
     this.rpm += (Math.min(MAX + 500, want) - this.rpm) * Math.min(1, dt * (this.shift > 0 ? 14 : v < 1.5 ? 6 : 11));
     return this.rpm;
   }
-}
-
-/** Deux tours de moteur en boucle (4 explosions inegales) : le « teuf-teuf » d'un vieux quatre cylindres a plat. */
-function loop(ac, rpm, tones, seed) {
-  const R = ac.sampleRate, n = Math.round(R * 120 / rpm) * 2, T = n / 8, b = ac.createBuffer(1, n, R), d = b.getChannelData(0), force = [1, .72, .9, .62, .96, .78, .86, .68];
-  let q = seed; const noise = () => { q = (q * 16807) % 2147483647; return q / 1073741823.5 - 1; };
-  for (let k = 0; k < 8; k++) for (let i = 0; i < T * 3; i++) {
-    const t = i / R, x = i / T; let s = 0; for (const [f, a, dk] of tones) s += a * Math.sin(6.2832 * f * t) * Math.exp(-x * dk);
-    s += noise() * .3 * Math.exp(-x * 7); d[(Math.round(k * T) + i) % n] += s * force[k] * Math.min(1, i / (R * .0006));
-  }
-  let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); for (let i = 0; i < n; i++) d[i] /= m; return b;
 }
 
 export function sound(ac) {
@@ -41,14 +32,14 @@ export function sound(ac) {
   const nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   const noise = ac.createBufferSource(); noise.buffer = nb; noise.loop = true; noise.start();
 
-  // --- moteur : une boucle grave (ralenti) et une boucle vive, melangees selon le regime, puis saturees et eclaircies par les gaz
-  const box = new Gearbox(), motor = gain(0, duck), lp = filt('lowpass', 1500, .5), body = filt('peaking', 850, 1.1), hp = filt('highpass', 90), sat = ac.createWaveShaper(), curve = new Float32Array(257);
-  for (let i = 0; i < 257; i++) curve[i] = Math.tanh((i / 128 - 1) * 2.4) * .8; sat.curve = curve; body.gain.value = 7; sat.connect(body).connect(lp).connect(hp).connect(motor);
+  // --- moteur : huit regimes, chacun pied au plancher et pied leve ; on fond de l'un a l'autre. Toutes les boucles tournent au meme pas, donc restent en phase
+  const box = new Gearbox(), motor = gain(0, duck), lp = filt('lowpass', 6000, .5); lp.connect(motor); const auta = {}; let typ = 'kabrio';
+  const nacitaj = (n) => auta[n] ??= { L: [], hotovo: Promise.all([fetch('hudba/motor/motor.json').then((r) => r.json()), fetch(`hudba/motor/${n}.mp3`).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b))]).then(([J, buf]) => { const t0 = ac.currentTime + .05; auta[n].L = J[n].map(([rpm, plyn, od, dl]) => { const s = ac.createBufferSource(), g = gain(0, lp); s.buffer = buf; s.loop = true; s.loopStart = od; s.loopEnd = od + dl; s.playbackRate.value = MOTORY[n].idle / rpm; s.connect(g); s.start(t0, od); return { s, g, rpm, plyn }; }); }).catch(() => {}) };
+  let ply = 0; const motorFrame = (rpm, gas, dt) => { ply += ((gas ? 1 : 0) - ply) * Math.min(1, dt * 12); for (const n in auta) { const L = auta[n].L, R = [...new Set(L.map((l) => l.rpm))], q = Math.log(rpm); for (const l of L) { let w = 0; if (n === typ) { const i = R.indexOf(l.rpm), m = Math.log(l.rpm), lo = i ? Math.log(R[i - 1]) : -9, hi = i < R.length - 1 ? Math.log(R[i + 1]) : 99; w = Math.sqrt(clamp(q < m ? (q - lo) / (m - lo) : (hi - q) / (hi - m), 0, 1)) * Math.sqrt(l.plyn ? ply : 1 - ply); } l.g.gain.setTargetAtTime(w, ac.currentTime, .03); l.s.playbackRate.setTargetAtTime(clamp(rpm / l.rpm, .06, 8), ac.currentTime, .03); } } };
   // l'echo des facades, et les petites petarades de l'echappement quand on lache les gaz
   const eg = gain(0, duck), d1 = ac.createDelay(.3), fb = gain(.38, d1); d1.delayTime.value = .085; motor.connect(d1); d1.connect(fb); { const f = filt('lowpass', 1800); d1.connect(f); f.connect(eg); }
-  const pop = (at) => { const b = ac.createBufferSource(), f = filt('lowpass', 500 + Math.random() * 700, 3), g = gain(0, duck), t = ac.currentTime + at, a = (.25 + Math.random() * .3) * api.level; b.buffer = nb; b.connect(f).connect(g); g.gain.setValueAtTime(a, t); g.gain.exponentialRampToValueAtTime(.001, t + .06); b.start(t, Math.random() * .8, .08); };
-  const layer = (rpm, tones, seed) => { const s = ac.createBufferSource(); s.buffer = loop(ac, rpm, tones, seed); s.loop = true; const g = gain(0, sat); s.connect(g); s.start(); return { s, g, rpm }; };
-  const low = layer(1100, [[95, 1, 1.7], [240, .75, 2.4], [610, .5, 4], [1250, .22, 6]], 7), high = layer(3600, [[230, .9, 1.1], [470, .8, 1.3], [930, .55, 1.7], [1900, .25, 2.6]], 91);
+  const pop = (at) => { const b = ac.createBufferSource(), f = filt('lowpass', 500 + Math.random() * 700, 3), g = gain(0, duck), t = ac.currentTime + at, a = .2 + Math.random() * .22; b.buffer = nb; b.connect(f).connect(g); g.gain.setValueAtTime(a, t); g.gain.exponentialRampToValueAtTime(.001, t + .06); b.start(t, Math.random() * .8, .08); };
+  nacitaj('kabrio');
 
   // --- vent, pneus, revetements
   const wind = gain(0, master); { const f = filt('lowpass', 420); noise.connect(f); f.connect(wind); }
@@ -59,6 +50,8 @@ export function sound(ac) {
   const wet = gain(0, master); { const f = filt('highpass', 1900, .4); noise.connect(f); f.connect(wet); }
   // --- la glaciere turbo : un sifflement qui monte, et « pschhh » quand on lache les gaz
   const tur = gain(0, duck), to = osc('sine', 1800), to2 = osc('triangle', 2700), tg = gain(.3, tur); to.connect(tur); to2.connect(tg); let boost = 0, was = 0, ready = 0, cruise = 0;
+  // --- la nitro : un souffle de fusee qui gronde tant qu'on appuie ; et le bip-bip de Sputnik
+  const nit = gain(0, master), nf = filt('bandpass', 900, .6), nl = filt('lowpass', 190, 1); noise.connect(nf); nf.connect(nit); { const g = gain(1.5, nit); noise.connect(nl); nl.connect(g); }
   const psch = () => { const s = ac.createBufferSource(), f = filt('highpass', 2600), g = gain(0, duck), t = ac.currentTime; s.buffer = nb; s.connect(f).connect(g); g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); s.start(t, Math.random() * .5, .3); };
 
   // --- autour de la route. Chaque son traverse la stereo : il vient de devant et file derriere
@@ -93,26 +86,29 @@ export function sound(ac) {
   };
 
   const api = {
-    level: .7, box,
+    box,
+    /** Change de moteur : 'kabrio' (balade) ou 'zajka' (course). */
+    auto(n) { nacitaj(n); typ = n; box.c = MOTORY[n]; box.g = 0; cruise = 0; return auta[n].hotovo; },
     /** Une image : S = etat de la voiture, ou null pour couper. talk : quelqu'un parle, le moteur s'efface. */
     frame(dt, S, talk) {
       set(duck.gain, talk ? .42 : 1, talk ? .05 : .25);
-      if (!S) { for (const g of [motor, wind, scr, grit, rum, lg, tur, eg]) set(g.gain, 0, .08); boost = 0; return; }
-      const rpm = box.step(dt, S), k = clamp((rpm - IDLE) / (MAX - IDLE), 0, 1), r = S.v / S.vmax, mixH = clamp((rpm - 1500) / 1600, 0, 1), load = S.gas ? 1 : .55, strain = clamp((S.climb || 0) * 9, -.35, .5), jit = 1 + Math.sin(ac.currentTime * 31) * .006 * (1 - k);
-      low.s.playbackRate.setTargetAtTime(rpm / low.rpm * jit, ac.currentTime, .025); high.s.playbackRate.setTargetAtTime(rpm / high.rpm, ac.currentTime, .025);
-      set(low.g.gain, (1 - mixH) * .85 + .12, .06); set(high.g.gain, mixH * (.55 + .3 * load), .06);
-      set(lp.frequency, (900 + k * 2300 + (S.gas ? 900 : 0)) * (1 + strain * .6), .06); cruise = clamp(cruise + (box.g === 4 && r > .8 && !S.drift && box.held > 1.5 ? dt / 5 : -dt * 2.5), 0, 1);   // a vitesse constante, le moteur s'efface peu a peu pour laisser entendre le decor
-      set(motor.gain, api.level * (1 - .45 * cruise) * (.36 - .02 * k) * (box.shift > 0 ? .35 : load + (1 - k) * .25 * (1 - load)) * (1 + strain * .35), .035); set(eg.gain, (S.echo || 0) * .42, .3);
-      if (was && !S.gas && rpm > 3300) for (let i = 0; i < 2 + Math.random() * 3; i++) pop(.08 + i * .07 + Math.random() * .09); else if (box.event === 'down' && rpm > 2800) { pop(.1); if (Math.random() < .5) pop(.19); }
+      if (!S) { for (const g of [motor, wind, scr, grit, rum, lg, tur, eg, nit]) set(g.gain, 0, .08); boost = 0; return; }
+      const M = MOTORY[typ], rpm = box.step(dt, S), k = clamp((rpm - M.idle) / (M.max - M.idle), 0, 1), r = clamp(S.v / S.vmax, 0, 1), rychla = typ === 'zajka', load = S.gas ? 1 : .6;
+      motorFrame(rpm, S.gas, dt); set(lp.frequency, 1600 + k * 4200 + (S.gas ? 1500 : 0), .06); cruise = clamp(cruise + (!rychla && S.v > 6 && !S.drift && Math.abs(S.climb || 0) < .08 ? dt / 3 : -dt * 1.5), 0, 1);   // en balade, le moteur s'efface vite : place au paysage et a la radio
+      set(motor.gain, M.level * (1 - .55 * cruise) * (.75 + .25 * k) * (box.shift > 0 ? .4 : load), .04); set(eg.gain, (S.echo || 0) * (rychla ? .42 : .2), .3);
+      if (!rychla) { /* le cabriolet ne petarade pas */ } else if (was && !S.gas && rpm > 4500) for (let i = 0; i < 2 + Math.random() * 3; i++) pop(.08 + i * .07 + Math.random() * .09); else if (box.event === 'down' && rpm > 4000) { pop(.1); if (Math.random() < .5) pop(.19); }
       set(wind.gain, .26 * r * r * (1 + .3 * Math.sin(ac.currentTime * .9) * Math.sin(ac.currentTime * .37)), .2);
       const hard = !S.off && !S.surf || S.surf === 'macky', slide = S.drift && !S.air ? Math.min(1, .35 + Math.abs(S.slip) * 1.1) : S.brake && S.v > 16 && !S.air ? .22 : 0;
       set(scr.gain, hard ? slide * (S.surf ? .3 : .52) : 0, .05); sc[0].frequency.setTargetAtTime(700 + S.v * 7, ac.currentTime, .1); sc[1].frequency.setTargetAtTime(915 + S.v * 9, ac.currentTime, .1);
       set(grit.gain, hard ? 0 : Math.min(.2, slide * .17 + (S.off && S.v > 5 ? .08 : 0)), .06);
       const R = !S.air && !S.off && RUM[S.surf], vol = R ? R[1] * Math.min(1, S.v / 25) : 0; if (R) { set(rf.frequency, R[0], .08); set(lfo.frequency, 6 + S.v * .7); } set(rum.gain, vol, .08); set(lg.gain, R ? vol * R[2] : 0, .08);
+      set(nit.gain, S.nitro ? .27 : 0, S.nitro ? .06 : .18); set(nf.frequency, S.nitro ? 2100 : 500, S.nitro ? .5 : .2);
       if (S.turbo) { boost += ((S.gas ? k : 0) - boost) * Math.min(1, dt * (S.gas ? 1.8 : 7)); ready -= dt; if (was && !S.gas && boost > .3 && ready <= 0) { psch(); ready = .5; } set(to.frequency, 1300 + boost * 2300); set(to2.frequency, 1950 + boost * 3450); }
-      set(tur.gain, S.turbo ? boost * .075 * (.4 + api.level) : 0); was = S.gas;
+      set(tur.gain, S.turbo ? boost * .03 : 0); was = S.gas;
     },
     beep(f, t = .12, v = .12, ty = 'triangle') { const o = ac.createOscillator(), g = gain(v, master), n = ac.currentTime; o.type = ty; o.frequency.value = f; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g); o.start(); o.stop(n + t); },
+    /** Le vrai Sputnik faisait bip-bip, trois dixiemes de seconde a la fois. */
+    sputnik() { for (let i = 0; i < 7; i++) setTimeout(() => api.beep(1420, .3, .1 * Math.sin((i + 1) / 8 * 3.14), 'sine'), i * 600); },
     /** La pluie sur la route, en continu. */
     rain(on) { set(wet.gain, on ? .085 : 0, .4); },
     /** Un son du decor, a gauche ou a droite. */

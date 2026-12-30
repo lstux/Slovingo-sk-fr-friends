@@ -57,4 +57,6 @@ for k,(f,sk,fr,wp) in TR.items():
         cv2.polylines(im,[np.array([px(p) for p in q])],False,(0,0,230),3)
         for i,w in enumerate(wp): cv2.putText(im,str(i),px(w),0,.8,(0,120,0),2)
         cv2.imwrite(f'/tmp/r_{k}.jpg',im)
+# Bojnice : l'arrivee avant l'epingle entre les deux murs du chateau
+if 'bo' in out: P=out['bo']['p']; i=max(k for k,q in enumerate(P) if abs(q[0]-37.2)<1.2 and abs(q[1]+135.2)<1.6); out['bo']['p']=P[:i+1]; out['bo']['km']=3.0
 json.dump(out,open(O+'data/preteky.json','w'),separators=(',',':'),ensure_ascii=False)
