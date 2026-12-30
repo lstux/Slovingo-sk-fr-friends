@@ -56,6 +56,10 @@ La grande rue en fuseau, la cathédrale Saint-Nicolas, Neptune, le palais Rákoc
 ## Musique
 
 `hudba/*.mp3` : huit morceaux et la boîte à musique du cadeau, enregistrés d'avance par `tools/hudba/` (`python3 kusy.py csardas noc`, `python3 kusy2.py ticha krabicka rolnicky tanec vracak polka dazd`, puis `ffmpeg -c:a libmp3lame -q:a 4`). `js/radio.js` les lit au fil de l'eau.
+
+`hudba/motor/` : deux moteurs (balade et course), huit régimes en boucles parfaites, calculés par `tools/hudba/motor.py` (explosions, collecteur, ligne d'échappement, pot). `js/zvuk.js` fond de l'un à l'autre ; en balade il reste une dizaine de décibels sous la radio.
+
+En course, la voiture devient la ZajkaMobile (`AUTA.zajka` dans `js/auto.js`) : plus de 250 km/h, nitro (E, Maj ou bouton), et Sputnik au-delà de 240 km/h. Pas de prénoms dans les répliques.
 Vraies notes enregistrées : VSCO 2 CE et VCSL (Versilian Studios, CC0), à cloner à côté des scripts ; accordéon, cymbalum, guitares, basse électrique, batterie et boîte à musique : FluidR3 GM (Frank Wen, licence MIT), jouée par FluidSynth. `noty2.py` contrôle la justesse, `kontrola.py` les niveaux.
 Mélodies originales, sauf *Tichá noc* (F. X. Gruber, 1818) et *Rolničky* (J. Pierpont, 1857), du domaine public.
 

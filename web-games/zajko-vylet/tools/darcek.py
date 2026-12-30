@@ -27,4 +27,5 @@ for d in ('js', 'vendor', 'vendor/fonts', 'art', 'art/tex', 'data', 'data/ke'):
         if not os.path.isfile(f'{R}/{d}/{f}') or f.endswith('.md') or f.startswith('kraj_') or f.startswith('film') or d == 'art/tex' and f.split('.')[0] in VON or d == 'data' and f.split('.')[0] in ('svet', 'relief', 'cesty', 'plochy', 'lucky', 'polia', 'bratislava', 'orava', 'hrad', 'stromy', 'trencin', 'bojnice', 'chodci', 'chodci_or', 'chodci_tn', 'chodci_bo', 'presov', 'chodci_po'): continue
         cp(f'{d}/{f}')
 for m in ('krabicka', 'noc', 'rolnicky', 'ticha', 'cardas'): cp(f'hudba/{m}.mp3')
+for m in ('kabrio.mp3', 'motor.json'): cp(f'hudba/motor/{m}')
 n = [(os.path.join(a, f)) for a, _, F in os.walk(O) for f in F]; print(len(n), 'fichiers', round(sum(map(os.path.getsize, n)) / 1e6, 1), 'Mo')
