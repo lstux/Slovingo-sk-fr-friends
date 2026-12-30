@@ -85,3 +85,4 @@ Planches `ba_*`, `bo_*`, `or_*`, `sp_*`, `ke_*`, `po_*` : photos recadrées et a
 | [bratislavsky-hrad.jpg](https://commons.wikimedia.org/wiki/File:bratislavsky-hrad.jpg) | voir `img/credits.md` du cours adulte | idem |
 | [Šarišský hrad, Máj 2013.jpg](https://commons.wikimedia.org/wiki/File:%C5%A0ari%C5%A1sk%C3%BD_hrad%2C_M%C3%A1j_2013.jpg) | Kateryna Baiduzha | CC BY-SA 4.0 |
 | [Štátne Divadlo Košice I.jpg](https://commons.wikimedia.org/wiki/File:%C5%A0t%C3%A1tne_Divadlo_Ko%C5%A1ice_I.jpg) | János Korom Dr. | CC BY-SA 2.0 |
+| vb_2 (Zajko na výlete) | [Palais Grassalkovich Bratislava September 2016](https://commons.wikimedia.org/wiki/File:Palais_Grassalkovich_Bratislava_September_2016.jpg) | Felix König | CC BY 3.0 |

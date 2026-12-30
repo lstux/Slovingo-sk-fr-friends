@@ -114,6 +114,10 @@ jobs:
             cp -r content/web-games/index.html content/web-games/common content/web-games/img content/web-games/zajko-run \
               content/web-games/zajko-quest content/web-games/aventure content/web-games/zajko-rally \
               content/web-games/zajko-run-editeur content/web-games/odroid _site/games/
+            # la balade 3D : sans les images d'origine, les references, les outils ni le modele du cadeau
+            mkdir -p _site/games/zajko-vylet
+            tar -C content/web-games/zajko-vylet --exclude=./art/sources --exclude=./art/refs --exclude='./art/PROMPTS*' --exclude=./tools --exclude=./README.md --exclude=./darcek.html \
+              -cf - . | tar -xf - -C _site/games/zajko-vylet
           fi
           # le catalogue du launcher ODROID-GO et les fichiers compiles (release « odroid-go »)
           if [ -f content/esp32/launcher/tools/catalogue.py ]; then
