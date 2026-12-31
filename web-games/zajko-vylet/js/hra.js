@@ -1,4 +1,4 @@
-// Zajko na výlete : la boucle du jeu.
+// Lišiak a zajačica na výlete : la boucle du jeu.
 import * as THREE from '../vendor/three.module.min.js';
 import { loadWorld, buildTerrain, buildLines, clamp, lerp } from './svet.js';
 import { textures, painted, buildTown } from './stavby.js';
