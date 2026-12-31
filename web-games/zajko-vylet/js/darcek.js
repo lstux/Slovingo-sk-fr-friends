@@ -4,15 +4,17 @@ import * as THREE from '../vendor/three.module.min.js';
 import { lerp, clamp } from './svet.js';
 import { buildVitanie } from './vitanie.js';
 
+/** Le cadeau arrive par le nord : on traverse le marche, puis on descend la Hlavna jusqu'a la grande roue. Les paquets suivent ce trajet. */
+export const START = [-180, -522], LOOK = [-150, -440];
 const BALIKY = [
-  { id: 'vianocka', p: [-4, -6], who: 'andrea-bravo', line: ['Vianočka! Ešte je teplá.', 'Une brioche tressée ! Encore tiède.'] },
-  { id: 'punc', p: [44, 126], who: 'gab-bravo', line: ['Zimný punč! Pozor, je horúci.', 'Du punch d’hiver ! Attention, c’est chaud.'] },
-  { id: 'medovnik', p: [-40, -96], who: 'andrea-content', line: ['Medovníček v tvare srdca.', 'Un petit pain d’épices en forme de cœur.'] },
-  { id: 'oblatky', p: [-52, 78], who: 'andrea-think', line: ['Oblátky s medom. Mňam!', 'Des oblátky au miel. Miam !'] },
-  { id: 'ponozky', p: [160, -112], who: 'gab-content', line: ['Teplé ponožky. Klasika!', 'Des chaussettes bien chaudes. Un classique !'] },
-  { id: 'kapustnica', p: [80, 214], who: 'gab-bravo', line: ['Kapustnica! Ešte sa z nej parí.', 'De la kapustnica ! Elle fume encore.'] },
-  { id: 'zvoncek', p: [330, -112], who: 'andrea-bravo', line: ['Zvonček pre šťastie!', 'Une clochette porte-bonheur !'] },
-  { id: 'listok', p: [596, -150], who: 'gab-content', line: ['Malý kúsok Košíc na cestu.', 'Un petit morceau de Košice pour la route.'] },
+  { id: 'punc', p: [-160, -452], who: 'gab-bravo', line: ['Zimný punč! Pozor, je horúci.', 'Du punch d’hiver ! Attention, c’est chaud.'] },
+  { id: 'vianocka', p: [-128, -340], who: 'andrea-bravo', line: ['Vianočka! Ešte je teplá.', 'Une brioche tressée ! Encore tiède.'] },
+  { id: 'medovnik', p: [-84, -214], who: 'andrea-content', line: ['Medovníček v tvare srdca.', 'Un petit pain d’épices en forme de cœur.'] },
+  { id: 'oblatky', p: [-60, -96], who: 'andrea-think', line: ['Oblátky s medom. Mňam!', 'Des oblátky au miel. Miam !'] },
+  { id: 'ponozky', p: [-6, -8], who: 'gab-content', line: ['Teplé ponožky. Klasika!', 'Des chaussettes bien chaudes. Un classique !'] },
+  { id: 'zvoncek', p: [12, 62], who: 'andrea-bravo', line: ['Zvonček pre šťastie!', 'Une clochette porte-bonheur !'] },
+  { id: 'kapustnica', p: [40, 152], who: 'gab-bravo', line: ['Kapustnica! Ešte sa z nej parí.', 'De la kapustnica ! Elle fume encore.'] },
+  { id: 'listok', p: [58, 222], who: 'gab-content', line: ['Malý kúsok Košíc na cestu.', 'Un petit morceau de Košice pour la route.'] },
 ];
 export const SK = { 'Son coupé': 'Zvuk vypnutý', 'Son remis': 'Zvuk zapnutý', 'images/s': 'snímok/s', 'Léger': 'Ľahká', 'Beau': 'Pekná', 'Superbe': 'Nádherná', 'Cartes postales': 'Pohľadnice', 'Radio : ': 'Rádio: ', 'Radio éteinte': 'Rádio vypnuté', 'à trouver': 'zostáva nájsť', 'Toutes les cartes postales ! Výborne!': 'Máš všetky pohľadnice! Výborne!',
   'Mode photo : flèches pour voler, souris pour viser, molette pour zoomer, Entrée pour la photo, P pour sortir': 'Fotoaparát: šípkami lietaš, myšou mieriš, Enter odfotí, P skončí', 'Belle vue, mais il faut être près d’un lieu pour garder la carte postale.': 'Pekný výhľad! Pohľadnica sa uloží iba pri známom mieste.' };
@@ -48,7 +50,7 @@ export function buildGift({ W, scene, snd, say, big, store, onCount, walkers }) 
   const finale = () => { show = 46; sklon = 1; next = 0; done = true; store.set('darceky_hotovo', 1); big(['Šťastný nový rok!', 'Bonne année !'], 9); };
 
   // --- le survol du depart
-  const cat = (A) => new THREE.CatmullRomCurve3(A.map((a) => new THREE.Vector3(...a)), false, 'centripetal'), st = W.stromcek || [-9, -24], e = (x, z, h) => [x, Y(x, z) + h, z]; let fl = 0; const FD = 13, path = cat([e(st[0] + 26, st[1] - 40, 7), e(st[0] + 62, st[1] + 4, 32), e(66, 62, 44), e(66, 150, 34), e(88, 246, 14)]), aim = cat([e(st[0], st[1], 9), e(st[0] - 4, st[1] + 6, 14), e(-32, 38, 30), e(-28, 40, 28), e(-20, 40, 24)]), pp = new THREE.Vector3(), qq = new THREE.Vector3(), q0 = new THREE.Quaternion(), p0 = new THREE.Vector3();
+  const cat = (A) => new THREE.CatmullRomCurve3(A.map((a) => new THREE.Vector3(...a)), false, 'centripetal'), st = W.stromcek || [-9, -24], e = (x, z, h) => [x, Y(x, z) + h, z]; let fl = 0; const FD = 15, path = cat([e(-6, 70, 46), e(-18, -60, 40), e(st[0] + 26, st[1] - 6, 30), e(-118, -335, 34), e(-176, -498, 16)]), aim = cat([e(-28, 40, 24), e(-30, 30, 20), e(st[0], st[1], 9), e(-132, -362, 6), e(-160, -462, 4)]), pp = new THREE.Vector3(), qq = new THREE.Vector3(), q0 = new THREE.Quaternion(), p0 = new THREE.Vector3();
   return {
     vita, list, get n() { return n(); }, get flying() { return fl > 0; }, fly() { fl = 1e-4; document.body.classList.add('let'); }, skip() { if (fl > 0 && fl < FD - 1.6) fl = FD - 1.6; }, finale,
     greet() { const g = HI[hi % HI.length]; hi++; return hi === 1 || hi % 2 ? g : null; },
