@@ -68,3 +68,4 @@ Toutes (sauf le n° 65, voir sa ligne) de Ladislav Luppa ([Luppus](https://commo
 - `ke_hl_16.jpg`, n° 65 : [Košice - Hlavná (Main Street) - Levočský dom (Levoča House), 15th century, oldest continuously operating inn of the city (December 2025).jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_Hlavn%C3%A1_%28Main_Street%29_-_Levo%C4%8Dsk%C3%BD_dom_%28Levo%C4%8Da_House%29%2C_15th_century%2C_oldest_continuously_operating_inn_of_the_city_%28December_2025%29.jpg), CC BY-SA 4.0
 
 Les dessins qui en sont tirés (`art/sources/ke_hl*_src.png`, `art/tex/ke_fasady.webp`) sont partagés sous la même licence, CC BY-SA 4.0.
+- ke_tram.jpg : « Košice, Hlavná ulica 3.JPG », Bubamara, CC BY 2.5, https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice,_Hlavn%C3%A1_ulica_3.JPG (recadrée)
