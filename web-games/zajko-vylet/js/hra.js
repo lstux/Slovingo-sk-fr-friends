@@ -12,6 +12,7 @@ import { buildObraz, UROVNE } from './obraz.js';
 import { cityTextures, loadCity } from './mesto.js';
 import { buildWinter } from './zima.js';
 import { buildWalkers } from './chodci.js';
+import { buildMobilier } from './mobilier.js';
 import { buildRace, cas } from './preteky.js';
 import { uvod } from './uvod.js';
 import { buildPilot } from './pilot.js';
@@ -37,7 +38,7 @@ async function init(id) {
   sunL = new THREE.DirectionalLight(0xfff0d4, 2.7); sunL.castShadow = true; sunL.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048); Object.assign(sunL.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 10, far: 700 }); sunL.shadow.bias = -.00012; sunL.shadow.normalBias = .12; const hemi = new THREE.HemisphereLight(0xcfe4f7, 0x8a8a58, 1.55); scene.add(sunL, sunL.target, hemi);
   await step(.62, 'On plie la carte…'); sky = buildSky(scene, SUN, K0.zima); if (K0.zima) { scene.fog = new THREE.FogExp2(0x7d86ad, .0011); } terrain = buildTerrain(W, scene, touch); buildLines(W, scene);
   await step(.74, K0.load[0]); { const T = await painted(textures(), K0.franc); if (K0.mesto) await cityTextures(T, W); else if (K0.obrazky) await K0.obrazky(T, W); town = buildTown(W, scene, T); } W.solids = town.solids;
-  await step(.86, K0.load[1]); nature = buildNature(W, scene); W.trees = nature.trees; streets = buildStreets(W, scene); if (K0.trat) await buildTrat(W, scene, streets.lamps); if (K0.zima) zima = buildWinter(W, scene, { sun: sunL, hemi, lamps: streets.lamps });
+  await step(.86, K0.load[1]); nature = buildNature(W, scene); W.trees = nature.trees; streets = buildStreets(W, scene); if (K0.trat) await buildTrat(W, scene, streets.lamps); if (K0.mobilier) W.mobilier = await buildMobilier(W, scene, K0.mobilier); if (K0.zima) zima = buildWinter(W, scene, { sun: sunL, hemi, lamps: streets.lamps });
   await step(.95, 'On gonfle les pneus…'); model = await carModel(K0.zima); scene.add(model.root); car = new Car(W, town.solids, nature.trees); const S0 = nearestRoad(...START), LK = K0.look || [0, 20], d0 = Math.atan2(LK[0] - S0.x, LK[1] - S0.z); car.place(S0.x, S0.z, d0); { const a = S0.a, d = d0; car.yaw = Math.cos(a - d) > 0 ? a : a + Math.PI; }
   walkers = await buildWalkers(W, scene, PLACES, touch); { const R = (await (await fetch('data/preteky.json')).json())[id === 'kez' ? 'ke' : id]; race = buildRace(W, scene, R, id === 'kez'); MED = K0.medaily; } pilot = buildPilot(W, PLACES); if (K0.franc) francuz();
   if (GIFT) for (const [k, v] of Object.entries(GIFT.NOVY_ROK)) if (walkers?.LUDIA[k]) walkers.LUDIA[k].v = v;

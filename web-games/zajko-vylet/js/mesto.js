@@ -159,7 +159,7 @@ export function buildCity(W, K) {
   const twin = (P, w, h, col, k = 1) => { for (const [x, z, a] of P) { const y = tower(x, z, w, h, a, 'plain', col, 3), r = w * .62 * k; lathe(x, z, y, [[r * 1.1, 0], [r * .75, r * .5], [r * .55, r * .95], [r * .9, r * 1.35], [r * 1.05, r * 1.85], [r * .8, r * 2.45], [r * .3, r * 3], [.05, r * 4.2]], 16, '#6f9a86', 'slate'); cross(x, z, y + r * 4.1); } };
   twin([[-35, -200, .4], [-29, -183, .4]], 6.5, 25, '#e8d3a8'); twin([[-196, -28, .2]], 8, 38, '#ecd9b2', .9); twin([[-364, 2, .15], [-363, 14, .15]], 5.5, 22, '#e3c08c');
   // colonne de l'Immaculee : ton dessin, toujours face a nous
-  { const [x, z] = [-72, -214], y = gy(x, z); W.veci.push(board(KR.imak, x, y - .2, z, 14)); box({ x, z, w: 6, d: 6, a: 0, top: y + 3 }); }
+  { const [x, z] = [-88, -245], y = gy(x, z); W.veci.push(board(KR.imak, x, y - .2, z, 14)); box({ x, z, w: 6, d: 6, a: 0, top: y + 3 }); }
   // enseigne de la gare
   { const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#23508f'; g.fillRect(0, 0, 1024, 128); g.fillStyle = '#fff'; g.font = '800 92px "Baloo 2","Trebuchet MS",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KOŠICE', 512, 70); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(18, 2.25), new THREE.MeshLambertMaterial({ map: tx, side: THREE.DoubleSide })); m.position.set(701, base[S.stanica] + 10.2, -203.6); m.rotation.y = Math.atan2(-.953, .302); scene.add(m); }
   // la fontaine chantante : des jets qui dansent (coupes l'hiver)
