@@ -22,10 +22,10 @@ def cp(p):
     q = f'{O}/{p}'; os.makedirs(os.path.dirname(q), exist_ok=True)
     if p.endswith('.bin'): json.dump({'b': base64.b64encode(open(f'{R}/{p}', 'rb').read()).decode()}, open(q + '.json', 'w'))
     else: shutil.copy(f'{R}/{p}', q)
-VON = {'bratislava', 'trencin', 'bojnice', 'presov', 'chodci_po', 'chodci', 'chodci_or', 'chodci_tn', 'chodci_bo', 'rodina', 'hlavna_ba', 'orava', 'drevo', 'drevo2', 'skala_or', 'stromy'}
+VON = {'bratislava', 'trencin', 'bojnice', 'presov', 'chodci_po', 'chodci', 'chodci_or', 'chodci_tn', 'chodci_bo', 'rodina', 'hlavna_ba', 'orava', 'drevo', 'drevo2', 'skala_or', 'stromy', 'bretagne', 'breton', 'lyon', 'lyon_steny', 'chodci_fr', 'chodci_ly', 'kamen_fr', 'kamen_fr2'}
 for d in ('js', 'vendor', 'vendor/fonts', 'art', 'art/tex', 'data', 'data/ke'):
     for f in sorted(os.listdir(f'{R}/{d}')):
-        if not os.path.isfile(f'{R}/{d}/{f}') or f.endswith('.md') or f.startswith('kraj_') or f.startswith('film') or d == 'art/tex' and f.split('.')[0] in VON or d == 'data' and f.split('.')[0] in ('svet', 'relief', 'cesty', 'plochy', 'lucky', 'polia', 'bratislava', 'orava', 'hrad', 'stromy', 'trencin', 'bojnice', 'chodci', 'chodci_or', 'chodci_tn', 'chodci_bo', 'presov', 'chodci_po'): continue
+        if not os.path.isfile(f'{R}/{d}/{f}') or f.endswith('.md') or f.startswith('kraj_') or f.startswith('film') or d == 'art/tex' and f.split('.')[0] in VON or d == 'data' and f.split('.')[0] in ('svet', 'relief', 'cesty', 'plochy', 'lucky', 'polia', 'bratislava', 'orava', 'hrad', 'stromy', 'trencin', 'bojnice', 'chodci', 'chodci_or', 'chodci_tn', 'chodci_bo', 'presov', 'chodci_po', 'bretagne', 'lyon', 'chodci_fr', 'chodci_ly'): continue
         cp(f'{d}/{f}')
 for m in ('krabicka2', 'noc', 'polka', 'cardas'): cp(f'hudba/{m}.mp3')
 for m in ('kabrio.mp3', 'motor.json'): cp(f'hudba/motor/{m}')
