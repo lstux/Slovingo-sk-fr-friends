@@ -115,9 +115,16 @@ jobs:
               content/web-games/zajko-quest content/web-games/aventure content/web-games/zajko-rally \
               content/web-games/zajko-run-editeur content/web-games/odroid _site/games/
             # la balade 3D : sans les images d'origine, les references, les outils ni le modele du cadeau
-            mkdir -p _site/games/zajko-vylet
+            V=_site/games/lisiak-a-zajacica   # l'adresse publique ; le dossier source reste zajko-vylet
+            mkdir -p $V _site/games/zajko-vylet
             tar -C content/web-games/zajko-vylet --exclude=./art/sources --exclude=./art/refs --exclude='./art/PROMPTS*' --exclude=./tools --exclude=./README.md --exclude=./darcek.html \
-              -cf - . | tar -xf - -C _site/games/zajko-vylet
+              -cf - . | tar -xf - -C $V
+            sed -i 's#zajko-vylet/index.html#lisiak-a-zajacica/index.html#g' _site/games/index.html
+            # l'ancienne adresse renvoie vers la nouvelle pour quelque temps, en gardant la carte demandee (?m=...)
+            printf '%s\n' '<!doctype html><meta charset="utf-8"><title>Lišiak a zajačica na výlete</title>' \
+              '<script>location.replace("../lisiak-a-zajacica/" + location.search + location.hash)</script>' \
+              '<noscript><meta http-equiv="refresh" content="0; url=../lisiak-a-zajacica/"></noscript>' \
+              '<p><a href="../lisiak-a-zajacica/">Le jeu a changé d’adresse : Lišiak a zajačica na výlete</a></p>' > _site/games/zajko-vylet/index.html
           fi
           # le catalogue du launcher ODROID-GO et les fichiers compiles (release « odroid-go »)
           if [ -f content/esp32/launcher/tools/catalogue.py ]; then
