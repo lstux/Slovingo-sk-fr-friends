@@ -14,5 +14,25 @@ Toutes de Ladislav Luppa ([Luppus](https://commons.wikimedia.org/wiki/User:Luppu
 - `ke_hl_3.jpg`, n° 33 : [Košice - pam. budova - Hlavná 33.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_33.jpg), CC BY-SA 4.0
 - `ke_hl_3.jpg`, n° 44 : [Košice - pam. budova - Hlavná ul. 44.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._44.jpg), CC BY-SA 4.0
 - `ke_hl_3.jpg`, n° 41 : [Košice - pam. budova - Hlavná ul. 41.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._41.jpg), CC BY-SA 4.0
+- `ke_hl_4.jpg`, n° 26 : [Košice - pam. budova - Hlavná ul. 26.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._26.jpg), CC BY-SA 4.0
+- `ke_hl_4.jpg`, n° 38 : [Košice - Hlavná 34 - 36.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_Hlavn%C3%A1_34_-_36.jpg), CC0
+- `ke_hl_4.jpg`, n° 28 : [Košice - Hlavná 28.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_Hlavn%C3%A1_28.jpg), CC BY-SA 4.0
+- `ke_hl_5.jpg`, n° 59 : [Košice - pam. budova - Hlavná ul. 59.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._59.jpg), CC BY-SA 4.0
+- `ke_hl_5.jpg`, n° 61 : [Košice - pam. budova - Hlavná ul. 61.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._61.jpg), CC BY-SA 4.0
+- `ke_hl_5.jpg`, n° 46 : [Košice - pam. budova - Hlavná 46.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_46.jpg), CC BY-SA 4.0
+- `ke_hl_5.jpg`, n° 48 : [Košice - pam. budova - Hlavná 48.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_48.jpg), CC BY-SA 4.0
+- `ke_hl_6.jpg`, n° 63 : [Košice - Kaviareň a hotel Slávia.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_Kaviare%C5%88_a_hotel_Sl%C3%A1via.jpg), CC BY-SA 4.0
+- `ke_hl_6.jpg`, n° 39 : [Košice - pam. budova - Mlynská 1.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Mlynsk%C3%A1_1.jpg), CC BY-SA 4.0
+- `ke_hl_6.jpg`, n° 47 : [Košice - pam. budova - Hlavná ul. 47.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._47.jpg), CC BY-SA 4.0
+- `ke_hl_6.jpg`, n° 49 : [Košice - pam. budova - Hlavná ul. 49.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._49.jpg), CC BY-SA 4.0
+- `ke_hl_6.jpg`, n° 51 : [Košice - pam. budova - Hlavná ul. 51.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._51.jpg), CC BY-SA 4.0
+- `ke_hl_7.jpg`, n° 43 et 45 : [Košice - pam. budovy - Hlavná 45, 43.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budovy_-_Hlavn%C3%A1_45%2C_43.jpg), CC BY-SA 4.0
+- `ke_hl_7.jpg`, n° 53 : [Košice - pam. budova - Hlavná ul. 53.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._53.jpg), CC BY-SA 4.0
+- `ke_hl_7.jpg`, n° 55 : [Košice - pam. budova - Hlavná 55.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_55.jpg), CC BY-SA 4.0
+- `ke_hl_7.jpg`, n° 57 : [Košice - pam. budova - Hlavná 57.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_57.jpg), CC BY-SA 4.0
+- `ke_hl_8.jpg`, n° 50 : [Košice - Hlavná 50, 52.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_Hlavn%C3%A1_50%2C_52.jpg), CC BY-SA 4.0
+- `ke_hl_8.jpg`, n° 52 : [Košice - pam. budova - Hlavná ul. 52.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._52.jpg), CC BY-SA 4.0
+- `ke_hl_8.jpg`, n° 54 : [Košice - pam. budova - Hlavná ul. 54.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._54.jpg), CC BY-SA 4.0
+- `ke_hl_8.jpg`, n° 56 : [Košice - pam. budova - Hlavná ul. 56 (1).jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._56_%281%29.jpg), CC BY-SA 4.0
 
 Les dessins qui en sont tirés (`art/sources/ke_hl*_src.png`, `art/tex/ke_fasady.webp`) sont partagés sous la même licence, CC BY-SA 4.0.
