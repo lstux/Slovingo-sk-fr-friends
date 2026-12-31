@@ -75,3 +75,9 @@ Les dessins qui en sont tirés (`art/sources/ke_hl*_src.png`, `art/tex/ke_fasady
 ## Námestie Maratónu mieru
 - Musée : « East Slovak Museum in Košice - main (historic) building… front facade (October 2017) 01 », ZemplinTemplar, CC BY-SA 4.0, Wikimedia Commons.
 - Statue : « Košice 17 Slovakia25 à 27 », Ing.Mgr.Jozef Kotulič, CC BY-SA 4.0, Wikimedia Commons.
+
+## Lots 2 à 5 (Wikimedia Commons ; vérifier la licence sur chaque page de fichier)
+- « Košice Railway Station », « Námestie osloboditeľov Košice - západ slnka » : RickRichards.
+- « Košice - Pamätník vojakov Sovietskej armády », « Košice - Hrnčiarska 11 a 13 », « Košice - Kostol Nanebovzatia Panny Márie-1 » : Ladislav Luppa.
+- « Katova bašta », « Miklusova vaznica » : Viktor Hézsely.
+- « Košice - fontána v Mestskom parku -a » : voir la page du fichier.
