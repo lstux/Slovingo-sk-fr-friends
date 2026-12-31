@@ -4,8 +4,8 @@
 
 Zajko en France : Saint-Marc, Pontrieux et Lyon.
 
-• 10 cartes. Si tu veux en faire moins : la 1, la 2, la 4, la 7 et la 8 changent le plus le jeu.
-• Une conversation ChatGPT pour la Bretagne (cartes 1 à 4), une pour le train et les passants (5 et 6), une pour Lyon (7 à 10).
+• 11 cartes. Si tu veux en faire moins : la 1, la 2, la 4, la 7 et la 8 changent le plus le jeu.
+• Une conversation ChatGPT pour la Bretagne (cartes 1 à 4), une pour le train et les passants (5 et 6), une pour Lyon (7 à 11).
 • Une image de référence à joindre par carte : le bouton « Ouvrir la référence » l'affiche en entier.
 • Tes photos à toi sont les bienvenues : joins-les en plus de la référence, ce sera plus vrai.
 • Aucun texte dans les images : le jeu l'écrit lui-même.
@@ -252,3 +252,25 @@ Style: the same classic 2D hand-drawn animated-film style as the drawings of the
 ```
 
 À vérifier : les deux dessins d’un même personnage **identiques sauf les jambes et les bras**, tous **de profil vers la droite** ; dans le deuxième, jambes **serrées**, un pied levé.
+
+## 11. Les murs de l’est, jusqu’à Villeurbanne : `art/sources/vl_steny_src.png` (planche 4×2, cases pleines)
+
+**À joindre** : `art/refs/vf_10.jpg` ([lien direct](https://raw.githubusercontent.com/lstux/slovingo-sk-fr-friends/vylet-3d/web-games/zajko-vylet/art/refs/vf_10.jpg)). 1 et 2 = notre jeu, sur la route de Villeurbanne, 3 = le style de nos façades. Si tu as des photos de la rue où tu vas, ajoute-les : c’est la meilleure référence.
+
+```
+Pictures 1 and 2 are our game: the east side of Lyon, France, and the town of Villeurbanne, with walls that are still too simple; picture 3 shows drawings of our game, for the style. Any extra photo shows the real street. Draw better walls for these 20th century houses. Do not copy the numbers of the reference sheet.
+
+These are WALL PIECES for a 3D game: the game puts them side by side and one above the other, like tiles, to build whole house fronts. One image in 3:2 landscape format (1536x1024 pixels), a grid of 4 columns x 2 rows of equal cells, separated by thin straight lines of pure magenta (#FF00FF). Each cell is COMPLETELY FILLED, edge to edge, by a flat piece of wall seen exactly from the front, with ONE window (or ONE door) exactly in the middle, taking about half of the width. The wall around it is plain and even, the same colour and the same brightness on the four sides, so that two pieces placed side by side join without a visible line. NO roof, NO sky, NO pavement, NO half window at the edges, no people. Flat neutral daylight, no cast shadows, no sunlight direction.
+1 1930s apartment house: light OCHRE rendered wall, a wide window with three panes and grey metal shutters folded on the sides, a thin raised band above it;
+2 1960s block of flats: pale GREY concrete, a loggia with a plain sand-coloured railing, a glass door and an orange canvas blind half rolled down;
+3 small suburban house: rough CREAM plaster, a window with two green wooden shutters, a brick arch above it;
+4 workshop: old RED BRICK, a large metal window with many small square panes;
+5 1930s ground floor: light ochre wall on a grey stone base, a double door in dark wood and frosted glass with an iron pattern, the bottom of the cell is the ground line;
+6 1960s ground floor: pale grey concrete, a glass entrance door with a flat concrete porch roof, the bottom of the cell is the ground line;
+7 small house ground floor: rough cream plaster, a green wooden front door with a small glass canopy, the bottom of the cell is the ground line;
+8 local shop ground floor: ochre wall, a BAKERY front in pale blue with bread and cakes in the window, the sign board stays empty, the bottom of the cell is the ground line.
+
+Style: the same classic 2D hand-drawn animated-film style as the drawings of the reference sheet (not a photo, not pixel art): warm colours, simple painted shapes. No text, no letters, no numbers, no logos, no watermark.
+```
+
+À vérifier : chaque case **remplie jusqu’au bord**, **une seule** fenêtre, porte ou vitrine **au milieu**, enseigne **vide**.

@@ -6,7 +6,7 @@ import { nastroje } from './nastroje.js';
 const Q = Math.PI / 2, DK = '#5f6773', GR = '#c9bfae', CR = '#fffdf6', BL = '#2f6fa8';
 
 /** L'emprise d'une maison de la carte : centre, longueur, largeur, dans son axe. */
-export function podorys(W, i) { const F = .05, w = W.steny, P = []; for (let q = 0; q < w.length; q += 9) if (w[q] === i) P.push([w[q + 1] * F, w[q + 2] * F], [w[q + 3] * F, w[q + 4] * F]); const a = W.D.domy[i][5], c = Math.cos(a), s = Math.sin(a), U = P.map(([x, z]) => x * c + z * s), V = P.map(([x, z]) => z * c - x * s), u0 = Math.min(...U), u1 = Math.max(...U), v0 = Math.min(...V), v1 = Math.max(...V), u = (u0 + u1) / 2, v = (v0 + v1) / 2, R = { x: u * c - v * s, z: u * s + v * c, w: u1 - u0, d: v1 - v0, a }; return R.w >= R.d ? R : { ...R, w: R.d, d: R.w, a: a + Q }; }
+export function podorys(W, i) { const F = .05, w = W.steny, P = [], ox = W.D.rel ? W.D.domy[i][3] : 0, oz = W.D.rel ? W.D.domy[i][4] : 0; for (let q = 0; q < w.length; q += 9) if (w[q] === i) P.push([w[q + 1] * F + ox, w[q + 2] * F + oz], [w[q + 3] * F + ox, w[q + 4] * F + oz]); const a = W.D.domy[i][5], c = Math.cos(a), s = Math.sin(a), U = P.map(([x, z]) => x * c + z * s), V = P.map(([x, z]) => z * c - x * s), u0 = Math.min(...U), u1 = Math.max(...U), v0 = Math.min(...V), v1 = Math.max(...V), u = (u0 + u1) / 2, v = (v0 + v1) / 2, R = { x: u * c - v * s, z: u * s + v * c, w: u1 - u0, d: v1 - v0, a }; return R.w >= R.d ? R : { ...R, w: R.d, d: R.w, a: a + Q }; }
 
 /** Des outils pour les deux villages. */
 export function sada(W, K) {

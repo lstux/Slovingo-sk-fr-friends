@@ -19,8 +19,8 @@ for k_,m_ in MOSTY_['ly'].items():   # les ponts vont jusqu'aux rues du quai, pa
 SPEC_=dict(sm=dict(fara=(8,-232,9.5)),pn=dict(fara=(14,-193,11)),ly=dict(fourviere=(-694,-9,22),jean=(-316,165,19),justice=(-276,34,13),opera=(398,-620,18),radnica=(277,-605,19),pierre=(163,-515,18),nizier=(171,-280,17),dieu=(394,373,17),burza=(377,-197,18),bonaventure=(422,-98,15),celestins=(-13,251,17),georges=(-475,505,13),paul=(-341,-488,11)))   # l'eglise : x, z, hauteur des murs
 CFG=dict(sm=dict(la=47.2378,lo=-2.2815,box=(-760,800,-850,480),bat=[('b00',-405,-560),('b10',405,-560),('b01',-405,-180),('b11',405,-180)],ces=(0,-165),dem=(4043,2873)),
  pn=dict(la=48.6953,lo=-3.1597,box=(-700,620,-690,120),bat=[('b0',-390,-330),('b1',390,-330)],ces=(0,0),dem=(4023,2823)),
- ly=dict(la=45.7622,lo=4.8315,box=(-810,810,-720,720),bat=[('b00',-410,-400),('b10',410,-400),('b01',-410,0),('b11',410,0),('b02',-410,400),('b12',410,400)],ces=(0,0),dem=(4205,2921)))[ID]
-X0,X1,Z0,Z1=CFG['box']; rng=np.random.default_rng(5); LA,LO=CFG['la'],CFG['lo']; Hr,Wr=Z1-Z0,X1-X0; SC=1162/1055; MZ=lambda z:156543.034*math.cos(math.radians(LA))/2**z
+ ly=dict(la=45.7622,lo=4.8315,box=(-810,4110,-720,920),pas=dict(h=[[800,-318],[1590,-245],[2395,-245],[2430,-55],[3240,-55],[3285,155],[4110,155]],d=[[800,440],[1590,440],[1610,505],[2420,505],[2440,700],[3240,700],[3270,910],[4110,910]]),bat=[('v0',1200,60),('v1',2030,130),('v2',2860,320),('v3',3690,530),('b00',-410,-400),('b10',410,-400),('b01',-410,0),('b11',410,0),('b02',-410,400),('b12',410,400)],ces=(0,0),dem=(4205,2921)))[ID]
+X0,X1,Z0,Z1=CFG['box']; PAS=CFG.get('pas'); rng=np.random.default_rng(5); LA,LO=CFG['la'],CFG['lo']; Hr,Wr=Z1-Z0,X1-X0; SC=1162/1055; MZ=lambda z:156543.034*math.cos(math.radians(LA))/2**z
 def pose(f,cx,cz,m,out,M,ok,fond):
     i=cv2.imread(f'{ID}/shots/{f}.png'); k=np.ones(i.shape[:2],np.uint8); k[:52,655:]=0; k[:262,:50]=0; k[972:,858:]=0; k[1005:,:76]=0; k[:2]=0; k[-2:]=0; k[:,:2]=0; k[:,-2:]=0
     q=m/SC; A=np.float32([[q/out,0,(cx-(1392.5-865)*SC*q-X0)/out],[0,q/out,(cz-(521-52)*SC*q-Z0)/out]]); W_,H_=M.shape[1],M.shape[0]
@@ -30,10 +30,13 @@ def pose(f,cx,cz,m,out,M,ok,fond):
     n=u&~ok; M[n]=w[n]; ok|=u
 b=np.full((Hr*2,Wr*2,3),255,np.uint8); ok=np.zeros(b.shape[:2],bool)
 for f,x,z in CFG['bat']: pose(f,x,z,MZ(17),.5,b,ok,1)
-r=np.full((Hr,Wr,3),255,np.uint8); ok2=np.zeros((Hr,Wr),bool); pose('c',*CFG['ces'],MZ(16),1.,r,ok2,1); print('trous rues',round(float((~ok2).mean()),4),'maisons',round(float((~ok).mean()),4))
-cv2.imwrite(f'{ID}/ces.png',r); cv2.imwrite(f'{ID}/bat.png',b); r=r.astype(int); b=b.astype(int); B,G,R=r[...,0],r[...,1],r[...,2]
+r=np.full((Hr,Wr,3),255,np.uint8); ok2=np.zeros((Hr,Wr),bool); pose('c',*CFG['ces'],MZ(16),1.,r,ok2,1); [pose(f,x,z,MZ(16),1.,r,ok2,1) for f,x,z in ([('c1',1640,90),('c2',3360,450)] if PAS else [])]; print('trous rues',round(float((~ok2).mean()),4),'maisons',round(float((~ok).mean()),4))
+if PAS:   # la ville continue vers l'est dans un couloir : dehors, on ne garde rien
+    xx_=np.arange(Wr)+X0+.5; hz_=np.interp(xx_,*zip(*PAS['h'])); dz_=np.interp(xx_,*zip(*PAS['d'])); zz_=(np.arange(Hr)+Z0+.5)[:,None]; VNU=(xx_[None]<800)&(zz_<720)|(zz_>hz_[None])&(zz_<dz_[None])&(xx_[None]>=800)|(xx_[None]<880)&(zz_<440)&(zz_>-318)&(xx_[None]>=800); r[~VNU]=255; b[~np.repeat(np.repeat(VNU,2,0),2,1)]=255
+else: VNU=np.ones((Hr,Wr),bool)
+cv2.imwrite(f'{ID}/ces.png',r); cv2.imwrite(f'{ID}/bat.png',b); r=r.astype(int); b=b.astype(np.int16); B,G,R=r[...,0],r[...,1],r[...,2]
 # altitudes : rouge*256+vert+bleu/256-32768 ; quatre pixels par point
-T_=np.hstack([cv2.imread(f'{ID}/shots/d{i}.png') for i in (0,1)]).astype(float); T_=np.vstack([T_,np.hstack([cv2.imread(f'{ID}/shots/e{i}.png') for i in (0,1)]).astype(float)]) if ID=='ly' else T_; n4=len(T_)//4; T_=np.median(T_.reshape(n4,4,512,4,3).transpose(0,2,1,3,4)[:,:,1:3,1:3].reshape(n4,512,4,3),2); DEM=T_[...,2]*256+T_[...,1]+T_[...,0]/256-32768
+T_=np.hstack([cv2.imread(f'{ID}/shots/d{i}.png') for i in ((0,1,2) if ID=='ly' else (0,1))]).astype(float); T_=np.vstack([T_,np.hstack([cv2.imread(f'{ID}/shots/e{i}.png') for i in (0,1,2)]).astype(float)]) if ID=='ly' else T_; n4=len(T_)//4; m4=T_.shape[1]//4; T_=np.median(T_.reshape(n4,4,m4,4,3).transpose(0,2,1,3,4)[:,:,1:3,1:3].reshape(n4,m4,4,3),2); DEM=T_[...,2]*256+T_[...,1]+T_[...,0]/256-32768
 from scipy.ndimage import median_filter
 for _ in range(4): Dm=median_filter(DEM,7); bad_=np.abs(DEM-Dm)>14; DEM=np.where(bad_,Dm,DEM)   # au passage des 256 m, l'image melange deux couleurs : on repare
 print('alt',DEM.min(),DEM.max()); n_=2**13; PX=((LO+180)/360*n_-CFG['dem'][0])*256; PY=((1-math.asinh(math.tan(math.radians(LA)))/math.pi)/2*n_-CFG['dem'][1])*256; MD=MZ(13)
@@ -82,6 +85,9 @@ for g in regionprops(L):
     if p.area>8: P.append(p)
 for L_ in ():
     b_=LineString(L_).buffer(3.6); P=[g for p in P for g in ([p] if not p.intersects(b_) else [k for k in (lambda d:d.geoms if d.geom_type=='MultiPolygon' else [d])(p.difference(b_)) if k.geom_type=='Polygon' and k.area>45 and k.buffer(-2).area>4])]
+if PAS:
+    def tenky(p): e=np.array(p.minimum_rotated_rectangle.exterior.coords); s=sorted([np.hypot(*(e[1]-e[0])),np.hypot(*(e[2]-e[1]))]); return s[0]<40 and s[1]>140 and p.area/s[1]<14
+    n_0=len(P); P=[p for p in P if not(2140<p.centroid.x<2320 and tenky(p))]; print('quais retires',n_0-len(P))
 LODE=[p for p in P if ID=='ly' and p.area>60 and water[min(Hr-1,max(0,int(p.centroid.y-Z0))),min(Wr-1,max(0,int(p.centroid.x-X0)))]]
 P=[p for p in P if not(ID=='ly' and p.area>900 and any(p.distance(Point(*q))<16 for q in((122,561),(-645,312))))]; P=[p for p in P if not(ID=='ly' and p.distance(Point(191,470))<9)]   # le metro et le funiculaire sont sous terre
 if ID=='ly': dw_=edt(water==0); P=[p for p in P if not(p.area<170 and dw_[min(Hr-1,max(0,int(p.centroid.y-Z0))),min(Wr-1,max(0,int(p.centroid.x-X0)))]<16)]   # les cabanes des quais genent les ponts
@@ -92,6 +98,9 @@ if ID=='ly':
     ro_=cv2.dilate((ora|blue),np.ones((3,3))); nr=lambda p:max(ro_[min(Hr-1,max(0,int(y-Z0))),min(Wr-1,max(0,int(x-X0)))] for x,y in [p.centroid.coords[0]]+list(p.exterior.coords)); P=[p for p in P if not(p.area<220 and (any(p.distance(l)<d for l,d in osy) or nr(p)))]
 P=[p for p in P if not water[min(Hr-1,max(0,int(p.centroid.y-Z0))),min(Wr-1,max(0,int(p.centroid.x-X0)))]]   # les bateaux et pontons du Danube ne sont pas des maisons
 KAP=[]; P=[p for p in P if p.area>14]   # les petites chapelles du calvaire sont dressees par js/presov.js
+if PAS:   # refaits en volume par js/lyon.js : le crayon, Incity, Oxygene, To-Lyon, l'auditorium
+    for x,z in((1729,127),(1514,-125),(1985,-3),(2130,325),(1653,61)):
+        i=min(range(len(P)),key=lambda i:P[i].distance(Point(x,z))+P[i].centroid.distance(Point(x,z))*.01); p=P.pop(i); e=np.array(p.minimum_rotated_rectangle.exterior.coords); print('tour',x,z,round(p.centroid.x,1),round(p.centroid.y,1),round(p.area),[round(float(np.hypot(*(e[k+1]-e[k]))),1) for k in(0,1)],round(math.atan2(*(e[1]-e[0])[::-1]),2),[(round(a),round(b_)) for a,b_ in p.simplify(1.5).exterior.coords][:14])
 print('batiments',len(P)); T=STRtree(P)
 bmask=np.zeros((Hr,Wr),np.uint8)
 for p in P: cv2.fillPoly(bmask,[np.round((np.array(p.exterior.coords)-[X0,Z0])*8).astype(np.int32)]+[np.round((np.array(q.coords)-[X0,Z0])*8).astype(np.int32) for q in p.interiors],1,cv2.LINE_8,3)
@@ -104,6 +113,11 @@ car=(blue|mag|ora|red|small|grn); car[breh|more]=0; car=cv2.morphologyEx(car,cv2
 YY,XX=np.mgrid[0:Hr,0:Wr]; YY=YY+Z0+.5; XX=XX+X0+.5; pont=np.zeros((Hr,Wr),bool); axe=lambda P,z:np.interp(z,[q[1] for q in P],[q[0] for q in P])
 for m in MOSTY.values(): pont|=sur([q[:2] for q in m['p']],m['w']/2+3)
 car[pont]=0; car[water>0]=0
+if PAS:   # a l'est : les doubles voies n'en font qu'une, et une rue ne traverse pas un centre commercial
+    c9=cv2.morphologyEx(car,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(11,11))); car=np.where(XX>1000,c9,car).astype(np.uint8); vb=np.zeros((Hr,Wr),np.uint8)
+    for p in P:
+        if p.area>9000 and p.centroid.x>1000: cv2.fillPoly(vb,[np.round((np.array(p.buffer(3).exterior.coords)-[X0,Z0])*8).astype(np.int32)],1,cv2.LINE_8,3)
+    car[(vb>0)&(XX>1000)]=0
 sk=skeletonize(car>0); nb=convolve(sk.astype(np.uint8),np.ones((3,3)),mode='constant')*sk; br=sk&(nb>3); J=cv2.dilate(br.astype(np.uint8),np.ones((3,3))); jl=label(J); jc={g.label:np.array(g.centroid)[::-1] for g in regionprops(jl)}
 seg=sk&(J==0); SEG=[]
 for g in regionprops(label(seg,connectivity=2)):
@@ -168,6 +182,11 @@ for m in MOSTY.values():
                 if 1<math.hypot(x-ex,z-ez)<19 and (x-ex)*(ix-ex)+(z-ez)*(iz-ez)<40: (d['p'].insert(0,[float(ex),float(ez)]) if e==0 else d['p'].append([float(ex),float(ez)])); print('raccord',d['k'],round(x),round(z),'->',ex,ez)
 if ID=='pn':   # le pont du nord finit juste avant la rue du quai : un bout de rue fait la jonction
     MOSTY['nord']['p'][-1]=[-38.8,-664,0]; roads.append(dict(k='hlavna',w=W['hlavna'],p=[[-38.8,-664.],[-32.,-668.]])); [d.__setitem__('p',[[float(x),float(z)] for x,z,*_ in MOSTY['nord']['p']]) for d in roads if d['k']=='most' and d['p'][0]==[-70.,-648.]]
+if PAS:   # les rues qui passent sous les voies de la gare
+    def prichyt(x,z):
+        q=min(((math.hypot(a-x,b-z),a,b) for d in roads if d['k'] in('hlavna','ulica') for a,b in d['p'])); return [q[1],q[2]] if q[0]<45 else [x,z]
+    for L_ in (((2120,-160),(2310,-160)),((2150,-64),(2320,-76)),((2095,397),(2150,381),(2200,374),(2280,366),(2312,364),(2346,354))):
+        q=[prichyt(*L_[0])]+[list(map(float,v)) for v in L_[1:-1]]+[prichyt(*L_[-1])]; roads.append(dict(k='hlavna',w=W['hlavna'],p=[[round(float(a),2),round(float(b_),2)] for a,b_ in q])); l_=LineString(q).buffer(5); print('sous les voies',q,'maisons touchees',[(round(p.centroid.x),round(p.centroid.y),round(p.area)) for p in P if p.intersects(l_)])
 print('voies',{k:sum(d['k']==k for d in roads) for k in W}); W['most']=1
 def lines(mask,minl):
     s=skeletonize(cv2.morphologyEx(mask,cv2.MORPH_CLOSE,np.ones((3,3)))>0); n=convolve(s.astype(np.uint8),np.ones((3,3)),mode='constant')*s; s=s&~cv2.dilate((s&(n>3)).astype(np.uint8),np.ones((3,3))).astype(bool); out=[]
@@ -177,9 +196,15 @@ def lines(mask,minl):
         while N(o[-1]): q=min(N(o[-1]),key=lambda t:abs(t[0]-o[-1][0])+abs(t[1]-o[-1][1])); o.append(q); S.discard(q)
         a=np.array(o,float); a=gf(a,4,axis=0,mode='nearest') if len(a)>10 else a; a=cv2.approxPolyDP(a.astype(np.float32).reshape(-1,1,2),.3,False).reshape(-1,2); out.append([[round(float(x+.5+X0),1),round(float(y+.5+Z0),1)] for x,y in a])
     return out
+if PAS:
+    VIA=[]; rr_=(rail>0)&(XX>2150)&(XX<2320)
+    for z in range(int(np.interp(2230,*zip(*PAS['h'])))+3,int(np.interp(2230,*zip(*PAS['d'])))-3,12):
+        q=np.nonzero(rr_[z-Z0-3:z-Z0+4].any(0))[0]
+        if len(q)>4: VIA.append([z,float(q.min()+X0),float(q.max()+X0)])
+    V_=np.array(VIA); V_[:,1:]=gf(V_[:,1:],2,axis=0,mode='nearest'); VIA=[[round(float(v),1) for v in q] for q in V_]; print('viaduc',VIA[:2],VIA[-1])
 tram[:]=0; rail[:]=rail if ID=='pn' else 0; rail=cv2.morphologyEx(rail,cv2.MORPH_CLOSE,np.ones((11,11))); tr=[]; ra=lines(rail,45) if ID=='pn' else []; print('tram',len(tr),'rail',len(ra))
 # --- cartes : route, eau, sols
-MP=.8; Wm,Hm=round(Wr/.8),round(Hr/.8); px=lambda p:(np.array(p)-[X0,Z0])/MP
+MP=1.25 if PAS else .8; Wm,Hm=round(Wr/MP),round(Hr/MP); px=lambda p:(np.array(p)-[X0,Z0])/MP
 def ras(ks,e=0,s=2):
     m=np.zeros((Hm*s,Wm*s),np.uint8)
     for d in roads:
@@ -196,13 +221,13 @@ green=np.ones((Hr,Wr),np.uint8); far=edt(1-(blue|ora|red|mag|grn).clip(0,1)); fb
 ZENTR=dict(sm=[(120,-215,60),(95,-60,36),(225,-250,60)],pn=[(-30,-240,120),(-130,-205,110),(-220,-180,90),(25,-150,80)],ly=[(0,0,3000)])[ID]; zc=np.zeros((Hr,Wr),bool)
 for x,z,q in ZENTR: zc|=np.hypot(XX-x,YY-z)<q
 green[zc&(far<9)&(water==0)]=0; green[zc&(fb<3)]=0
-if ID=='ly': alti=map_coordinates(gaussian_filter(DEM,1),[ZZ_/MZ(13)+PY for ZZ_ in [YY]]+[XX/MZ(13)+PX],order=1,mode='nearest'); vrch_=alti>183; green=((park|wood|(vrch_&(far>7)&(fb>4)))&(water==0)).astype(np.uint8)
+if ID=='ly': alti=map_coordinates(gaussian_filter(DEM,1),[ZZ_/MZ(13)+PY for ZZ_ in [YY]]+[XX/MZ(13)+PX],order=1,mode='nearest'); vrch_=(alti>183)&(XX<200); green=((park|wood|(vrch_&(far>7)&(fb>4)))&(water==0)).astype(np.uint8)
 paved=1-green; ped=np.zeros((Hr,Wr),np.uint8); q=cv2.resize(ras(('pesia',),9,1),(Wr,Hr),interpolation=cv2.INTER_NEAREST); ped[(q>0)|(pink>0)]=1
 ped[:]=0; ped[zc&(far<8)&(green==0)&(gaussian_filter(bmask.astype(np.float32),14)>.22)]=1
 if ID=='ly': ped[:]=0; ped[(cv2.dilate(mag,np.ones((9,9)))>0)&(green==0)&~piesok]=1
 soft=lambda m,s:(gaussian_filter(up(m)[::2,::2],s)*255).clip(0,255).astype(np.uint8)
 cv2.imwrite(O+'/plochy.png',np.dstack([soft(ped,.8),soft(paved,.7),soft(wood.astype(np.uint8),3)]),[cv2.IMWRITE_PNG_COMPRESSION,9]); les_=(wood|(ker&(ID=='sm')&(rng.random((Hr,Wr))<.0))); cv2.imwrite(O+'/lucky.png',np.dstack([soft(piesok.astype(np.uint8),1.),soft(skala.astype(np.uint8),1.),np.zeros(soft(piesok.astype(np.uint8),1.).shape,np.uint8)])[:Hm//2,:Wm//2]); cv2.imwrite(O+'/polia.png',np.zeros((Hm//8,Wm//8,3),np.uint8))
-ST=4; gh,gw=Hm//ST+1,Wm//ST+1; yy,xx=np.mgrid[0:gh,0:gw]; wx=X0+xx*ST*MP; wz=Z0+yy*ST*MP
+ST=3 if PAS else 4; gh,gw=Hm//ST+1,Wm//ST+1; yy,xx=np.mgrid[0:gh,0:gw]; wx=X0+xx*ST*MP; wz=Z0+yy*ST*MP
 
 Z_=gaussian_filter(np.maximum(DEM,-2),.7); F=map_coordinates(Z_,[wz/MD+PY,wx/MD+PX],order=3,mode='nearest'); LV=dict(sm=0.,pn=3.4,ly=162.)[ID]
 ton=cv2.resize((gaussian_filter(bmask.astype(np.float32),25)>.10).astype(np.float32),(gw,gh)); F=np.where(ton>.3,gaussian_filter(F,3),gaussian_filter(F,1.2))
@@ -246,7 +271,7 @@ for g in regionprops(g8):
     if g.area<2: continue
     for k in range(max(1,min(6,round(g.area/7.)))): c=g.coords[int((k+.5)/max(1,min(6,round(g.area/7.)))*len(g.coords))]; trees.append([float(c[1]+.5+X0),float(c[0]+.5+Z0)])
 pk=[]; Q_=np.random.default_rng(12); cl={}
-for _ in range(60000):
+for _ in range(170000 if PAS else 60000):
     x,z=Q_.uniform(X0+15,X1-15),Q_.uniform(Z0+15,Z1-15)
     if (not at0(park.astype(np.uint8),x,z)) or at0((sud if ID=='sm' else water>0).astype(np.uint8),x,z) or at0(water,x,z) or at0(far,x,z)<4.5 or at0(fb,x,z)<4: continue
     dn=15 if at0(edt_park,x,z)<10 else 46; k=(int(x//24),int(z//24))
@@ -276,7 +301,18 @@ for i,p in enumerate(P):
     if ID=='ly':
         c_=p.centroid; hill=at0(vrch_.astype(np.uint8),c_.x,c_.y); vl=c_.x<-120 and not hill and c_.y>-560
         sam=A<260 and not any(j!=i and P[j].distance(p)<1.2 for j in T.query(p.buffer(1.5)))   # tout seul : un kiosque, pas un immeuble
-        if A<30 or sam and A<60: f,t=1,'garaz'
+        cx_,cz_=c_.x,c_.y; vil=cx_>2420
+        if cx_>860 and A>=60:
+            if A>9000: f,t=3,'hala'
+            elif A>1500 and sam is False and not front: f,t=2,'hala'
+            elif A<150 and vil and not front: f,t=1+(h>.5),'dom'
+            elif A<170 and vil: f,t=(2 if h<.7 else 3),'mesto'
+            elif not front: f,t=(2 if A<260 else 5 if not vil and h>.4 else 3),('dvor' if A<260 else 'panelak' if s[1]>34 else 'mesto')
+            elif s[1]>46 and s[0]<22 and fill>.7: f,t=(9 if h>.7 else 7 if h>.3 else 6) if not vil else (8 if h>.8 else 6 if h>.35 else 5),'panelak'
+            elif A>1100 and vil and h<.5: f,t=2,'hala'
+            elif vil: f,t=(6 if h>.8 else 5 if h>.5 else 4 if h>.2 else 3),'mesto'
+            else: f,t=(7 if h>.8 else 6 if h>.3 else 5),'mesto'
+        elif A<30 or sam and A<60: f,t=1,'garaz'
         elif sam and not hill: f,t=1 if A<130 else 2,'dom'
         elif hill: f,t=(3 if h>.6 and A>90 else 2),'mesto'
         elif not front and A<160: f,t=2,'dvor'
@@ -366,11 +402,20 @@ for i in range(len(P)):
             pass
     # boites de choc le long des murs exterieurs libres
 print('murs',len(wal),'triangles de toit',len(tri))
-w=np.array(wal); t=np.array(tri); q5=lambda a:np.round(a*20).astype('<i2')
+w=np.array(wal); t=np.array(tri)
+if PAS:   # la carte est trop large pour des positions absolues sur deux octets : on compte depuis le centre de la maison
+    ce=np.array([[round(p.centroid.x),round(p.centroid.y)] for p in P],float)
+    for c in(1,3): w[:,c:c+2]-=ce[w[:,0].astype(int)]
+    for c in(1,4,7): t[:,c:c+2]-=ce[t[:,0].astype(int)]
+q5=lambda a:np.round(a*20).astype('<i2')
 bw=np.zeros((len(w),9),'<i2'); bw[:,0]=w[:,0]; bw[:,1:5]=q5(w[:,1:5]); bw[:,5:8]=np.round(w[:,5:8]*100); bw[:,8]=w[:,8]
 bt=np.zeros((len(t),10),'<i2'); bt[:,0]=t[:,0]
 for k in range(3): bt[:,1+3*k:3+3*k]=q5(t[:,1+3*k:3+3*k]); bt[:,3+3*k]=np.round(t[:,3+3*k]*100)
 open(O+'/domy.bin','wb').write(bw.tobytes()+bt.tobytes())
 D=[[round(q['e'],2),q['f'],'mesto dvor dom garaz hala panelak pamiatka'.split().index(q['t']),round(p.centroid.x),round(p.centroid.y),round(q['h'],2)] for p,q in zip(P,info)]
-cv2.imwrite('/tmp/F.png',np.clip((F+1)*5,0,255).astype(np.uint8)); json.dump(dict(lode=[[round(p.centroid.x,1),round(p.centroid.y,1),round(max(np.hypot(*(np.array(p.minimum_rotated_rectangle.exterior.coords)[i+1]-np.array(p.minimum_rotated_rectangle.exterior.coords)[i])) for i in(0,1)),1),(lambda e:round(max(((np.hypot(*(e[i+1]-e[i])),math.atan2(*(e[i+1]-e[i])[::-1])) for i in(0,1)))[1],3))(np.array(p.minimum_rotated_rectangle.exterior.coords))] for p in LODE],kap=[[round(p.centroid.x,1),round(p.centroid.y,1),round(p.area)] for p in KAP],mosty=MOSTY,mpp=MP,ox=-X0/MP,oy=-Z0/MP,w=Wm,h=Hm,st=ST,gw=gw,gh=gh,hmin=hm,roads=roads,rail=[],kolaj=ra,tram=tr,bat=[],domy=D,nw=len(bw),nt=len(bt),spec={k:i for i,k in spec.items()},stromy=[[round(v,1) for v in q] for q in trees]),open(O+'/svet.json','w'),separators=(',',':'),default=float)
+if PAS:
+    KRAB=[]
+    for p in P:
+        e=np.array(p.minimum_rotated_rectangle.exterior.coords); a_,b_=e[1]-e[0],e[2]-e[1]; c_=e[:4].mean(0); k_=math.sqrt(min(1,p.area/max(1e-6,p.minimum_rotated_rectangle.area))); KRAB+=[round(float(c_[0]),1),round(float(c_[1]),1),round(float(np.hypot(*a_)*k_),1),round(float(np.hypot(*b_)*k_),1),round(math.atan2(a_[1],a_[0]),2)]
+cv2.imwrite('/tmp/F.png',np.clip((F+1)*5,0,255).astype(np.uint8)); json.dump(dict(**(dict(pas=PAS,rel=1,krab=KRAB,viadukt=VIA) if PAS else {}),lode=[[round(p.centroid.x,1),round(p.centroid.y,1),round(max(np.hypot(*(np.array(p.minimum_rotated_rectangle.exterior.coords)[i+1]-np.array(p.minimum_rotated_rectangle.exterior.coords)[i])) for i in(0,1)),1),(lambda e:round(max(((np.hypot(*(e[i+1]-e[i])),math.atan2(*(e[i+1]-e[i])[::-1])) for i in(0,1)))[1],3))(np.array(p.minimum_rotated_rectangle.exterior.coords))] for p in LODE],kap=[[round(p.centroid.x,1),round(p.centroid.y,1),round(p.area)] for p in KAP],mosty=MOSTY,mpp=MP,ox=-X0/MP,oy=-Z0/MP,w=Wm,h=Hm,st=ST,gw=gw,gh=gh,hmin=hm,roads=roads,rail=[],kolaj=ra,tram=tr,bat=[],domy=D,nw=len(bw),nt=len(bt),spec={k:i for i,k in spec.items()},stromy=[[round(v,1) for v in q] for q in trees]),open(O+'/svet.json','w'),separators=(',',':'),default=float)
 os.system(f'ls -la {O}')
