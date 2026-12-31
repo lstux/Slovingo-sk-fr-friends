@@ -32,6 +32,8 @@ export async function buildTrat(W, scene, lampes = []) {
     bell -= dt;
     const ring = (n) => { if (bell > 0 || !car || !tram.visible) return; const dx = X - car.x, dz = Z - car.z, r = Math.hypot(dx, dz); if (r < 70) { W.cink = { side: Math.sign(dx * Math.cos(car.yaw) - dz * Math.sin(car.yaw)), v: Math.min(1, 18 / (r + 6)) }; bell = n; } };
     if (!free) ring(2.5);
+    // sur la vraie Hlavna il n'en passe pas d'ordinaire : le renard le fait remarquer quand on le croise
+    if (car && !W.preteky && Math.hypot(X - car.x, Z - car.z) < 22 && t - (W.videl ?? -1e9) > 90) { W.videl = t; W.potkal = true; }
     const end = s < mid ? mid : Lt, stop = !free || wait > 0;
     v += ((stop ? 0 : Math.min(6, 1.2 + (end - s) * .25)) - v) * Math.min(1, dt * (free ? .8 : 5));
     if (wait > 0) { wait -= dt; if (wait <= 0) ring(4); } else { s += v * dt; if (s >= end - .3) { s = end >= Lt - .1 ? 0 : mid; wait = 7; v = 0; } }
