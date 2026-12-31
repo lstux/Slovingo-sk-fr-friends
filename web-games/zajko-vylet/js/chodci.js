@@ -95,7 +95,8 @@ export async function buildWalkers(W, scene, places, few) {
   /** Fait vivre tout le monde ; renvoie qui veut parler (la voiture est arretee a cote) et qui vient de sauter. */
   function update(dt, car, cam, t) {
     let talk = null, jump = null, best = 7; right.setFromMatrixColumn(cam.matrixWorld, 0); const s = Math.sin(car.yaw), c = Math.cos(car.yaw), sp = car.v, S = Math.sign(sp) || 1, up = W.na;
-    if (!started && runs.length) { started = true; for (const g of crowd) { g.off = spawn(g, car.x, car.z, 12, 125) ? 0 : 1; g.grow = 1; } }
+    if (!started && runs.length) { started = true; for (const g of crowd) { g.off = spawn(g, car.x, car.z, 12, 125) ? 0 : 1; g.grow = 1; }
+      const b = !zi && crowd[0]; if (b && (spawn(b, car.x, car.z, 10, 30) || spawn(b, car.x, car.z, 6, 125))) { b.d = LUDIA.bobor; b.fix = 1; b.grow = 1; } /* l'été aussi, chaque monde a son castor employé municipal, posté près du départ */ }
     L.forEach((g, k) => { let dx = g.x - car.x, dz = g.z - car.z, D = Math.hypot(dx, dz); const d = g.d;
       if (!g.fix && !g.host && (g.off || D > 140)) { if (Math.random() < .12) g.off = spawn(g, car.x + s * sp * 2.5, car.z + c * sp * 2.5, 75, 125) ? 0 : 1; if (g.off) { at.aS.setX(k, 0); return; } dx = g.x - car.x; dz = g.z - car.z; D = Math.hypot(dx, dz); }
       if (D > 260) { at.aP.setXYZ(k, g.x, g.y, g.z); return; }
