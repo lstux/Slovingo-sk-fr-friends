@@ -1,4 +1,4 @@
-# Zajko na výlete (alpha)
+# Lišiak a zajačica na výlete (alpha)
 
 Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, manette ; tactile de secours.
 
@@ -61,7 +61,7 @@ La grande rue en fuseau, la cathédrale Saint-Nicolas, Neptune, le palais Rákoc
 
 `hudba/zvuky.mp3` + `zvuky.json` : voix des passants (un modèle de bouche, à la taille du personnage), glockenspiel et cloches (vraies notes CC0), par `tools/hudba/zvuky.py`. Les cloches ne sonnent qu'à moins de 170 m d'une église.
 
-En course, la voiture devient la ZajkaMobile (`AUTA.zajka` dans `js/auto.js`) : plus de 250 km/h, nitro (E, Maj ou bouton), et Sputnik au-delà de 240 km/h. Pas de prénoms dans les répliques.
+En course, la voiture devient la Zajačicomobil (`AUTA.zajka` dans `js/auto.js`) : plus de 250 km/h, nitro (E, Maj ou bouton), et Sputnik au-delà de 240 km/h. Pas de prénoms dans les répliques.
 Vraies notes enregistrées : VSCO 2 CE et VCSL (Versilian Studios, CC0), à cloner à côté des scripts ; accordéon, cymbalum, guitares, basse électrique, batterie et boîte à musique : FluidR3 GM (Frank Wen, licence MIT), jouée par FluidSynth. `noty2.py` contrôle la justesse, `kontrola.py` les niveaux.
 Mélodies originales, sauf *Tichá noc* (F. X. Gruber, 1818) et *Rolničky* (J. Pierpont, 1857), du domaine public.
 
