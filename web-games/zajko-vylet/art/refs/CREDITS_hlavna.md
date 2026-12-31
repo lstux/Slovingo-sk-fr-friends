@@ -34,5 +34,21 @@ Toutes de Ladislav Luppa ([Luppus](https://commons.wikimedia.org/wiki/User:Luppu
 - `ke_hl_8.jpg`, n° 52 : [Košice - pam. budova - Hlavná ul. 52.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._52.jpg), CC BY-SA 4.0
 - `ke_hl_8.jpg`, n° 54 : [Košice - pam. budova - Hlavná ul. 54.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._54.jpg), CC BY-SA 4.0
 - `ke_hl_8.jpg`, n° 56 : [Košice - pam. budova - Hlavná ul. 56 (1).jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._56_%281%29.jpg), CC BY-SA 4.0
+- `ke_hl_9.jpg`, n° 27 : [Košice - pam. budova - Hlavná 27.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_27.jpg)
+- `ke_hl_9.jpg`, n° 25 : [Košice - pam. budova - Hlavná ul. 25.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._25.jpg)
+- `ke_hl_9.jpg`, n° 23 : [Košice - pam. budova - Hlavná ul. 23.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._23.jpg)
+- `ke_hl_9.jpg`, n° 21 : [Košice - pam. budova - Hlavná 21.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_21.jpg)
+- `ke_hl_10.jpg`, n° 15 : [Košice - pam. budova - Hlavná ul. 15.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._15.jpg)
+- `ke_hl_10.jpg`, n° 13 : [Košice - pam. budova - Hlavná ul. 13.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._13.jpg)
+- `ke_hl_10.jpg`, n° 11 : [Košice - pam. budova - Hlavná 11.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_11.jpg)
+- `ke_hl_10.jpg`, n° 9 : [Košice - pam. budova - Hlavná 9.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_9.jpg)
+- `ke_hl_10.jpg`, n° 5 : [Košice - pam. budova - Hlavná 5.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_5.jpg)
+- `ke_hl_11.jpg`, n° 20 : [Košice - pam. budova - Hlavná ul. 20.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._20.jpg)
+- `ke_hl_11.jpg`, n° 18 : [Košice - pam. budova - Hlavná ul. 18.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._18.jpg)
+- `ke_hl_11.jpg`, n° 16 : [Košice - pam. budova - Hlavná ul. 16.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._16.jpg)
+- `ke_hl_11.jpg`, n° 14 : [Košice - pam. budova - Hlavná ul. 14.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._14.jpg)
+- `ke_hl_12.jpg`, n° 12 : [Košice - pam. budova - Hlavná 12.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_12.jpg)
+- `ke_hl_12.jpg`, n° 8 : [Košice - pam. budova - Hlavná ul. 8.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._8.jpg)
+- `ke_hl_12.jpg`, n° 10 : [Košice - pam. budova - Hlavná 10.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_10.jpg)
 
 Les dessins qui en sont tirés (`art/sources/ke_hl*_src.png`, `art/tex/ke_fasady.webp`) sont partagés sous la même licence, CC BY-SA 4.0.
