@@ -1,4 +1,5 @@
 // Bojnice : le chateau de conte de fees aux toits turquoise, l'etang, le tilleul du roi Mathias, le zoo, la piscine.
+import { voda } from './voda.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { lerp } from './svet.js';
 import { board } from './priroda.js';
@@ -64,8 +65,8 @@ export function buildBojnice(W, K, { gy, dome, base, pic, turned }) {
 
   // --- les cygnes de l'etang, et tout ce qui bouge
   const LR = W.ke.r.labut; let LA = null; const vr = new THREE.Vector3();
-  const g1 = new THREE.ConeGeometry(.14, 1, 6, 1, true).translate(0, .5, 0), m1 = new THREE.InstancedMesh(g1, new THREE.MeshLambertMaterial({ color: 0xe9f6ff, transparent: true, opacity: .75, emissive: 0x9fc4dd, emissiveIntensity: .35, depthWrite: false }), trysk.length), M4 = new THREE.Matrix4(); m1.frustumCulled = false; scene.add(m1); const yr = W.teren(85, -22);
-  W.flag = (t, car, cam) => { trysk.forEach(([x, y, z, h, k], i) => { m1.setMatrixAt(i, M4.makeScale(1, h * (.75 + .25 * Math.sin(t * 2.3 + k * 1.7)), 1).setPosition(x, y, z)); }); m1.instanceMatrix.needsUpdate = true; if (!LA && W.boards) { LA = W.boards(W.keTex, [1, .95, .7].map((k) => board(LR, 78, yr, -19, 1.7 * k))).geometry.attributes; for (const k of ['aP', 'aU']) LA[k].setUsage(THREE.DynamicDrawUsage); } if (cam) vr.setFromMatrixColumn(cam.matrixWorld, 0); if (!LA) return; for (let i = 0; i < 3; i++) { const w = t * .07 + i * 1.9, f = (w) => [78 + Math.cos(w) * 23, -19 + Math.cos(w) * 7 + Math.sin(w) * 5], [x, z] = f(w), [X, Z] = f(w + .02), l = (X - x) * vr.x + (Z - z) * vr.z < 0; LA.aP.setXYZ(i, x, yr - .06 + .03 * Math.sin(t * 1.4 + i), z); LA.aU.setXYZW(i, l ? LR[2] : LR[0], LR[1], l ? LR[0] : LR[2], LR[3]); } LA.aP.needsUpdate = LA.aU.needsUpdate = true; }; W.flag(0);
+  const eau = voda(scene, trysk.map(([x, y, z, h]) => [x, y, z, h * 1.1])), yr = W.teren(85, -22);
+  W.flag = (t, car, cam) => { eau(t); if (!LA && W.boards) { LA = W.boards(W.keTex, [1, .95, .7].map((k) => board(LR, 78, yr, -19, 1.7 * k))).geometry.attributes; for (const k of ['aP', 'aU']) LA[k].setUsage(THREE.DynamicDrawUsage); } if (cam) vr.setFromMatrixColumn(cam.matrixWorld, 0); if (!LA) return; for (let i = 0; i < 3; i++) { const w = t * .07 + i * 1.9, f = (w) => [78 + Math.cos(w) * 23, -19 + Math.cos(w) * 7 + Math.sin(w) * 5], [x, z] = f(w), [X, Z] = f(w + .02), l = (X - x) * vr.x + (Z - z) * vr.z < 0; LA.aP.setXYZ(i, x, yr - .06 + .03 * Math.sin(t * 1.4 + i), z); LA.aU.setXYZW(i, l ? LR[2] : LR[0], LR[1], l ? LR[0] : LR[2], LR[3]); } LA.aP.needsUpdate = LA.aU.needsUpdate = true; }; W.flag(0);
 
   // --- le pont de la Handlovka
   for (const m of Object.values(W.D.mosty)) most(m);

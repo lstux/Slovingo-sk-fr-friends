@@ -1,4 +1,5 @@
 // Trenčín : le chateau sur son rocher, la tour de ville, la synagogue, les ponts du Váh.
+import { voda } from './voda.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { lerp } from './svet.js';
 import { board } from './priroda.js';
@@ -65,7 +66,7 @@ export function buildTrencin(W, K, { gy, pic, dome, base, turned }) {
   { const x = -58, z = -115, y = fontana(x, z, 3.2, '#d8cdb8'); trysk.push([x, y + .3, z, 2.2, 0]); for (let k = 0; k < 5; k++) trysk.push([x + Math.cos(k * 1.257) * 1.8, y + .3, z + Math.sin(k * 1.257) * 1.8, 1.2, k]); }
   { // vodnik Valentin : le genie des eaux, vert, avec son chapeau
     const x = -216, z = 115, y = fontana(x, z, 3.4, '#b9b2a4'); W.veci.push(board(W.ke.r.vodnik, x, y + .1, z, 4.6)); for (const q of [-1, 1]) { trysk.push([x + q * 2.2, y + .3, z, 1.7, q]); trysk.push([x, y + .3, z + q * 2.2, 1.7, q + 2]); } }
-  { const g = new THREE.ConeGeometry(.14, 1, 6, 1, true).translate(0, .5, 0), m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: 0xe9f6ff, transparent: true, opacity: .75, emissive: 0x9fc4dd, emissiveIntensity: .35, depthWrite: false }), trysk.length), M = new THREE.Matrix4(); m.frustumCulled = false; scene.add(m); W.flag = (t) => { trysk.forEach(([x, y, z, h, k], i) => { const H = h * (.75 + .25 * Math.sin(t * 2.3 + k * 1.7)); m.setMatrixAt(i, M.makeScale(1, H, 1).setPosition(x, y, z)); }); m.instanceMatrix.needsUpdate = true; }; W.flag(0); }
+  { const eau = voda(scene, trysk.map(([x, y, z, h]) => [x, y, z, h * 1.1])); W.flag = (t) => eau(t); W.flag(0); }
   // --- le stade : quatre pylones d'eclairage et des tribunes
   { const cx = 130, cz = -562; for (const [q, r] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = cx + q * 62, z = cz + r * 52; if (W.road(x, z) > -2) continue; const y = gy(x, z); block({ ...PL, x, z, w: .9, d: .9, ang: 0, h: 27, y0: y, col: '#c9ced2', roof: 'flat', rcol: '#c9ced2' }); block({ ...PL, x, z, w: 6, d: .6, ang: Math.atan2(-q, r) , h: 3.4, y0: y + 26, col: '#eef3f6', roof: 'flat', rcol: '#c9ced2', solid: false, open: 1 }); } }
 

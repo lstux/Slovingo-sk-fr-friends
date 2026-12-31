@@ -27,6 +27,14 @@ const LUDIA = {
   krtko: { h: 1.4, a: 'krtko_c1', b: 'krtko_c2', krok: 1, ide: .8, kraj: 'po', v: ['Soľ nad zlato!', 'Le sel vaut mieux que l’or !'] },
   hasic: { h: 1.75, a: 'hasic_c1', b: 'hasic_c2', krok: 1, ide: 1, kraj: 'po', v: ['Nikde nehorí. Dobrý deň!', 'Rien ne brûle nulle part. Bonne journée !'] },
   straka: { h: 1.65, a: 'straka_c1', b: 'straka_c2', krok: 1, ide: .9, kraj: 'po', v: ['Dnes večer hrám v divadle.', 'Ce soir, je joue au théâtre.'] },
+  rybar: { h: 1.7, a: 'rybar_c1', b: 'rybar_c2', krok: 1, ide: 1, kraj: 'sm pn', v: ['Dnes ráno som chytil tri kraby.', 'Ce matin, j’ai pêché trois crabes.'] },
+  pracka: { h: 1.75, a: 'pracka_c1', b: 'pracka_c2', krok: 1, ide: .9, kraj: 'pn', v: ['Idem prať do práčovne.', 'Je vais laver mon linge au lavoir.'] },
+  strojnik: { h: 1.6, a: 'strojnik_c1', b: 'strojnik_c2', krok: 1, ide: 1, kraj: 'pn', v: ['Lokomotíva už pije vodu.', 'La locomotive est en train de boire.'] },
+  plavcica: { h: 1.5, a: 'plavcica_c1', b: 'plavcica_c2', krok: 1, ide: 1.2, kraj: 'sm', v: ['Voda je super! Poďte aj vy!', 'L’eau est super bonne ! Venez, vous aussi !'] },
+  tkac: { h: 1.6, a: 'tkac_c1', b: 'tkac_c2', krok: 1, ide: 1, kraj: 'ly', v: ['Nesiem hodváb z Croix-Rousse.', 'J’apporte de la soie de la Croix-Rousse.'] },
+  kuchar: { h: 1.8, a: 'kuchar_c1', b: 'kuchar_c2', krok: 1, ide: .9, kraj: 'ly', v: ['Stôl pre štyroch? Poďte!', 'Une table pour quatre ? Venez !'] },
+  babkar: { h: 1.7, a: 'babkar_c1', b: 'babkar_c2', krok: 1, ide: .9, kraj: 'ly', v: ['Začíname o piatej!', 'Le spectacle commence à cinq heures !'] },
+  lev: { h: 1.95, a: 'lev_c1', b: 'lev_c2', krok: 1, ide: .8, kraj: 'ly', v: ['Ja som tu doma.', 'Ici, je suis chez moi.'] },
   mato2: { h: 1.95, a: 'mato_boxes', ide: .9, who: 'mato', leto: 1, v: ['Sťahujem sa.', 'Je déménage.'] },
   veverica: { h: 1.5, a: 'veverica_a', b: 'veverica_b', ide: .9, leto: 1, v: ['Psst, malý spí.', 'Chut, le petit dort.'] },
   pudel: { h: 1.45, a: 'pudel_a', ide: 2.3, leto: 1, v: ['Meškám!', 'Je suis en retard !'] },
@@ -65,9 +73,9 @@ const LUDIA = {
 };
 
 export async function buildWalkers(W, scene, places, few) {
-  const pl = W.K.zima ? '_zima' : ['or', 'tn', 'bo', 'po'].includes(W.K.id) ? '_' + W.K.id : '';
+  const pl = W.K.id === 'ly' ? '_ly' : W.K.franc ? '_fr' : W.K.zima ? '_zima' : ['or', 'tn', 'bo', 'po'].includes(W.K.id) ? '_' + W.K.id : '';
   const [A, tex] = await Promise.all([fetch(`data/chodci${pl}.json`).then((r) => r.json()), new Promise((ok, no) => new THREE.TextureLoader().load(`art/tex/chodci${pl}.webp`, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, no))]);
-  const city = W.K.mesto, zi = W.K.zima, ok = (d) => !(zi ? d.leto : d.zima) && (!d.kraj || d.kraj === W.K.id), IDU = Object.values(LUDIA).filter((d) => d.ide && ok(d)), MIEST = IDU.filter((d) => d.kraj), STOJA = Object.values(LUDIA).filter((d) => !d.ide && ok(d)); for (const k in LUDIA) LUDIA[k].who ||= k;
+  const city = W.K.mesto, zi = W.K.zima, ok = (d) => !(zi ? d.leto : d.zima) && (!d.kraj || d.kraj.split(' ').includes(W.K.id)), IDU = Object.values(LUDIA).filter((d) => d.ide && ok(d)), MIEST = IDU.filter((d) => d.kraj), STOJA = Object.values(LUDIA).filter((d) => !d.ide && ok(d)); for (const k in LUDIA) LUDIA[k].who ||= k;
   const house = (x, z, m) => W.solids.near(x, z).some((b) => { if (b.bas !== undefined) return false; const c = Math.cos(b.a), s = Math.sin(b.a), u = x - b.x, v = z - b.z; return Math.abs(u * c + v * s) < b.w / 2 + m && Math.abs(v * c - u * s) < b.d / 2 + m; });
   const free = (x, z, m = .55) => !house(x, z, m) && W.water(x, z) < -1.2 && !W.trees.near(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < t.r + .45), gy = W.teren || W.height;
   // --- les trottoirs : des bouts de chemin libres, de chaque cote des rues (au milieu dans les rues pietonnes)
@@ -87,7 +95,8 @@ export async function buildWalkers(W, scene, places, few) {
   /** Fait vivre tout le monde ; renvoie qui veut parler (la voiture est arretee a cote) et qui vient de sauter. */
   function update(dt, car, cam, t) {
     let talk = null, jump = null, best = 7; right.setFromMatrixColumn(cam.matrixWorld, 0); const s = Math.sin(car.yaw), c = Math.cos(car.yaw), sp = car.v, S = Math.sign(sp) || 1, up = W.na;
-    if (!started && runs.length) { started = true; for (const g of crowd) { g.off = spawn(g, car.x, car.z, 12, 125) ? 0 : 1; g.grow = 1; } }
+    if (!started && runs.length) { started = true; for (const g of crowd) { g.off = spawn(g, car.x, car.z, 12, 125) ? 0 : 1; g.grow = 1; }
+      const b = !zi && crowd[0]; if (b && (spawn(b, car.x, car.z, 10, 30) || spawn(b, car.x, car.z, 6, 125))) { b.d = LUDIA.bobor; b.fix = 1; b.grow = 1; } /* l'été aussi, chaque monde a son castor employé municipal, posté près du départ */ }
     L.forEach((g, k) => { let dx = g.x - car.x, dz = g.z - car.z, D = Math.hypot(dx, dz); const d = g.d;
       if (!g.fix && !g.host && (g.off || D > 140)) { if (Math.random() < .12) g.off = spawn(g, car.x + s * sp * 2.5, car.z + c * sp * 2.5, 75, 125) ? 0 : 1; if (g.off) { at.aS.setX(k, 0); return; } dx = g.x - car.x; dz = g.z - car.z; D = Math.hypot(dx, dz); }
       if (D > 260) { at.aP.setXYZ(k, g.x, g.y, g.z); return; }
