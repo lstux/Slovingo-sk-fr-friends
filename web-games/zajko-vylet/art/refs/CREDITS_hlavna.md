@@ -14,3 +14,5 @@ Toutes de Ladislav Luppa ([Luppus](https://commons.wikimedia.org/wiki/User:Luppu
 - `ke_hl_3.jpg`, n° 33 : [Košice - pam. budova - Hlavná 33.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_33.jpg), CC BY-SA 4.0
 - `ke_hl_3.jpg`, n° 44 : [Košice - pam. budova - Hlavná ul. 44.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._44.jpg), CC BY-SA 4.0
 - `ke_hl_3.jpg`, n° 41 : [Košice - pam. budova - Hlavná ul. 41.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._41.jpg), CC BY-SA 4.0
+
+Les dessins qui en sont tirés (`art/sources/ke_hl*_src.png`, `art/tex/ke_fasady.webp`) sont partagés sous la même licence, CC BY-SA 4.0.
