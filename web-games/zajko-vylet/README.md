@@ -76,6 +76,8 @@ Mélodies originales, sauf *Tichá noc* (F. X. Gruber, 1818) et *Rolničky* (J. 
 - « Fin de journée » (`svetlo`) change le soleil, le ciel et le brouillard ; ignoré à Noël. `?vecer` pour forcer.
 - À Noël, la famille en manteaux vient de `objemy_zima` et `rodina_zima` (planches `vz_*`), les passants de `chodci_zima`.
 
+- Pour tout le monde (Košice à Noël) : s’arrêter trois secondes près du grand sapin lance un feu d’artifice (`js/ohnostroj.js`).
+
 ## Le mode cadeau (Košice à Noël)
 
 - `python3 tools/darcek.py conf.json dossier` fabrique une page à part : un paquet à ouvrir, un petit mot, un survol de Košice, huit paquets cachés, un feu d'artifice à la fin. Interface en slovaque.
