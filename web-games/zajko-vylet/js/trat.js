@@ -51,15 +51,13 @@ function rails(W, scene, voies, zima) {
   const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.receiveShadow = true; scene.add(m);
 }
 
-/** La voiture : caisse verte à filets dorés, baies crème, toit à lanterneau et perche. Les peintures sont faites ici, au canvas. */
+/** La voiture : caisse verte à filets dorés, baies crème, toit à lanterneau et perche. Les faces sont des dessins. */
 function vuz(zima) {
   const tram = new THREE.Group(), lam = (c) => new THREE.MeshLambertMaterial({ color: c });
-  const paint = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return new THREE.MeshLambertMaterial({ map: t, emissive: zima ? 0x1c1a12 : 0x000000, emissiveMap: zima ? t : null }); };
-  const GREEN = '#1f4a38', GOLD = '#d9b45a', CREAM = '#ece3c8', glass = (g, x, y, w, h) => { g.fillStyle = CREAM; g.fillRect(x - 5, y - 5, w + 10, h + 10); const k = g.createLinearGradient(x, y, x + w, y + h); k.addColorStop(0, zima ? '#ffe9a8' : '#8fb0c4'); k.addColorStop(1, zima ? '#e8b25c' : '#34495c'); g.fillStyle = k; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(x + w * .12, y); g.lineTo(x + w * .34, y); g.lineTo(x + w * .12, y + h * .55); g.fill(); };
-  const panel = (g, x, y, w, h) => { g.strokeStyle = GOLD; g.lineWidth = 3; g.strokeRect(x + 7, y + 7, w - 14, h - 14); };
-  const bok = paint(1024, 270, (g, w, h) => { g.fillStyle = GREEN; g.fillRect(0, 0, w, h); for (let i = 0; i < 6; i++) { const x = 34 + i * 162; glass(g, x + 14, 30, 118, 112); g.fillStyle = CREAM; g.fillRect(x + 14, 60, 118, 6); } g.fillStyle = GOLD; g.fillRect(0, 160, w, 5); panel(g, 10, 170, 250, 92); panel(g, 764, 170, 250, 92); panel(g, 270, 170, 484, 92); g.fillStyle = GOLD; g.font = '800 54px "Baloo 2",Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CASSOVIA', w / 2, 219); });
-  const celo = paint(256, 270, (g, w, h) => { g.fillStyle = GREEN; g.fillRect(0, 0, w, h); glass(g, 18, 34, 46, 108); glass(g, 80, 30, 96, 108); glass(g, 192, 34, 46, 108); g.fillStyle = GOLD; g.fillRect(0, 160, w, 5); panel(g, 6, 170, 244, 92); g.fillStyle = GOLD; g.font = '800 42px "Baloo 2",Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('104', w / 2, 219); });
-  const green = lam(0x1f4a38), dark = lam(0x222528), roof = lam(zima ? 0xe9f0f8 : 0x3f5a4c), gold = lam(0xd9b45a), iron = lam(0x55595e);
+  // les quatre faces dessinees (tools/import_kulisy.py)
+  const face = (n) => { const x = new THREE.TextureLoader().load(`art/tex/ke_tram_${n}.webp`); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return new THREE.MeshLambertMaterial({ map: x, emissive: zima ? 0x3a3222 : 0x000000, emissiveMap: zima ? x : null }); };
+  const bok = face('bok'), celo = face('celo'), vlavo = face('vlavo'), vpravo = face('vpravo');
+  const green = lam(0x1f4a38), dark = lam(0x222528), roof = lam(zima ? 0xe9f0f8 : 0x93a88c), gold = lam(0xd9b45a), iron = lam(0x55595e);
   const add = (geo, mat, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = true; tram.add(o); return o; };
   const box = (sx, sy, sz, mat, x, y, z) => add(new THREE.BoxGeometry(sx, sy, sz), mat, x, y, z);
   const body = L - 1.8, Y0 = .62, H = 2.15;
@@ -67,11 +65,9 @@ function vuz(zima) {
   // les deux plateformes, à pans coupés : la voiture est la même des deux côtés
   for (const q of [-1, 1]) {
     const x0 = q * body / 2, x1 = q * L / 2, z1 = W2 * .68, m = (a, b, mat) => { const dx = b[0] - a[0], dz = b[1] - a[1], o = add(new THREE.PlaneGeometry(Math.hypot(dx, dz), H), mat, (a[0] + b[0]) / 2, Y0 + H / 2, (a[1] + b[1]) / 2, Math.atan2(-dz, dx)); return o; };
-    const A = [x0, q * W2], B = [x1, q * z1], C = [x1, -q * z1], D = [x0, -q * W2]; m(A, B, green); m(B, C, celo); m(C, D, green);
-    for (const [a, b] of [[A, B], [C, D]]) { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), g = add(new THREE.PlaneGeometry(l * .7, .85), lam(zima ? 0xf0c46a : 0x41586c), (a[0] + b[0]) / 2 + dz / l * .012, Y0 + 1.5, (a[1] + b[1]) / 2 - dx / l * .012, Math.atan2(-dz, dx)); g.castShadow = false; }
+    const A = [x0, q * W2], B = [x1, q * z1], C = [x1, -q * z1], D = [x0, -q * W2]; m(A, B, vpravo); m(B, C, celo); m(C, D, vlavo);
     box(.9, .1, W2 * 1.7, roof, q * (L / 2 - .48), Y0 + H + .05, 0);
     box(.18, .2, 1.9, dark, q * (L / 2 + .12), .6, 0);                                    // tampon
-    add(new THREE.SphereGeometry(.13, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff2c0 }), q * (L / 2 + .02), Y0 + .42, 0);   // phare
   }
   box(body + .5, .14, W2 * 2 + .16, roof, 0, Y0 + H + .07, 0); box(body - .9, .3, 1.35, green, 0, Y0 + H + .28, 0); box(body - .7, .1, 1.6, roof, 0, Y0 + H + .48, 0);
   box(body + .06, .07, W2 * 2 + .05, gold, 0, Y0 + .05, 0);

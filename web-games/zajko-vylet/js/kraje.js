@@ -19,7 +19,7 @@ const KE = [
   { id: 'jakab', p: [335, -115], r: 34, sk: 'Jakabov palác', fr: 'le palais Jakab', who: 'andrea-think', line: ['Vyzerá ako malý hrad.', 'On dirait un petit château.'] },
   { id: 'park', p: [470, -205], r: 50, sk: 'Mestský park', fr: 'le parc municipal', who: 'gab-bravo', line: ['Dáme si zmrzlinu?', 'On se prend une glace ?'] },
   { id: 'stanica', p: [600, -150], r: 50, sk: 'Železničná stanica', fr: 'la gare', who: 'gab-content', line: ['Odtiaľto ide vlak do Bratislavy.', 'D’ici, il y a un train pour Bratislava.'] },
-  { id: 'maraton', p: [-190, -560], r: 60, sk: 'Námestie Maratónu mieru', fr: 'la place du Marathon de la paix', who: 'gab-bravo', line: ['Tu sa beží najstarší maratón v Európe!', 'C’est ici que se court le plus vieux marathon d’Europe !'] },
+  { id: 'maraton', p: [-290, -712], r: 55, sk: 'Námestie Maratónu mieru', fr: 'la place du Marathon de la paix', who: 'gab-bravo', line: ['Tu sa beží najstarší maratón v Európe!', 'C’est ici que se court le plus vieux marathon d’Europe !'] },
   { id: 'domin', p: [-240, 14], r: 34, sk: 'Dominikánske námestie', fr: 'la place des Dominicains, et son marché', who: 'andrea-content', line: ['Kúpime čerstvé jablká?', 'On achète des pommes fraîches ?'] },
   { id: 'aupark', p: [160, 335], r: 50, sk: 'Námestie osloboditeľov', fr: 'la place des Libérateurs', who: 'andrea-think', line: ['Pozor na električky!', 'Attention aux tramways !'] },
 ];
