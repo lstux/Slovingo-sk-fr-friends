@@ -69,3 +69,5 @@ Toutes (sauf le n° 65, voir sa ligne) de Ladislav Luppa ([Luppus](https://commo
 
 Les dessins qui en sont tirés (`art/sources/ke_hl*_src.png`, `art/tex/ke_fasady.webp`) sont partagés sous la même licence, CC BY-SA 4.0.
 - ke_tram.jpg : « Košice, Hlavná ulica 3.JPG », Bubamara, CC BY 2.5, https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice,_Hlavn%C3%A1_ulica_3.JPG (recadrée)
+
+- ke_marche_photo.jpg : ZemplinTemplar, Wikimedia Commons, CC BY-SA 4.0, « Christmas market and market stalls on the Main street in Košice (December 2025) 15 » (recadrée).
