@@ -71,3 +71,7 @@ Les dessins qui en sont tirés (`art/sources/ke_hl*_src.png`, `art/tex/ke_fasady
 - ke_tram.jpg : « Košice, Hlavná ulica 3.JPG », Bubamara, CC BY 2.5, https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice,_Hlavn%C3%A1_ulica_3.JPG (recadrée)
 
 - ke_marche_photo.jpg : ZemplinTemplar, Wikimedia Commons, CC BY-SA 4.0, « Christmas market and market stalls on the Main street in Košice (December 2025) 15 » (recadrée).
+
+## Námestie Maratónu mieru
+- Musée : « East Slovak Museum in Košice - main (historic) building… front facade (October 2017) 01 », ZemplinTemplar, CC BY-SA 4.0, Wikimedia Commons.
+- Statue : « Košice 17 Slovakia25 à 27 », Ing.Mgr.Jozef Kotulič, CC BY-SA 4.0, Wikimedia Commons.
