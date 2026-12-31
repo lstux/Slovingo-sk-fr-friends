@@ -1,6 +1,6 @@
 # Photos de la Hlavná, Košice (Wikimedia Commons, recadrées et redressées)
 
-Toutes de Ladislav Luppa ([Luppus](https://commons.wikimedia.org/wiki/User:Luppus)). Les planches `ke_hl_*.jpg` et `vh_*.jpg`, tirées de ces photos, suivent la même licence.
+Toutes (sauf le n° 65, voir sa ligne) de Ladislav Luppa ([Luppus](https://commons.wikimedia.org/wiki/User:Luppus)). Les planches `ke_hl_*.jpg` et `vh_*.jpg`, tirées de ces photos, suivent la même licence.
 
 - `ke_hl_1.jpg`, n° 40 : [Košice - pam. budova - Hlavná 40.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_40.jpg), CC BY-SA 4.0
 - `ke_hl_1.jpg`, n° 32 : [Košice - pam. budova - Hlavná ul. 32.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._32.jpg), CC BY-SA 4.0
@@ -50,5 +50,21 @@ Toutes de Ladislav Luppa ([Luppus](https://commons.wikimedia.org/wiki/User:Luppu
 - `ke_hl_12.jpg`, n° 12 : [Košice - pam. budova - Hlavná 12.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_12.jpg)
 - `ke_hl_12.jpg`, n° 8 : [Košice - pam. budova - Hlavná ul. 8.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._8.jpg)
 - `ke_hl_12.jpg`, n° 10 : [Košice - pam. budova - Hlavná 10.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_10.jpg)
+- `ke_hl_13.jpg`, n° 58 : [Košice - pam. budova - Hlavná 58.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_58.jpg), CC BY-SA 4.0
+- `ke_hl_13.jpg`, n° 60 : [Košice - pam. budova - Hlavná ul. 60.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._60.jpg), CC BY-SA 4.0
+- `ke_hl_13.jpg`, n° 62 : [Košice - pam. budova - Hlavná 62.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_62.jpg), CC BY-SA 4.0
+- `ke_hl_13.jpg`, n° 64 : [Košice - pam. budova - Hlavná ul. 64.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._64.jpg), CC BY-SA 4.0
+- `ke_hl_14.jpg`, n° 66 : [Košice - pam. budova - Hlavná ul. 66.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._66.jpg), CC BY-SA 4.0
+- `ke_hl_14.jpg`, n° 68 : [Košice - pam. budova - Hlavná ul. 68.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._68.jpg), CC BY-SA 4.0
+- `ke_hl_14.jpg`, n° 70 : [Košice - pam. budova - Hlavná 70.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_70.jpg), CC BY-SA 4.0
+- `ke_hl_15.jpg`, n° 72 : [Košice - pam. budova - Hlavná 72.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_72.jpg), CC BY-SA 4.0
+- `ke_hl_15.jpg`, n° 74 : [Košice - pam. budova - Hlavná 74.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_74.jpg), CC BY-SA 4.0
+- `ke_hl_15.jpg`, n° 75 : [Košice - pam. budova - Hlavná ul. 75.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._75.jpg), CC BY-SA 4.0
+- `ke_hl_15.jpg`, n° 77 : [Košice - pam. budova - Hlavná 77.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_77.jpg), CC BY-SA 4.0
+- `ke_hl_15.jpg`, n° 79 : [Košice - pam. budova - Hlavná 79.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_79.jpg), CC BY-SA 4.0
+- `ke_hl_16.jpg`, n° 67 : [Košice - pam. budova - Hlavná 67.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_67.jpg), CC BY-SA 4.0
+- `ke_hl_16.jpg`, n° 69 : [Košice - pam. budova - Hlavná ul. 69.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._69.jpg), CC BY-SA 4.0
+- `ke_hl_16.jpg`, n° 71 : [Košice - pam. budova - Hlavná ul. 71.jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_pam._budova_-_Hlavn%C3%A1_ul._71.jpg), CC BY-SA 4.0
+- `ke_hl_16.jpg`, n° 65 : [Košice - Hlavná (Main Street) - Levočský dom (Levoča House), 15th century, oldest continuously operating inn of the city (December 2025).jpg](https://commons.wikimedia.org/wiki/File:Ko%C5%A1ice_-_Hlavn%C3%A1_%28Main_Street%29_-_Levo%C4%8Dsk%C3%BD_dom_%28Levo%C4%8Da_House%29%2C_15th_century%2C_oldest_continuously_operating_inn_of_the_city_%28December_2025%29.jpg), CC BY-SA 4.0
 
 Les dessins qui en sont tirés (`art/sources/ke_hl*_src.png`, `art/tex/ke_fasady.webp`) sont partagés sous la même licence, CC BY-SA 4.0.
