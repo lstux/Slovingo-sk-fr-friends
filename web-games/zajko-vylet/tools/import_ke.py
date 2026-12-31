@@ -92,7 +92,18 @@ def city():
     jf = B[738:957, 172:413].copy(); gr = (jf[..., 1] > jf[..., 2] + 10); gr[34:] = False; jf[gr, 3] = 0; _, lb, st, _ = cv2.connectedComponentsWithStats((jf[..., 3] > 128).astype(np.uint8)); jf[..., 3] *= lb == 1 + st[1:, 4].argmax()
     for k, o in {"div_front": B[148:443, 43:410], "div_bok": B[246:439, 452:640], "socha": B[60:204, 972:1046], "urban": B[126:448, 1305:1413], "arkady": B[372:448, 1211:1303], "jak_front": jf, "jak_veza": B[676:957, 58:177], "jak_bok": B[768:957, 462:754], "imak": B[499:962, 836:1166], "lampa": pick(B, 3, 1)}.items(): L.append((k, up(o.copy(), 2.4 if k not in ("div_front", "div_bok") else 2.2), 1))
     J = pack(L, 2048, "kosice"); json.dump({"r": J, "p": X}, open(f"{R}/data/kosice.json", "w"))
-    W = cut(f"{S}/ke_vianoce_src.png"); L = [(k, pick(W, i % 4, i // 4), 1) for i, k in enumerate(["chata1", "chata2", "chata3", "bok", "strom", "betlehem", "snehuliak", "hviezda"])]; b = L[3][1]; h = b.shape[0]; L[3] = ("strecha", b[2:int(h * .27), 14:-14], 1); L.append(("dosky", b[int(h * .36):-4, 34:-36], 1)); J = pack(L, 1600, "vianoce"); json.dump(J, open(f"{R}/data/vianoce.json", "w"))
+    vianoce()
+
+
+def vianoce():
+    """Le marche de Noel : sapin, creche... (ke_vianoce_src) et les sept chalets + la table haute (ke_trhy2_src), avec la place des enseignes."""
+    W = cut(f"{S}/ke_vianoce_src.png"); L = [(k, pick(W, i % 4, i // 4), 1) for i, k in enumerate(["bok", "strom", "betlehem", "snehuliak", "hviezda"], 3)]; b = L[0][1]; h = b.shape[0]; L[0] = ("strecha", b[2:int(h * .27), 14:-14], 1); L.append(("dosky", b[int(h * .36):-4, 34:-36], 1))
+    T = cut(f"{S}/ke_trhy2_src.png"); sig = {"s1": (209, 213, 130, "VARENÉ VÍNO"), "s2": (592, 180, 150, "KLOBÁSY"), "s3": (975, 210, 128, "LOKŠE"), "s4": (1351, 206, 140, "OZDOBY"), "s5": (209, 674, 128, "MEDOVINA"), "s6": (605, 668, 126, "HRAČKY"), "s7": (1020, 681, 148, "SYRY")}; N = {}
+    for i, k in enumerate(["s1", "s2", "s3", "s4", "s5", "s6", "s7", "stol"]):
+        o = pick(T, i % 4, i // 4); L.append((k, o, 1))
+        if k in sig:
+            x, y, w, m = sig[k]; q = cv2.matchTemplate(T[..., :3].astype(np.float32), o[..., :3].astype(np.float32), cv2.TM_SQDIFF, mask=np.dstack([(o[..., 3] > 200).astype(np.float32)] * 3)); _, _, (x0, y0), _ = cv2.minMaxLoc(q); N[k] = [round((x - x0) / o.shape[1], 4), round((y - y0) / o.shape[0], 4), round(w / o.shape[1], 4), m]
+    J = pack(L, 2048, "vianoce"); J["napisy"] = N; json.dump(J, open(f"{R}/data/vianoce.json", "w"), ensure_ascii=False)
 
 
 if __name__ == "__main__":
