@@ -1,4 +1,5 @@
 // Prešov : la Hlavná en fuseau, la cathedrale, Neptune, le palais Rákoczi, la porte Saint-Florian, Preško et le calvaire.
+import { voda } from './voda.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { board } from './priroda.js';
 import { nastroje } from './nastroje.js';
@@ -88,7 +89,7 @@ export function buildPresov(W, K, { gy, dome, base, pic, turned }) {
     for (const [X, Z, A] of W.D.kap) { if (W.road(X, Z) > -1.5) continue; const g = gy(X, Z), w = A > 30 ? 3.8 : 2.6, a = Math.atan2(1088 - Z, -632 - X), h = A > 30 ? 4.2 : 3.2; block({ ...PL, x: X, z: Z, w, d: w, ang: a, h: h + 2, y0: g - 2, col: B, roof: 'hip', rh: 1.5, over: .3, rt: 'roof', rcol: '#b04a35' }); for (const q of [-1, 1]) { const c = Math.cos(a), s = Math.sin(a), u = q * w * .42; deska({ x: X + c * w / 2 - s * u, z: Z + s * w / 2 + c * u, w: .24, d: .5, ang: a, h, y0: g, col: R, ...nad }); } okna(X + Math.cos(a) * (w / 2 + .02), Z + Math.sin(a) * (w / 2 + .02), a, w, 1, [g + .3], 1.1, 2, '#5b4636'); cross(X, Z, g + h + 1.3); } }
 
   // --- les jets d'eau
-  { const g = new THREE.ConeGeometry(.12, 1, 6, 1, true).translate(0, .5, 0), m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: 0xe9f6ff, transparent: true, opacity: .75, emissive: 0x9fc4dd, emissiveIntensity: .35, depthWrite: false }), trysk.length), M = new THREE.Matrix4(); m.frustumCulled = false; scene.add(m); W.flag = (t) => { trysk.forEach(([x, y, z, h, k], i) => { m.setMatrixAt(i, M.makeScale(1, h * (.75 + .25 * Math.sin(t * 2.3 + k * 1.7)), 1).setPosition(x, y, z)); }); m.instanceMatrix.needsUpdate = true; }; W.flag(0); }
+  { const eau = voda(scene, trysk.map(([x, y, z, h]) => [x, y, z, h * 1.1])); W.flag = (t) => eau(t); W.flag(0); }
   for (const m of Object.values(W.D.mosty)) most(m);
   void spire; void turned;
 }
