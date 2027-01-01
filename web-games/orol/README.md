@@ -1,6 +1,6 @@
 # Orol
 
-Vol arcade (mode Voltige) au-dessus des Tatras, décor en Three.js. Servir le dossier en HTTP (`python3 -m http.server`) : les modules ne marchent pas en `file://`.
+Vol arcade (mode Voltige) au-dessus des Tatras, décor en Three.js. Gaz réglables ; inclinaison du téléphone en option (HTTPS obligatoire). Servir le dossier en HTTP (`python3 -m http.server`) : les modules ne marchent pas en `file://`.
 
 `tatry.js` contient le vrai relief des Hautes Tatras (Sonny, CC BY 4.0) ; sans lui, les montagnes sont inventées. Pour le refaire :
 

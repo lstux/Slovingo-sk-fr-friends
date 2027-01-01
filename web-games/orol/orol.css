@@ -22,3 +22,7 @@ h1{font-size:38px;letter-spacing:.3em;text-indent:.3em}
 a{color:#9cf;font-size:13px}
 @media (max-height:430px){h1{font-size:26px}.help:not(#credit){display:none}.panel{padding:10px}.row{margin:6px 0}}
 @media (max-width:640px){#radio{top:auto;bottom:10px}#map{width:84px;height:84px}}
+#gas{position:fixed;left:max(8px,env(safe-area-inset-left));bottom:14px;width:52px;height:min(46vh,220px);padding:18px 0 22px;background:#0007;border-radius:26px;touch-action:none;cursor:pointer}
+#track{position:relative;width:6px;height:100%;margin:auto;background:#fff5;border-radius:3px}
+#knob{position:absolute;left:-13px;width:32px;height:32px;margin-bottom:-16px;border-radius:50%;background:#ffc928;border:2px solid #3a2200}
+#gas span{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:11px;font-weight:700}

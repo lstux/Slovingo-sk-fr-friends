@@ -133,15 +133,60 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('orol.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('orol.' + k, JSON.stringify(v)); } catch { /* navigation privée */ } },
 };
-const opt = { two: store.get('two', true), aid: store.get('aid', true), inv: store.get('inv', false) };
+const opt = { two: store.get('two', true), aid: store.get('aid', true), inv: store.get('inv', false), tilt: store.get('tilt', false) };
 function labels() {
   $('optPad').textContent = opt.two ? '🎮 2 pouces' : '🎮 1 doigt';
   $('optAid').textContent = 'Aide : ' + (opt.aid ? 'oui' : 'non');
-  $('optInv').textContent = 'Doigt en haut : ' + (opt.inv ? 'descendre' : 'monter');
+  $('optInv').textContent = (opt.tilt ? 'Pencher vers soi : ' : 'Doigt en haut : ') + (opt.inv ? 'descendre' : 'monter');
+  $('optTilt').textContent = opt.tilt ? '📱 Inclinaison' : '👆 Aux doigts';
+  $('optPad').hidden = opt.tilt;
 }
 for (const [id, k] of [['optPad', 'two'], ['optAid', 'aid'], ['optInv', 'inv']])
   $(id).onclick = () => { opt[k] = !opt[k]; store.set(k, opt[k]); labels(); };
 labels();
+
+/* ---------- gaz et inclinaison ---------- */
+let gas = 0.5, gasFinger = null;
+function setGas(v) { gas = clamp(v, 0, 1); $('knob').style.bottom = `${gas * 100}%`; $('gas').setAttribute('aria-valuenow', Math.round(gas * 100)); }
+const gasAt = e => { const b = $('track').getBoundingClientRect(); setGas((b.bottom - e.clientY) / b.height); };
+$('gas').addEventListener('pointerdown', e => { gasFinger = e.pointerId; try { $('gas').setPointerCapture(e.pointerId); } catch { /* déjà relâché */ } gasAt(e); });
+$('gas').addEventListener('pointermove', e => { if (e.pointerId === gasFinger) gasAt(e); });
+for (const t of ['pointerup', 'pointercancel']) $('gas').addEventListener(t, () => { gasFinger = null; });   // la manette reste où on la laisse
+setGas(gas);
+
+// on lit la gravité dans le repère de l'écran (paysage comme portrait) ; la première mesure sert de neutre
+const tilt = { roll: 0, pitch: 0, zero: null, seen: false, guard: 0 }, RAD = Math.PI / 180;
+function onTilt(e) {
+  if (e.beta == null || e.gamma == null) return;
+  const b = e.beta * RAD, g = e.gamma * RAD, a = (screen.orientation?.angle ?? window.orientation ?? 0) * RAD;
+  const x = -Math.cos(b) * Math.sin(g), y = Math.sin(b), z = Math.cos(b) * Math.cos(g);
+  const roll = Math.asin(clamp(-(x * Math.cos(a) - y * Math.sin(a)), -1, 1)) / RAD;
+  const pitch = Math.atan2(x * Math.sin(a) + y * Math.cos(a), z) / RAD;
+  const k = tilt.seen ? 0.5 : 1;
+  tilt.roll += (roll - tilt.roll) * k; tilt.pitch += (pitch - tilt.pitch) * k; tilt.seen = true;
+  tilt.zero ??= [tilt.roll, tilt.pitch];
+}
+const recentre = () => { tilt.zero = tilt.seen ? [tilt.roll, tilt.pitch] : null; };
+function tiltOff() { removeEventListener('deviceorientation', onTilt); clearTimeout(tilt.guard); $('centerBtn').hidden = true; }
+function noTilt(why) {
+  tiltOff(); opt.tilt = false; store.set('tilt', false); labels();
+  $('result').textContent = why; $('result').hidden = false;
+}
+async function tiltOn() {   // à appeler depuis un appui : l'iPhone demande la permission à ce moment-là
+  const D = window.DeviceOrientationEvent;
+  if (!D) return noTilt('Pas de capteur accessible ici (la page doit être en HTTPS).');
+  if (D.requestPermission) { try { if (await D.requestPermission() !== 'granted') return noTilt('Capteur refusé.'); } catch { return noTilt('Capteur refusé.'); } }
+  tiltOff(); tilt.seen = false; tilt.zero = null; addEventListener('deviceorientation', onTilt); $('centerBtn').hidden = false;
+  tilt.guard = setTimeout(() => { if (!tilt.seen) noTilt('Aucun capteur ne répond : retour aux doigts.'); }, 4000);
+}
+function tiltInput() {
+  if (!opt.tilt || !tilt.zero) return [0, 0];
+  const dead = (d, full) => Math.sign(d) * clamp((Math.abs(d) - 2.5) / (full - 2.5), 0, 1);
+  return [dead(tilt.roll - tilt.zero[0], 25), dead(tilt.pitch - tilt.zero[1], 18) * (opt.inv ? -1 : 1)];
+}
+$('centerBtn').onclick = recentre;
+$('optTilt').onclick = () => { opt.tilt = !opt.tilt; store.set('tilt', opt.tilt); labels(); $('result').hidden = true; if (opt.tilt) tiltOn(); else tiltOff(); };
+addEventListener('orientationchange', () => { tilt.seen = false; tilt.zero = null; });
 
 /* ---------- état ---------- */
 const bird = {};
@@ -154,7 +199,7 @@ place();
 
 function start(m) {
   mode = m; paused = false; time = score = next = taken = missed = hits = stun = clock = quiet = 0;
-  place(); $('menu').hidden = true; $('hud').hidden = false; $('result').hidden = true; $('resume').hidden = true;
+  place(); setGas(0.5); if (opt.tilt) tiltOn(); $('menu').hidden = true; $('hud').hidden = false; $('result').hidden = true; $('resume').hidden = true;
   say('start');
 }
 function pause() {
@@ -173,7 +218,7 @@ function finish() {
   $('result').hidden = false; $('menu').hidden = false; $('resume').hidden = true;
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => start(b.dataset.go));
-$('resume').onclick = () => { paused = false; $('menu').hidden = true; };
+$('resume').onclick = () => { paused = false; recentre(); $('menu').hidden = true; };
 $('pauseBtn').onclick = pause;
 $('mapBtn').onclick = () => { $('map').hidden = !$('map').hidden; };
 addEventListener('blur', pause);
@@ -202,7 +247,8 @@ function input() {
   const k = (...c) => c.some(x => keys.has(x)) ? 1 : 0;
   let tx = k('ArrowRight', 'KeyD') - k('ArrowLeft', 'KeyA', 'KeyQ');
   let up = k('ArrowUp', 'KeyW', 'KeyZ') - k('ArrowDown', 'KeyS');
-  for (const s of sticks.values()) {
+  const [lean, pull] = tiltInput(); tx += lean; up += pull;
+  for (const s of opt.tilt ? [] : sticks.values()) {
     if (s.kind !== 'climb') tx += clamp((s.x - s.x0) / RANGE, -1, 1);
     if (s.kind !== 'turn') up += clamp((s.y0 - s.y) / RANGE, -1, 1) * (opt.inv ? -1 : 1);
   }
@@ -211,6 +257,7 @@ function input() {
 
 /* ---------- vol ---------- */
 function update(dt) {
+  setGas(gas + ((keys.has('KeyR') || keys.has('ShiftLeft') ? 1 : 0) - (keys.has('KeyF') ? 1 : 0)) * dt * 0.8);
   time += dt; clock += dt; quiet += dt; stun = Math.max(0, stun - dt); steerCall += dt;
   let [tx, up] = input();
   const ring = RINGS[next];
@@ -235,7 +282,7 @@ function update(dt) {
   bird.turn += (tx - bird.turn) * Math.min(1, dt * 5);
   bird.climb += (up - bird.climb) * Math.min(1, dt * 5);
   bird.a = angle(bird.a + bird.turn * 1.6 * dt);
-  bird.speed += (clamp(30 - bird.climb * 8, 21, 40) - (stun ? 11 : 0) - bird.speed) * Math.min(1, dt * 2);
+  bird.speed += (clamp(16 + gas * 30 - bird.climb * 8, 12, 50) - (stun ? 11 : 0) - bird.speed) * Math.min(1, dt * 2);
   bird.x = clamp(bird.x + Math.cos(bird.a) * bird.speed * dt, 1, N - 2);
   bird.y = clamp(bird.y + Math.sin(bird.a) * bird.speed * dt, 1, N - 2);
   bird.z = Math.min(170, bird.z + bird.climb * 19 * dt);
@@ -474,7 +521,7 @@ function draw() {
       const x = ow / 2 + dir * ow * 0.4, y = oh * 0.45;
       octx.fillStyle = '#ffc928'; octx.beginPath(); octx.moveTo(x + dir * 26, y); octx.lineTo(x - dir * 8, y - 22); octx.lineTo(x - dir * 8, y + 22); octx.fill();
     }
-    for (const s of sticks.values()) {
+    for (const s of opt.tilt ? [] : sticks.values()) {
       octx.strokeStyle = '#fff8'; octx.lineWidth = 2; octx.beginPath(); octx.arc(s.x0, s.y0, RANGE, 0, TAU); octx.stroke();
       octx.fillStyle = '#fff9'; octx.beginPath();
       octx.arc(s.x0 + (s.kind === 'climb' ? 0 : clamp(s.x - s.x0, -RANGE, RANGE)), s.y0 + (s.kind === 'turn' ? 0 : clamp(s.y - s.y0, -RANGE, RANGE)), 20, 0, TAU); octx.fill();

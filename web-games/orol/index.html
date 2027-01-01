@@ -13,10 +13,12 @@
 <div id="hud" hidden>
   <div id="stats"><b id="time">0.0</b><span id="rings">0/12</span><span id="score">0 pt</span></div>
   <div id="btns">
+    <button id="centerBtn" aria-label="Recentrer l'inclinaison" hidden>⌖</button>
     <button id="mapBtn" aria-label="Carte">🗺️</button>
     <button id="pauseBtn" aria-label="Pause">⏸</button>
   </div>
   <div id="radio" hidden><img id="face" alt=""><div><b id="sk" lang="sk"></b><i id="fr"></i></div></div>
+  <div id="gas" role="slider" aria-label="Gaz" aria-valuemin="0" aria-valuemax="100"><div id="track"><div id="knob"></div></div><span>GAZ</span></div>
   <canvas id="map" width="160" height="160"></canvas>
 </div>
 
@@ -30,11 +32,12 @@
     <button id="resume" hidden>Reprendre</button>
   </div>
   <div class="row opts">
+    <button id="optTilt"></button>
     <button id="optPad"></button>
     <button id="optAid"></button>
     <button id="optInv"></button>
   </div>
-  <p class="help">Clavier : flèches ou ZQSD. Tactile : un manche naît sous le doigt. +3 s par choc, +5 s par anneau manqué.</p>
+  <p class="help">Clavier : flèches ou ZQSD. Gaz : la manette de gauche, ou R / F. Tactile : un manche naît sous le doigt. +3 s par choc, +5 s par anneau manqué.</p>
   <p id="credit" class="help" hidden>Relief : Sonny (<a href="https://sonny.4lima.de">sonny.4lima.de</a>), CC BY 4.0</p>
   <a href="../index.html">← Les autres jeux</a>
 </div>
