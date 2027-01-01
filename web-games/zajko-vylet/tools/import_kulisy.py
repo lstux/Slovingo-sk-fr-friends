@@ -22,7 +22,7 @@ def ecrit(o, nom, k):
     o = Image.fromarray(o); o.thumbnail((k, k)); o.save(f'{R}/art/tex/ke_{nom}.webp', quality=90); print(nom, o.size)
 
 
-for n, k in (('maraton', 1024), ('muzeum', 1536), ('stanica', 1536), ('park', 1536), ('aupark', 1536), ('pomnik', 1024)):
+for n, k in (('maraton', 1024), ('muzeum', 1536), ('stanica', 1536), ('park', 1536), ('aupark', 1536), ('pomnik', 1024), ('domky', 1536), ('miklus', 1536), ('basta', 1536)):
     o = decoupe(n); ys, xs = np.nonzero(o[..., 3]); ecrit(o[ys.min():ys.max() + 1, xs.min():xs.max() + 1], n, k)
 
 T = decoupe('tram')
