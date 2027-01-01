@@ -1,5 +1,5 @@
 """Les courses de « Zajko na vylete » : un circuit par region, trouve sur les vraies rues.
-python3 web-games/zajko-vylet/tools/preteky.py [images]  ->  data/preteky.json"""
+python3 web-games/zajko-vylet/tools/preteky.py [ke ba ...] [img]  ->  data/preteky.json (seules les villes citees sont refaites)"""
 import json,os,sys,numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
@@ -19,7 +19,8 @@ TR=dict(
 # coins ou la voiture ne passe pas (releves par le robot)
 BLOK=dict(ke=[(-125,72,30),(105,-420,26),(-81,-575,15),(235,-318,15),(262,-265,15)])
 COST=dict(hlavna=1,rychla=1,cesta=1,ulica=1.25,most=.9,polna=1.6,pesia=3.2,sluzba=5,dialnica=50); out={}
-for k,(f,sk,fr,wp) in TR.items():
+QUI=[a for a in sys.argv[1:] if a in TR]   # « preteky.py ke ba » : seulement ces villes, les autres courses restent
+for k,(f,sk,fr,wp) in [(q,TR[q]) for q in QUI or TR]:
     D=json.load(open(O+f)); P=[];E=[];C=[];own=[]
     for r,R in enumerate(D['roads']):
         p=np.array(R['p'],float); 
@@ -31,16 +32,16 @@ for k,(f,sk,fr,wp) in TR.items():
     P=np.array(P); own=np.array(own); bad={i for i in range(len(P)) for x,z,r in BLOK.get(k,[]) if np.hypot(P[i][0]-x,P[i][1]-z)<r}; EC=[(e,c) for e,c in zip(E,C) if not(e[0] in bad or e[1] in bad)]; E=[e for e,_ in EC]; C=[c for _,c in EC]; most=np.array([D['roads'][r]['k']=='most' for r in own]); T=cKDTree(P); ends=np.r_[True,own[1:]!=own[:-1]]|np.r_[own[1:]!=own[:-1],True]
     for i,j in T.query_pairs(4.2):
         if own[i]!=own[j] and (ends[i] or ends[j]) and not((most[i] and not ends[i]) or (most[j] and not ends[j])): E.append((i,j)); C.append(np.hypot(*(P[i]-P[j]))+.5)
-    if k=='ke':
-        import cv2; M=cv2.imread(O+'data/ke/cesty.png')[:,:,2]   # distance signee aux rues (128 = le bord, 0.8 m par pixel)
+    if k in ('ke','ba'):
+        import cv2; M=cv2.imread(O+f'data/{k}/cesty.png')[:,:,2]   # distance signee aux rues (128 = le bord, 0.8 m par pixel)
         def surface(a,b):
             q=a+(b-a)*np.linspace(0,1,int(np.hypot(*(b-a)))+2)[:,None]
-            return np.hypot(*(b-a))<14 or all(M[int((z+740)/.8),int((x+1040)/.8)]>=120 for x,z in q)   # un terre-plein, ca se franchit
+            return np.hypot(*(b-a))<14 or all(M[int((z+M.shape[0]*.4)/.8),int((x+M.shape[1]*.4)/.8)]>=120 for x,z in q)   # un terre-plein, ca se franchit
     for i in np.nonzero(ends)[0]:   # petits trous entre deux rues (places, parkings) : on les traverse, mais ca coute cher
         for j in T.query_ball_point(P[i],34):
             if own[j]!=own[i] and i not in bad and j not in bad and not(most[j] and not ends[j]):
-                # a Kosice, pas de raccourci par l'herbe : tout le saut doit rester au bord d'une rue
-                if k=='ke' and not surface(P[i],P[j]): continue
+                # aux vraies rues d'OpenStreetMap, pas de raccourci par l'herbe : tout le saut doit rester au bord d'une rue
+                if k in ('ke','ba') and not surface(P[i],P[j]): continue
                 E.append((i,j)); C.append(np.hypot(*(P[i]-P[j]))*4+6)
     E=np.array(E); G=coo_matrix((C,(E[:,0],E[:,1])),shape=(len(P),)*2).tocsr(); W=[T.query(w)[1] for w in wp]; path=[]
     # les ponts : le point le plus proche peut tomber sur le quai en dessous
@@ -61,7 +62,7 @@ for k,(f,sk,fr,wp) in TR.items():
             else: break
     path=cut; q=P[path]; mq=most[path]; keep=np.r_[True,np.hypot(*np.diff(q,axis=0).T)>.3]; q=q[keep]; mq=mq[keep]; s=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))]; t=np.arange(0,s[-1],3.); mq=np.interp(t,s,mq.astype(float))>.5; q=np.c_[np.interp(t,s,q[:,0]),np.interp(t,s,q[:,1])]
     out[k]=dict(sk=sk,fr=fr,km=round(s[-1]/1000,2),p=[[round(float(x),1),round(float(z),1)]+[1]*int(b) for (x,z),b in zip(q,mq)]); print(k,out[k]['km'],'km',len(q),'demi-tours',int(sum(np.dot(q[i+4]-q[i],q[i+8]-q[i+4])<0 for i in range(len(q)-8))))
-    if len(sys.argv)>1:
+    if 'img' in sys.argv:
         import cv2; X=P[:,0];Z=P[:,1]; x0,z0=X.min(),Z.min(); K=1100/max(X.max()-x0,Z.max()-z0); im=np.full((int((Z.max()-z0)*K)+20,int((X.max()-x0)*K)+20,3),255,np.uint8)
         px=lambda p:(int((p[0]-x0)*K)+10,int((p[1]-z0)*K)+10)
         for R in D['roads']: cv2.polylines(im,[np.array([px(p) for p in R['p']])],False,dict(hlavna=(60,160,240),most=(255,0,0),pesia=(220,170,220),sluzba=(225,225,225),polna=(150,200,200)).get(R['k'],(170,170,170)),2)
@@ -70,4 +71,5 @@ for k,(f,sk,fr,wp) in TR.items():
         cv2.imwrite(f'/tmp/r_{k}.jpg',im)
 # Bojnice : l'arrivee avant l'epingle entre les deux murs du chateau
 if 'bo' in out: P=out['bo']['p']; i=max(k for k,q in enumerate(P) if abs(q[0]-37.2)<1.2 and abs(q[1]+135.2)<1.6); out['bo']['p']=P[:i+1]; out['bo']['km']=3.0
+if QUI: out={**json.load(open(O+'data/preteky.json')),**out}
 json.dump(out,open(O+'data/preteky.json','w'),separators=(',',':'),ensure_ascii=False)

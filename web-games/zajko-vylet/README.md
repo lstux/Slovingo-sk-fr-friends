@@ -17,7 +17,7 @@ Balade libre en 3D (Three.js) autour de Spišský hrad. PC : clavier, souris, ma
 
 - Régions : `js/kraje.js` (départ, lieux, répliques). `ke` = Košice, `kez` = Košice à Noël (`js/zima.js` : neige, lumières, sapin, marché). `?m=ke` ouvre directement une région.
 - Données : `data/ke/`, fabriquées par `tools/mapa_ke.py` puis `tools/svet_ke.py` à partir de vues OpenStreetMap (Overpass turbo). Murs et toits des 2953 bâtiments dans `domy.bin`, dessinés par `js/mesto.js`.
-- Rues de Košice : les vrais axes d’OpenStreetMap, `tools/rues_osm.py export.json` (export Overpass « données brutes ») remplace les rues relevées sur image, recule les murs qui les bouchent ; relancer `tools/preteky.py` ensuite.
+- Rues de Košice et de Bratislava : les vrais axes d’OpenStreetMap, `tools/rues_osm.py ke|ba export.json` (export Overpass « données brutes ») remplace les rues relevées sur image, recule les murs qui les bouchent, raccorde les ponts ; relancer `tools/preteky.py ke` ou `ba` ensuite.
 - Monuments, façades et marché de Noël : planches `ke_*`, découpées par `tools/import_ke.py` → `kosice.webp`, `hlavna.webp`, `panel.webp`, `verejne.webp`, `vianoce.webp`. `js/mesto.js` les colle sur des volumes (`pic`) ou les tourne en volume (`turned`). Prompts : `python3 tools/prompts_ke.py page.html`.
 
 ## Bratislava, courses et passants
