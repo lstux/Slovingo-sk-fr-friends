@@ -1,12 +1,11 @@
-/* Orol — jeu de vol arcade : un aigle au-dessus de montagnes inspirées des Tatras.
- * Relief « voxel » (carte de hauteurs 512×512 dessinée colonne par colonne), sans bibliothèque.
+/* Orol — jeu de vol arcade : un aigle au-dessus des Tatras. Décor en Three.js (maillage éclairé).
+ * Relief : tatry.js (réel, fabriqué par tools/tatry.py) s'il est là, sinon des montagnes inventées.
  * Version web indépendante du prototype ESP32-P4. */
-'use strict';
-(() => {
-const N = 512, M = N - 1, TAU = Math.PI * 2;
+import * as THREE from './vendor/three.module.min.js';
+
+const N = 512, TAU = Math.PI * 2;
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const wrap = d => ((d % N) + N * 1.5) % N - N / 2;          // écart le plus court sur la carte qui boucle
 const angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 /* ---------- relief ---------- */
@@ -22,64 +21,90 @@ function noise(period, seed) {
   };
 }
 
-// la boucle des vallées : le parcours des anneaux la suit
-const LOOP = [[100,120],[190,70],[290,110],[390,80],[440,180],[380,260],[440,370],[360,440],[250,390],[150,440],[70,340],[140,240]];
-const path = [];
-for (let i = 0; i < LOOP.length; i++) {
-  const p = k => LOOP[(i + k + LOOP.length) % LOOP.length];
-  for (let t = 0; t < 1; t += 1 / 40) {
-    const c = j => 0.5 * (2 * p(0)[j] + (p(1)[j] - p(-1)[j]) * t +
-      (2 * p(-1)[j] - 5 * p(0)[j] + 4 * p(1)[j] - p(2)[j]) * t * t +
-      (3 * p(0)[j] - p(-1)[j] - 3 * p(1)[j] + p(2)[j]) * t * t * t);
-    path.push([c(0), c(1)]);
+// boucle des anneaux : fournie par le relief réel, sinon tracée dans les vallées inventées
+const real = window.TATRY;
+function spline(pts) {
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const p = k => pts[(i + k + pts.length) % pts.length];
+    for (let t = 0; t < 1; t += 1 / 40) out.push([0, 1].map(j => 0.5 * (2 * p(0)[j] + (p(1)[j] - p(-1)[j]) * t +
+      (2 * p(-1)[j] - 5 * p(0)[j] + 4 * p(1)[j] - p(2)[j]) * t * t + (3 * p(0)[j] - p(-1)[j] - 3 * p(1)[j] + p(2)[j]) * t * t * t)));
   }
+  return out;
 }
+const path = real ? real.loop : spline([[100,120],[190,70],[290,110],[390,80],[440,180],[380,260],[440,370],[360,440],[250,390],[150,440],[70,340],[140,240]]);
 
-const H = new Float32Array(N * N), C = new Uint32Array(N * N);
-const WATER = 34;
+const H = new Float32Array(N * N), COL = new Uint8Array(N * N * 3), TREE = [];
+const WATER = real ? -1 : 6;
+const fine = noise(200, 71), patch = noise(60, 83);
 (function build() {
-  const dist = new Float32Array(N * N).fill(999);
-  for (const [px, py] of path)
-    for (let y = -100; y <= 100; y++) for (let x = -100; x <= 100; x++) {
-      const i = (((py + y) | 0) & M) * N + (((px + x) | 0) & M), d = Math.hypot(x, y);
-      if (d < dist[i]) dist[i] = d;
+  let metres = null;
+  if (real) {
+    const b = atob(real.data), u = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    metres = new Int16Array(u.buffer);
+    const low = metres.reduce((a, v) => Math.min(a, v), 1e9), k = 1.9 / (real.side / N);   // relief un peu accentué
+    for (let i = 0; i < N * N; i++) H[i] = (metres[i] - low) * k;
+  } else {
+    const dist = new Float32Array(N * N).fill(999);
+    for (const [px, py] of path)
+      for (let y = -50; y <= 50; y++) for (let x = -50; x <= 50; x++) {
+        const xx = (px + x) | 0, yy = (py + y) | 0;
+        if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
+        const d = Math.hypot(x, y); if (d < dist[yy * N + xx]) dist[yy * N + xx] = d;
+      }
+    const oct = [noise(6, 11), noise(12, 23), noise(25, 37), noise(52, 41), noise(104, 53)];
+    const wx = noise(14, 5), wy = noise(14, 9), lake = noise(9, 97);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const qx = x + (wx(x, y) - 0.5) * 40 + N, qy = y + (wy(x, y) - 0.5) * 40 + N;      // crêtes tordues, moins régulières
+      let h = 0, amp = 1, weight = 1, tot = 0;
+      for (const o of oct) {
+        let v = 1 - Math.abs(2 * o(qx, qy) - 1); v *= v;
+        h += v * amp * weight; tot += amp; weight = clamp(v * 1.6, 0.25, 1); amp *= 0.5;
+      }
+      h = Math.pow(h / tot, 1.5) * 118;
+      const t = clamp((dist[y * N + x] - 7) / 48, 0, 1), k = t * t * (3 - 2 * t);
+      const floor = 9 + oct[1](x, y) * 7 - (lake(x, y) > 0.7 ? 9 : 0);
+      H[y * N + x] = Math.max(WATER, floor + Math.max(0, h - 6) * k);
     }
-  const oct = [noise(5, 11), noise(11, 23), noise(23, 37), noise(48, 41), noise(96, 53)];
-  const fine = noise(200, 71), lake = noise(9, 97);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    let h = 0, amp = 1, tot = 0;
-    for (let o = 0; o < 5; o++) {
-      let v = oct[o](x, y);
-      if (o < 3) v = 1 - Math.abs(2 * v - 1);               // crêtes
-      h += v * amp; tot += amp; amp *= 0.52;
-    }
-    h = Math.pow(h / tot, 2.2) * 290;
-    const t = clamp((dist[y * N + x] - 22) / 72, 0, 1) * clamp(dist[y * N + x] / 110 + 0.35, 0, 1), k = t * t * (3 - 2 * t);
-    const floor = 40 + oct[2](x, y) * 22 - (lake(x, y) > 0.68 ? 22 : 0);
-    H[y * N + x] = clamp(floor + (h - floor) * k, WATER, 240);
   }
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const random = rng(5);
+  let top = 0; for (const h of H) top = Math.max(top, h);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const i = y * N + x, h = H[i], n = fine(x, y);
-    const dx = H[y * N + ((x + 1) & M)] - H[y * N + ((x - 1) & M)];
-    const dy = H[((y + 1) & M) * N + x] - H[((y - 1) & M) * N + x];
-    const slope = Math.hypot(dx, dy);
-    let c;
-    if (h <= WATER) c = [44, 106, 140];
-    else if (h > 150 + n * 50 && slope < 22) c = [232, 238, 246];       // neige
-    else if (slope > 11 || h > 135) c = [128 + n * 34, 122 + n * 30, 118 + n * 28];  // granite
-    else if (h > 62 + n * 45 && h < 118) c = n > 0.45 ? [30, 74, 46] : [48, 96, 54];  // épicéas
-    else c = [96 + n * 50, 138 + n * 30, 62];                            // alpages
-    const light = h <= WATER ? 1 : clamp(1 - (dx + dy) * 0.028, 0.5, 1.3);
-    C[i] = 0xff000000 | (clamp(c[2] * light, 0, 255) << 16) | (clamp(c[1] * light, 0, 255) << 8) | clamp(c[0] * light, 0, 255);
+    const i = y * N + x, h = H[i], n = fine(x, y), m = patch(x, y);
+    const dx = H[y * N + Math.min(N - 1, x + 1)] - H[y * N + Math.max(0, x - 1)];
+    const dy = H[Math.min(N - 1, y + 1) * N + x] - H[Math.max(0, y - 1) * N + x];
+    const slope = Math.hypot(dx, dy) / 2;
+    const alt = metres ? (metres[i] - 700) / 1900 : h / (top * 0.85);              // 0 : fond de vallée, 1 : sommets
+    let c = mix([104, 142, 62], [138, 146, 78], m);                                  // prairies
+    const forest = (1 - smooth(0.36, 0.48, alt + (n - 0.5) * 0.2)) * smooth(0.34, 0.5, m + (metres ? 0.2 : 0)) * (1 - smooth(1.1, 1.6, slope));
+    c = mix(c, [46, 80, 48], forest);
+    c = mix(c, [112, 112, 62], smooth(0.38, 0.52, alt) * (1 - forest));             // pins nains
+    const rock = Math.max(smooth(0.75, 1.35, slope + (n - 0.5) * 0.5), smooth(0.52, 0.7, alt));
+    c = mix(c, mix([136, 130, 126], [184, 172, 156], m), rock);
+    c = mix(c, [108, 104, 104], rock * smooth(0.55, 0.9, patch(h * 7 + x * 0.3, h * 7 + y * 0.3)) * 0.6);   // strates
+    c = mix(c, [240, 244, 250], smooth(0.48, 0.68, alt + (n - 0.5) * 0.35) * (1 - smooth(1.4, 2.7, slope)));
+    if (h <= WATER) c = [52, 112, 142];
+    const shade = 0.9 + n * 0.2;
+    COL.set(c.map(v => clamp(v * shade, 0, 255)), i * 3);
+    if (forest > 0.5 && h > WATER && random() < 0.2 * forest) TREE.push([x + random() - 0.5, y + random() - 0.5, 0.8 + random() * 0.9]);
   }
 })();
-const ground = (x, y) => H[((y | 0) & M) * N + ((x | 0) & M)];
+function ground(x, y) {
+  x = clamp(x, 0, N - 1.001); y = clamp(y, 0, N - 1.001);
+  const ix = x | 0, iy = y | 0, u = x - ix, v = y - iy, i = iy * N + ix;
+  const a = H[i] + (H[i + 1] - H[i]) * u, b = H[i + N] + (H[i + N + 1] - H[i + N]) * u;
+  return a + (b - a) * v;
+}
 
 /* ---------- anneaux ---------- */
+const LIFT = 15;
 const RINGS = Array.from({ length: 12 }, (_, i) => {
-  const k = Math.round((i + 1) * path.length / 12) % path.length;
-  const [x, y] = path[k], [ax, ay] = path[(k + path.length - 6) % path.length], [bx, by] = path[(k + 6) % path.length];
-  return { x, y, z: ground(x, y) + 44, a: Math.atan2(by - ay, bx - ax), r: 13 };
+  const L = path.length, k = Math.round((i + 1) * L / 12) % L, s = Math.max(3, Math.round(L / 80));
+  const [x, y] = path[k], [ax, ay] = path[(k + L - s) % L], [bx, by] = path[(k + s) % L];
+  return { x, y, z: ground(x, y) + LIFT, a: Math.atan2(by - ay, bx - ax), r: 7.5 };
 });
 
 /* ---------- radio : Andrea et Gab ---------- */
@@ -122,8 +147,8 @@ labels();
 const bird = {};
 let mode = null, paused = true, time = 0, score = 0, next = 0, taken = 0, missed = 0, hits = 0, stun = 0, clock = 0, steerCall = 0;
 function place() {
-  const [x, y] = path[0], [bx, by] = path[8];
-  Object.assign(bird, { x, y, z: ground(x, y) + 44, a: Math.atan2(by - y, bx - x), turn: 0, climb: 0, speed: 44, side: null });
+  const [x, y] = path[0], [bx, by] = path[Math.round(path.length / 60)];
+  Object.assign(bird, { x, y, z: ground(x, y) + LIFT, a: Math.atan2(by - y, bx - x), turn: 0, climb: 0, speed: 30, side: null });
 }
 place();
 
@@ -136,10 +161,11 @@ function pause() {
   if (!mode || paused) return;
   paused = true; sticks.clear(); keys.clear(); $('menu').hidden = false; $('resume').hidden = false;
 }
+const BEST = real ? 'best3d.tatry' : 'best3d';
 function finish() {
-  const total = time + hits * 3 + missed * 5, best = store.get('best', null);
+  const total = time + hits * 3 + missed * 5, best = store.get(BEST, null);
   const record = best === null || total < best;
-  if (record) store.set('best', total);
+  if (record) store.set(BEST, total);
   $('result').textContent = `Arrivé en ${total.toFixed(1)} s (${taken}/12 anneaux, ${hits} choc${hits > 1 ? 's' : ''}) · ` +
     (record ? 'nouveau record !' : `record : ${best.toFixed(1)} s`);
   say('end'); paused = true; mode = null;
@@ -191,172 +217,216 @@ function update(dt) {
   if (opt.aid) {
     // évitement du relief : on regarde devant
     let need = 0;
-    for (let d = 6; d <= 46; d += 8)
-      need = Math.max(need, ground(bird.x + Math.cos(bird.a) * d, bird.y + Math.sin(bird.a) * d) + 9 - bird.z);
-    if (need > 0) up = Math.max(up, clamp(need / 25, 0, 0.85));
+    for (let d = 4; d <= 30; d += 5)
+      need = Math.max(need, ground(bird.x + Math.cos(bird.a) * d, bird.y + Math.sin(bird.a) * d) + 5 - bird.z);
+    if (need > 0) up = Math.max(up, clamp(need / 12, 0, 0.85));
     // petit aimant vers l'anneau, quand il est devant et proche
-    const dx = wrap(ring.x - bird.x), dy = wrap(ring.y - bird.y), d = Math.hypot(dx, dy), off = angle(Math.atan2(dy, dx) - bird.a);
-    if (d < 85 && Math.abs(off) < 0.6) {
+    const dx = ring.x - bird.x, dy = ring.y - bird.y, d = Math.hypot(dx, dy), off = angle(Math.atan2(dy, dx) - bird.a);
+    if (d < 55 && Math.abs(off) < 0.6) {
       tx = clamp(tx + off * 0.9, -1, 1);
-      up = clamp(up + clamp((ring.z - bird.z) / 30, -0.4, 0.4), -1, 1);
+      up = clamp(up + clamp((ring.z - bird.z) / 14, -0.4, 0.4), -1, 1);
     }
+  }
+  // au bord de la carte, Orol fait demi-tour
+  if (Math.min(bird.x, bird.y, N - bird.x, N - bird.y) < 30) {
+    const back = angle(Math.atan2(N / 2 - bird.y, N / 2 - bird.x) - bird.a);
+    if (Math.abs(back) > 0.4) tx = Math.sign(back);
   }
   bird.turn += (tx - bird.turn) * Math.min(1, dt * 5);
   bird.climb += (up - bird.climb) * Math.min(1, dt * 5);
-  bird.a = angle(bird.a + bird.turn * 1.5 * dt);
-  bird.speed += (clamp(44 - bird.climb * 12, 30, 58) - (stun ? 16 : 0) - bird.speed) * Math.min(1, dt * 2);
-  bird.x = (bird.x + Math.cos(bird.a) * bird.speed * dt + N) % N;
-  bird.y = (bird.y + Math.sin(bird.a) * bird.speed * dt + N) % N;
-  bird.z = Math.min(270, bird.z + bird.climb * 34 * dt);
+  bird.a = angle(bird.a + bird.turn * 1.6 * dt);
+  bird.speed += (clamp(30 - bird.climb * 8, 21, 40) - (stun ? 11 : 0) - bird.speed) * Math.min(1, dt * 2);
+  bird.x = clamp(bird.x + Math.cos(bird.a) * bird.speed * dt, 1, N - 2);
+  bird.y = clamp(bird.y + Math.sin(bird.a) * bird.speed * dt, 1, N - 2);
+  bird.z = Math.min(170, bird.z + bird.climb * 19 * dt);
 
   const clear = bird.z - ground(bird.x, bird.y);
-  if (clear < 4) {
-    bird.z = ground(bird.x, bird.y) + 9; bird.climb = 0.6;
+  if (clear < 1.8) {
+    bird.z = ground(bird.x, bird.y) + 4.5; bird.climb = 0.6;
     if (!stun) { stun = 1.2; hits++; say('hit', 2); navigator.vibrate?.(120); }
-  } else if (clear < 18 && !stun) {
+  } else if (clear < 9 && !stun) {
     score += dt * 20;
-    if (clear < 10 && quiet > 9) say('low', 2.5);
+    if (clear < 5 && quiet > 9) say('low', 2.5);
   }
 
   // franchissement du plan de l'anneau visé
-  const dx = wrap(bird.x - ring.x), dy = wrap(bird.y - ring.y);
+  const dx = bird.x - ring.x, dy = bird.y - ring.y;
   const along = dx * Math.cos(ring.a) + dy * Math.sin(ring.a), lat = -dx * Math.sin(ring.a) + dy * Math.cos(ring.a);
-  if (bird.side !== null && bird.side < 0 && along >= 0 && Math.hypot(lat, along) < 70) {
-    if (Math.hypot(lat, bird.z - ring.z) <= ring.r + 2) { taken++; score += 100; say('ring', 2); }
+  if (bird.side !== null && bird.side < 0 && along >= 0 && Math.hypot(lat, along) < 40) {
+    if (Math.hypot(lat, bird.z - ring.z) <= ring.r + 1) { taken++; score += 100; say('ring', 2); }
     else { missed++; say('miss', 2.5); }
     next = (next + 1) % RINGS.length; bird.side = null;
     if (mode === 'race' && taken + missed === RINGS.length) finish();
   } else bird.side = along;
 
   // la hase donne la direction quand on s'éloigne
-  const t = RINGS[next], off = angle(Math.atan2(wrap(t.y - bird.y), wrap(t.x - bird.x)) - bird.a);
+  const t = RINGS[next], off = angle(Math.atan2(t.y - bird.y, t.x - bird.x) - bird.a);
   if (Math.abs(off) > 1.2 && steerCall > 6 && quiet > 2.5) { say(off < 0 ? 'left' : 'right', 2); steerCall = 0; }
   if (quiet > 16) say('idle', 3.5);
   if (radioT > 0 && (radioT -= dt) <= 0) $('radio').hidden = true;
 }
 
-/* ---------- rendu du relief ---------- */
-const land = $('land'), lctx = land.getContext('2d', { alpha: false }), octx = over.getContext('2d');
-let W, Hs, img, px, ybuf, sky, focal, ow, oh;
+/* ---------- décor ---------- */
+// monde Three.js : x vers l'est, y vers le haut, z vers le sud (= y de la carte)
+const renderer = new THREE.WebGLRenderer({ canvas: $('land'), antialias: true, powerPreference: 'high-performance' });
+const HAZE = new THREE.Color(0xbcd6ee), scene = new THREE.Scene();
+scene.background = HAZE; scene.fog = new THREE.Fog(HAZE, 70, 360);
+const camera = new THREE.PerspectiveCamera(65, 1, 0.5, 900);
+const sun = new THREE.DirectionalLight(0xffecc8, 2.5); sun.position.set(-0.6, 0.75, -0.3);
+scene.add(sun, new THREE.HemisphereLight(0xd6e8ff, 0x7a7860, 2.0));
+
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(700, 24, 12), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'varying float h; void main(){ gl_FragColor = vec4(mix(vec3(0.737,0.839,0.933), vec3(0.20,0.43,0.74), smoothstep(0.0, 0.5, h)), 1.0); }',
+}));
+scene.add(skyDome);
+
+// grain du sol, répété, pour que les pentes proches ne soient pas lisses comme du plastique
+const grain = document.createElement('canvas'); grain.width = grain.height = 128;
+{
+  const g = grain.getContext('2d'), a = noise(32, 3), b = noise(8, 4), im = g.createImageData(128, 128);
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
+    const v = 190 + a(x * 4, y * 4) * 50 + b(x * 4, y * 4) * 30;
+    im.data.set([v, v, v, 255], (y * 128 + x) * 4);
+  }
+  g.putImageData(im, 0, 0);
+}
+const grainTex = new THREE.CanvasTexture(grain);
+grainTex.wrapS = grainTex.wrapT = THREE.RepeatWrapping; grainTex.anisotropy = 4; grainTex.colorSpace = THREE.SRGBColorSpace;
+
+// le terrain, découpé en tuiles pour ne dessiner que celles qu'on voit
+const land = new THREE.MeshLambertMaterial({ vertexColors: true });
+land.onBeforeCompile = sh => {
+  sh.uniforms.grain = { value: grainTex };
+  sh.vertexShader = 'varying vec3 wp; varying vec3 wn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n wp = position; wn = normal;');
+  sh.fragmentShader = 'uniform sampler2D grain; varying vec3 wp; varying vec3 wn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    vec3 w3 = pow(abs(normalize(wn)), vec3(4.0)); w3 /= w3.x + w3.y + w3.z;
+    float near = texture2D(grain, wp.zy / 7.0).g * w3.x + texture2D(grain, wp.xz / 7.0).g * w3.y + texture2D(grain, wp.xy / 7.0).g * w3.z;
+    float wide = texture2D(grain, wp.zy / 37.0).g * w3.x + texture2D(grain, wp.xz / 37.0).g * w3.y + texture2D(grain, wp.xy / 37.0).g * w3.z;
+    diffuseColor.rgb *= near * wide * 1.9;`);
+};
+const tmp = new THREE.Color(), TILE = 64;
+for (let ty = 0; ty < N - 1; ty += TILE) for (let tx = 0; tx < N - 1; tx += TILE) {
+  const w = Math.min(TILE, N - 1 - tx) + 1, h = Math.min(TILE, N - 1 - ty) + 1;
+  const pos = new Float32Array(w * h * 3), col = new Float32Array(w * h * 3), nor = new Float32Array(w * h * 3), idx = [];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const x = tx + i, y = ty + j, k = j * w + i, g = y * N + x;
+    pos.set([x, H[g], y], k * 3);
+    tmp.setRGB(COL[g * 3] / 255, COL[g * 3 + 1] / 255, COL[g * 3 + 2] / 255, THREE.SRGBColorSpace); col.set([tmp.r, tmp.g, tmp.b], k * 3);
+    // normales calculées sur toute la carte : pas de couture entre les tuiles
+    const nx = H[y * N + Math.max(0, x - 1)] - H[y * N + Math.min(N - 1, x + 1)], nz = H[Math.max(0, y - 1) * N + x] - H[Math.min(N - 1, y + 1) * N + x];
+    const l = Math.hypot(nx, 2, nz); nor.set([nx / l, 2 / l, nz / l], k * 3);
+    if (i < w - 1 && j < h - 1) idx.push(k, k + w, k + 1, k + 1, k + w, k + w + 1);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  geo.setIndex(idx); geo.computeBoundingSphere();
+  scene.add(new THREE.Mesh(geo, land));
+}
+
+// épicéas : deux cônes empilés, plantés par paquets
+{
+  const cone = (r, h, y) => new THREE.ConeGeometry(r, h, 6, 1, true).translate(0, y, 0).toNonIndexed();
+  const parts = [cone(0.55, 1.4, 0.8), cone(0.4, 1.2, 1.55)], tree = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal']) tree.setAttribute(name, new THREE.Float32BufferAttribute(parts.flatMap(p => [...p.attributes[name].array]), 3));
+  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff }), m = new THREE.Matrix4(), cells = new Map();
+  for (const t of TREE) { const k = (t[0] / TILE | 0) + (t[1] / TILE | 0) * 100; (cells.get(k) ?? cells.set(k, []).get(k)).push(t); }
+  for (const list of cells.values()) {
+    const mesh = new THREE.InstancedMesh(tree, mat, list.length);
+    list.forEach(([x, y, s], i) => {
+      m.makeScale(s, s, s).setPosition(x, ground(x, y) - 0.15, y); mesh.setMatrixAt(i, m);
+      mesh.setColorAt(i, tmp.setHSL(0.36 + fine(x * 3, y * 3) * 0.06, 0.42, 0.12 + s * 0.05));
+    });
+    mesh.computeBoundingSphere(); scene.add(mesh);
+  }
+}
+if (WATER >= 0) {
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(N, N).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({ color: 0x2f6f96, shininess: 90, specular: 0x99bbdd, transparent: true, opacity: 0.85 }));
+  water.position.set(N / 2, WATER + 0.15, N / 2); scene.add(water);
+}
+
+// quelques cumulus, peints une fois puis semés dans le ciel
+{
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const g = c.getContext('2d'), rand = rng(17);
+  for (let i = 0; i < 40; i++) {
+    const x = 45 + rand() * 166, y = 62 + rand() * 30 - (1 - Math.abs(x - 128) / 100) * 22, rad = 14 + rand() * 24;
+    const q = g.createRadialGradient(x, y, 0, x, y, rad); q.addColorStop(0, '#ffffffb0'); q.addColorStop(1, '#ffffff00');
+    g.fillStyle = q; g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, depthWrite: false });
+  for (let i = 0; i < 38; i++) {
+    const cloud = new THREE.Sprite(mat), w = 45 + rand() * 60;
+    cloud.position.set(rand() * (N + 300) - 150, 95 + rand() * 60, rand() * (N + 300) - 150);
+    cloud.scale.set(w, w * 0.45, 1); scene.add(cloud);
+  }
+}
+
+/* ---------- anneaux et aigle ---------- */
+const ringMeshes = RINGS.map(r => {
+  const mesh = new THREE.Mesh(new THREE.TorusGeometry(r.r, 0.4, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffc928, transparent: true }));
+  mesh.position.set(r.x, r.z, r.y); mesh.rotation.y = Math.PI / 2 - r.a; scene.add(mesh); return mesh;
+});
+
+const eagle = new THREE.Group(), body = new THREE.Group(), wings = [];
+{
+  const mat = c => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide, flatShading: true });
+  // forme à plat : points (côté, avant) ; devant = -z
+  const flat = (color, pts, y = 0) => {
+    const v = [], at = ([x, z], lift) => [x, y + lift, -z];
+    for (let i = 1; i < pts.length - 1; i++) v.push(...at(pts[0], 0), ...at(pts[i], 0), ...at(pts[i + 1], 0));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
+    return new THREE.Mesh(g, mat(color));
+  };
+  const blob = (color, sx, sy, sz, y, z) => { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), mat(color)); b.scale.set(sx, sy, sz); b.position.set(0, y, z); return b; };
+  body.add(blob(0x4f321d, 0.48, 0.4, 1.05, 0, 0), blob(0xc9923f, 0.3, 0.28, 0.42, 0.14, -1.02));
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.34, 6).rotateX(-Math.PI / 2), mat(0xf2b71f)); beak.position.set(0, 0.1, -1.52);
+  body.add(beak, flat(0x2a190e, [[-0.25, -0.8], [0.25, -0.8], [0.75, -1.85], [0, -2.05], [-0.75, -1.85]]));
+  for (const side of [1, -1]) {
+    const inner = new THREE.Group(), outer = new THREE.Group();
+    const s = pts => pts.map(([x, z]) => [x * side, z]);
+    inner.position.set(0.3 * side, 0.08, 0); outer.position.set(1.6 * side, 0, 0);
+    inner.add(flat(0x4a2f1b, s([[0, 0.65], [1.6, 0.75], [1.65, -0.6], [0, -0.7]])), flat(0x8a5a2e, s([[0, 0.55], [1.55, 0.66], [1, 0.05], [0, -0.05]]), 0.02));
+    outer.add(flat(0x3a2415, s([[-0.05, 0.75], [1.2, 0.55], [1.2, -0.25], [-0.05, -0.6]])));
+    for (let i = 0; i < 5; i++)                                   // les « doigts » du bout de l'aile
+      outer.add(flat(i % 2 ? 0x2a190e : 0x1f120a, s([[0.85, 0.55 - i * 0.22], [2.15 - i * 0.14, 0.35 - i * 0.34], [2.1 - i * 0.14, 0.2 - i * 0.34], [0.8, 0.35 - i * 0.22]]), 0.01 * i));
+    inner.add(outer); inner.scale.z = 1.4; body.add(inner); wings.push({ inner, outer, side });
+  }
+}
+eagle.add(body); eagle.rotation.order = 'YXZ'; scene.add(eagle);
+
+/* ---------- affichage ---------- */
+const octx = $('over').getContext('2d');
+let ow, oh;
 function resize() {
-  const ratio = innerWidth / innerHeight;
-  Hs = ratio >= 1 ? 300 : 460; W = Math.round(Hs * ratio); if (W > 720) { W = 720; Hs = Math.round(W / ratio); }
-  land.width = W; land.height = Hs;
-  img = lctx.createImageData(W, Hs); px = new Uint32Array(img.data.buffer); ybuf = new Int32Array(W);
-  focal = Math.max(W, Hs) * 0.62;
+  ow = innerWidth; oh = innerHeight;
   const dpr = Math.min(2, devicePixelRatio || 1);
-  ow = innerWidth; oh = innerHeight; over.width = ow * dpr; over.height = oh * dpr; octx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  sky = Array.from({ length: 256 }, (_, i) => { const t = i / 255; return [74 + 118 * t, 128 + 90 * t, 196 + 44 * t]; });
+  renderer.setPixelRatio(Math.min(dpr, 1.5)); renderer.setSize(ow, oh, false);
+  camera.aspect = ow / oh; camera.fov = ow >= oh ? 62 : 80; camera.updateProjectionMatrix();
+  $('over').width = ow * dpr; $('over').height = oh * dpr; octx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 addEventListener('resize', resize); resize();
-const HAZE = [192, 218, 240], FAR = 420;
-const cam = { x: 0, y: 0, z: 0, a: 0, hor: 0, roll: 0 };
-
-function render() {
-  cam.a = bird.a;
-  cam.x = bird.x - Math.cos(bird.a) * 17; cam.y = bird.y - Math.sin(bird.a) * 17;
-  cam.z = Math.max(bird.z + 11, ground(cam.x, cam.y) + 5);
-  cam.hor = Hs * 0.40 + bird.climb * Hs * 0.09;
-  cam.roll = -bird.turn * 0.13;                              // le paysage penche à l'opposé du virage
-  for (let y = 0; y < Hs; y++) {
-    const c = sky[clamp(255 - ((cam.hor - y) / Hs * 500) | 0, 0, 255)];
-    px.fill(0xff000000 | (c[2] << 16) | (c[1] << 8) | c[0], y * W, (y + 1) * W);
-  }
-  ybuf.fill(Hs);
-  // (coordonnées décalées d'une carte pour rester positives)
-  const ca = Math.cos(cam.a), sa = Math.sin(cam.a), half = W / 2;
-  for (let z = 2, dz = 0.5; z < FAR; z += dz, dz = 0.35 + z * 0.009) {
-    const wide = z * half / focal;
-    let mx = N * 4 + cam.x + ca * z + sa * wide, my = N * 4 + cam.y + sa * z - ca * wide;
-    const sx = -sa * wide * 2 / W, sy = ca * wide * 2 / W;
-    const f = clamp((z - 120) / (FAR - 120), 0, 1), g = 256 - (f * 256 | 0);
-    const fr = HAZE[0] * (256 - g), fg = HAZE[1] * (256 - g), fb = HAZE[2] * (256 - g), k = focal / z;
-    for (let x = 0; x < W; x++, mx += sx, my += sy) {
-      const ix = mx | 0, iy = my | 0, i = ((iy & M) << 9) | (ix & M);
-      let h = H[i];
-      if (z < 110) {                                          // de près : hauteur interpolée, sans marches
-        const u = mx - ix, v = my - iy, j = ((iy & M) << 9) | ((ix + 1) & M), n = (((iy + 1) & M) << 9) | (ix & M), d = (((iy + 1) & M) << 9) | ((ix + 1) & M);
-        const a = h + (H[j] - h) * u; h = a + (H[n] + (H[d] - H[n]) * u - a) * v;
-      }
-      let y = (cam.hor + (x - half) * cam.roll + (cam.z - h) * k) | 0;
-      if (y >= ybuf[x]) continue;
-      if (y < 0) y = 0;
-      let c = C[i];
-      if (g < 256) c = 0xff000000 | ((((c >> 16 & 255) * g + fb) >> 8) << 16) | ((((c >> 8 & 255) * g + fg) >> 8) << 8) | (((c & 255) * g + fr) >> 8);
-      for (let p = y * W + x, end = ybuf[x] * W; p < end; p += W) px[p] = c;
-      ybuf[x] = y;
-    }
-  }
-  lctx.putImageData(img, 0, 0);
-}
-
-/* ---------- anneaux, aigle, carte ---------- */
-function project(x, y, z) {
-  const dx = wrap(x - cam.x), dy = wrap(y - cam.y);
-  const f = dx * Math.cos(cam.a) + dy * Math.sin(cam.a), r = -dx * Math.sin(cam.a) + dy * Math.cos(cam.a);
-  if (f < 3) return null;
-  const sx = W / 2 + r * focal / f, sy = cam.hor + (sx - W / 2) * cam.roll + (cam.z - z) * focal / f;
-  return [sx * ow / W, sy * oh / Hs, f];
-}
-function hidden(x, y, z) {
-  const dx = wrap(x - cam.x), dy = wrap(y - cam.y);
-  for (let t = 0.1; t < 0.95; t += 0.05) if (ground(cam.x + dx * t + N, cam.y + dy * t + N) > cam.z + (z - cam.z) * t) return true;
-  return false;
-}
-function drawRing(ring, current) {
-  const ux = -Math.sin(ring.a), uy = Math.cos(ring.a), pts = [];
-  for (let i = 0; i <= 28; i++) {
-    const t = i / 28 * TAU, s = Math.cos(t) * ring.r;
-    const p = project(ring.x + ux * s, ring.y + uy * s, ring.z + Math.sin(t) * ring.r);
-    if (!p || p[2] > FAR) return;
-    pts.push(p);
-  }
-  octx.globalAlpha = hidden(ring.x, ring.y, ring.z) ? 0.25 : current ? 1 : 0.6;
-  octx.beginPath(); pts.forEach((p, i) => i ? octx.lineTo(p[0], p[1]) : octx.moveTo(p[0], p[1]));
-  const w = clamp(260 / pts[0][2], 2, 12);
-  octx.lineWidth = w + 3; octx.strokeStyle = '#3a2200'; octx.stroke();
-  octx.lineWidth = w; octx.strokeStyle = current ? '#ffc928' : '#fff'; octx.stroke();
-  octx.globalAlpha = 1;
-}
-
-// aigle royal vu de derrière, dessiné à la main (aile droite, puis son miroir)
-function drawEagle() {
-  const s = Math.min(ow, oh * 1.4) / 520, beat = bird.climb > 0.1 ? 9 : 5;
-  const flap = Math.sin(clock * beat) * (bird.climb < -0.3 ? 0.12 : 0.55 + Math.max(0, bird.climb) * 0.35);
-  octx.save();
-  octx.translate(ow / 2 + bird.turn * 26 * s, oh * 0.72 - bird.climb * 22 * s);
-  octx.rotate(bird.turn * 0.45); octx.scale(s, s);
-  if (stun && (clock * 12 | 0) % 2) octx.globalAlpha = 0.5;
-  const poly = (color, pts) => { octx.fillStyle = color; octx.beginPath(); pts.forEach(([x, y], i) => i ? octx.lineTo(x, y) : octx.moveTo(x, y)); octx.closePath(); octx.fill(); };
-  for (const side of [1, -1]) {
-    octx.save(); octx.scale(side, 1); octx.translate(14, -4); octx.rotate(-flap * 0.55);
-    poly('#4a2f1b', [[-6, -12], [40, -24], [82, -20], [84, 12], [40, 22], [-6, 24]]);
-    poly('#8a5a2e', [[0, -10], [40, -20], [80, -17], [60, -5], [20, 0]]);
-    octx.translate(80, -4); octx.rotate(-flap * 0.65);
-    poly('#3a2415', [[-2, -16], [46, -18], [78, -12], [40, 2], [-2, 16]]);
-    for (let i = 0; i < 5; i++)                               // les « doigts » du bout de l'aile
-      poly(i % 2 ? '#2a190e' : '#1f120a', [[34 - i * 8, -10 + i * 6], [100 - i * 11, -20 + i * 12], [102 - i * 11, -14 + i * 12], [30 - i * 8, -2 + i * 6]]);
-    octx.restore();
-  }
-  poly('#2a190e', [[-14, 24], [14, 24], [30, 68], [12, 62], [0, 72], [-12, 62], [-30, 68]]);  // queue
-  octx.fillStyle = '#4f321d'; octx.beginPath(); octx.ellipse(0, 6, 19, 34, 0, 0, TAU); octx.fill();
-  octx.fillStyle = '#c9923f'; octx.beginPath(); octx.ellipse(0, -30, 11, 14, 0, 0, TAU); octx.fill();  // nuque dorée
-  poly('#f2b71f', [[-4, -42], [4, -42], [0, -50]]);
-  octx.restore();
-}
 
 const mapImg = document.createElement('canvas'); mapImg.width = mapImg.height = N;
-mapImg.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(C.buffer), N, N), 0, 0);
+{
+  const g = mapImg.getContext('2d'), im = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x, l = clamp(1 - (H[y * N + Math.min(N - 1, x + 1)] - H[y * N + Math.max(0, x - 1)]) * 0.18, 0.55, 1.3);
+    im.data.set([COL[i * 3] * l, COL[i * 3 + 1] * l, COL[i * 3 + 2] * l, 255], i * 4);
+  }
+  g.putImageData(im, 0, 0);
+}
 const mctx = $('map').getContext('2d');
 function drawMap() {
-  const k = 160 / 260;                                        // 260 cases de large, cap en haut
+  const k = 160 / 220, turn = -bird.a - Math.PI / 2, c = Math.cos(turn), s = Math.sin(turn);   // cap en haut
   mctx.save(); mctx.fillStyle = '#234'; mctx.fillRect(0, 0, 160, 160);
-  mctx.translate(80, 80); mctx.rotate(-bird.a - Math.PI / 2); mctx.scale(k, k); mctx.translate(-bird.x, -bird.y);
-  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) mctx.drawImage(mapImg, i * N, j * N);
-  mctx.restore();
+  mctx.translate(80, 80); mctx.rotate(turn); mctx.scale(k, k); mctx.drawImage(mapImg, -bird.x, -bird.y); mctx.restore();
   RINGS.forEach((r, i) => {
-    let dx = wrap(r.x - bird.x) * k, dy = wrap(r.y - bird.y) * k;
-    const d = Math.hypot(dx, dy), c = Math.cos(-bird.a - Math.PI / 2), s = Math.sin(-bird.a - Math.PI / 2);
+    let dx = (r.x - bird.x) * k, dy = (r.y - bird.y) * k;
+    const d = Math.hypot(dx, dy);
     if (i !== next && d > 74) return;
     if (d > 74) { dx *= 74 / d; dy *= 74 / d; }
     mctx.fillStyle = i === next ? '#ffc928' : '#fffa';
@@ -365,17 +435,36 @@ function drawMap() {
   mctx.fillStyle = '#e33'; mctx.beginPath(); mctx.moveTo(80, 70); mctx.lineTo(86, 88); mctx.lineTo(74, 88); mctx.fill();
 }
 
+let flapT = 0, before = 0;
+const look = new THREE.Vector3(), probe = new THREE.Vector3();
 function draw() {
-  render();
+  const dt = Math.min(0.05, Math.max(0, clock - before)); before = clock;
+  const ca = Math.cos(bird.a), sa = Math.sin(bird.a);
+  const cx = bird.x - ca * 11, cz = bird.y - sa * 11;
+  camera.position.set(cx, Math.max(bird.z + 5, ground(cx, cz) + 2.5), cz);
+  camera.lookAt(look.set(bird.x + ca * 14, bird.z + bird.climb * 4, bird.y + sa * 14));
+  camera.rotateZ(-bird.turn * 0.14);
+  skyDome.position.copy(camera.position);
+
+  eagle.position.set(bird.x, bird.z, bird.y);
+  eagle.rotation.set(bird.climb * 0.35, -bird.a - Math.PI / 2, -bird.turn * 0.65);
+  flapT += dt * (bird.climb > 0.1 ? 9 : 5);
+  const flap = Math.sin(flapT) * (bird.climb < -0.3 ? 0.08 : 0.34 + Math.max(0, bird.climb) * 0.25);
+  for (const w of wings) { w.inner.rotation.z = (flap + 0.08) * w.side; w.outer.rotation.z = Math.sin(flapT - 0.9) * Math.abs(flap) * 1.1 * w.side; }
+  eagle.visible = !(stun && (clock * 12 | 0) % 2);
+
+  ringMeshes.forEach((m, i) => {
+    const ahead = (i - next + 12) % 12;
+    m.visible = ahead < 3; m.material.color.set(ahead ? 0xffffff : 0xffc928); m.material.opacity = ahead ? 0.65 : 1;
+  });
+  renderer.render(scene, camera);
+
   octx.clearRect(0, 0, ow, oh);
-  drawRing(RINGS[(next + 1) % 12], false);
-  drawRing(RINGS[next], true);
-  drawEagle();
   if (mode) {
     // flèche vers l'anneau quand il n'est pas à l'écran
-    const r = RINGS[next], p = project(r.x, r.y, r.z);
-    if (!p || p[0] < 0 || p[0] > ow) {
-      const off = angle(Math.atan2(wrap(r.y - bird.y), wrap(r.x - bird.x)) - bird.a), dir = off < 0 ? -1 : 1;
+    const r = RINGS[next], p = probe.set(r.x, r.z, r.y).project(camera);
+    if (p.z > 1 || Math.abs(p.x) > 1) {
+      const off = angle(Math.atan2(r.y - bird.y, r.x - bird.x) - bird.a), dir = off < 0 ? -1 : 1;
       const x = ow / 2 + dir * ow * 0.4, y = oh * 0.45;
       octx.fillStyle = '#ffc928'; octx.beginPath(); octx.moveTo(x + dir * 26, y); octx.lineTo(x - dir * 8, y - 22); octx.lineTo(x - dir * 8, y + 22); octx.fill();
     }
@@ -399,5 +488,4 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__orol = { bird, RINGS, ground, update, start, state: () => ({ mode, next, taken, missed, hits, time }) };
-})();
+window.__orol = { bird, RINGS, ground, renderer, update, start, state: () => ({ mode, next, taken, missed, hits, time }) };
