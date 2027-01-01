@@ -3,7 +3,7 @@ python3 web-games/zajko-vylet/tools/rues_osm.py ke|ba export.json [--plan plan.j
 export.json : Overpass turbo, « donnees brutes », ways avec `out geom;`. Modifie data/<ville>/svet.json et cesty.png
 (canal des rues seulement ; l'eau, les maisons, les arbres et le tram ne bougent pas ; les ponts du jeu
 sont gardes tels quels, et a Bratislava les rails du tram viennent aussi d'OpenStreetMap). A relancer apres svet_<ville>.py,
-puis preteky.py."""
+puis preteky.py, et pour Bratislava import_ba_cela.py (les facades se calent sur les murs)."""
 import collections, json, os, sys
 import cv2
 import numpy as np
