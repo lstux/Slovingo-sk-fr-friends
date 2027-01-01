@@ -1,5 +1,5 @@
 """Remplace les rues d'une ville (relevees a l'origine sur des images de carte) par les vrais axes d'OpenStreetMap.
-python3 web-games/zajko-vylet/tools/rues_osm.py ke|ba export.json [--plan plan.jpg]
+python3 web-games/zajko-vylet/tools/rues_osm.py ke|ba|tn export.json [--plan plan.jpg]
 export.json : Overpass turbo, « donnees brutes », ways avec `out geom;`. Modifie data/<ville>/svet.json et cesty.png
 (canal des rues seulement ; l'eau, les maisons, les arbres et le tram ne bougent pas ; les ponts du jeu
 sont gardes tels quels, et a Bratislava les rails du tram viennent aussi d'OpenStreetMap). A relancer apres svet_<ville>.py,
@@ -12,15 +12,16 @@ from scipy.spatial import cKDTree
 
 RACINE = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'data')
 # origine du monde (lat, lon), metres par degre de longitude, demi-largeur et demi-hauteur
-VILLES = dict(ke=(48.7206, 21.2580, 73400, 1040, 740), ba=(48.1425, 17.1075, 74270, 1040, 900))
+VILLES = dict(ke=(48.7206, 21.2580, 73400, 1040, 740), ba=(48.1425, 17.1075, 74270, 1040, 900),
+              tn=(48.894, 18.0425, 73190, 1040, 730, -720))   # Trencin : carte un peu plus haute au sud
 MP, S = .8, 2
 
 
 def ville(v):
     global D, LAT, LON, KX, X0, X1, Z0, Z1
     D = os.path.join(RACINE, v) + os.sep
-    LAT, LON, KX, X1, Z1 = VILLES[v]
-    X0, Z0 = -X1, -Z1
+    LAT, LON, KX, X1, Z1, *z = VILLES[v]
+    X0, Z0 = -X1, z[0] if z else -Z1
 
 
 def xz(geometrie):
@@ -144,7 +145,7 @@ def hors_toits(roads):
     m = cv2.erode(m, np.ones((5, 5)))   # un metre de marge pour les avant-toits
     out = []
     for r in roads:
-        if r['k'] == 'most':
+        if r['k'] == 'most' or r.get('fixe'):
             out.append(r)
             continue
         q = echantillons(np.array(r['p']), .5)
@@ -192,6 +193,28 @@ def main():
     d = json.load(open(D + 'svet.json'))
     anciennes = d['roads']
     ponts = [r for r in anciennes if r['k'] == 'most']
+    # Trencin : la place pietonne et la montee du chateau, tracees a la main (le relief est taille pour elles), restent
+    main_ = [r for r in anciennes if r.get('fixe')] or (anciennes[-2:] if v == 'tn' else [])
+    for r in main_:
+        r['fixe'] = 1
+    # les ponts d'OpenStreetMap qui doublent un pont du jeu s'effacent devant lui
+    if v == 'tn':
+        lots = [echantillons(np.array(r['p'], float)[:, :2]) for r in ponts]
+        sur, bouts_ = cKDTree(np.vstack(lots)), np.cumsum([len(q) for q in lots])
+        bout = set(np.r_[0, bouts_[:-1], bouts_ - 1].tolist())
+        garde = []
+        for r in roads:
+            q = echantillons(np.array(r['p']))
+            dist, i = sur.query(q)
+            if dist.mean() >= 14:
+                garde.append(r)
+                continue
+            # ce qui depasse du bout du pont (le pont d'OpenStreetMap est plus long que le notre) reste
+            dehors = np.nonzero([d_ > 2 and j in bout for d_, j in zip(dist, i)])[0]
+            for m in np.split(dehors, np.nonzero(np.diff(dehors) > 1)[0] + 1):
+                if len(m) > 5:
+                    garde.append(dict(r, p=[[round(float(x), 1), round(float(z), 1)] for x, z in q[m[0]:m[-1] + 1:4].tolist() + [q[m[-1]].tolist()]]))
+        roads = garde
     # chaque bout de pont rejoint le bout de rue le plus proche par une petite bretelle, sinon on finit dans l'herbe
     bouts = np.array(grand_reseau(roads))
     for pont in ponts:
@@ -199,7 +222,7 @@ def main():
             dist = np.hypot(*(bouts - q).T)
             if 1 < dist.min() < 35:
                 roads.append(dict(k='ulica', w=6.0, p=[list(q), bouts[dist.argmin()].tolist()]))
-    d['roads'] = ponts + roads
+    d['roads'] = ponts + main_ + roads
     if v == 'ba':
         d['tram'] = rails(TOUT)
     json.dump(d, open(D + 'svet.json', 'w'), separators=(',', ':'), ensure_ascii=False)
