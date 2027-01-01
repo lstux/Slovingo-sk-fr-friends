@@ -22,10 +22,14 @@ def ecrit(o, nom, k):
     o = Image.fromarray(o); o.thumbnail((k, k)); o.save(f'{R}/art/tex/ke_{nom}.webp', quality=90); print(nom, o.size)
 
 
-for n, k in (('maraton', 1024), ('muzeum', 1536), ('stanica', 1536), ('park', 1536), ('aupark', 1536), ('pomnik', 1024), ('domky', 1536), ('miklus', 1536), ('basta', 1536)):
+for n, k in (('maraton', 1024), ('muzeum', 1536), ('stanica', 1536), ('park', 1536), ('aupark', 1536), ('pomnik', 1024), ('domky', 1536), ('miklus', 1536), ('basta', 1536), ('domin', 1536)):
     o = decoupe(n); ys, xs = np.nonzero(o[..., 3]); ecrit(o[ys.min():ys.max() + 1, xs.min():xs.max() + 1], n, k)
 
 T = decoupe('tram')
 for nom, (x0, y0, x1, y1) in {'tram_bok': (258, 108, 1280, 405), 'tram_vlavo': (66, 108, 258, 405), 'tram_vpravo': (1282, 108, 1472, 405), 'tram_celo': (576, 590, 962, 925)}.items():
     o = T[y0:y1, x0:x1].copy(); o[..., 3] = 255   # faces pleines
     ecrit(o, nom, 1024)
+
+S = decoupe('stanky')
+for i, (x0, x1) in enumerate(((4, 389), (389, 771), (771, 1152), (1152, 1534))):
+    o = S[305:790, x0:x1]; ys, xs = np.nonzero(o[..., 3]); ecrit(o[ys.min():ys.max() + 1, xs.min():xs.max() + 1], f'stanok{i}', 512)

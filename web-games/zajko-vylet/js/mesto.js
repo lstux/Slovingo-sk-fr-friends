@@ -37,7 +37,8 @@ function usek(W, f) { let [ax, az, bx, bz] = f.s; const S = W.steny, L = Math.hy
 }
 
 export async function loadCity(W) { const b = await bin(W.K.dir + 'domy.bin'), n = W.D.nw; W.steny = new Int16Array(b, 0, n * 9); W.strechy = new Int16Array(b, n * 18, W.D.nt * 10); W.ke = await (await fetch(`data/${KDE[W.K.id] || 'kosice'}.json`)).json(); for (const i of W.K.id.startsWith('ke') ? [866, 882, 924, 2236, 2256, 2266] : []) W.D.domy[i][0] = 0;
-  for (const i of W.K.id.startsWith('ke') ? [874] : []) W.D.domy[i][0] = 0;   // le bastion est redessine par kulisy.js   // les annexes qui depasseraient devant les facades de la gare et d'Aupark
+  for (const i of W.K.id.startsWith('ke') ? [874, 1222] : []) W.D.domy[i][0] = 0;
+  if (W.K.id.startsWith('ke')) W.D.domy[1327][0] = 12;   // le corps de l'eglise reste sous le chevet dessine   // le bastion est redessine par kulisy.js   // les annexes qui depasseraient devant les facades de la gare et d'Aupark
   if (W.K.fasady) { W.fas = new Map(); W.useky = new Map(); for (const f of await (await fetch(`data/${W.K.fasady}.json`)).json()) { if (f.s) { usek(W, f); continue; } let q0 = -1, d0 = 2.5; for (let q = 0; q < W.steny.length; q += 9) { const [, x0, z0, x1, z1] = W.steny.subarray(q, q + 5), d = Math.hypot((x0 + x1) * .025 - f.w[0], (z0 + z1) * .025 - f.w[1]); if (d < d0) { d0 = d; q0 = q; } } if (q0 < 0) continue; const id = W.steny[q0]; f.q = q0; if (!W.fas.has(id)) W.fas.set(id, []); W.fas.get(id).push(f); W.D.domy[id][0] = f.h; } } if (W.K.zima) W.vi = await (await fetch('data/vianoce.json')).json(); }
 
 export function buildCity(W, K) {
@@ -170,7 +171,7 @@ export function buildCity(W, K) {
   { const y = gy(29, 76); spire(24, 76, y + 13, 1.3, 9, '#5f8d78', .2, 'slate'); }
   { const [x, z] = [224, -51], y = gy(x, z) + 14; lathe(x, z, y, [[11, 0], [11, 3.5]], 24, '#f1e3c4', 'plain'); lathe(x, z, y + 3.5, dome(11.4, 9.5), 24, '#6f9a86', 'slate'); lathe(x, z, y + 12.6, [[1.8, 0], [1.8, 3], [.2, 5.4]], 10, '#f1e3c4', 'plain'); cross(x, z, y + 18); }
   const twin = (P, w, h, col, k = 1) => { for (const [x, z, a] of P) { const y = tower(x, z, w, h, a, 'plain', col, 3), r = w * .62 * k; lathe(x, z, y, [[r * 1.1, 0], [r * .75, r * .5], [r * .55, r * .95], [r * .9, r * 1.35], [r * 1.05, r * 1.85], [r * .8, r * 2.45], [r * .3, r * 3], [.05, r * 4.2]], 16, '#6f9a86', 'slate'); cross(x, z, y + r * 4.1); } };
-  twin([[-35, -200, .4], [-29, -183, .4]], 6.5, 25, '#e8d3a8'); twin([[-196, -28, .2]], 8, 38, '#ecd9b2', .9); twin([[-364, 2, .15], [-363, 14, .15]], 5.5, 22, '#e3c08c');
+  twin([[-35, -200, .4], [-29, -183, .4]], 6.5, 25, '#e8d3a8'); twin([[-364, 2, .15], [-363, 14, .15]], 5.5, 22, '#e3c08c');
   // colonne de l'Immaculee : ton dessin, toujours face a nous
   { const [x, z] = [-88, -245], y = gy(x, z); W.veci.push(board(KR.imak, x, y - .2, z, 14)); box({ x, z, w: 6, d: 6, a: 0, top: y + 3 }); }
   // enseigne de la gare

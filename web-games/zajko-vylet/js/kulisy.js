@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 const charge = (n) => new Promise((ok) => new THREE.TextureLoader().load(`art/tex/ke_${n}.webp`, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => ok(null)));
 
 export async function buildKulisy(W, scene) {
-  const [socha, muzeum, stanica, park, aupark, pomnik, miklus, basta] = await Promise.all(['maraton', 'muzeum', 'stanica', 'park', 'aupark', 'pomnik', 'miklus', 'basta'].map(charge)), zima = !!W.K.zima, ratio = (t) => t.image.width / t.image.height;
+  const [socha, muzeum, stanica, park, aupark, pomnik, miklus, basta, domin, ...stanky] = await Promise.all(['maraton', 'muzeum', 'stanica', 'park', 'aupark', 'pomnik', 'miklus', 'basta', 'domin', 'stanok0', 'stanok1', 'stanok2', 'stanok3'].map(charge)), zima = !!W.K.zima, ratio = (t) => t.image.width / t.image.height;
   const solide = (x, z, r) => W.trees.add({ x, z, r, tree: 1 }, x, z, Math.ceil(r));
   // toujours face a la camera
   const debout = (t, x, z, h) => W.boards(t, [[x, W.height(x, z) - .15, z, 0, 0, 1, 1, h * ratio(t), h, 1, 0]]);
@@ -32,5 +32,9 @@ export async function buildKulisy(W, scene) {
     P.forEach(([x, z], i) => { pos.push(x, y, z, x, y + H, z); uv.push(L[i] / L.at(-1), 0, L[i] / L.at(-1), 1); if (i) { const q = i * 2; ix.push(q - 2, q, q - 1, q - 1, q, q + 1); solide(x, z, 1.5); } });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: basta, alphaTest: .5, side: THREE.DoubleSide, emissive: zima ? 0x2a2418 : 0x000000, emissiveMap: zima ? basta : null })); m.castShadow = true; scene.add(m); W.basta = [201, -251]; }
+  // la place des Dominicains : le chevet de l'eglise et son couvent vus de la Hlavna, et les etals du marche
+  if (domin) facade(domin, -187, -33, Math.PI / 2, 30, 3, zima ? '#c4bfae' : '#ece2c6', 1.2);
+  stanky.forEach((t, i) => { if (!t) return; const x = -290 + i * 6, z = -46; debout(t, x, z, 4.6); solide(x, z, 1.6); });
+  W.stanky = [-281, -46];
   W.kulisy = 1;
 }
