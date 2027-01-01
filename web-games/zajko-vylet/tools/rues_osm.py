@@ -1,0 +1,150 @@
+"""Remplace les rues d'une ville (relevees a l'origine sur des images de carte) par les vrais axes d'OpenStreetMap.
+python3 web-games/zajko-vylet/tools/rues_osm.py export.json [--plan plan.jpg]
+export.json : Overpass turbo, « donnees brutes », ways avec `out geom;`. Modifie data/ke/svet.json et data/ke/cesty.png
+(canal des rues seulement ; l'eau, les maisons, les arbres et le tram ne bougent pas). A relancer apres svet_ke.py,
+puis preteky.py."""
+import collections, json, os, sys
+import cv2
+import numpy as np
+from scipy.ndimage import distance_transform_edt as edt, gaussian_filter
+from scipy.spatial import cKDTree
+
+D = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'data', 'ke') + os.sep
+LAT, LON = 48.7206, 21.2580                      # origine du monde
+X0, X1, Z0, Z1, MP, S = -1040, 1040, -740, 740, .8, 2
+GRAND = ('motorway', 'trunk', 'primary', 'secondary', 'tertiary')
+
+
+def genre(t):
+    """(genre du jeu, largeur en metres) ou None si la voiture n'a rien a y faire."""
+    h = t.get('highway', '')
+    if t.get('area') == 'yes' or t.get('tunnel') in ('yes', 'building_passage') or t.get('layer', '0').startswith('-'):
+        return None
+    voies = int(t['lanes']) if t.get('lanes', '').isdigit() else 0
+    sens = t.get('oneway') in ('yes', '-1')
+    if h.replace('_link', '') in GRAND:
+        return 'hlavna', min(11., max(5., voies * 3.)) if voies else (5.4 if sens else 6.6)
+    if h in ('residential', 'unclassified', 'living_street'):
+        return 'ulica', max(4.6, min(8., voies * 2.8)) if voies else (4.8 if sens else 5.6)
+    if h == 'pedestrian':
+        return 'pesia', 5.4
+    if h == 'service' and t.get('service') not in ('driveway', 'parking_aisle', 'drive-through'):
+        return 'sluzba', 3.8
+    return None
+
+
+def murs():
+    d = json.load(open(D + 'svet.json'))
+    a = np.frombuffer(open(D + 'domy.bin', 'rb').read(), np.int16, d['nw'] * 9).reshape(-1, 9).astype(float)
+    return a[:, 1:5] * .05
+
+
+def echantillons(p, pas=1.):
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+    t = np.linspace(0, s[-1], max(2, int(s[-1] / pas) + 1))
+    return np.c_[np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])]
+
+
+def ecarte(p, mur, arbre, marge=2.4):
+    """Pousse l'axe loin des murs qui le serrent (les maisons sont a un metre ou deux pres). Les bouts ne bougent pas."""
+    q = echantillons(p, 3.)
+    if arbre.query(q)[0].min() >= marge or len(q) < 3:
+        return p
+    for _ in range(6):
+        d, i = arbre.query(q)
+        v = q - mur[i]
+        pousse = v / np.maximum(d, .1)[:, None] * np.maximum(0, marge - d)[:, None] * .6
+        pousse[0] = pousse[-1] = 0
+        q = q + pousse
+        q[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4
+    return cv2.approxPolyDP(q.astype(np.float32).reshape(-1, 1, 2), .25, False).reshape(-1, 2).astype(float)
+
+
+def degage(roads, marge=2.3):
+    """La ou des maisons serrent encore une rue au point de la boucher, on recule leurs murs et leurs toits."""
+    d = json.load(open(D + 'svet.json'))
+    b = np.frombuffer(open(D + 'domy.bin', 'rb').read(), np.int16).copy()
+    w, t = b[:d['nw'] * 9].reshape(-1, 9), b[d['nw'] * 9:d['nw'] * 9 + d['nt'] * 10].reshape(-1, 10)
+    mur = w[:, 1:5].astype(float) * .05
+    arbre = cKDTree(np.vstack([echantillons(np.array([[a, b_], [c, e]]), .25) for a, b_, c, e in mur]))
+    axe = []
+    for r in roads:
+        if r['k'] == 'sluzba':
+            continue
+        q = echantillons(np.array(r['p']), .25)
+        serre = q[arbre.query(q)[0] < 1.1]
+        if len(serre) > 8:   # au moins deux metres de rue
+            axe.append(q[cKDTree(serre).query(q)[0] < 6])
+    if not axe:
+        return 0
+    axe = np.vstack(axe)
+    A, n = cKDTree(axe), 0
+    for bloc, colonnes in ((w, (1, 3)), (t, (1, 4, 7))):
+        for c in colonnes:
+            v = bloc[:, c:c + 2].astype(float) * .05
+            dist, i = A.query(v)
+            k = np.nonzero((dist < marge) & (dist > .05))[0]
+            bloc[k, c:c + 2] = np.round((axe[i[k]] + (v[k] - axe[i[k]]) / dist[k, None] * marge) / .05).astype(np.int16)
+            n += len(k)
+    open(D + 'domy.bin', 'wb').write(b.tobytes())
+    return n
+
+
+def main():
+    E = [e for e in json.load(open(sys.argv[1]))['elements'] if e.get('type') == 'way' and genre(e.get('tags', {}))]
+    usage = collections.Counter(n for e in E for n in e['nodes'])
+    mur = murs()
+    mur_pts = np.vstack([echantillons(np.array([[a, b], [c, e]]), .5) for a, b, c, e in mur])
+    arbre = cKDTree(mur_pts)
+    roads = []
+    for e in E:
+        k, w = genre(e['tags'])
+        p = np.array([[(g['lon'] - LON) * 73400, (LAT - g['lat']) * 111200] for g in e['geometry']])
+        # une voie est coupee a chaque carrefour : le pilote et les courses ne tournent qu'aux bouts
+        coupes = [0] + [i for i in range(1, len(p) - 1) if usage[e['nodes'][i]] > 1] + [len(p) - 1]
+        for a, b in zip(coupes, coupes[1:]):
+            q = p[a:b + 1]
+            dedans = (q[:, 0] > X0 + 2) & (q[:, 0] < X1 - 2) & (q[:, 1] > Z0 + 2) & (q[:, 1] < Z1 - 2)
+            if len(q) < 2 or not dedans.all():
+                q = q[dedans]
+                if len(q) < 2:
+                    continue
+            q = ecarte(q, mur_pts, arbre)
+            # jamais plus large que la place entre les maisons (les murs viennent de l'image, a un metre pres)
+            place = 2 * np.percentile(arbre.query(echantillons(q))[0], 12) - .3
+            roads.append(dict(k=k, w=round(float(max(3.4, min(w, place))), 1),
+                              p=[[round(float(x), 1), round(float(z), 1)] for x, z in q]))
+
+    d = json.load(open(D + 'svet.json'))
+    anciennes = d['roads']
+    d['roads'] = roads
+    json.dump(d, open(D + 'svet.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+
+    print('sommets de maisons recules', degage(roads))
+
+    W, H = 2600, 1850
+    m = np.zeros((H * S, W * S), np.uint8)
+    for r in roads:
+        px = (np.array(r['p']) - [X0, Z0]) / MP * S * 8
+        cv2.polylines(m, [np.round(px).astype(np.int32)], False, 1, max(1, round(r['w'] / MP * S)), cv2.LINE_8, 3)
+    sd = gaussian_filter(edt(m) - edt(1 - m), 2)
+    sd = cv2.resize(sd.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA) * MP / 2
+    img = cv2.imread(D + 'cesty.png')
+    img[:, :, 2] = np.clip(128 + sd * 127 / 8., 0, 255).astype(np.uint8)
+    cv2.imwrite(D + 'cesty.png', img, [cv2.IMWRITE_PNG_COMPRESSION, 9])
+    print(len(anciennes), 'rues avant,', len(roads), 'apres', collections.Counter(r['k'] for r in roads))
+
+    if '--plan' in sys.argv:
+        K = 2.
+        im = np.full((int((Z1 - Z0) * K), int((X1 - X0) * K), 3), 255, np.uint8)
+        px = lambda q: np.round((np.array(q) - [X0, Z0]) * K).astype(np.int32)
+        for a, b, c, e in mur:
+            cv2.line(im, tuple(px([a, b])), tuple(px([c, e])), (150, 150, 150), 1)
+        for lot, coul in ((anciennes, (230, 160, 60)), (roads, (40, 40, 220))):
+            for r in lot:
+                cv2.polylines(im, [px(r['p'])], False, coul, 2)
+        cv2.imwrite(sys.argv[sys.argv.index('--plan') + 1], im)
+
+
+if __name__ == '__main__':
+    main()
