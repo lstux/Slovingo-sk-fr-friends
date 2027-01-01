@@ -20,5 +20,5 @@ h1{font-size:38px;letter-spacing:.3em;text-indent:.3em}
 .go{background:#c2571a;font-weight:700}
 .opts button{font-size:13px;padding:7px 10px}
 a{color:#9cf;font-size:13px}
-@media (max-height:430px){h1{font-size:26px}.help{display:none}.panel{padding:10px}.row{margin:6px 0}}
+@media (max-height:430px){h1{font-size:26px}.help:not(#credit){display:none}.panel{padding:10px}.row{margin:6px 0}}
 @media (max-width:640px){#radio{top:auto;bottom:10px}#map{width:84px;height:84px}}

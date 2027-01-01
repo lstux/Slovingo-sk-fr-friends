@@ -85,11 +85,11 @@ const fine = noise(200, 71), patch = noise(60, 83);
     const rock = Math.max(smooth(0.75, 1.35, slope + (n - 0.5) * 0.5), smooth(0.52, 0.7, alt));
     c = mix(c, mix([136, 130, 126], [184, 172, 156], m), rock);
     c = mix(c, [108, 104, 104], rock * smooth(0.55, 0.9, patch(h * 7 + x * 0.3, h * 7 + y * 0.3)) * 0.6);   // strates
-    c = mix(c, [240, 244, 250], smooth(0.48, 0.68, alt + (n - 0.5) * 0.35) * (1 - smooth(1.4, 2.7, slope)));
-    if (h <= WATER) c = [52, 112, 142];
+    c = mix(c, [240, 244, 250], smooth(metres ? 0.72 : 0.48, metres ? 0.96 : 0.68, alt + (n - 0.5) * 0.35) * (1 - smooth(1.4, 2.7, slope)));
+    if (h <= WATER || real?.lakes.some(([lx, ly, r]) => Math.hypot(x - lx, y - ly) < r)) c = [46, 104, 138];
     const shade = 0.9 + n * 0.2;
     COL.set(c.map(v => clamp(v * shade, 0, 255)), i * 3);
-    if (forest > 0.5 && h > WATER && random() < 0.2 * forest) TREE.push([x + random() - 0.5, y + random() - 0.5, 0.8 + random() * 0.9]);
+    if (forest > 0.5 && h > WATER && c[2] < c[1] && random() < 0.2 * forest) TREE.push([x + random() - 0.5, y + random() - 0.5, 0.8 + random() * 0.9]);
   }
 })();
 function ground(x, y) {
@@ -104,7 +104,7 @@ const LIFT = 15;
 const RINGS = Array.from({ length: 12 }, (_, i) => {
   const L = path.length, k = Math.round((i + 1) * L / 12) % L, s = Math.max(3, Math.round(L / 80));
   const [x, y] = path[k], [ax, ay] = path[(k + L - s) % L], [bx, by] = path[(k + s) % L];
-  return { x, y, z: ground(x, y) + LIFT, a: Math.atan2(by - ay, bx - ax), r: 7.5 };
+  return { x, y, z: ground(x, y) + LIFT, a: Math.atan2(by - ay, bx - ax), r: 9 };
 });
 
 /* ---------- radio : Andrea et Gab ---------- */
@@ -364,6 +364,12 @@ if (WATER >= 0) {
     cloud.scale.set(w, w * 0.45, 1); scene.add(cloud);
   }
 }
+
+for (const [x, y, r] of real?.lakes ?? []) {
+  const lake = new THREE.Mesh(new THREE.CircleGeometry(r, 28).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({ color: 0x2f6f96, shininess: 90, specular: 0x99bbdd }));
+  lake.position.set(x, ground(x, y) + 0.12, y); scene.add(lake);
+}
+if (real) $('credit').hidden = false;
 
 /* ---------- anneaux et aigle ---------- */
 const ringMeshes = RINGS.map(r => {

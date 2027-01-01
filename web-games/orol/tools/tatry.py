@@ -12,7 +12,10 @@ N, SIDE = 512, 24000.0                     # grille et côté de la carte en mè
 LAT0, LON0 = 49.165, 20.155                # centre : entre Gerlach et Lomnický štít
 # points de passage de la boucle (lat, lon) ; le tracé cherche ensuite les fonds de vallée
 PASS = [(49.121, 20.063), (49.153, 20.079), (49.176, 20.088), (49.205, 20.070), (49.235, 20.100),
-        (49.230, 20.190), (49.225, 20.240), (49.195, 20.232), (49.170, 20.215), (49.140, 20.220), (49.125, 20.150)]
+        (49.230, 20.190), (49.225, 20.240), (49.195, 20.232), (49.175, 20.220), (49.155, 20.170), (49.140, 20.110)]
+# les lacs (lat, lon, rayon en mètres) : l'altitude seule ne les montre pas
+LAKES = [(49.1225, 20.0605, 260), (49.1537, 20.0795, 180), (49.1793, 20.0607, 200), (49.1975, 20.0705, 270),
+         (49.2093, 20.2225, 150), (49.1893, 20.2335, 110)]
 
 def load(path):
     p = pathlib.Path(path)
@@ -46,11 +49,18 @@ def main(files):
         bad = np.isnan(row)
         if bad.any() and not bad.all(): row[bad] = np.interp(np.flatnonzero(bad), np.flatnonzero(~bad), row[~bad])
     out = np.nan_to_num(out, nan=float(np.nanmedian(out)))
+    lakes = []
+    for la, lo, r in LAKES:                                      # cuvette mise à plat, au niveau du point le plus bas
+        x = ((lo - LON0) * mlon / SIDE + .5) * N; y = (.5 - (la - LAT0) * mlat / SIDE) * N; rr = r * N / SIDE
+        jj, ii = np.meshgrid(np.arange(N) + .5, np.arange(N) + .5)
+        inside = np.hypot(jj - x, ii - y) <= rr
+        out[inside] = np.percentile(out[inside], 10)
+        lakes.append([round(x, 1), round(y, 1), round(rr, 1)])
     loop = route(out, mlat, mlon)
     data = base64.b64encode(np.round(out).astype('<i2').tobytes()).decode()
     dest = pathlib.Path(__file__).resolve().parent.parent / 'tatry.js'
     dest.write_text('// Relief : SRTM / Sonny (sonny.4lima.de), CC BY 4.0. Fabriqué par tools/tatry.py\n'
-                    f'window.TATRY={json.dumps({"side": SIDE, "loop": loop, "data": data})};\n')
+                    f'window.TATRY={json.dumps({"side": SIDE, "loop": loop, "lakes": lakes, "data": data})};\n')
     print(f'{dest} : {out.min():.0f} à {out.max():.0f} m, boucle de {len(loop)} points')
 
 def route(h, mlat, mlon):
@@ -77,7 +87,7 @@ def route(h, mlat, mlon):
         while leg[-1] != a: leg.append(prev[leg[-1]])
         full += leg[::-1][:-1]
     k = np.array([(x * step, y * step) for y, x in full], float)
-    for _ in range(12): k = (np.roll(k, 1, 0) + k * 2 + np.roll(k, -1, 0)) / 4      # virages adoucis
+    for _ in range(45): k = (np.roll(k, 1, 0) + k * 2 + np.roll(k, -1, 0)) / 4      # virages adoucis
     return [[round(float(x), 1), round(float(y), 1)] for x, y in k]
 
 if __name__ == '__main__':
