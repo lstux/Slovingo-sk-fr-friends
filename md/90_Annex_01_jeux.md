@@ -52,12 +52,16 @@ Le renard conduit, Andrea annonce les virages, en slovaque. Des Tatras à Prešo
 
 ---
 
-## Zajko na výlete
+## Na výlete so zajačicou
 
-@ img/jeux/vylet-orava.jpg | Zajko na výlete : au bord de l'Orava, sous le château. Source : capture du jeu
+@ img/jeux/vylet-kosice.jpg | Na výlete so zajačicou : sur la Hlavná, à Košice. Source : capture du jeu
 
-Une balade en voiture, en 3D, où tu vas où tu veux : Spiš, Orava, Trenčín, Bojnice, Bratislava, Prešov et Košice, en été ou à Noël. Les routes et les maisons sont à leur vraie place. Douze cartes postales à trouver par endroit, et des passants qui te disent un mot si tu t'arrêtes.
+Une balade et un rallye en 3D : Bratislava, Trenčín, Bojnice, Orava, Spiš, Prešov et Košice, en été ou à Noël. Les routes et les maisons sont à leur vraie place.
 
-[▶ Jouer à Zajko na výlete](https://lstux.github.io/Slovingo-sk-fr-friends/games/zajko-vylet/)
+En balade, tu vas où tu veux : douze cartes postales à trouver par endroit, et des passants qui te disent un mot si tu t'arrêtes.
+
+En rallye, le bouton {{Preteky}} (la course) lance un circuit chronométré au volant du {{Zajačicomobil}}, avec la hase en copilote et de la nitro.
+
+[▶ Jouer à Na výlete so zajačicou](https://lstux.github.io/Slovingo-sk-fr-friends/games/rallye/)
 
 C'est encore une version d'essai, plus à l'aise sur un ordinateur que sur un téléphone. Si l'image saccade, choisis « Léger » dans les réglages.
