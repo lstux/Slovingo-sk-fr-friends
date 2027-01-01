@@ -8,7 +8,7 @@ Les jeux de la console ESP32 / Odroid-Go et leurs grands frères, jouables dans 
 | **Zajko Quest** (aventure et cours de slovaque, chapitres 1 à 3) | `zajko-quest/index.html` |
 | **Zajko — point-and-click** (aperçu : le tram de Košice, décors peints, énigmes de slovaque) | `aventure/index.html` |
 | **Zajko Rally** (rallye, récompense du cours adulte) | `zajko-rally/index.html` |
-| **Lišiak a zajačica na výlete** (balade 3D dans huit coins de Slovaquie, en alpha, pour PC) | `zajko-vylet/index.html` |
+| **Na výlete so zajačicou** (balade et rallye 3D dans huit coins de Slovaquie, en alpha, en ligne sous `games/rallye/`) | `zajko-vylet/index.html` |
 
 Et deux pages autour des jeux :
 
