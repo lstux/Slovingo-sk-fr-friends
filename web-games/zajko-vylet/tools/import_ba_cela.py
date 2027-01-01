@@ -37,7 +37,8 @@ for nom, src, (x0, x1), cor, H, c, d in F:
         base = CUT[src]
         o, prof, _ = turned(base, 237, 10, 431, 232, 333, n=22)
         m = H / (bas - top)
-        tour = dict(x0=(220 - g) / (dr - g), x1=(445 - g) / (dr - g), haut=(bas - 232) * m, larg=(445 - 220) * m, bulbe=(232 - 10) * m, p=prof)
+        tour = dict(x0=(224 - g) / (dr - g), x1=(444 - g) / (dr - g), x2=(251 - g) / (dr - g), x3=(414 - g) / (dr - g), bas=(bas - 424) * m, haut=(bas - 232) * m,   # le haut est plus etroit que le bas
+                    larg=(444 - 224) * m, larg2=(414 - 251) * m, bulbe=(232 - 10) * m, p=prof)
         a[:232, :700, 3] = 0
         L.append(("bulbe", o, 1))
     a = a[top:bas, g:dr]
