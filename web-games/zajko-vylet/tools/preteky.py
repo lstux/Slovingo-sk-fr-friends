@@ -11,7 +11,7 @@ TR=dict(
  ba=('data/ba/svet.json','Okruh dvoch mostov','le circuit des deux ponts',[[-60,290],[-231,130],[-216,600],[60,650],[400,790],[731,740],[733,290],[420,250],[-60,290]]),
  **{"or":('data/or/svet.json','Okruh pod hradom','le tour sous le château',[[-128,137],[128,138],[620,-15],[1190,10],[1230,235],[1905,285],[1700,60],[1165,-430],[640,-565],[60,-190],[-140,-60],[-128,137]]),
  "tn":('data/tn/svet.json','Od Váhu až na hrad','du Váh jusqu’au château',[[-930,-600],[-775,-325],[-600,-127],[-508,-29],[-900,480],[-640,300],[-400,340],[-343,292],[-284,230],[-204,114],[-187,24],[-169,-23],[-60,-106],[64,-178],[78,-150],[30,-45],[-2,13],[112,-81],[184,-125],[211,-36],[148,32]]),
- "bo":('data/bo/svet.json','Od kruháča až na zámok','du rond-point jusqu’au château',[[858,400],[640,470],[400,545],[68,690],[95,540],[-10,350],[2,142],[-150,235],[-245,275],[-410,130],[-500,45],[-497,-60],[-515,-205],[-440,-160],[-200,-150],[-12,-186],[80,-176],[192,-108],[300,-52],[430,12],[424,24],[300,-30],[190,-85],[192,-112],[80,-176],[32,-171],[38,-134],[78,-126]]),
+ "bo":('data/bo/svet.json','Od kruháča až na zámok','du rond-point jusqu’au château',[[858,400],[640,470],[400,545],[68,690],[95,540],[-10,350],[2,142],[-150,235],[-245,275],[-410,130],[-500,45],[-497,-60],[-515,-205],[-440,-160],[-200,-150],[-12,-186],[32,-171],[38,-134],[78,-126]]),
  "ly":('data/ly/svet.json','Okruh dvoch riek','le circuit des deux fleuves',[[-140,335],[-60,250],[10,60],[28,-114],[-60,-116],[-150,-120],[-215,-440],[-160,-480],[-60,-500],[95,-560],[130,-420],[120,-300],[130,-120],[130,160],[330,225],[490,232],[620,237],[735,242],[745,-140],[640,-150],[525,-145],[525,100],[480,300],[430,560],[200,475],[-140,335]]),
  "sm":('data/sm/svet.json','Okruh pri mori','le tour du bourg et des falaises',[[60,-40],[229,-190],[240,-332],[233,-439],[-107,-510],[-398,-495],[-618,-34],[-193,-162],[-86,-205],[60,-40]]),
  "pn":('data/pn/svet.json','Okruh okolo Trieux','le tour du Trieux',[[0,-224],[-120,-202],[-192,-226],[-312,-338],[-390,-335],[-398,-296],[-300,-182],[-192,-190],[-120,-202],[-132,-392],[-108,-620],[-42,-656],[-12,-548],[46,-356],[42,-215],[0,-224]]),
@@ -32,16 +32,16 @@ for k,(f,sk,fr,wp) in [(q,TR[q]) for q in QUI or TR]:
     P=np.array(P); own=np.array(own); bad={i for i in range(len(P)) for x,z,r in BLOK.get(k,[]) if np.hypot(P[i][0]-x,P[i][1]-z)<r}; EC=[(e,c) for e,c in zip(E,C) if not(e[0] in bad or e[1] in bad)]; E=[e for e,_ in EC]; C=[c for _,c in EC]; most=np.array([D['roads'][r]['k']=='most' for r in own]); T=cKDTree(P); ends=np.r_[True,own[1:]!=own[:-1]]|np.r_[own[1:]!=own[:-1],True]
     for i,j in T.query_pairs(4.2):
         if own[i]!=own[j] and (ends[i] or ends[j]) and not((most[i] and not ends[i]) or (most[j] and not ends[j])): E.append((i,j)); C.append(np.hypot(*(P[i]-P[j]))+.5)
-    if k in ('ke','ba','tn'):
+    if k in ('ke','ba','tn','bo'):
         import cv2; M=cv2.imread(O+f'data/{k}/cesty.png')[:,:,2]   # distance signee aux rues (128 = le bord, 0.8 m par pixel)
         def surface(a,b):
             q=a+(b-a)*np.linspace(0,1,int(np.hypot(*(b-a)))+2)[:,None]
-            return np.hypot(*(b-a))<14 or all(M[int((z+(720 if k=='tn' else M.shape[0]*.4))/.8),int((x+M.shape[1]*.4)/.8)]>=120 for x,z in q)   # un terre-plein, ca se franchit
+            return np.hypot(*(b-a))<14 or all(M[int((z+(720 if k in ('tn','bo') else M.shape[0]*.4))/.8),int((x+M.shape[1]*.4)/.8)]>=120 for x,z in q)   # un terre-plein, ca se franchit
     for i in np.nonzero(ends)[0]:   # petits trous entre deux rues (places, parkings) : on les traverse, mais ca coute cher
         for j in T.query_ball_point(P[i],34):
             if own[j]!=own[i] and i not in bad and j not in bad and not(most[j] and not ends[j]):
                 # aux vraies rues d'OpenStreetMap, pas de raccourci par l'herbe : tout le saut doit rester au bord d'une rue
-                if k in ('ke','ba','tn') and not surface(P[i],P[j]): continue
+                if k in ('ke','ba','tn','bo') and not surface(P[i],P[j]): continue
                 E.append((i,j)); C.append(np.hypot(*(P[i]-P[j]))*4+6)
     E=np.array(E); G=coo_matrix((C,(E[:,0],E[:,1])),shape=(len(P),)*2).tocsr(); W=[T.query(w)[1] for w in wp]; path=[]
     # les ponts : le point le plus proche peut tomber sur le quai en dessous
@@ -70,6 +70,6 @@ for k,(f,sk,fr,wp) in [(q,TR[q]) for q in QUI or TR]:
         for i,w in enumerate(wp): cv2.putText(im,str(i),px(w),0,.8,(0,120,0),2)
         cv2.imwrite(f'/tmp/r_{k}.jpg',im)
 # Bojnice : l'arrivee avant l'epingle entre les deux murs du chateau
-if 'bo' in out: P=out['bo']['p']; i=max(k for k,q in enumerate(P) if abs(q[0]-37.2)<1.2 and abs(q[1]+135.2)<1.6); out['bo']['p']=P[:i+1]; out['bo']['km']=3.0
+if 'bo' in out: P=out['bo']['p']; i=max(k for k,q in enumerate(P) if abs(q[0]-37.2)<1.2 and abs(q[1]+135.2)<1.6); out['bo']['p']=P[:i+1]; out['bo']['km']=round(float(np.hypot(*np.diff(np.array([q[:2] for q in P[:i+1]]),axis=0).T).sum())/1000,2)
 if QUI: out={**json.load(open(O+'data/preteky.json')),**out}
 json.dump(out,open(O+'data/preteky.json','w'),separators=(',',':'),ensure_ascii=False)

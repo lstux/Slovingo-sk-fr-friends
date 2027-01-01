@@ -1,5 +1,5 @@
 """Remplace les rues d'une ville (relevees a l'origine sur des images de carte) par les vrais axes d'OpenStreetMap.
-python3 web-games/zajko-vylet/tools/rues_osm.py ke|ba|tn export.json [--plan plan.jpg]
+python3 web-games/zajko-vylet/tools/rues_osm.py ke|ba|tn|bo export.json [--plan plan.jpg]
 export.json : Overpass turbo, « donnees brutes », ways avec `out geom;`. Modifie data/<ville>/svet.json et cesty.png
 (canal des rues seulement ; l'eau, les maisons, les arbres et le tram ne bougent pas ; les ponts du jeu
 sont gardes tels quels, et a Bratislava les rails du tram viennent aussi d'OpenStreetMap). A relancer apres svet_<ville>.py,
@@ -13,7 +13,8 @@ from scipy.spatial import cKDTree
 RACINE = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'data')
 # origine du monde (lat, lon), metres par degre de longitude, demi-largeur et demi-hauteur
 VILLES = dict(ke=(48.7206, 21.2580, 73400, 1040, 740), ba=(48.1425, 17.1075, 74270, 1040, 900),
-              tn=(48.894, 18.0425, 73190, 1040, 730, -720))   # Trencin : carte un peu plus haute au sud
+              tn=(48.894, 18.0425, 73190, 1040, 730, -720),   # Trencin et Bojnice : carte un peu plus haute au sud
+              bo=(48.779, 18.577, 73279, 1040, 730, -720))
 MP, S = .8, 2
 
 
@@ -59,6 +60,14 @@ def genre(t):
     if h == 'service' and t.get('service') not in ('driveway', 'parking_aisle', 'drive-through'):
         return 'sluzba', 3.8
     return None
+
+
+def piste(v, e):
+    """Bojnice : le tour du parc du chateau passe par des chemins carrossables, que la course emprunte."""
+    if v != 'bo' or e.get('tags', {}).get('highway') != 'track':
+        return False
+    p = xz(e['geometry'])
+    return bool(((p > [-560, -260]) & (p < [60, 60])).all(axis=1).mean() > .6)
 
 
 def murs():
@@ -166,14 +175,14 @@ def main():
     v, export = sys.argv[1], sys.argv[2]
     ville(v)
     TOUT = json.load(open(export))['elements']
-    E = [e for e in TOUT if e.get('type') == 'way' and genre(e.get('tags', {}))]
+    E = [e for e in TOUT if e.get('type') == 'way' and (genre(e.get('tags', {})) or piste(v, e))]
     usage = collections.Counter(n for e in E for n in e['nodes'])
     mur = murs()
     mur_pts = np.vstack([echantillons(np.array([[a, b], [c, e]]), .5) for a, b, c, e in mur])
     arbre = cKDTree(mur_pts)
     roads = []
     for e in E:
-        k, w = genre(e['tags'])
+        k, w = genre(e['tags']) or ('ulica', 4.4)
         p = xz(e['geometry'])
         # une voie est coupee a chaque carrefour : le pilote et les courses ne tournent qu'aux bouts
         coupes = [0] + [i for i in range(1, len(p) - 1) if usage[e['nodes'][i]] > 1] + [len(p) - 1]
@@ -194,11 +203,11 @@ def main():
     anciennes = d['roads']
     ponts = [r for r in anciennes if r['k'] == 'most']
     # Trencin : la place pietonne et la montee du chateau, tracees a la main (le relief est taille pour elles), restent
-    main_ = [r for r in anciennes if r.get('fixe')] or (anciennes[-2:] if v == 'tn' else [])
+    main_ = [r for r in anciennes if r.get('fixe')] or anciennes[len(anciennes) - {'tn': 2, 'bo': 1}.get(v, 0):]
     for r in main_:
         r['fixe'] = 1
     # les ponts d'OpenStreetMap qui doublent un pont du jeu s'effacent devant lui
-    if v == 'tn':
+    if v in ('tn', 'bo'):
         lots = [echantillons(np.array(r['p'], float)[:, :2]) for r in ponts]
         sur, bouts_ = cKDTree(np.vstack(lots)), np.cumsum([len(q) for q in lots])
         bout = set(np.r_[0, bouts_[:-1], bouts_ - 1].tolist())
