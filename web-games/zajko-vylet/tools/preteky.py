@@ -32,16 +32,17 @@ for k,(f,sk,fr,wp) in [(q,TR[q]) for q in QUI or TR]:
     P=np.array(P); own=np.array(own); bad={i for i in range(len(P)) for x,z,r in BLOK.get(k,[]) if np.hypot(P[i][0]-x,P[i][1]-z)<r}; EC=[(e,c) for e,c in zip(E,C) if not(e[0] in bad or e[1] in bad)]; E=[e for e,_ in EC]; C=[c for _,c in EC]; most=np.array([D['roads'][r]['k']=='most' for r in own]); T=cKDTree(P); ends=np.r_[True,own[1:]!=own[:-1]]|np.r_[own[1:]!=own[:-1],True]
     for i,j in T.query_pairs(4.2):
         if own[i]!=own[j] and (ends[i] or ends[j]) and not((most[i] and not ends[i]) or (most[j] and not ends[j])): E.append((i,j)); C.append(np.hypot(*(P[i]-P[j]))+.5)
-    if k in ('ke','ba','tn','bo'):
-        import cv2; M=cv2.imread(O+f'data/{k}/cesty.png')[:,:,2]   # distance signee aux rues (128 = le bord, 0.8 m par pixel)
+    if k in ('ke','ba','tn','bo','po','or','spis'):
+        import cv2; I=cv2.imread(O+os.path.dirname(f)+'/cesty.png'); M=np.maximum(I[:,:,2],I[:,:,1]) if k in ('or','spis') else I[:,:,2]   # distance signee aux rues (128 = le bord)
+        mp=D['mpp']; ox,oz=D['ox']*mp,D['oy']*mp
         def surface(a,b):
             q=a+(b-a)*np.linspace(0,1,int(np.hypot(*(b-a)))+2)[:,None]
-            return np.hypot(*(b-a))<14 or all(M[int((z+(720 if k in ('tn','bo') else M.shape[0]*.4))/.8),int((x+M.shape[1]*.4)/.8)]>=120 for x,z in q)   # un terre-plein, ca se franchit
+            return np.hypot(*(b-a))<14 or all(M[int((z+oz)/mp),int((x+ox)/mp)]>=120 for x,z in q)   # un terre-plein, ca se franchit
     for i in np.nonzero(ends)[0]:   # petits trous entre deux rues (places, parkings) : on les traverse, mais ca coute cher
         for j in T.query_ball_point(P[i],34):
             if own[j]!=own[i] and i not in bad and j not in bad and not(most[j] and not ends[j]):
                 # aux vraies rues d'OpenStreetMap, pas de raccourci par l'herbe : tout le saut doit rester au bord d'une rue
-                if k in ('ke','ba','tn','bo') and not surface(P[i],P[j]): continue
+                if k in ('ke','ba','tn','bo','po','or','spis') and not surface(P[i],P[j]): continue
                 E.append((i,j)); C.append(np.hypot(*(P[i]-P[j]))*4+6)
     E=np.array(E); G=coo_matrix((C,(E[:,0],E[:,1])),shape=(len(P),)*2).tocsr(); W=[T.query(w)[1] for w in wp]; path=[]
     # les ponts : le point le plus proche peut tomber sur le quai en dessous
