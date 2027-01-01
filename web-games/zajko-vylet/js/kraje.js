@@ -21,7 +21,7 @@ const KE = [
   { id: 'stanica', p: [600, -150], r: 50, sk: 'Železničná stanica', fr: 'la gare', who: 'gab-content', line: ['Odtiaľto ide vlak do Bratislavy.', 'D’ici, il y a un train pour Bratislava.'] },
   { id: 'maraton', p: [-290, -712], r: 55, sk: 'Námestie Maratónu mieru', fr: 'la place du Marathon de la paix', who: 'gab-bravo', line: ['Tu sa beží najstarší maratón v Európe!', 'C’est ici que se court le plus vieux marathon d’Europe !'] },
   { id: 'domin', p: [-240, 14], r: 34, sk: 'Dominikánske námestie', fr: 'la place des Dominicains, et son marché', who: 'andrea-content', line: ['Kúpime čerstvé jablká?', 'On achète des pommes fraîches ?'] },
-  { id: 'aupark', p: [160, 335], r: 50, sk: 'Námestie osloboditeľov', fr: 'la place des Libérateurs', who: 'andrea-think', line: ['Pozor na električky!', 'Attention aux tramways !'] },
+  { id: 'aupark', p: [205, 385], r: 55, sk: 'Námestie osloboditeľov', fr: 'la place des Libérateurs', who: 'andrea-think', line: ['Pozor na električky!', 'Attention aux tramways !'] },
 ];
 const BA = [
   { id: 'hrad', p: [-548, 92], r: 30, sk: 'Bratislavský hrad', fr: 'le château de Bratislava', who: 'andrea-bravo', line: ['Odtiaľto vidno tri krajiny!', 'D’ici, on voit trois pays !'] },
@@ -40,7 +40,7 @@ const BA = [
 const VIAN = [['andrea-bravo', 'Veselé Vianoce!', 'Joyeux Noël !'], ['gab-content', 'Dáme si detský punč?', 'On prend un punch sans alcool ?'], ['andrea-content', 'Vonia tu škorica.', 'Ça sent la cannelle, ici.'], ['gab-bravo', 'Sneží! Konečne!', 'Il neige ! Enfin !'], ['andrea-think', 'Kúpime medovníky pre babku?', 'On achète des pains d’épices pour mamie ?']];
 export const KRAJE = {
   spis: { id: 'spis', medaily: [137, 165, 214], dir: 'data/', start: [310, 42], places: SPIS, chat: SPIS_CHAT, hint: 'Le château est devant toi. Tout ce que tu vois, tu peux y aller.', load: ['On construit le château…', 'On plante les arbres…'], hill: 470, tatry: true, edge: 140 },
-  ke: { id: 'ke', fasady: 'ke_fasady', trat: 'ke_trat', mobilier: 'ke_mobilier', medaily: [124, 150, 194], dir: 'data/ke/', start: [92, 262], look: [40, 80], places: KE, hint: 'La Hlavná est devant toi. Normalement elle est piétonne, mais le renard a une dérogation.', load: ['On monte les façades…', 'On plante le parc…'], hill: 215, edge: 45, mesto: buildCity,
+  ke: { id: 'ke', fasady: 'ke_fasady', trat: 'ke_trat', mobilier: 'ke_mobilier', volno: [[200, 417, 30], [240, 378, 22]], medaily: [124, 150, 194], dir: 'data/ke/', start: [92, 262], look: [40, 80], places: KE, hint: 'La Hlavná est devant toi. Normalement elle est piétonne, mais le renard a une dérogation.', load: ['On monte les façades…', 'On plante le parc…'], hill: 215, edge: 45, mesto: buildCity,
     chat: [['gab-content', 'Kam teraz?', 'On va où, maintenant ?'], ['andrea-content', 'Košice sú krásne.', 'Košice, c’est beau.'], ['gab-content', 'Kde sa dá zaparkovať?', 'On peut se garer où ?'], ['andrea-think', 'Dóm vidno odvšadiaľ.', 'On voit la cathédrale de partout.'], ['gab-bravo', 'Som hladný. Kde je cukráreň?', 'J’ai faim. Elle est où, la pâtisserie ?']] },
 };
 KRAJE.ba = { id: 'ba', medaily: [132, 159, 206], dir: 'data/ba/', start: [-20, 290], look: [-215, 285], places: BA, hint: 'Le château est en haut, le Danube en bas, et on peut traverser les deux ponts.', load: ['On remplit le Danube…', 'On fleurit les quais…'], hill: 140, edge: 45, mesto: buildCity, pamiatky: buildBratislava,

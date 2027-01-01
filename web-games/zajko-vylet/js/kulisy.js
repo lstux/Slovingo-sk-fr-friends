@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 const charge = (n) => new Promise((ok) => new THREE.TextureLoader().load(`art/tex/ke_${n}.webp`, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => ok(null)));
 
 export async function buildKulisy(W, scene) {
-  const [socha, muzeum, stanica, park] = await Promise.all(['maraton', 'muzeum', 'stanica', 'park'].map(charge)), zima = !!W.K.zima, ratio = (t) => t.image.width / t.image.height;
+  const [socha, muzeum, stanica, park, aupark, pomnik] = await Promise.all(['maraton', 'muzeum', 'stanica', 'park', 'aupark', 'pomnik'].map(charge)), zima = !!W.K.zima, ratio = (t) => t.image.width / t.image.height;
   const solide = (x, z, r) => W.trees.add({ x, z, r, tree: 1 }, x, z, Math.ceil(r));
   // toujours face a la camera
   const debout = (t, x, z, h) => W.boards(t, [[x, W.height(x, z) - .15, z, 0, 0, 1, 1, h * ratio(t), h, 1, 0]]);
@@ -19,5 +19,8 @@ export async function buildKulisy(W, scene) {
   if (muzeum) facade(muzeum, -256, -743, 0, 36, 14, zima ? '#c9bfa6' : '#e6cf9c');   // sa vraie place est 7 m plus au nord que le bord de la carte
   if (stanica) facade(stanica, 683.5, -244, Math.atan2(-.968, .252), 64, 10, zima ? '#7f97a8' : '#8fa9b8');
   if (park) for (let i = 0; i < 300; i++) { const r = i * .3, a = i * 2.4, x = 470 + Math.cos(a) * r, z = -205 + Math.sin(a) * r; if ([0, 1, 2, 3, 4, 5, 6, 7].every((k) => W.road(x + Math.cos(k * .785) * 12, z + Math.sin(k * .785) * 12) < -.5) && !W.solids.near(x, z).some((b) => Math.hypot(b.x - x, b.z - z) < Math.hypot(b.w, b.d) / 2 + 10)) { debout(park, x, z, 6.6); solide(x, z, 8); W.fontana = [x, z]; break; } }
+  // la place des Liberateurs : l'entree d'Aupark face a la Hlavna, et le memorial au milieu
+  if (aupark) facade(aupark, 250, 378, Math.atan2(-.993, -.115), 58, 10, zima ? '#7f97a8' : '#9fb6bc');
+  if (pomnik) { debout(pomnik, 200, 417, 17); solide(200, 417, 5); W.pomnik = [200, 417]; }
   W.kulisy = 1;
 }
