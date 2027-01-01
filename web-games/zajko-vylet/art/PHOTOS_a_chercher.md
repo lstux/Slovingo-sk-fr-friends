@@ -1,4 +1,4 @@
-# Photos à chercher : Bratislava
+# Photos à chercher : Trenčín
 
 *Consignes pour une session Claude Code lancée sur le PC d'Eric (le serveur des sessions en ligne est bridé par Wikimedia).*
 
@@ -9,16 +9,20 @@ Récupérer des photos libres sur Wikimedia Commons, qui serviront de modèle po
 
 ## Sujets, dans l'ordre
 
+Le château, la synagogue, la tour de ville, la tour des piaristes et la colonne de la peste sont **déjà faits**.
+
 | dossier | sujet | il faut |
 |---|---|---|
-| `opera` | Historická budova Slovenského národného divadla (Hviezdoslavovo námestie) | la façade principale **de face**, entière (le jeu affiche aujourd'hui le théâtre de Košice !) |
-| `namestie` | Hlavné námestie : les maisons des quatre côtés | une photo par côté ou par maison, façades bien de face |
-| `radnica` | Stará radnica | la façade sur la grand-place, avec la tour entière |
-| `primas` | Primaciálny palác | la façade principale de face |
-| `reduta` | Reduta | la façade principale de face |
-| `michalska` | Michalská ulica | des façades de face, maison par maison, des deux côtés |
+| `namestie` | Mierové námestie : les maisons des deux longs côtés | façades bien de face, maison par maison ou par groupes |
+| `piaristi` | Kostol sv. Františka Xaverského et le collège des piaristes | la façade sur la place, de face et entière |
+| `zupny` | Župný dom (Trenčianske múzeum) | la façade principale de face |
+| `elizabeth` | Hotel Elizabeth | la façade principale de face |
+| `napis` | L'inscription romaine sur le rocher (Rímsky nápis) | le rocher et l'inscription, de face |
+| `schody` | Farské schody (escalier couvert) | l'entrée d'en bas, de face |
+| `fara` | Farský kostol et Karner sv. Michala | la façade ou le côté le plus reconnaissable de chacun |
+| `katov` | Katov dom | la façade de face |
 
-1 à 3 photos par sujet (jusqu'à 8 pour `namestie` et `michalska`). Préférer : prise de face, lumière de jour,
+1 à 3 photos par sujet (jusqu'à 8 pour `namestie`). Préférer : prise de face, lumière de jour,
 peu de monde et de voitures, pas d'échafaudage, photo récente.
 
 ## Règles
@@ -32,8 +36,8 @@ peu de monde et de voitures, pas d'échafaudage, photo récente.
 
 ## Où ranger
 
-- `web-games/zajko-vylet/art/refs/ba/<dossier>/<dossier>_1.jpg`, `_2.jpg`…
-- `web-games/zajko-vylet/art/refs/ba/CREDITS.md` : un tableau `fichier | page Commons | auteur | licence`.
+- `web-games/zajko-vylet/art/refs/tn/<dossier>/<dossier>_1.jpg`, `_2.jpg`…
+- `web-games/zajko-vylet/art/refs/tn/CREDITS.md` : un tableau `fichier | page Commons | auteur | licence`.
 - **Regarder chaque image** : écarter celles qui sont de biais, coupées ou hors sujet.
 - Noter à la fin de `CREDITS.md` les sujets sans bonne photo.
 
