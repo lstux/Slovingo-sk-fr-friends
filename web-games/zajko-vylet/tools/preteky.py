@@ -7,7 +7,7 @@ from scipy.spatial import cKDTree
 O=os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))+'/'
 TR=dict(
  spis=('data/svet.json','Výstup na hrad','la montée au château',[[-1240,-40],[-1010,150],[-871,1024],[24,971],[223,640],[137,125],[70,60]]),
- ke=('data/ke/svet.json','Okruh okolo Hlavnej','le tour du centre',[[92,262],[-70,283],[-250,185],[-325,-125],[-200,-125],[-20,-175],[90,-205],[30,-405],[185,-495],[295,-240],[505,150],[92,262]]),
+ ke=('data/ke/svet.json','Okruh okolo Hlavnej','le tour du centre',[[92,262],[-70,283],[-250,185],[-325,-125],[-200,-125],[-20,-175],[90,-205],[30,-405],[295,-240],[505,150],[92,262]]),
  ba=('data/ba/svet.json','Okruh dvoch mostov','le circuit des deux ponts',[[-60,290],[-231,130],[-216,600],[60,650],[400,790],[731,740],[733,290],[420,250],[-60,290]]),
  **{"or":('data/or/svet.json','Okruh pod hradom','le tour sous le château',[[-128,137],[128,138],[620,-15],[1190,10],[1230,235],[1905,285],[1700,60],[1165,-430],[640,-565],[60,-190],[-140,-60],[-128,137]]),
  "tn":('data/tn/svet.json','Od Váhu až na hrad','du Váh jusqu’au château',[[-930,-600],[-775,-325],[-600,-127],[-508,-29],[-560,40],[-900,480],[-640,300],[-400,340],[-343,292],[-284,230],[-204,114],[-187,24],[-169,-23],[-60,-106],[64,-178],[78,-150],[30,-45],[-2,13],[112,-81],[184,-125],[211,-36],[148,32]]),
@@ -35,7 +35,7 @@ for k,(f,sk,fr,wp) in TR.items():
         import cv2; M=cv2.imread(O+'data/ke/cesty.png')[:,:,2]   # distance signee aux rues (128 = le bord, 0.8 m par pixel)
         def surface(a,b):
             q=a+(b-a)*np.linspace(0,1,int(np.hypot(*(b-a)))+2)[:,None]
-            return all(M[int((z+740)/.8),int((x+1040)/.8)]>=120 for x,z in q)
+            return np.hypot(*(b-a))<14 or all(M[int((z+740)/.8),int((x+1040)/.8)]>=120 for x,z in q)   # un terre-plein, ca se franchit
     for i in np.nonzero(ends)[0]:   # petits trous entre deux rues (places, parkings) : on les traverse, mais ca coute cher
         for j in T.query_ball_point(P[i],34):
             if own[j]!=own[i] and i not in bad and j not in bad and not(most[j] and not ends[j]):
