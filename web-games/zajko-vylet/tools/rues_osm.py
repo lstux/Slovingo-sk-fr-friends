@@ -1,5 +1,5 @@
 """Remplace les rues d'une ville (relevees a l'origine sur des images de carte) par les vrais axes d'OpenStreetMap.
-python3 web-games/zajko-vylet/tools/rues_osm.py ke|ba|tn export.json [--plan plan.jpg]
+python3 web-games/zajko-vylet/tools/rues_osm.py ke|ba|tn|bo|po|or|spis export.json [--plan plan.jpg]
 export.json : Overpass turbo, « donnees brutes », ways avec `out geom;`. Modifie data/<ville>/svet.json et cesty.png
 (canal des rues seulement ; l'eau, les maisons, les arbres et le tram ne bougent pas ; les ponts du jeu
 sont gardes tels quels, et a Bratislava les rails du tram viennent aussi d'OpenStreetMap). A relancer apres svet_<ville>.py,
@@ -11,17 +11,23 @@ from scipy.ndimage import distance_transform_edt as edt, gaussian_filter
 from scipy.spatial import cKDTree
 
 RACINE = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'data')
-# origine du monde (lat, lon), metres par degre de longitude, demi-largeur et demi-hauteur
-VILLES = dict(ke=(48.7206, 21.2580, 73400, 1040, 740), ba=(48.1425, 17.1075, 74270, 1040, 900),
-              tn=(48.894, 18.0425, 73190, 1040, 730, -720))   # Trencin : carte un peu plus haute au sud
+# origine du monde (lat, lon), metres par degre de longitude ; le cadrage se lit dans svet.json
+VILLES = dict(ke=(48.7206, 21.2580, 73400), ba=(48.1425, 17.1075, 74270), tn=(48.894, 18.0425, 73190),
+              bo=(48.779, 18.577, 73279), po=(48.9978, 21.2345, 72960), spis=(48.9996, 20.7684, 72950),
+              **{'or': (49.2619, 19.3585, 72570)})
+NATURE = ('or', 'spis')   # a la campagne : chemins de terre, grandes routes du jeu conservees
+GARDE = ('most', 'dialnica', 'rychla')
 MP, S = .8, 2
 
 
 def ville(v):
-    global D, LAT, LON, KX, X0, X1, Z0, Z1
-    D = os.path.join(RACINE, v) + os.sep
-    LAT, LON, KX, X1, Z1, *z = VILLES[v]
-    X0, Z0 = -X1, z[0] if z else -Z1
+    global D, LAT, LON, KX, X0, X1, Z0, Z1, MP, V
+    V, D = v, os.path.join(RACINE, '' if v == 'spis' else v) + os.sep
+    LAT, LON, KX = VILLES[v]
+    d = json.load(open(D + 'svet.json'))
+    MP = d['mpp']
+    X0, Z0 = -d['ox'] * MP, -d['oy'] * MP
+    X1, Z1 = X0 + d['w'] * MP, Z0 + d['h'] * MP
 
 
 def xz(geometrie):
@@ -48,6 +54,15 @@ def genre(t):
     h = t.get('highway', '')
     if t.get('area') == 'yes' or t.get('bridge') and t.get('name') in ('Most SNP', 'Starý most') or t.get('tunnel') in ('yes', 'building_passage') or t.get('layer', '0').startswith('-'):
         return None
+    if V in NATURE:
+        b = h.replace('_link', '')
+        if b in ('primary', 'trunk'):
+            return 'hlavna', 7.4
+        if b in ('secondary', 'tertiary'):
+            return 'cesta', 6.
+        if b in ('residential', 'unclassified', 'living_street'):
+            return 'ulica', 5.2
+        return None   # autoroute : celle du jeu reste ; chemins et dessertes : voir piste()
     voies = int(t['lanes']) if t.get('lanes', '').isdigit() else 0
     sens = t.get('oneway') in ('yes', '-1')
     if h.replace('_link', '') in GRAND:
@@ -61,8 +76,27 @@ def genre(t):
     return None
 
 
+def piste(v, e, suivi):
+    """Les chemins et dessertes que la course empruntait deja : tour du parc a Bojnice, campagne d'Orava et de Spis."""
+    h = e.get('tags', {}).get('highway')
+    if v == 'bo' and h == 'track':
+        p = xz(e['geometry'])
+        return ('ulica', 4.4) if ((p > [-560, -260]) & (p < [60, 60])).all(axis=1).mean() > .6 else None
+    if v in NATURE and h in ('track', 'service') and e['tags'].get('service') not in ('driveway', 'parking_aisle'):
+        if (suivi.query(echantillons(xz(e['geometry']), 5.))[0] < 30).mean() > .6:
+            return ('polna', 3.2) if h == 'track' else ('ulica', 4.4)
+    return None
+
+
 def murs():
     d = json.load(open(D + 'svet.json'))
+    if not os.path.exists(D + 'domy.bin'):   # Orava et Spis : les maisons sont des rectangles : centre, cotes, angle
+        out = []
+        for x, z, w, h, a in d['bat']:
+            u, v = np.array([np.cos(a), np.sin(a)]) * w / 2, np.array([-np.sin(a), np.cos(a)]) * h / 2
+            q = [np.array([x, z]) + i * u + j * v for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            out += [np.r_[q[i], q[i - 1]] for i in range(4)]
+        return np.array(out)
     a = np.frombuffer(open(D + 'domy.bin', 'rb').read(), np.int16, d['nw'] * 9).reshape(-1, 9).astype(float)
     return a[:, 1:5] * .05
 
@@ -166,14 +200,24 @@ def main():
     v, export = sys.argv[1], sys.argv[2]
     ville(v)
     TOUT = json.load(open(export))['elements']
-    E = [e for e in TOUT if e.get('type') == 'way' and genre(e.get('tags', {}))]
+    avant = json.load(open(D + 'svet.json'))['roads']
+    trace = json.load(open(os.path.join(RACINE, 'preteky.json')))[v]['p']
+    suivi = cKDTree(np.vstack([echantillons(np.array([q[:2] for q in l], float), 3.)
+                               for l in [trace] + [r['p'] for r in avant if r['k'] == 'polna']]))
+    G = {}
+    for e in TOUT:
+        if e.get('type') == 'way':
+            g = genre(e.get('tags', {})) or piste(v, e, suivi)
+            if g:
+                G[e['id']] = g
+    E = [e for e in TOUT if e.get('type') == 'way' and e['id'] in G]
     usage = collections.Counter(n for e in E for n in e['nodes'])
     mur = murs()
     mur_pts = np.vstack([echantillons(np.array([[a, b], [c, e]]), .5) for a, b, c, e in mur])
     arbre = cKDTree(mur_pts)
     roads = []
     for e in E:
-        k, w = genre(e['tags'])
+        k, w = G[e['id']]
         p = xz(e['geometry'])
         # une voie est coupee a chaque carrefour : le pilote et les courses ne tournent qu'aux bouts
         coupes = [0] + [i for i in range(1, len(p) - 1) if usage[e['nodes'][i]] > 1] + [len(p) - 1]
@@ -192,13 +236,13 @@ def main():
 
     d = json.load(open(D + 'svet.json'))
     anciennes = d['roads']
-    ponts = [r for r in anciennes if r['k'] == 'most']
+    ponts = [r for r in anciennes if r['k'] in GARDE]
     # Trencin : la place pietonne et la montee du chateau, tracees a la main (le relief est taille pour elles), restent
-    main_ = [r for r in anciennes if r.get('fixe')] or (anciennes[-2:] if v == 'tn' else [])
+    main_ = [r for r in anciennes if r.get('fixe')] or anciennes[len(anciennes) - {'tn': 2, 'bo': 1}.get(v, 0):]
     for r in main_:
         r['fixe'] = 1
     # les ponts d'OpenStreetMap qui doublent un pont du jeu s'effacent devant lui
-    if v == 'tn':
+    if v not in ('ke', 'ba'):
         lots = [echantillons(np.array(r['p'], float)[:, :2]) for r in ponts]
         sur, bouts_ = cKDTree(np.vstack(lots)), np.cumsum([len(q) for q in lots])
         bout = set(np.r_[0, bouts_[:-1], bouts_ - 1].tolist())
@@ -216,8 +260,21 @@ def main():
                     garde.append(dict(r, p=[[round(float(x), 1), round(float(z), 1)] for x, z in q[m[0]:m[-1] + 1:4].tolist() + [q[m[-1]].tolist()]]))
         roads = garde
     # chaque bout de pont rejoint le bout de rue le plus proche par une petite bretelle, sinon on finit dans l'herbe
+    # la ou la course passait sans rue d'OpenStreetMap a moins de 12 m (calvaire, chateau), on garde son trace
+    if v in ('po', 'or', 'spis'):
+        q = echantillons(np.array([p_[:2] for p_ in trace], float), 3.)
+        pres = cKDTree(np.vstack([echantillons(np.array(r['p'], float)[:, :2]) for r in ponts + roads]))
+        loin = np.nonzero(pres.query(q)[0] > 12)[0]
+        for m in np.split(loin, np.nonzero(np.diff(loin) > 3)[0] + 1):
+            if len(m) < 5:
+                continue
+            a, b = max(0, m[0] - 5), min(len(q) - 1, m[-1] + 5)
+            bout = cv2.approxPolyDP(q[a:b + 1].astype(np.float32).reshape(-1, 1, 2), .4, False).reshape(-1, 2)
+            main_.append(dict(k='polna' if v in NATURE else 'ulica', w=3.6 if v in NATURE else 5.4, fixe=1,
+                              p=[[round(float(x), 1), round(float(z), 1)] for x, z in bout]))
+        print('bouts de course gardes', len(main_))
     bouts = np.array(grand_reseau(roads))
-    for pont in ponts:
+    for pont in [r for r in ponts if r['k'] == 'most']:
         for q in (pont['p'][0], pont['p'][-1]):
             dist = np.hypot(*(bouts - q).T)
             if 1 < dist.min() < 35:
@@ -227,23 +284,34 @@ def main():
         d['tram'] = rails(TOUT)
     json.dump(d, open(D + 'svet.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 
-    print('sommets de maisons recules', degage(roads))
-    d['roads'] = hors_toits(d['roads'])
+    if not os.path.exists(D + 'domy.bin'):
+        axe = cKDTree(np.vstack([echantillons(np.array(r['p']), 1.) for r in roads]))
+        n = len(d['bat'])
+        d['bat'] = [b for b in d['bat'] if axe.query(b[:2])[0] > min(b[2], b[3]) / 2 + 2.5]
+        print('maisons retirees des rues', n - len(d['bat']))
+    else:
+        print('sommets de maisons recules', degage(roads))
+        d['roads'] = hors_toits(d['roads'])
     roads = [r for r in d['roads'] if r['k'] != 'most']
     json.dump(d, open(D + 'svet.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 
     W, H = round((X1 - X0) / MP), round((Z1 - Z0) / MP)
-    m = np.zeros((H * S, W * S), np.uint8)
-    for r in roads:
+    img = cv2.imread(D + 'cesty.png')
+    # canal 2 : les routes ; canal 1, a la campagne seulement : les chemins de terre
+    couches = [(2, [r for r in roads if r['k'] != 'polna' or v not in NATURE])]
+    if v in NATURE:
+        couches.append((1, [r for r in roads if r['k'] == 'polna']))
+    for canal, lot in couches:
+     m = np.zeros((H * S, W * S), np.uint8)
+     for r in lot:
         px = (np.array(r['p']) - [X0, Z0]) / MP * S * 8
         cv2.polylines(m, [np.round(px).astype(np.int32)], False, 1, max(1, round(r['w'] / MP * S)), cv2.LINE_8, 3)
-    # deux chaussees cote a cote laissaient entre elles un ruban de paves en zigzag : on bouche les interstices (< 6 m)
-    k = round(6 / MP * S) | 1
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
-    sd = gaussian_filter(edt(m) - edt(1 - m), 2)
-    sd = cv2.resize(sd.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA) * MP / 2
-    img = cv2.imread(D + 'cesty.png')
-    img[:, :, 2] = np.clip(128 + sd * 127 / 8., 0, 255).astype(np.uint8)
+     # deux chaussees cote a cote laissaient entre elles un ruban de paves en zigzag : on bouche les interstices (< 6 m)
+     k = round(6 / MP * S) | 1
+     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+     sd = gaussian_filter(edt(m) - edt(1 - m), 2)
+     sd = cv2.resize(sd.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA) * MP / 2
+     img[:, :, canal] = np.clip(128 + sd * 127 / 8., 0, 255).astype(np.uint8)
     cv2.imwrite(D + 'cesty.png', img, [cv2.IMWRITE_PNG_COMPRESSION, 9])
     print(len(anciennes), 'rues avant,', len(roads), 'apres', collections.Counter(r['k'] for r in roads))
 
