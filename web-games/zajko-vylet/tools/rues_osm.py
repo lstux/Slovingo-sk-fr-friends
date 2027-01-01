@@ -1,7 +1,8 @@
 """Remplace les rues d'une ville (relevees a l'origine sur des images de carte) par les vrais axes d'OpenStreetMap.
-python3 web-games/zajko-vylet/tools/rues_osm.py export.json [--plan plan.jpg]
-export.json : Overpass turbo, « donnees brutes », ways avec `out geom;`. Modifie data/ke/svet.json et data/ke/cesty.png
-(canal des rues seulement ; l'eau, les maisons, les arbres et le tram ne bougent pas). A relancer apres svet_ke.py,
+python3 web-games/zajko-vylet/tools/rues_osm.py ke|ba export.json [--plan plan.jpg]
+export.json : Overpass turbo, « donnees brutes », ways avec `out geom;`. Modifie data/<ville>/svet.json et cesty.png
+(canal des rues seulement ; l'eau, les maisons, les arbres et le tram ne bougent pas ; les ponts du jeu
+sont gardes tels quels, et a Bratislava les rails du tram viennent aussi d'OpenStreetMap). A relancer apres svet_<ville>.py,
 puis preteky.py."""
 import collections, json, os, sys
 import cv2
@@ -9,16 +10,42 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt as edt, gaussian_filter
 from scipy.spatial import cKDTree
 
-D = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'data', 'ke') + os.sep
-LAT, LON = 48.7206, 21.2580                      # origine du monde
-X0, X1, Z0, Z1, MP, S = -1040, 1040, -740, 740, .8, 2
+RACINE = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'data')
+# origine du monde (lat, lon), metres par degre de longitude, demi-largeur et demi-hauteur
+VILLES = dict(ke=(48.7206, 21.2580, 73400, 1040, 740), ba=(48.1425, 17.1075, 74270, 1040, 900))
+MP, S = .8, 2
+
+
+def ville(v):
+    global D, LAT, LON, KX, X0, X1, Z0, Z1
+    D = os.path.join(RACINE, v) + os.sep
+    LAT, LON, KX, X1, Z1 = VILLES[v]
+    X0, Z0 = -X1, -Z1
+
+
+def xz(geometrie):
+    return np.array([[(g['lon'] - LON) * KX, (LAT - g['lat']) * 111200] for g in geometrie])
+
+
+def rails(E):
+    """Les voies du tram, coupees au bord de la carte (les ponts et tunnels sont traites a part)."""
+    out = []
+    for e in E:
+        t = e.get('tags', {})
+        if e.get('type') != 'way' or t.get('railway') != 'tram' or t.get('bridge') or t.get('tunnel') or t.get('service'):
+            continue
+        p = xz(e['geometry'])
+        p = p[(p[:, 0] > X0 + 2) & (p[:, 0] < X1 - 2) & (p[:, 1] > Z0 + 2) & (p[:, 1] < Z1 - 2)]
+        if len(p) > 1:
+            out.append([[round(float(x), 1), round(float(z), 1)] for x, z in p])
+    return out
 GRAND = ('motorway', 'trunk', 'primary', 'secondary', 'tertiary')
 
 
 def genre(t):
     """(genre du jeu, largeur en metres) ou None si la voiture n'a rien a y faire."""
     h = t.get('highway', '')
-    if t.get('area') == 'yes' or t.get('tunnel') in ('yes', 'building_passage') or t.get('layer', '0').startswith('-'):
+    if t.get('area') == 'yes' or t.get('bridge') and t.get('name') in ('Most SNP', 'Starý most') or t.get('tunnel') in ('yes', 'building_passage') or t.get('layer', '0').startswith('-'):
         return None
     voies = int(t['lanes']) if t.get('lanes', '').isdigit() else 0
     sens = t.get('oneway') in ('yes', '-1')
@@ -90,8 +117,27 @@ def degage(roads, marge=2.3):
     return n
 
 
+def grand_reseau(roads):
+    """Les bouts de rues qui appartiennent au grand reseau (pas aux petits morceaux isoles)."""
+    chef = {}
+
+    def racine(a):
+        while chef.setdefault(a, a) != a:
+            chef[a] = chef[chef[a]]
+            a = chef[a]
+        return a
+
+    for r in roads:
+        chef[racine(tuple(r['p'][0]))] = racine(tuple(r['p'][-1]))
+    taille = collections.Counter(racine(tuple(r['p'][0])) for r in roads)   # une rive = un reseau a elle toute seule
+    return [q for r in roads for q in (r['p'][0], r['p'][-1]) if taille[racine(tuple(q))] > 15]
+
+
 def main():
-    E = [e for e in json.load(open(sys.argv[1]))['elements'] if e.get('type') == 'way' and genre(e.get('tags', {}))]
+    v, export = sys.argv[1], sys.argv[2]
+    ville(v)
+    TOUT = json.load(open(export))['elements']
+    E = [e for e in TOUT if e.get('type') == 'way' and genre(e.get('tags', {}))]
     usage = collections.Counter(n for e in E for n in e['nodes'])
     mur = murs()
     mur_pts = np.vstack([echantillons(np.array([[a, b], [c, e]]), .5) for a, b, c, e in mur])
@@ -99,7 +145,7 @@ def main():
     roads = []
     for e in E:
         k, w = genre(e['tags'])
-        p = np.array([[(g['lon'] - LON) * 73400, (LAT - g['lat']) * 111200] for g in e['geometry']])
+        p = xz(e['geometry'])
         # une voie est coupee a chaque carrefour : le pilote et les courses ne tournent qu'aux bouts
         coupes = [0] + [i for i in range(1, len(p) - 1) if usage[e['nodes'][i]] > 1] + [len(p) - 1]
         for a, b in zip(coupes, coupes[1:]):
@@ -117,12 +163,22 @@ def main():
 
     d = json.load(open(D + 'svet.json'))
     anciennes = d['roads']
-    d['roads'] = roads
+    ponts = [r for r in anciennes if r['k'] == 'most']
+    # chaque bout de pont rejoint le bout de rue le plus proche par une petite bretelle, sinon on finit dans l'herbe
+    bouts = np.array(grand_reseau(roads))
+    for pont in ponts:
+        for q in (pont['p'][0], pont['p'][-1]):
+            dist = np.hypot(*(bouts - q).T)
+            if 1 < dist.min() < 35:
+                roads.append(dict(k='ulica', w=6.0, p=[list(q), bouts[dist.argmin()].tolist()]))
+    d['roads'] = ponts + roads
+    if v == 'ba':
+        d['tram'] = rails(TOUT)
     json.dump(d, open(D + 'svet.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 
     print('sommets de maisons recules', degage(roads))
 
-    W, H = 2600, 1850
+    W, H = round((X1 - X0) / MP), round((Z1 - Z0) / MP)
     m = np.zeros((H * S, W * S), np.uint8)
     for r in roads:
         px = (np.array(r['p']) - [X0, Z0]) / MP * S * 8
