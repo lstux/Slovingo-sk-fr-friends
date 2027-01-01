@@ -113,7 +113,7 @@ jobs:
             mkdir -p _site/games
             cp -r content/web-games/index.html content/web-games/common content/web-games/img content/web-games/zajko-run \
               content/web-games/zajko-quest content/web-games/aventure content/web-games/zajko-rally \
-              content/web-games/zajko-run-editeur content/web-games/odroid _site/games/
+              content/web-games/zajko-run-editeur content/web-games/odroid content/web-games/orol _site/games/
             # la balade et rallye 3D : sans les images d'origine, les references, les outils ni le modele du cadeau
             V=_site/games/rallye   # l'adresse publique ; le dossier source reste zajko-vylet
             mkdir -p $V
