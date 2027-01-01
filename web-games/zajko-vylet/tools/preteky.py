@@ -31,9 +31,17 @@ for k,(f,sk,fr,wp) in TR.items():
     P=np.array(P); own=np.array(own); bad={i for i in range(len(P)) for x,z,r in BLOK.get(k,[]) if np.hypot(P[i][0]-x,P[i][1]-z)<r}; EC=[(e,c) for e,c in zip(E,C) if not(e[0] in bad or e[1] in bad)]; E=[e for e,_ in EC]; C=[c for _,c in EC]; most=np.array([D['roads'][r]['k']=='most' for r in own]); T=cKDTree(P); ends=np.r_[True,own[1:]!=own[:-1]]|np.r_[own[1:]!=own[:-1],True]
     for i,j in T.query_pairs(4.2):
         if own[i]!=own[j] and (ends[i] or ends[j]) and not((most[i] and not ends[i]) or (most[j] and not ends[j])): E.append((i,j)); C.append(np.hypot(*(P[i]-P[j]))+.5)
+    if k=='ke':
+        import cv2; M=cv2.imread(O+'data/ke/cesty.png')[:,:,2]   # distance signee aux rues (128 = le bord, 0.8 m par pixel)
+        def surface(a,b):
+            q=a+(b-a)*np.linspace(0,1,int(np.hypot(*(b-a)))+2)[:,None]
+            return all(M[int((z+740)/.8),int((x+1040)/.8)]>=120 for x,z in q)
     for i in np.nonzero(ends)[0]:   # petits trous entre deux rues (places, parkings) : on les traverse, mais ca coute cher
         for j in T.query_ball_point(P[i],34):
-            if own[j]!=own[i] and i not in bad and j not in bad and not(most[j] and not ends[j]): E.append((i,j)); C.append(np.hypot(*(P[i]-P[j]))*4+6)
+            if own[j]!=own[i] and i not in bad and j not in bad and not(most[j] and not ends[j]):
+                # a Kosice, pas de raccourci par l'herbe : tout le saut doit rester au bord d'une rue
+                if k=='ke' and not surface(P[i],P[j]): continue
+                E.append((i,j)); C.append(np.hypot(*(P[i]-P[j]))*4+6)
     E=np.array(E); G=coo_matrix((C,(E[:,0],E[:,1])),shape=(len(P),)*2).tocsr(); W=[T.query(w)[1] for w in wp]; path=[]
     # les ponts : le point le plus proche peut tomber sur le quai en dessous
     for a,b in zip(W,W[1:]):
