@@ -133,6 +133,34 @@ def grand_reseau(roads):
     return [q for r in roads for q in (r['p'][0], r['p'][-1]) if taille[racine(tuple(q))] > 15]
 
 
+def hors_toits(roads):
+    """Coupe les bouts de rue qui passent sous un toit (passages) : on y apparaissait a l'interieur de la maison."""
+    d = json.load(open(D + 'svet.json'))
+    t = np.frombuffer(open(D + 'domy.bin', 'rb').read(), np.int16)[d['nw'] * 9:][:d['nt'] * 10].reshape(-1, 10)
+    K = 2
+    m = np.zeros((int((Z1 - Z0) * K), int((X1 - X0) * K)), np.uint8)
+    for toit in t.astype(float):
+        cv2.fillConvexPoly(m, np.round((toit[[1, 2, 4, 5, 7, 8]].reshape(3, 2) * .05 - [X0, Z0]) * K).astype(np.int32), 1)
+    m = cv2.erode(m, np.ones((5, 5)))   # un metre de marge pour les avant-toits
+    out = []
+    for r in roads:
+        if r['k'] == 'most':
+            out.append(r)
+            continue
+        q = echantillons(np.array(r['p']), .5)
+        ix = ((q - [X0, Z0]) * K).astype(int)
+        dessous = m[np.clip(ix[:, 1], 0, m.shape[0] - 1), np.clip(ix[:, 0], 0, m.shape[1] - 1)] > 0
+        if dessous.sum() < 6:   # moins de trois metres : un avant-toit, on garde
+            out.append(r)
+            continue
+        libre = np.nonzero(~dessous)[0]
+        for bout in np.split(libre, np.nonzero(np.diff(libre) > 1)[0] + 1):
+            if len(bout) > 6:
+                s_ = cv2.approxPolyDP(q[bout].astype(np.float32).reshape(-1, 1, 2), .25, False).reshape(-1, 2)
+                out.append(dict(r, p=[[round(float(x), 1), round(float(z), 1)] for x, z in s_]))
+    return out
+
+
 def main():
     v, export = sys.argv[1], sys.argv[2]
     ville(v)
@@ -177,12 +205,18 @@ def main():
     json.dump(d, open(D + 'svet.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 
     print('sommets de maisons recules', degage(roads))
+    d['roads'] = hors_toits(d['roads'])
+    roads = [r for r in d['roads'] if r['k'] != 'most']
+    json.dump(d, open(D + 'svet.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 
     W, H = round((X1 - X0) / MP), round((Z1 - Z0) / MP)
     m = np.zeros((H * S, W * S), np.uint8)
     for r in roads:
         px = (np.array(r['p']) - [X0, Z0]) / MP * S * 8
         cv2.polylines(m, [np.round(px).astype(np.int32)], False, 1, max(1, round(r['w'] / MP * S)), cv2.LINE_8, 3)
+    # deux chaussees cote a cote laissaient entre elles un ruban de paves en zigzag : on bouche les interstices (< 6 m)
+    k = round(6 / MP * S) | 1
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
     sd = gaussian_filter(edt(m) - edt(1 - m), 2)
     sd = cv2.resize(sd.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA) * MP / 2
     img = cv2.imread(D + 'cesty.png')
