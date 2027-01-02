@@ -112,7 +112,7 @@ const src = name => window.IMG?.[name] ?? `img/${name}.webp`;
 
 /* ---------- radio : la hase et le renard ---------- */
 const SAY = {
-  start: [['zajacica-content', 'Letíme! Drž sa!', "On vole ! Accroche-toi !"], ['lisiak-content', 'Ja sa držím. Veľmi!', "Je m'accroche. Très fort !"]],
+  start: [['zajacica-content', 'Orol štrnásť, štartujeme!', "Orol quatorze, on décolle !"], ['zajacica-content', 'Letíme! Drž sa!', "On vole ! Accroche-toi !"], ['lisiak-content', 'Ja sa držím. Veľmi!', "Je m'accroche. Très fort !"]],
   ring: [['zajacica-bravo', 'Super!', 'Super !'], ['zajacica-content', 'Výborne!', 'Excellent !'], ['lisiak-bravo', 'Presne do stredu!', 'En plein milieu !'], ['zajacica-content', 'Ďalší krúžok je pred nami.', "L'anneau suivant est devant nous."]],
   miss: [['zajacica-think', 'Minul si krúžok.', "Tu as raté l'anneau."], ['lisiak-content', 'Ten krúžok sa pohol!', "Cet anneau a bougé !"]],
   hit: [['lisiak-content', 'Au! Skala!', 'Aïe ! Un rocher !'], ['zajacica-think', 'Vyššie! Vyššie!', 'Plus haut ! Plus haut !']],
@@ -124,7 +124,7 @@ const SAY = {
   roll: [['lisiak-content', 'Výkrut! Točí sa mi hlava!', "Un tonneau ! J'ai la tête qui tourne !"], ['zajacica-bravo', 'Krásny výkrut!', 'Joli tonneau !']],
   loop: [['zajacica-bravo', 'Premet! Ešte raz!', 'Un looping ! Encore !'], ['lisiak-content', 'Môj obed!', 'Mon déjeuner !']],
   upside: [['lisiak-content', 'Letíme dolu hlavou!', 'On vole la tête en bas !']],
-  fire: [['zajacica-think', 'Horí les! Naber vodu z plesa!', "La forêt brûle ! Prends de l'eau au lac !"]],
+  fire: [['zajacica-think', 'Orol štrnásť, horí les! Naber vodu!', "Orol quatorze, la forêt brûle ! Prends de l'eau !"]],
   full: [['zajacica-content', 'Vedro je plné!', 'Le seau est plein !'], ['lisiak-content', 'Brr, studená voda!', "Brr, elle est froide, l'eau !"]],
   out: [['zajacica-bravo', 'Oheň je uhasený!', 'Le feu est éteint !'], ['lisiak-bravo', 'Som hasič roka!', "Je suis le pompier de l'année !"]],
   wet: [['zajacica-think', 'Vedľa!', 'À côté !'], ['lisiak-content', 'Ten hríb bol smädný.', 'Ce champignon avait soif.']],
