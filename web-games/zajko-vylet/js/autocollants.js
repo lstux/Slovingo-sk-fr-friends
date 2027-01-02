@@ -1,0 +1,3 @@
+// Genere par tools/autocollants.py : les cases [x, y, largeur, hauteur] de art/auto/autocollants.webp.
+export const H = 1536;
+export const CASES = {"capot": [0, 0, 337, 440], "blason": [341, 0, 392, 400], "feu": [737, 0, 141, 256], "jante": [0, 444, 255, 256], "jante_or": [259, 444, 256, 255], "bryndza": [519, 444, 256, 214], "mrkvicka": [0, 704, 256, 213], "jezko": [260, 704, 256, 200], "bobor": [520, 704, 256, 194], "tatry": [0, 921, 256, 191], "svist": [260, 921, 256, 190], "kapusta": [520, 921, 256, 187], "halusky": [0, 1116, 256, 181], "calandre": [260, 1116, 380, 167], "prise": [644, 1116, 180, 161], "phare": [0, 1301, 256, 125]};
