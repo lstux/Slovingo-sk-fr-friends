@@ -17,3 +17,7 @@ Six feux dans la forêt. On remplit le seau en rasant un lac (repéré par une g
 ## Dessins
 
 Les images de `img/` viennent de prompts ChatGPT (fonds magenta ou noir détourés). Les textures `roche` et `prairie` sont répétées en miroir.
+
+## Pilotage
+
+Par défaut « voltige » : roulis et tangage libres, l'attitude reste quand on lâche le manche (tonneaux et loopings comptés). L'option « facile » redresse l'aigle toute seule.

@@ -121,6 +121,9 @@ const SAY = {
   idle: [['lisiak-content', 'Kedy bude obed?', 'On mange quand ?'], ['zajacica-content', 'Aký krásny výhľad!', 'Quelle belle vue !'], ['lisiak-content', 'Nepozerám sa dole!', 'Je ne regarde pas en bas !'], ['zajacica-think', 'Orly nejedia zajace, však?', "Les aigles ne mangent pas les lièvres, hein ?"]],
   low: [['zajacica-bravo', 'Letíš veľmi nízko!', 'Tu voles très bas !']],
   end: [['zajacica-bravo', 'Sme v cieli!', "On est à l'arrivée !"]],
+  roll: [['lisiak-content', 'Výkrut! Točí sa mi hlava!', "Un tonneau ! J'ai la tête qui tourne !"], ['zajacica-bravo', 'Krásny výkrut!', 'Joli tonneau !']],
+  loop: [['zajacica-bravo', 'Premet! Ešte raz!', 'Un looping ! Encore !'], ['lisiak-content', 'Môj obed!', 'Mon déjeuner !']],
+  upside: [['lisiak-content', 'Letíme dolu hlavou!', 'On vole la tête en bas !']],
   fire: [['zajacica-think', 'Horí les! Naber vodu z plesa!', "La forêt brûle ! Prends de l'eau au lac !"]],
   full: [['zajacica-content', 'Vedro je plné!', 'Le seau est plein !'], ['lisiak-content', 'Brr, studená voda!', "Brr, elle est froide, l'eau !"]],
   out: [['zajacica-bravo', 'Oheň je uhasený!', 'Le feu est éteint !'], ['lisiak-bravo', 'Som hasič roka!', "Je suis le pompier de l'année !"]],
@@ -142,13 +145,14 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('orol.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('orol.' + k, JSON.stringify(v)); } catch { /* navigation privée */ } },
 };
-const opt = { aid: store.get('aid', true), inv: store.get('inv', false), tilt: store.get('tilt', false) };
+const opt = { aid: store.get('aid', true), inv: store.get('inv', false), tilt: store.get('tilt', false), sim: store.get('sim', true) };
 function labels() {
+  $('optSim').textContent = opt.sim ? '✈️ Pilotage : voltige' : '🕊️ Pilotage : facile';
   $('optAid').textContent = 'Aide : ' + (opt.aid ? 'oui' : 'non');
   $('optInv').textContent = (opt.tilt ? 'Pencher vers soi : ' : 'Doigt en haut : ') + (opt.inv ? 'descendre' : 'monter');
   $('optTilt').textContent = opt.tilt ? '📱 Inclinaison' : '👆 Aux doigts';
 }
-for (const [id, k] of [['optAid', 'aid'], ['optInv', 'inv']])
+for (const [id, k] of [['optSim', 'sim'], ['optAid', 'aid'], ['optInv', 'inv']])
   $(id).onclick = () => { opt[k] = !opt[k]; store.set(k, opt[k]); labels(); };
 labels();
 
@@ -215,16 +219,21 @@ const nearest = list => list.reduce((best, p) => !best || Math.hypot(p.x - bird.
 // ce que la radio, la flèche et la carte désignent
 const target = () => mode !== 'fire' ? RINGS[next] : full ? nearest(FIRES.filter(f => f.lit)) ?? LAKES[0] : nearest(LAKES);
 // où tomberait l'eau larguée maintenant
+function velocity() {
+  if (!opt.sim) return [Math.cos(bird.a) * bird.speed, Math.sin(bird.a) * bird.speed, -4];
+  fwd.set(0, 0, -1).applyQuaternion(attitude);
+  return [fwd.x * bird.speed, fwd.z * bird.speed, fwd.y * bird.speed - 4];
+}
 function impact() {
-  const vx = Math.cos(bird.a) * bird.speed, vy = Math.sin(bird.a) * bird.speed;
-  let x = bird.x, y = bird.y, z = bird.z - 1.5, vz = -4;
+  let [vx, vy, vz] = velocity(), x = bird.x, y = bird.y, z = bird.z - 1.5;
   for (let i = 0; i < 120 && z > ground(x, y); i++) { x += vx * 0.04; y += vy * 0.04; vz -= FALL * 0.04; z += vz * 0.04; }
   return { x, y, z: ground(x, y) };
 }
 function drop() {
   if (mode !== 'fire' || paused) return;
   if (!full) return say('dry', 2);
-  full = false; water = { x: bird.x, y: bird.y, z: bird.z - 1.5, vx: Math.cos(bird.a) * bird.speed, vy: Math.sin(bird.a) * bird.speed, vz: -4, age: 0, down: false };
+  full = false; const [vx, vy, vz] = velocity();
+  water = { x: bird.x, y: bird.y, z: bird.z - 1.5, vx, vy, vz, age: 0, down: false };
 }
 function fireUpdate(dt) {
   if (water) {
@@ -252,9 +261,16 @@ $('menu').style.setProperty('--art', `url("${src('menu')}")`);
 /* ---------- état ---------- */
 const bird = {};
 let mode = null, paused = true, time = 0, score = 0, next = 0, taken = 0, missed = 0, hits = 0, stun = 0, clock = 0, steerCall = 0;
+// l'attitude de l'aigle : il regarde vers -z, comme son dessin ; vers + sur x = son aile droite
+const attitude = new THREE.Quaternion(), camQ = new THREE.Quaternion(), dq = new THREE.Quaternion();
+const AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1);
+const fwd = new THREE.Vector3(), side = new THREE.Vector3(), upv = new THREE.Vector3(), angles = new THREE.Euler(0, 0, 0, 'YXZ');
+let rolled = 0, looped = 0, upside = 0;
+const level = (a, pitch = 0) => attitude.setFromEuler(angles.set(pitch, -a - Math.PI / 2, 0, 'YXZ'));
 function place() {
   const [x, y] = path[0], [bx, by] = path[Math.round(path.length / 60)];
   Object.assign(bird, { x, y, z: ground(x, y) + LIFT, a: Math.atan2(by - y, bx - x), turn: 0, climb: 0, speed: 30, side: null });
+  level(bird.a); camQ.copy(attitude); rolled = looped = upside = 0;
 }
 place();
 
@@ -325,6 +341,48 @@ function input() {
 }
 
 /* ---------- vol ---------- */
+const turnWorld = angle => attitude.premultiply(dq.setFromAxisAngle(AY, angle));
+// mode voltige : le manche commande les vitesses de roulis et de tangage ; relâché, l'aigle garde son attitude
+function steer(tx, up, dt) {
+  attitude.multiply(dq.setFromAxisAngle(AZ, -tx * 2.8 * dt)).multiply(dq.setFromAxisAngle(AX, up * 1.6 * dt));
+  side.copy(AX).applyQuaternion(attitude);
+  turnWorld(side.y * 1.1 * dt);                  // incliné, on vire
+  fwd.set(0, 0, -1).applyQuaternion(attitude);
+  if (opt.aid && Math.abs(up) < 0.3) {           // le relief approche et on ne tire pas : le nez remonte
+    let need = 0;
+    const flat = Math.hypot(fwd.x, fwd.z) || 1;
+    for (let d = 0; d <= 30; d += 5) need = Math.max(need, ground(bird.x + fwd.x / flat * d, bird.y + fwd.z / flat * d) + 5 - bird.z);
+    if (need > 0 && fwd.y < 0.5) lift(clamp(need / 8, 0, 1) * 1.6 * dt);
+  }
+  if (bird.z > 165 && fwd.y > -0.2) lift(-1.2 * dt);
+  // au bord de la carte, Orol fait demi-tour
+  if (Math.min(bird.x, bird.y, N - bird.x, N - bird.y) < 30) {
+    const back = angle(Math.atan2(N / 2 - bird.y, N / 2 - bird.x) - bird.a);
+    if (Math.abs(back) > 0.4) turnWorld(-Math.sign(back) * 1.6 * dt);
+  }
+  attitude.normalize(); fwd.set(0, 0, -1).applyQuaternion(attitude);
+  bird.speed += (Math.max(6, clamp(10 + gas * 36 - fwd.y * 12, 8, 55) - (stun ? 11 : 0)) - bird.speed) * Math.min(1, dt * 2);
+  bird.x = clamp(bird.x + fwd.x * bird.speed * dt, 1, N - 2);
+  bird.y = clamp(bird.y + fwd.z * bird.speed * dt, 1, N - 2);
+  bird.z += fwd.y * bird.speed * dt;
+  if (Math.hypot(fwd.x, fwd.z) > 0.2) bird.a = Math.atan2(fwd.z, fwd.x);
+  bird.climb = fwd.y; bird.turn = tx;
+
+  // les figures
+  rolled = Math.abs(tx) > 0.4 ? rolled + tx * 2.8 * dt : 0;
+  looped = Math.abs(up) > 0.4 ? looped + up * 1.6 * dt : 0;
+  if (Math.abs(rolled) >= TAU * 0.95) { rolled = 0; score += 200; say('roll', 2.5); }
+  if (Math.abs(looped) >= TAU * 0.95) { looped = 0; score += 500; say('loop', 2.5); }
+  upside = upv.set(0, 1, 0).applyQuaternion(attitude).y < -0.7 ? upside + dt : 0;
+  if (upside > 2.5 && quiet > 4) say('upside', 2.5);
+}
+// relève (ou baisse) le nez par rapport à l'horizon, quel que soit le roulis
+function lift(amount) {
+  fwd.set(0, 0, -1).applyQuaternion(attitude);
+  side.crossVectors(fwd, AY);
+  if (side.lengthSq() < 0.01) return;
+  attitude.premultiply(dq.setFromAxisAngle(side.normalize(), amount));
+}
 function update(dt) {
   setGas(gas + ((keys.has('KeyR') || keys.has('ShiftLeft') ? 1 : 0) - (keys.has('KeyF') ? 1 : 0)) * dt * 0.8);
   time += dt; clock += dt; quiet += dt; stun = Math.max(0, stun - dt); steerCall += dt;
@@ -332,6 +390,8 @@ function update(dt) {
   const ring = RINGS[next], goal = target(), away = Math.hypot(goal.x - bird.x, goal.y - bird.y);
   const toGoal = angle(Math.atan2(goal.y - bird.y, goal.x - bird.x) - bird.a);
   const scooping = mode === 'fire' && !full && away < 45 && Math.abs(toGoal) < 0.7;
+  if (opt.sim) steer(tx, up, dt);
+  else {
   if (opt.aid) {
     // évitement du relief : on regarde devant
     let need = 0;
@@ -363,10 +423,11 @@ function update(dt) {
   bird.x = clamp(bird.x + Math.cos(bird.a) * bird.speed * dt, 1, N - 2);
   bird.y = clamp(bird.y + Math.sin(bird.a) * bird.speed * dt, 1, N - 2);
   bird.z = Math.min(170, bird.z + bird.climb * 19 * dt);
+  }
 
   const clear = bird.z - ground(bird.x, bird.y);
   if (clear < 1.8) {
-    bird.z = ground(bird.x, bird.y) + 4.5; bird.climb = 0.6;
+    bird.z = ground(bird.x, bird.y) + 4.5; bird.climb = 0.6; level(bird.a, 0.4);   // après un choc, on repart à plat
     if (!stun) { stun = 1.2; hits++; say('hit', 2); navigator.vibrate?.(120); }
   } else if (clear < 9 && !stun) {
     score += dt * 20;
@@ -422,6 +483,34 @@ const grain = document.createElement('canvas'); grain.width = grain.height = 128
 const grainTex = new THREE.CanvasTexture(grain);
 grainTex.wrapS = grainTex.wrapT = THREE.RepeatWrapping; grainTex.anisotropy = 4; grainTex.colorSpace = THREE.SRGBColorSpace;
 
+// les choses posées dans le paysage, à bonne distance les unes des autres
+function spots(count, seed, ok) {
+  const rand = rng(seed), found = [];
+  for (let i = 0; i < 60000 && found.length < count; i++) {
+    // près du parcours, pour qu'on les croise en volant
+    const p = path[(rand() * path.length) | 0], x = p[0] + (rand() - 0.5) * 70, y = p[1] + (rand() - 0.5) * 70;
+    if (Math.min(x, y, N - x, N - y) < 40 || found.some(f => Math.hypot(f.x - x, f.y - y) < 60)) continue;
+    const z = ground(x, y), slope = Math.max(...[[3, 0], [-3, 0], [0, 3], [0, -3]].map(([a, b]) => Math.abs(ground(x + a, y + b) - z)));
+    const k = (y | 0) * N + (x | 0), dry = (real?.lakes ?? []).every(([a, b, r]) => Math.hypot(a - x, b - y) > r + 8);
+    if (dry && ok(slope, COL[k * 3], COL[k * 3 + 1], COL[k * 3 + 2], i)) found.push({ x, y, z });
+  }
+  return found;
+}
+const meadow = (slope, r, g, b, i) => (g > r + 5 && slope < 1) || (i > 30000 && slope < 1.6);
+const LANDMARKS = [
+  ['chata', 5, spots(2, 41, (s, r, g, b, i) => s < 1 || (i > 30000 && s < 1.6))],
+  ['salas', 4, spots(3, 53, meadow)],
+  ['kamzik', 1.6, spots(5, 61, (s, r, g, b) => s > 1 && s < 4 && g <= r + 5 && b < 170)],
+  ['medved', 1.9, spots(3, 71, meadow)],
+];
+// un replat sous chaque maison
+for (const [name, room, list] of LANDMARKS) if (name === 'chata' || name === 'salas') for (const p of list)
+  for (let y = (p.y - 8) | 0; y <= p.y + 8; y++) for (let x = (p.x - 8) | 0; x <= p.x + 8; x++) {
+    const w = clamp((8 - Math.hypot(x - p.x, y - p.y)) / (8 - room * 0.8), 0, 1);
+    H[y * N + x] += (p.z - H[y * N + x]) * w;
+  }
+const taken_ = LANDMARKS.flatMap(([, h, list]) => list.map(p => ({ ...p, room: Math.max(h, 2.5) })));
+
 // le terrain, découpé en tuiles pour ne dessiner que celles qu'on voit
 const loader = new THREE.TextureLoader();
 const picture = name => { const t = loader.load(src(name)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -467,33 +556,36 @@ for (let ty = 0; ty < N - 1; ty += TILE) for (let tx = 0; tx < N - 1; tx += TILE
   scene.add(new THREE.Mesh(geo, land));
 }
 
-// les choses posées dans le paysage, à bonne distance les unes des autres
-function spots(count, seed, ok) {
-  const rand = rng(seed), found = [];
-  for (let i = 0; i < 40000 && found.length < count; i++) {
-    // près du parcours, pour qu'on les croise en volant
-    const p = path[(rand() * path.length) | 0], x = p[0] + (rand() - 0.5) * 70, y = p[1] + (rand() - 0.5) * 70;
-    if (Math.min(x, y, N - x, N - y) < 40 || found.some(f => Math.hypot(f.x - x, f.y - y) < 60)) continue;
-    const z = ground(x, y), slope = Math.max(...[[3, 0], [-3, 0], [0, 3], [0, -3]].map(([a, b]) => Math.abs(ground(x + a, y + b) - z)));
-    const k = (y | 0) * N + (x | 0), dry = (real?.lakes ?? []).every(([a, b, r]) => Math.hypot(a - x, b - y) > r + 8);
-    if (dry && ok(slope, COL[k * 3], COL[k * 3 + 1], COL[k * 3 + 2], i)) found.push({ x, y, z });
-  }
-  return found;
+// les maisons en volume, aux couleurs des dessins
+{
+  const mat = color => new THREE.MeshLambertMaterial({ color, flatShading: true });
+  const box = (w, h, d, color, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color)); m.position.set(x, y + h / 2, z); return m; };
+  // un toit à deux pans : un prisme couché le long de x
+  const roof = (w, h, d, color, y) => {
+    const shape = new THREE.Shape([new THREE.Vector2(-d / 2, 0), new THREE.Vector2(d / 2, 0), new THREE.Vector2(0, h)]);
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: w, bevelEnabled: false }).translate(0, 0, -w / 2).rotateY(Math.PI / 2), mat(color));
+    m.position.y = y; return m;
+  };
+  const house = (w, d, h, walls, top, gable) => {
+    const g = new THREE.Group();
+    g.add(box(w * 1.04, 1.2, d * 1.04, 0x9a948a, 0, -0.9, 0), box(w, h, d, walls, 0, 0.3, 0),
+      roof(w * 0.98, h * 0.75, d, gable, h + 0.3), roof(w * 1.12, h * 0.8, d * 1.22, top, h + 0.34),
+      box(0.3, h * 0.9, 0.3, 0x9a948a, -w * 0.25, h + 0.6, 0), box(0.45, 0.75, 0.05, 0x5a3315, 0, 0.3, d / 2 + 0.02));
+    for (const x of [-w * 0.3, w * 0.3]) for (const z of [d / 2 + 0.02, -d / 2 - 0.02]) g.add(box(0.4, 0.4, 0.05, 0x24405c, x, 0.3 + h * 0.4, z));
+    return g;
+  };
+  for (const [name, , list] of LANDMARKS) if (name === 'chata' || name === 'salas') list.forEach((p, i) => {
+    const m = name === 'chata' ? house(4, 2.6, 1.7, 0xbdb5a6, 0xd23b36, 0xc98a38) : house(2.8, 2.1, 1.15, 0xa5652b, 0x7c6c5e, 0xc98a38);
+    m.position.set(p.x, p.z, p.y); m.rotation.y = i * 2.1 + name.length; scene.add(m);
+  });
 }
-const meadow = (slope, r, g, b, i) => (g > r + 5 && slope < 1.6) || (i > 20000 && slope < 2.2);
-const LANDMARKS = [
-  ['chata', 10, spots(2, 41, (s, r, g, b, i) => s < 1.8 && (i > 20000 || b > 60))],
-  ['salas', 8, spots(3, 53, meadow)],
-  ['kamzik', 5, spots(5, 61, (s, r, g, b) => s > 1 && s < 4 && g <= r + 5 && b < 170)],
-  ['medved', 5.5, spots(3, 71, meadow)],
-];
-for (const [name, h, list] of LANDMARKS) {
+// les animaux, petits : à débusquer
+for (const [name, h, list] of LANDMARKS) if (name === 'kamzik' || name === 'medved') {
   const mat = new THREE.SpriteMaterial({ alphaTest: 0.5 });
-  const tex = loader.load(src(name), t => { for (const m of group) m.scale.set(h * (name === 'salas' || name === 'chata' ? 1 : 0.9) * t.image.width / t.image.height, h * (name === 'salas' || name === 'chata' ? 0.9 : 1), 1); });
-  tex.colorSpace = THREE.SRGBColorSpace; mat.map = tex;
   const group = list.map(p => { const m = new THREE.Sprite(mat); m.center.set(0.5, 0.06); m.position.set(p.x, p.z, p.y); scene.add(m); return m; });
+  mat.map = loader.load(src(name), t => { for (const m of group) m.scale.set(h * t.image.width / t.image.height, h, 1); });
+  mat.map.colorSpace = THREE.SRGBColorSpace;
 }
-const taken_ = LANDMARKS.flatMap(([, h, list]) => list.map(p => ({ ...p, room: Math.max(h * 1.2, 11) })));
 
 // épicéas : deux panneaux croisés qui portent le dessin
 {
@@ -717,15 +809,26 @@ let flapT = 0, before = 0;
 const look = new THREE.Vector3(), probe = new THREE.Vector3();
 function draw() {
   const dt = Math.min(0.05, Math.max(0, clock - before)); before = clock;
-  const ca = Math.cos(bird.a), sa = Math.sin(bird.a);
-  const cx = bird.x - ca * 11, cz = bird.y - sa * 11;
-  camera.position.set(cx, Math.max(bird.z + 5, ground(cx, cz) + 2.5), cz);
-  camera.lookAt(look.set(bird.x + ca * 14, bird.z + bird.climb * 4, bird.y + sa * 14));
-  camera.rotateZ(-bird.turn * 0.14);
+  if (opt.sim) {
+    // la caméra suit l'attitude, avec un léger retard
+    camQ.slerp(attitude, Math.min(1, dt * 7));
+    camera.position.set(0, 3.6, 11).applyQuaternion(camQ).add(probe.set(bird.x, bird.z, bird.y));
+    camera.position.y = Math.max(camera.position.y, ground(camera.position.x, camera.position.z) + 1.5);
+    camera.up.set(0, 1, 0).applyQuaternion(camQ);
+    camera.lookAt(look.set(0, 0, -14).applyQuaternion(camQ).add(probe));
+  } else {
+    camera.up.set(0, 1, 0);
+    const ca = Math.cos(bird.a), sa = Math.sin(bird.a);
+    const cx = bird.x - ca * 11, cz = bird.y - sa * 11;
+    camera.position.set(cx, Math.max(bird.z + 5, ground(cx, cz) + 2.5), cz);
+    camera.lookAt(look.set(bird.x + ca * 14, bird.z + bird.climb * 4, bird.y + sa * 14));
+    camera.rotateZ(-bird.turn * 0.14);
+  }
   skyDome.position.copy(camera.position);
 
   eagle.position.set(bird.x, bird.z, bird.y);
-  eagle.rotation.set(bird.climb * 0.35, -bird.a - Math.PI / 2, -bird.turn * 0.65);
+  if (opt.sim) eagle.quaternion.copy(attitude);
+  else eagle.rotation.set(bird.climb * 0.35, -bird.a - Math.PI / 2, -bird.turn * 0.65);
   flapT += dt * (bird.climb > 0.1 ? 9 : 5);
   const flap = Math.sin(flapT) * (bird.climb < -0.3 ? 0.08 : 0.34 + Math.max(0, bird.climb) * 0.25);
   for (const w of wings) { w.inner.rotation.z = (flap + 0.08) * w.side; w.outer.rotation.z = Math.sin(flapT - 0.9) * Math.abs(flap) * 1.1 * w.side; }
@@ -767,4 +870,4 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__orol = { LANDMARKS, FIRES, LAKES, impact, drop, fire: () => ({ full, out }), bird, RINGS, ground, renderer, update, start, state: () => ({ mode, next, taken, missed, hits, time }) };
+window.__orol = { attitude, LANDMARKS, FIRES, LAKES, impact, drop, fire: () => ({ full, out }), bird, RINGS, ground, renderer, update, start, state: () => ({ mode, next, taken, missed, hits, time }) };
