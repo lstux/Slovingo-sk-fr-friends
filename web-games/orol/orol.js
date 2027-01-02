@@ -136,6 +136,7 @@ const SAY = {
 let radioT = 0, quiet = 0, reply = null;   // reply : la réplique qui répond à celle-ci
 const turnOf = {};
 function say(key, sec = 3) {   // en mission Pompier, ils sont en tenue
+  if (reply && ['ring', 'miss', 'left', 'right'].includes(key)) return;   // on laisse finir la blague
   const list = SAY[key], i = turnOf[key] = ((turnOf[key] ?? -1) + 1) % list.length;
   const [img, sk, fr, then] = list[i];
   reply = then ?? null;
@@ -455,7 +456,7 @@ function update(dt) {
   const t = target(), off = angle(Math.atan2(t.y - bird.y, t.x - bird.x) - bird.a);
   if (Math.abs(off) > 1.2 && steerCall > 6 && quiet > 2.5) { say(off < 0 ? 'left' : 'right', 2); steerCall = 0; }
   if (quiet > 16) say('idle', 3.5);
-  if (radioT > 0 && (radioT -= dt) <= 0) { if (reply) say(reply, 2.8); else $('radio').hidden = true; }
+  if (radioT > 0 && (radioT -= dt) <= 0) { if (reply) say(reply, 2.4); else $('radio').hidden = true; }
 }
 
 /* ---------- décor ---------- */
