@@ -26,6 +26,6 @@ a{color:#9cf;font-size:13px}
 #track{position:relative;width:6px;height:100%;margin:auto;background:#fff5;border-radius:3px}
 #knob{position:absolute;left:-13px;width:32px;height:32px;margin-bottom:-16px;border-radius:50%;background:#ffc928;border:2px solid #3a2200}
 #gas span{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:11px;font-weight:700}
-#drop{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:18px;width:76px;height:76px;border-radius:50%;background:#1273c4cc;border:2px solid #fff9;font-size:26px;line-height:1.1;padding:0;touch-action:none}
+#drop{position:fixed;left:calc(max(8px,env(safe-area-inset-left)) + 64px);bottom:18px;width:76px;height:76px;border-radius:50%;background:#1273c4cc;border:2px solid #fff9;font-size:26px;line-height:1.1;padding:0;touch-action:none}
 #drop span{display:block;font-size:11px;font-weight:700}
 @media (max-width:640px){#drop{bottom:78px}}

@@ -356,7 +356,7 @@ function update(dt) {
   bird.turn += (tx - bird.turn) * Math.min(1, dt * 5);
   bird.climb += (up - bird.climb) * Math.min(1, dt * 5);
   bird.a = angle(bird.a + bird.turn * 1.6 * dt);
-  bird.speed += (clamp(16 + gas * 30 - bird.climb * 8, 12, 50) - (stun ? 11 : 0) - bird.speed) * Math.min(1, dt * 2);
+  bird.speed += (Math.max(6, clamp(10 + gas * 36 - bird.climb * 8, 8, 50) - (stun ? 11 : 0)) - bird.speed) * Math.min(1, dt * 2);
   bird.x = clamp(bird.x + Math.cos(bird.a) * bird.speed * dt, 1, N - 2);
   bird.y = clamp(bird.y + Math.sin(bird.a) * bird.speed * dt, 1, N - 2);
   bird.z = Math.min(170, bird.z + bird.climb * 19 * dt);
