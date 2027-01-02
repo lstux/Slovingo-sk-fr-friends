@@ -114,10 +114,11 @@ export function sound(ac) {
       if (S.turbo) { boost += ((S.gas ? k : 0) - boost) * Math.min(1, dt * (S.gas ? 1.8 : 7)); ready -= dt; if (was && !S.gas && boost > .3 && ready <= 0) { psch(); ready = .5; } set(to.frequency, 1300 + boost * 2300); set(to2.frequency, 1950 + boost * 3450); }
       set(tur.gain, S.turbo ? boost * .03 : 0); was = S.gas;
       if (elektro) {
-        const v = Math.abs(S.v), f = 170 + 950 * (v / (v + 45)) * 1.6 + (S.air && S.gas ? 250 : 0);
+        // des rapports « pour le plaisir » : le sifflement grimpe dans chaque rapport, puis retombe au passage
+        const v = Math.abs(S.v), f = 170 + 950 * k + 420 * (v / (v + 45)) + (S.air && S.gas ? 250 : 0), passe = box.shift > 0 ? .2 : 1;
         for (const g of [motor, eg, tur, nit]) set(g.gain, 0, .04);   // plus de pistons, plus de turbo, plus de fusee
-        set(e1.frequency, f, .08); set(e2.frequency, f * 2.01, .08); set(e3.frequency, 900 + f * 3, .08);
-        set(em.gain, (rychla ? .09 : .055) * (S.gas ? 1 : v > 1 ? .55 : .06) * (.4 + .6 * Math.min(1, v / 12)), .08);
+        set(e1.frequency, f, .04); set(e2.frequency, f * 2.01, .04); set(e3.frequency, 900 + f * 3, .04);
+        set(em.gain, (rychla ? .09 : .055) * (S.gas ? 1 : v > 1 ? .55 : .06) * (.4 + .6 * Math.min(1, v / 12)) * passe, .025);
         set(ufo.gain, v > .3 && v < 9 ? .03 * (1 - v / 9) : 0, .2); set(roul.gain, Math.min(.16, v / 240), .1);
         set(kondo.gain, S.nitro ? .2 : 0, S.nitro ? .03 : .12); set(ko.frequency, S.nitro ? 780 : 260, S.nitro ? .7 : .1);
       } else for (const g of [em, ufo, roul, kondo]) set(g.gain, 0, .05);
