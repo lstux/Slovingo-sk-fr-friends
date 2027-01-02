@@ -23,9 +23,10 @@
   <canvas id="map" width="160" height="160"></canvas>
 </div>
 
-<div id="menu" class="panel">
+<div id="menu" class="panel home">
   <h1>OROL</h1>
   <p class="sub">L'aigle des Tatras · <span lang="sk">Lišiak a zajačica v rádiu</span></p>
+  <img id="medal" alt="Médaille" hidden>
   <p id="result" hidden></p>
   <div class="row">
     <button class="go" data-go="race">⏱ Les 12 anneaux</button>
@@ -34,12 +35,12 @@
     <button id="resume" hidden>Reprendre</button>
   </div>
   <div class="row opts">
+    <button id="optSim"></button>
     <button id="optTilt"></button>
-    <button id="optPad"></button>
     <button id="optAid"></button>
     <button id="optInv"></button>
   </div>
-  <p class="help">Clavier : flèches ou ZQSD. Gaz : la manette de gauche, ou R / F. Tactile : un manche naît sous le doigt. +3 s par choc, +5 s par anneau manqué. Pompier : puise en rasant un lac, largue avec 💧 ou Espace quand le viseur est vert.</p>
+  <p class="help">Clavier : flèches ou ZQSD. Gaz : la manette de gauche, ou R / F. Tactile : un manche naît sous le doigt. En voltige, le manche fait rouler et cabrer sans limite ; lâché, l'aigle garde sa position. +3 s par choc, +5 s par anneau manqué. Pompier : puise en rasant un lac, largue avec 💧 ou Espace quand le viseur est vert.</p>
   <p id="credit" class="help" hidden>Relief : Sonny (<a href="https://sonny.4lima.de">sonny.4lima.de</a>), CC BY 4.0</p>
   <a href="../index.html">← Les autres jeux</a>
 </div>

@@ -107,6 +107,9 @@ const RINGS = Array.from({ length: 12 }, (_, i) => {
   return { x, y, z: ground(x, y) + LIFT, a: Math.atan2(by - ay, bx - ax), r: 9 };
 });
 
+// les dessins (la version « un seul fichier » les range dans window.IMG)
+const src = name => window.IMG?.[name] ?? `img/${name}.webp`;
+
 /* ---------- radio : la hase et le renard ---------- */
 const SAY = {
   start: [['zajacica-content', 'Letíme! Drž sa!', "On vole ! Accroche-toi !"], ['lisiak-content', 'Ja sa držím. Veľmi!', "Je m'accroche. Très fort !"]],
@@ -118,6 +121,9 @@ const SAY = {
   idle: [['lisiak-content', 'Kedy bude obed?', 'On mange quand ?'], ['zajacica-content', 'Aký krásny výhľad!', 'Quelle belle vue !'], ['lisiak-content', 'Nepozerám sa dole!', 'Je ne regarde pas en bas !'], ['zajacica-think', 'Orly nejedia zajace, však?', "Les aigles ne mangent pas les lièvres, hein ?"]],
   low: [['zajacica-bravo', 'Letíš veľmi nízko!', 'Tu voles très bas !']],
   end: [['zajacica-bravo', 'Sme v cieli!', "On est à l'arrivée !"]],
+  roll: [['lisiak-content', 'Výkrut! Točí sa mi hlava!', "Un tonneau ! J'ai la tête qui tourne !"], ['zajacica-bravo', 'Krásny výkrut!', 'Joli tonneau !']],
+  loop: [['zajacica-bravo', 'Premet! Ešte raz!', 'Un looping ! Encore !'], ['lisiak-content', 'Môj obed!', 'Mon déjeuner !']],
+  upside: [['lisiak-content', 'Letíme dolu hlavou!', 'On vole la tête en bas !']],
   fire: [['zajacica-think', 'Horí les! Naber vodu z plesa!', "La forêt brûle ! Prends de l'eau au lac !"]],
   full: [['zajacica-content', 'Vedro je plné!', 'Le seau est plein !'], ['lisiak-content', 'Brr, studená voda!', "Brr, elle est froide, l'eau !"]],
   out: [['zajacica-bravo', 'Oheň je uhasený!', 'Le feu est éteint !'], ['lisiak-bravo', 'Som hasič roka!', "Je suis le pompier de l'année !"]],
@@ -127,10 +133,10 @@ const SAY = {
 };
 let radioT = 0, quiet = 0;
 const turnOf = {};
-function say(key, sec = 3) {
+function say(key, sec = 3) {   // en mission Pompier, ils sont en tenue
   const list = SAY[key], i = turnOf[key] = ((turnOf[key] ?? -1) + 1) % list.length;
   const [img, sk, fr] = list[i];
-  $('face').src = `img/${img}.webp`; $('sk').textContent = sk; $('fr').textContent = fr;
+  $('face').src = src(mode === 'fire' ? `${img}-feu` : img); $('sk').textContent = sk; $('fr').textContent = fr;
   $('radio').hidden = false; radioT = sec; quiet = 0;
 }
 
@@ -139,16 +145,16 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('orol.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('orol.' + k, JSON.stringify(v)); } catch { /* navigation privée */ } },
 };
-const opt = { two: store.get('two', true), aid: store.get('aid', true), inv: store.get('inv', false), tilt: store.get('tilt', false) };
+const opt = { aid: store.get('aid', true), inv: store.get('inv', true), invTilt: store.get('invTilt', false), tilt: store.get('tilt', false), sim: store.get('sim', true) };
 function labels() {
-  $('optPad').textContent = opt.two ? '🎮 2 pouces' : '🎮 1 doigt';
+  $('optSim').textContent = opt.sim ? '✈️ Pilotage : voltige' : '🕊️ Pilotage : facile';
   $('optAid').textContent = 'Aide : ' + (opt.aid ? 'oui' : 'non');
-  $('optInv').textContent = (opt.tilt ? 'Pencher vers soi : ' : 'Doigt en haut : ') + (opt.inv ? 'descendre' : 'monter');
+  $('optInv').textContent = (opt.tilt ? 'Pencher vers soi : ' : 'Doigt en haut : ') + ((opt.tilt ? opt.invTilt : opt.inv) ? 'descendre' : 'monter');
   $('optTilt').textContent = opt.tilt ? '📱 Inclinaison' : '👆 Aux doigts';
-  $('optPad').hidden = opt.tilt;
 }
-for (const [id, k] of [['optPad', 'two'], ['optAid', 'aid'], ['optInv', 'inv']])
+for (const [id, k] of [['optSim', 'sim'], ['optAid', 'aid']])
   $(id).onclick = () => { opt[k] = !opt[k]; store.set(k, opt[k]); labels(); };
+$('optInv').onclick = () => { const k = opt.tilt ? 'invTilt' : 'inv'; opt[k] = !opt[k]; store.set(k, opt[k]); labels(); };
 labels();
 
 /* ---------- gaz et inclinaison ---------- */
@@ -188,7 +194,7 @@ async function tiltOn() {   // à appeler depuis un appui : l'iPhone demande la 
 function tiltInput() {
   if (!opt.tilt || !tilt.zero) return [0, 0];
   const dead = (d, full) => Math.sign(d) * clamp((Math.abs(d) - 2.5) / (full - 2.5), 0, 1);
-  return [dead(tilt.roll - tilt.zero[0], 25), dead(tilt.pitch - tilt.zero[1], 18) * (opt.inv ? -1 : 1)];
+  return [dead(tilt.roll - tilt.zero[0], 25), dead(tilt.pitch - tilt.zero[1], 18) * (opt.invTilt ? -1 : 1)];
 }
 $('centerBtn').onclick = recentre;
 $('optTilt').onclick = () => { opt.tilt = !opt.tilt; store.set('tilt', opt.tilt); labels(); $('result').hidden = true; if (opt.tilt) tiltOn(); else tiltOff(); };
@@ -214,16 +220,21 @@ const nearest = list => list.reduce((best, p) => !best || Math.hypot(p.x - bird.
 // ce que la radio, la flèche et la carte désignent
 const target = () => mode !== 'fire' ? RINGS[next] : full ? nearest(FIRES.filter(f => f.lit)) ?? LAKES[0] : nearest(LAKES);
 // où tomberait l'eau larguée maintenant
+function velocity() {
+  if (!opt.sim) return [Math.cos(bird.a) * bird.speed, Math.sin(bird.a) * bird.speed, -4];
+  fwd.set(0, 0, -1).applyQuaternion(attitude);
+  return [fwd.x * bird.speed, fwd.z * bird.speed, fwd.y * bird.speed - 4];
+}
 function impact() {
-  const vx = Math.cos(bird.a) * bird.speed, vy = Math.sin(bird.a) * bird.speed;
-  let x = bird.x, y = bird.y, z = bird.z - 1.5, vz = -4;
+  let [vx, vy, vz] = velocity(), x = bird.x, y = bird.y, z = bird.z - 1.5;
   for (let i = 0; i < 120 && z > ground(x, y); i++) { x += vx * 0.04; y += vy * 0.04; vz -= FALL * 0.04; z += vz * 0.04; }
   return { x, y, z: ground(x, y) };
 }
 function drop() {
   if (mode !== 'fire' || paused) return;
   if (!full) return say('dry', 2);
-  full = false; water = { x: bird.x, y: bird.y, z: bird.z - 1.5, vx: Math.cos(bird.a) * bird.speed, vy: Math.sin(bird.a) * bird.speed, vz: -4, age: 0, down: false };
+  full = false; const [vx, vy, vz] = velocity();
+  water = { x: bird.x, y: bird.y, z: bird.z - 1.5, vx, vy, vz, age: 0, down: false };
 }
 function fireUpdate(dt) {
   if (water) {
@@ -245,17 +256,27 @@ function fireUpdate(dt) {
 }
 $('drop').addEventListener('pointerdown', e => { e.preventDefault(); drop(); });
 
+$('medal').src = src('medaille');
+$('menu').style.setProperty('--art', `url("${src('menu')}")`);
+
 /* ---------- état ---------- */
 const bird = {};
 let mode = null, paused = true, time = 0, score = 0, next = 0, taken = 0, missed = 0, hits = 0, stun = 0, clock = 0, steerCall = 0;
+// l'attitude de l'aigle : il regarde vers -z, comme son dessin ; vers + sur x = son aile droite
+const attitude = new THREE.Quaternion(), camQ = new THREE.Quaternion(), dq = new THREE.Quaternion();
+const AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1);
+const fwd = new THREE.Vector3(), side = new THREE.Vector3(), upv = new THREE.Vector3(), angles = new THREE.Euler(0, 0, 0, 'YXZ');
+let rolled = 0, looped = 0, upside = 0;
+const level = (a, pitch = 0) => attitude.setFromEuler(angles.set(pitch, -a - Math.PI / 2, 0, 'YXZ'));
 function place() {
   const [x, y] = path[0], [bx, by] = path[Math.round(path.length / 60)];
   Object.assign(bird, { x, y, z: ground(x, y) + LIFT, a: Math.atan2(by - y, bx - x), turn: 0, climb: 0, speed: 30, side: null });
+  level(bird.a); camQ.copy(attitude); rolled = looped = upside = 0;
 }
 place();
 
 function start(m) {
-  mode = m; paused = false; time = score = next = taken = missed = hits = stun = clock = quiet = out = 0;
+  $('menu').classList.remove('home'); $('medal').hidden = true; mode = m; paused = false; time = score = next = taken = missed = hits = stun = clock = quiet = out = 0;
   full = false; water = null; FIRES.forEach(f => { f.lit = m === 'fire'; }); $('drop').hidden = m !== 'fire';
   place(); setGas(0.5); if (opt.tilt) tiltOn(); $('menu').hidden = true; $('hud').hidden = false; $('result').hidden = true; $('resume').hidden = true;
   say(m === 'fire' ? 'fire' : 'start', m === 'fire' ? 4 : 3);
@@ -270,7 +291,7 @@ function finish() {
     const total = time + hits * 3, key = real ? 'fire.tatry' : 'fire', best = store.get(key, null), record = best === null || total < best;
     if (record) store.set(key, total);
     $('result').textContent = `Feux éteints en ${total.toFixed(1)} s (${hits} choc${hits > 1 ? 's' : ''}) · ` + (record ? 'nouveau record !' : `record : ${best.toFixed(1)} s`);
-    say('done'); paused = true; mode = null; $('time').textContent = total.toFixed(1); $('rings').textContent = `🔥 ${out}/${FIRES.length}`;
+    say('done'); $('medal').hidden = false; paused = true; mode = null; $('time').textContent = total.toFixed(1); $('rings').textContent = `🔥 ${out}/${FIRES.length}`;
     $('result').hidden = false; $('menu').hidden = false; $('resume').hidden = true; return;
   }
   const total = time + hits * 3 + missed * 5, best = store.get(BEST, null);
@@ -278,7 +299,7 @@ function finish() {
   if (record) store.set(BEST, total);
   $('result').textContent = `Arrivé en ${total.toFixed(1)} s (${taken}/12 anneaux, ${hits} choc${hits > 1 ? 's' : ''}) · ` +
     (record ? 'nouveau record !' : `record : ${best.toFixed(1)} s`);
-  say('end'); paused = true; mode = null;
+  say('end'); $('medal').hidden = false; paused = true; mode = null;
   $('time').textContent = total.toFixed(1); $('rings').textContent = `${taken}/12 ◯`;
   $('result').hidden = false; $('menu').hidden = false; $('resume').hidden = true;
 }
@@ -301,9 +322,8 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys.delete(e.code));
 const over = $('over');
 over.addEventListener('pointerdown', e => {
-  const kind = !opt.two ? 'both' : e.clientX < innerWidth / 2 ? 'climb' : 'turn';
-  for (const s of sticks.values()) if (s.kind === kind) return;
-  sticks.set(e.pointerId, { kind, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY });
+  if (sticks.size) return;   // un seul manche : il tourne, monte et descend
+  sticks.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY });
   try { over.setPointerCapture(e.pointerId); } catch { /* pointeur déjà relâché */ }
 });
 over.addEventListener('pointermove', e => { const s = sticks.get(e.pointerId); if (s) { s.x = e.clientX; s.y = e.clientY; } });
@@ -315,13 +335,55 @@ function input() {
   let up = k('ArrowUp', 'KeyW', 'KeyZ') - k('ArrowDown', 'KeyS');
   const [lean, pull] = tiltInput(); tx += lean; up += pull;
   for (const s of opt.tilt ? [] : sticks.values()) {
-    if (s.kind !== 'climb') tx += clamp((s.x - s.x0) / RANGE, -1, 1);
-    if (s.kind !== 'turn') up += clamp((s.y0 - s.y) / RANGE, -1, 1) * (opt.inv ? -1 : 1);
+    tx += clamp((s.x - s.x0) / RANGE, -1, 1);
+    up += clamp((s.y0 - s.y) / RANGE, -1, 1) * (opt.inv ? -1 : 1);
   }
   return [clamp(tx, -1, 1), clamp(up, -1, 1)];
 }
 
 /* ---------- vol ---------- */
+const turnWorld = angle => attitude.premultiply(dq.setFromAxisAngle(AY, angle));
+// mode voltige : le manche commande les vitesses de roulis et de tangage ; relâché, l'aigle garde son attitude
+function steer(tx, up, dt) {
+  attitude.multiply(dq.setFromAxisAngle(AZ, -tx * 2.8 * dt)).multiply(dq.setFromAxisAngle(AX, up * 1.6 * dt));
+  side.copy(AX).applyQuaternion(attitude);
+  turnWorld(side.y * 1.1 * dt);                  // incliné, on vire
+  fwd.set(0, 0, -1).applyQuaternion(attitude);
+  if (opt.aid && Math.abs(up) < 0.3) {           // le relief approche et on ne tire pas : le nez remonte
+    let need = 0;
+    const flat = Math.hypot(fwd.x, fwd.z) || 1;
+    for (let d = 0; d <= 30; d += 5) need = Math.max(need, ground(bird.x + fwd.x / flat * d, bird.y + fwd.z / flat * d) + 5 - bird.z);
+    if (need > 0 && fwd.y < 0.5) lift(clamp(need / 8, 0, 1) * 1.6 * dt);
+  }
+  if (bird.z > 165 && fwd.y > -0.2) lift(-1.2 * dt);
+  // au bord de la carte, Orol fait demi-tour
+  if (Math.min(bird.x, bird.y, N - bird.x, N - bird.y) < 30) {
+    const back = angle(Math.atan2(N / 2 - bird.y, N / 2 - bird.x) - bird.a);
+    if (Math.abs(back) > 0.4) turnWorld(-Math.sign(back) * 1.6 * dt);
+  }
+  attitude.normalize(); fwd.set(0, 0, -1).applyQuaternion(attitude);
+  bird.speed += (Math.max(6, clamp(10 + gas * 36 - fwd.y * 12, 8, 55) - (stun ? 11 : 0)) - bird.speed) * Math.min(1, dt * 2);
+  bird.x = clamp(bird.x + fwd.x * bird.speed * dt, 1, N - 2);
+  bird.y = clamp(bird.y + fwd.z * bird.speed * dt, 1, N - 2);
+  bird.z += fwd.y * bird.speed * dt;
+  if (Math.hypot(fwd.x, fwd.z) > 0.2) bird.a = Math.atan2(fwd.z, fwd.x);
+  bird.climb = fwd.y; bird.turn = tx;
+
+  // les figures
+  rolled = Math.abs(tx) > 0.4 ? rolled + tx * 2.8 * dt : 0;
+  looped = Math.abs(up) > 0.4 ? looped + up * 1.6 * dt : 0;
+  if (Math.abs(rolled) >= TAU * 0.95) { rolled = 0; score += 200; say('roll', 2.5); }
+  if (Math.abs(looped) >= TAU * 0.95) { looped = 0; score += 500; say('loop', 2.5); }
+  upside = upv.set(0, 1, 0).applyQuaternion(attitude).y < -0.7 ? upside + dt : 0;
+  if (upside > 2.5 && quiet > 4) say('upside', 2.5);
+}
+// relève (ou baisse) le nez par rapport à l'horizon, quel que soit le roulis
+function lift(amount) {
+  fwd.set(0, 0, -1).applyQuaternion(attitude);
+  side.crossVectors(fwd, AY);
+  if (side.lengthSq() < 0.01) return;
+  attitude.premultiply(dq.setFromAxisAngle(side.normalize(), amount));
+}
 function update(dt) {
   setGas(gas + ((keys.has('KeyR') || keys.has('ShiftLeft') ? 1 : 0) - (keys.has('KeyF') ? 1 : 0)) * dt * 0.8);
   time += dt; clock += dt; quiet += dt; stun = Math.max(0, stun - dt); steerCall += dt;
@@ -329,6 +391,8 @@ function update(dt) {
   const ring = RINGS[next], goal = target(), away = Math.hypot(goal.x - bird.x, goal.y - bird.y);
   const toGoal = angle(Math.atan2(goal.y - bird.y, goal.x - bird.x) - bird.a);
   const scooping = mode === 'fire' && !full && away < 45 && Math.abs(toGoal) < 0.7;
+  if (opt.sim) steer(tx, up, dt);
+  else {
   if (opt.aid) {
     // évitement du relief : on regarde devant
     let need = 0;
@@ -360,10 +424,11 @@ function update(dt) {
   bird.x = clamp(bird.x + Math.cos(bird.a) * bird.speed * dt, 1, N - 2);
   bird.y = clamp(bird.y + Math.sin(bird.a) * bird.speed * dt, 1, N - 2);
   bird.z = Math.min(170, bird.z + bird.climb * 19 * dt);
+  }
 
   const clear = bird.z - ground(bird.x, bird.y);
   if (clear < 1.8) {
-    bird.z = ground(bird.x, bird.y) + 4.5; bird.climb = 0.6;
+    bird.z = ground(bird.x, bird.y) + 4.5; bird.climb = 0.6; level(bird.a, 0.4);   // après un choc, on repart à plat
     if (!stun) { stun = 1.2; hits++; say('hit', 2); navigator.vibrate?.(120); }
   } else if (clear < 9 && !stun) {
     score += dt * 20;
@@ -419,18 +484,60 @@ const grain = document.createElement('canvas'); grain.width = grain.height = 128
 const grainTex = new THREE.CanvasTexture(grain);
 grainTex.wrapS = grainTex.wrapT = THREE.RepeatWrapping; grainTex.anisotropy = 4; grainTex.colorSpace = THREE.SRGBColorSpace;
 
+// les choses posées dans le paysage, à bonne distance les unes des autres
+function spots(count, seed, ok) {
+  const rand = rng(seed), found = [];
+  for (let i = 0; i < 60000 && found.length < count; i++) {
+    // près du parcours, pour qu'on les croise en volant
+    const p = path[(rand() * path.length) | 0], x = p[0] + (rand() - 0.5) * 70, y = p[1] + (rand() - 0.5) * 70;
+    if (Math.min(x, y, N - x, N - y) < 40 || found.some(f => Math.hypot(f.x - x, f.y - y) < 60)) continue;
+    const z = ground(x, y), slope = Math.max(...[[3, 0], [-3, 0], [0, 3], [0, -3]].map(([a, b]) => Math.abs(ground(x + a, y + b) - z)));
+    const k = (y | 0) * N + (x | 0), dry = (real?.lakes ?? []).every(([a, b, r]) => Math.hypot(a - x, b - y) > r + 8);
+    if (dry && ok(slope, COL[k * 3], COL[k * 3 + 1], COL[k * 3 + 2], i)) found.push({ x, y, z });
+  }
+  return found;
+}
+const meadow = (slope, r, g, b, i) => (g > r + 5 && slope < 1) || (i > 30000 && slope < 1.6);
+const LANDMARKS = [
+  ['chata', 5, spots(2, 41, (s, r, g, b, i) => s < 1 || (i > 30000 && s < 1.6))],
+  ['salas', 4, spots(3, 53, meadow)],
+  ['kamzik', 1.6, spots(5, 61, (s, r, g, b) => s > 1 && s < 4 && g <= r + 5 && b < 170)],
+  ['medved', 1.9, spots(3, 71, meadow)],
+];
+// un replat sous chaque maison
+for (const [name, room, list] of LANDMARKS) if (name === 'chata' || name === 'salas') for (const p of list)
+  for (let y = (p.y - 8) | 0; y <= p.y + 8; y++) for (let x = (p.x - 8) | 0; x <= p.x + 8; x++) {
+    const w = clamp((8 - Math.hypot(x - p.x, y - p.y)) / (8 - room * 0.8), 0, 1);
+    H[y * N + x] += (p.z - H[y * N + x]) * w;
+  }
+const taken_ = LANDMARKS.flatMap(([, h, list]) => list.map(p => ({ ...p, room: Math.max(h, 2.5) })));
+
 // le terrain, découpé en tuiles pour ne dessiner que celles qu'on voit
+const loader = new THREE.TextureLoader();
+const picture = name => { const t = loader.load(src(name)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+// en miroir d'une répétition à l'autre : aucune couture visible
+const tile = name => { const t = picture(name); t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; return t; };
+const rockTex = tile('roche'), grassTex = tile('prairie');
 const land = new THREE.MeshLambertMaterial({ vertexColors: true });
 land.onBeforeCompile = sh => {
-  sh.uniforms.grain = { value: grainTex };
+  sh.uniforms.grain = { value: grainTex }; sh.uniforms.rock = { value: rockTex }; sh.uniforms.grass = { value: grassTex };
   sh.vertexShader = 'varying vec3 wp; varying vec3 wn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n wp = position; wn = normal;');
-  sh.fragmentShader = 'uniform sampler2D grain; varying vec3 wp; varying vec3 wn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  sh.fragmentShader = 'uniform sampler2D grain; uniform sampler2D rock; uniform sampler2D grass; varying vec3 wp; varying vec3 wn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
     vec3 w3 = pow(abs(normalize(wn)), vec3(4.0)); w3 /= w3.x + w3.y + w3.z;
     float near = texture2D(grain, wp.zy / 7.0).g * w3.x + texture2D(grain, wp.xz / 7.0).g * w3.y + texture2D(grain, wp.xy / 7.0).g * w3.z;
     float wide = texture2D(grain, wp.zy / 37.0).g * w3.x + texture2D(grain, wp.xz / 37.0).g * w3.y + texture2D(grain, wp.xy / 37.0).g * w3.z;
-    diffuseColor.rgb *= near * wide * 1.9;`);
+    diffuseColor.rgb *= near * wide * 1.9;
+    // granite sur les pentes grises, alpage sur le vert ; la neige et la couleur d'ensemble restent
+    vec3 base = vColor.rgb;
+    float green = smoothstep(0.01, 0.06, base.g - max(base.r, base.b));
+    float stone = (1.0 - green) * (1.0 - smoothstep(0.45, 0.65, base.b));
+    vec3 tr = texture2D(rock, wp.zy / 23.0).rgb * w3.x + texture2D(rock, wp.xz / 23.0).rgb * w3.y + texture2D(rock, wp.xy / 23.0).rgb * w3.z;
+    vec3 tg = texture2D(grass, wp.xz / 13.0).rgb;
+    float far = 1.0 - smoothstep(90.0, 260.0, length(vViewPosition));
+    diffuseColor.rgb *= mix(vec3(1.0), tr / vec3(0.40, 0.35, 0.30), stone * (0.45 + 0.4 * far));
+    diffuseColor.rgb *= mix(vec3(1.0), tg / vec3(0.17, 0.32, 0.01 + tg.b), green * 0.7 * far);`);
 };
-const tmp = new THREE.Color(), TILE = 64;
+const tmp = new THREE.Color(), TILE = 64, probeScale = new THREE.Vector3();
 for (let ty = 0; ty < N - 1; ty += TILE) for (let tx = 0; tx < N - 1; tx += TILE) {
   const w = Math.min(TILE, N - 1 - tx) + 1, h = Math.min(TILE, N - 1 - ty) + 1;
   const pos = new Float32Array(w * h * 3), col = new Float32Array(w * h * 3), nor = new Float32Array(w * h * 3), idx = [];
@@ -450,18 +557,53 @@ for (let ty = 0; ty < N - 1; ty += TILE) for (let tx = 0; tx < N - 1; tx += TILE
   scene.add(new THREE.Mesh(geo, land));
 }
 
-// épicéas : deux cônes empilés, plantés par paquets
+// les maisons en volume, aux couleurs des dessins
 {
-  const cone = (r, h, y) => new THREE.ConeGeometry(r, h, 6, 1, true).translate(0, y, 0).toNonIndexed();
-  const parts = [cone(0.55, 1.4, 0.8), cone(0.4, 1.2, 1.55)], tree = new THREE.BufferGeometry();
-  for (const name of ['position', 'normal']) tree.setAttribute(name, new THREE.Float32BufferAttribute(parts.flatMap(p => [...p.attributes[name].array]), 3));
-  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff }), m = new THREE.Matrix4(), cells = new Map();
-  for (const t of TREE) { const k = (t[0] / TILE | 0) + (t[1] / TILE | 0) * 100; (cells.get(k) ?? cells.set(k, []).get(k)).push(t); }
+  const mat = color => new THREE.MeshLambertMaterial({ color, flatShading: true });
+  const box = (w, h, d, color, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color)); m.position.set(x, y + h / 2, z); return m; };
+  // un toit à deux pans : un prisme couché le long de x
+  const roof = (w, h, d, color, y) => {
+    const shape = new THREE.Shape([new THREE.Vector2(-d / 2, 0), new THREE.Vector2(d / 2, 0), new THREE.Vector2(0, h)]);
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: w, bevelEnabled: false }).translate(0, 0, -w / 2).rotateY(Math.PI / 2), mat(color));
+    m.position.y = y; return m;
+  };
+  const house = (w, d, h, walls, top, gable) => {
+    const g = new THREE.Group();
+    g.add(box(w * 1.04, 1.2, d * 1.04, 0x9a948a, 0, -0.9, 0), box(w, h, d, walls, 0, 0.3, 0),
+      roof(w * 0.98, h * 0.75, d, gable, h + 0.3), roof(w * 1.12, h * 0.8, d * 1.22, top, h + 0.34),
+      box(0.3, h * 0.9, 0.3, 0x9a948a, -w * 0.25, h + 0.6, 0), box(0.45, 0.75, 0.05, 0x5a3315, 0, 0.3, d / 2 + 0.02));
+    for (const x of [-w * 0.3, w * 0.3]) for (const z of [d / 2 + 0.02, -d / 2 - 0.02]) g.add(box(0.4, 0.4, 0.05, 0x24405c, x, 0.3 + h * 0.4, z));
+    return g;
+  };
+  for (const [name, , list] of LANDMARKS) if (name === 'chata' || name === 'salas') list.forEach((p, i) => {
+    const m = name === 'chata' ? house(4, 2.6, 1.7, 0xbdb5a6, 0xd23b36, 0xc98a38) : house(2.8, 2.1, 1.15, 0xa5652b, 0x7c6c5e, 0xc98a38);
+    m.position.set(p.x, p.z, p.y); m.rotation.y = i * 2.1 + name.length; scene.add(m);
+  });
+}
+// les animaux, petits : à débusquer
+for (const [name, h, list] of LANDMARKS) if (name === 'kamzik' || name === 'medved') {
+  const mat = new THREE.SpriteMaterial({ alphaTest: 0.5 });
+  const group = list.map(p => { const m = new THREE.Sprite(mat); m.center.set(0.5, 0.06); m.position.set(p.x, p.z, p.y); scene.add(m); return m; });
+  mat.map = loader.load(src(name), t => { for (const m of group) m.scale.set(h * t.image.width / t.image.height, h, 1); });
+  mat.map.colorSpace = THREE.SRGBColorSpace;
+}
+
+// épicéas : deux panneaux croisés qui portent le dessin
+{
+  const plane = turn => new THREE.PlaneGeometry(1.25, 2.5).translate(0, 1.22, 0).rotateY(turn).toNonIndexed();
+  const parts = [plane(0), plane(Math.PI / 2)], tree = new THREE.BufferGeometry();
+  for (const [name, size] of [['position', 3], ['uv', 2]]) tree.setAttribute(name, new THREE.Float32BufferAttribute(parts.flatMap(p => [...p.attributes[name].array]), size));
+  const mat = new THREE.MeshBasicMaterial({ map: picture('epicea'), alphaTest: 0.35, side: THREE.DoubleSide }), m = new THREE.Matrix4(), cells = new Map();
+  for (const t of TREE) {
+    if (taken_.some(p => Math.hypot(p.x - t[0], p.y - t[1]) < p.room)) continue;   // une clairière autour
+    const k = (t[0] / TILE | 0) + (t[1] / TILE | 0) * 100; (cells.get(k) ?? cells.set(k, []).get(k)).push(t);
+  }
   for (const list of cells.values()) {
     const mesh = new THREE.InstancedMesh(tree, mat, list.length);
     list.forEach(([x, y, s], i) => {
-      m.makeScale(s, s, s).setPosition(x, ground(x, y) - 0.15, y); mesh.setMatrixAt(i, m);
-      mesh.setColorAt(i, tmp.setHSL(0.36 + fine(x * 3, y * 3) * 0.06, 0.42, 0.12 + s * 0.05));
+      const turn = fine(x * 5, y * 5) * TAU;
+      m.makeRotationY(turn).scale(probeScale.set(s, s, s)).setPosition(x, ground(x, y) - 0.15, y); mesh.setMatrixAt(i, m);
+      mesh.setColorAt(i, tmp.setScalar(0.38 + fine(x * 3, y * 3) * 0.28));
     });
     mesh.computeBoundingSphere(); scene.add(mesh);
   }
@@ -471,21 +613,13 @@ if (WATER >= 0) {
   water.position.set(N / 2, WATER + 0.15, N / 2); scene.add(water);
 }
 
-// quelques cumulus, peints une fois puis semés dans le ciel
+// quelques cumulus semés dans le ciel
 {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
-  const g = c.getContext('2d'), rand = rng(17);
-  for (let i = 0; i < 40; i++) {
-    const x = 45 + rand() * 166, y = 62 + rand() * 30 - (1 - Math.abs(x - 128) / 100) * 22, rad = 14 + rand() * 24;
-    const q = g.createRadialGradient(x, y, 0, x, y, rad); q.addColorStop(0, '#ffffffb0'); q.addColorStop(1, '#ffffff00');
-    g.fillStyle = q; g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
-  }
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.SpriteMaterial({ map: tex, depthWrite: false });
+  const rand = rng(17), mat = new THREE.SpriteMaterial({ map: picture('nuage'), depthWrite: false, opacity: 0.92 });
   for (let i = 0; i < 38; i++) {
     const cloud = new THREE.Sprite(mat), w = 45 + rand() * 60;
     cloud.position.set(rand() * (N + 300) - 150, 95 + rand() * 60, rand() * (N + 300) - 150);
-    cloud.scale.set(w, w * 0.45, 1); scene.add(cloud);
+    cloud.scale.set(w, w * 0.46, 1); scene.add(cloud);
   }
 }
 
@@ -515,15 +649,25 @@ const eagle = new THREE.Group(), body = new THREE.Group(), wings = [];
   body.add(blob(0x4f321d, 0.48, 0.4, 1.05, 0, 0), blob(0xc9923f, 0.3, 0.28, 0.42, 0.14, -1.02));
   const beak = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.34, 6).rotateX(-Math.PI / 2), mat(0xf2b71f)); beak.position.set(0, 0.1, -1.52);
   body.add(beak, flat(0x2a190e, [[-0.25, -0.8], [0.25, -0.8], [0.75, -1.85], [0, -2.05], [-0.75, -1.85]]));
+  const wingMat = new THREE.MeshBasicMaterial({ map: picture('aile'), color: 0xdddddd, alphaTest: 0.5, side: THREE.DoubleSide });
   for (const side of [1, -1]) {
     const inner = new THREE.Group(), outer = new THREE.Group();
-    const s = pts => pts.map(([x, z]) => [x * side, z]);
     inner.position.set(0.3 * side, 0.08, 0); outer.position.set(1.6 * side, 0, 0);
-    inner.add(flat(0x4a2f1b, s([[0, 0.65], [1.6, 0.75], [1.65, -0.6], [0, -0.7]])), flat(0x8a5a2e, s([[0, 0.55], [1.55, 0.66], [1, 0.05], [0, -0.05]]), 0.02));
-    outer.add(flat(0x3a2415, s([[-0.05, 0.75], [1.2, 0.55], [1.2, -0.25], [-0.05, -0.6]])));
-    for (let i = 0; i < 5; i++)                                   // les « doigts » du bout de l'aile
-      outer.add(flat(i % 2 ? 0x2a190e : 0x1f120a, s([[0.85, 0.55 - i * 0.22], [2.15 - i * 0.14, 0.35 - i * 0.34], [2.1 - i * 0.14, 0.2 - i * 0.34], [0.8, 0.35 - i * 0.22]]), 0.01 * i));
-    inner.add(outer); inner.scale.z = 1.4; body.add(inner); wings.push({ inner, outer, side });
+    // un morceau du dessin, de l'abscisse a (depuis l'épaule) à b ; l'image est une aile gauche, miroir à droite
+    const piece = (a, b) => {
+      const span = 3.9, chord = span * 354 / 768, geo = new THREE.PlaneGeometry(b - a, chord).rotateX(-Math.PI / 2);
+      const p = geo.attributes.position, uv = geo.attributes.uv;
+      for (let i = 0; i < p.count; i++) {
+        const along = a + (b - a) * (1 - uv.getX(i));
+        uv.setX(i, 1 - along / span); p.setX(i, along * side);
+      }
+      return new THREE.Mesh(geo, wingMat);
+    };
+    inner.add(piece(0, 1.64)); outer.add(piece(0, 2.3));
+    for (let i = 0; i < outer.children[0].geometry.attributes.uv.count; i++) {
+      const uv = outer.children[0].geometry.attributes.uv; uv.setX(i, uv.getX(i) - 1.6 / 3.9);
+    }
+    inner.add(outer); body.add(inner); wings.push({ inner, outer, side });
   }
 }
 eagle.add(body); eagle.rotation.order = 'YXZ'; scene.add(eagle);
@@ -535,18 +679,19 @@ function puff(rgb) {
   q.addColorStop(0, `rgba(${rgb},0.9)`); q.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = q; x.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const smokeTex = puff('70,66,64'), glowTex = puff('255,140,30');
+const smokeTex = picture('fumee'), flameTex = picture('flammes'), glowTex = puff('255,140,30');
 const blazes = FIRES.map((f, i) => {
   const group = new THREE.Group(), flames = [], smoke = [];
   group.position.set(f.x, f.z, f.y);
-  for (let j = 0; j < 7; j++) {
-    const a = j / 7 * TAU, d = j ? 2.4 : 0, h = j ? 3 + (j % 3) : 6;
-    const flame = new THREE.Mesh(new THREE.ConeGeometry(j ? 1 : 1.6, h, 6).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ color: j % 2 ? 0xffb020 : 0xff5a10, transparent: true, opacity: 0.9 }));
+  for (let j = 0; j < 5; j++) {
+    const a = j / 4 * TAU, d = j ? 2.6 : 0, h = j ? 4.5 + (j % 2) : 8;
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, alphaTest: 0.05, depthWrite: false, fog: false }));
+    flame.center.set(0.5, 0.05); flame.userData.h = h;
     flame.position.set(Math.cos(a) * d, ground(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d) - f.z, Math.sin(a) * d); flames.push(flame); group.add(flame);
   }
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, depthWrite: false, fog: false })); glow.position.y = 3; glow.scale.set(13, 13, 1); group.add(glow);
   for (let j = 0; j < 9; j++) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, depthWrite: false, fog: false, transparent: true })); smoke.push(s); group.add(s);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: 0x6a6360, depthWrite: false, fog: false, transparent: true })); smoke.push(s); group.add(s);
   }
   scene.add(group); return { group, flames, smoke, seed: i };
 });
@@ -578,13 +723,17 @@ const drops = Array.from({ length: 70 }, (_, i) => { const r = rng(i * 13 + 7); 
 const spray = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(drops.length * 3), 3)),
   new THREE.PointsMaterial({ color: 0x8fdcff, size: 0.9, transparent: true, depthWrite: false }));
 spray.frustumCulled = false; scene.add(spray);
+const burst = new THREE.Sprite(new THREE.SpriteMaterial({ map: picture('splash'), depthWrite: false })); burst.center.set(0.5, 0.08); scene.add(burst);
 const aim = new THREE.Mesh(new THREE.RingGeometry(3.2, 4, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthTest: false }));
 scene.add(aim);
 function drawFire() {
   const on = mode === 'fire';
   blazes.forEach(({ group, flames, smoke, seed }) => {
     group.visible = on && FIRES[seed].lit;
-    flames.forEach((f, j) => f.scale.y = 0.8 + Math.sin(clock * 9 + j * 2 + seed) * 0.25);
+    flames.forEach((f, j) => {
+      const h = f.userData.h * (0.9 + Math.sin(clock * 9 + j * 2 + seed) * 0.16);
+      f.scale.set(f.userData.h * (1.05 + Math.sin(clock * 7 + j) * 0.08), h, 1);
+    });
     smoke.forEach((s, j) => {
       const t = (clock * 0.12 + j / smoke.length + seed * 0.07) % 1;
       s.position.set(t * t * 9, 4 + t * 42, Math.sin(j * 5) * t * 5); s.scale.setScalar(3 + t * 12); s.material.opacity = (1 - t) * 0.8;
@@ -605,6 +754,11 @@ function drawFire() {
     drops.forEach(([a, b, c], i) => p.setXYZ(i, water.x + a * wide, water.z + (water.down ? Math.abs(b) * (3 - water.age * 3) : b * wide), water.y + c * wide));
     p.needsUpdate = true; spray.material.opacity = water.down ? 1 - water.age : 0.95;
   }
+  burst.visible = on && !!water?.down;
+  if (burst.visible) {
+    const w = 7 + water.age * 10;
+    burst.position.set(water.x, ground(water.x, water.y), water.y); burst.scale.set(w, w * 0.8, 1); burst.material.opacity = clamp(1.3 - water.age * 1.6, 0, 1);
+  }
   aim.visible = on && full;
   if (aim.visible) {
     const hit = impact();
@@ -614,6 +768,32 @@ function drawFire() {
 }
 
 /* ---------- affichage ---------- */
+// les images à plat (nuages, flammes, animaux…) restent d'aplomb sur l'horizon, pas sur l'écran
+const flats = new Set();
+scene.traverse(o => { if (o.isSprite) flats.add(o.material); });
+function uprights() {
+  camera.updateMatrixWorld();
+  const e = camera.matrixWorld.elements, tilted = Math.atan2(-e[1], e[5]);
+  for (const m of flats) m.rotation = tilted;
+}
+// horizon artificiel : ciel et terre vus par l'aigle, sa silhouette reste au centre
+function horizon() {
+  const r = 46, x = ow - r - 14, y = oh - r - (ow <= 640 ? 82 : 16);
+  fwd.set(0, 0, -1).applyQuaternion(attitude); side.copy(AX).applyQuaternion(attitude); upv.set(0, 1, 0).applyQuaternion(attitude);
+  const roll = Math.atan2(side.y, upv.y), drop = Math.asin(clamp(fwd.y, -1, 1)) * r * 0.9;
+  octx.save(); octx.translate(x, y); octx.beginPath(); octx.arc(0, 0, r, 0, TAU); octx.clip();
+  octx.save(); octx.rotate(roll);
+  octx.fillStyle = '#3f8fe0'; octx.fillRect(-3 * r, -4 * r + drop, 6 * r, 4 * r);
+  octx.fillStyle = '#8a5a2e'; octx.fillRect(-3 * r, drop, 6 * r, 4 * r);
+  octx.strokeStyle = '#fff'; octx.lineWidth = 2; octx.beginPath(); octx.moveTo(-3 * r, drop); octx.lineTo(3 * r, drop);
+  for (const step of [-2, -1, 1, 2]) { const h = drop + step * r * 0.9 * Math.PI / 6, w = step % 2 ? 9 : 16; octx.moveTo(-w, h); octx.lineTo(w, h); }
+  octx.stroke();
+  octx.restore();
+  octx.strokeStyle = '#ffc928'; octx.lineWidth = 4; octx.beginPath();
+  octx.moveTo(-28, 0); octx.lineTo(-9, 0); octx.lineTo(0, 7); octx.lineTo(9, 0); octx.lineTo(28, 0); octx.stroke();
+  octx.restore();
+  octx.strokeStyle = '#fffc'; octx.lineWidth = 2; octx.beginPath(); octx.arc(x, y, r, 0, TAU); octx.stroke();
+}
 const octx = $('over').getContext('2d');
 let ow, oh;
 function resize() {
@@ -656,15 +836,26 @@ let flapT = 0, before = 0;
 const look = new THREE.Vector3(), probe = new THREE.Vector3();
 function draw() {
   const dt = Math.min(0.05, Math.max(0, clock - before)); before = clock;
-  const ca = Math.cos(bird.a), sa = Math.sin(bird.a);
-  const cx = bird.x - ca * 11, cz = bird.y - sa * 11;
-  camera.position.set(cx, Math.max(bird.z + 5, ground(cx, cz) + 2.5), cz);
-  camera.lookAt(look.set(bird.x + ca * 14, bird.z + bird.climb * 4, bird.y + sa * 14));
-  camera.rotateZ(-bird.turn * 0.14);
+  if (opt.sim) {
+    // la caméra suit l'attitude, avec un léger retard
+    camQ.slerp(attitude, Math.min(1, dt * 7));
+    camera.position.set(0, 3.6, 11).applyQuaternion(camQ).add(probe.set(bird.x, bird.z, bird.y));
+    camera.position.y = Math.max(camera.position.y, ground(camera.position.x, camera.position.z) + 1.5);
+    camera.up.set(0, 1, 0).applyQuaternion(camQ);
+    camera.lookAt(look.set(0, 0, -14).applyQuaternion(camQ).add(probe));
+  } else {
+    camera.up.set(0, 1, 0);
+    const ca = Math.cos(bird.a), sa = Math.sin(bird.a);
+    const cx = bird.x - ca * 11, cz = bird.y - sa * 11;
+    camera.position.set(cx, Math.max(bird.z + 5, ground(cx, cz) + 2.5), cz);
+    camera.lookAt(look.set(bird.x + ca * 14, bird.z + bird.climb * 4, bird.y + sa * 14));
+    camera.rotateZ(-bird.turn * 0.14);
+  }
   skyDome.position.copy(camera.position);
 
   eagle.position.set(bird.x, bird.z, bird.y);
-  eagle.rotation.set(bird.climb * 0.35, -bird.a - Math.PI / 2, -bird.turn * 0.65);
+  if (opt.sim) eagle.quaternion.copy(attitude);
+  else eagle.rotation.set(bird.climb * 0.35, -bird.a - Math.PI / 2, -bird.turn * 0.65);
   flapT += dt * (bird.climb > 0.1 ? 9 : 5);
   const flap = Math.sin(flapT) * (bird.climb < -0.3 ? 0.08 : 0.34 + Math.max(0, bird.climb) * 0.25);
   for (const w of wings) { w.inner.rotation.z = (flap + 0.08) * w.side; w.outer.rotation.z = Math.sin(flapT - 0.9) * Math.abs(flap) * 1.1 * w.side; }
@@ -675,10 +866,12 @@ function draw() {
     m.visible = mode !== 'fire' && ahead < 3; m.material.color.set(ahead ? 0xffffff : 0xffc928); m.material.opacity = ahead ? 0.65 : 1;
   });
   drawFire();
+  uprights();
   renderer.render(scene, camera);
 
   octx.clearRect(0, 0, ow, oh);
   if (mode) {
+    if (opt.sim) horizon();
     // flèche vers l'anneau quand il n'est pas à l'écran
     const r = target(), p = probe.set(r.x, r.z, r.y).project(camera);
     if (p.z > 1 || Math.abs(p.x) > 1) {
@@ -689,7 +882,7 @@ function draw() {
     for (const s of opt.tilt ? [] : sticks.values()) {
       octx.strokeStyle = '#fff8'; octx.lineWidth = 2; octx.beginPath(); octx.arc(s.x0, s.y0, RANGE, 0, TAU); octx.stroke();
       octx.fillStyle = '#fff9'; octx.beginPath();
-      octx.arc(s.x0 + (s.kind === 'climb' ? 0 : clamp(s.x - s.x0, -RANGE, RANGE)), s.y0 + (s.kind === 'turn' ? 0 : clamp(s.y - s.y0, -RANGE, RANGE)), 20, 0, TAU); octx.fill();
+      octx.arc(s.x0 + clamp(s.x - s.x0, -RANGE, RANGE), s.y0 + clamp(s.y - s.y0, -RANGE, RANGE), 20, 0, TAU); octx.fill();
     }
     $('time').textContent = (time + hits * 3 + missed * 5).toFixed(1);
     $('rings').textContent = mode === 'fire' ? `🔥 ${out}/${FIRES.length} · ${full ? '💧 plein' : 'vide'}` : mode === 'race' ? `${taken}/12 ◯` : `${taken} ◯`;
@@ -706,4 +899,4 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__orol = { FIRES, LAKES, impact, drop, fire: () => ({ full, out }), bird, RINGS, ground, renderer, update, start, state: () => ({ mode, next, taken, missed, hits, time }) };
+window.__orol = { attitude, LANDMARKS, FIRES, LAKES, impact, drop, fire: () => ({ full, out }), bird, RINGS, ground, renderer, update, start, state: () => ({ mode, next, taken, missed, hits, time }) };
