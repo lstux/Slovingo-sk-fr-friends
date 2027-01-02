@@ -112,7 +112,7 @@ const src = name => window.IMG?.[name] ?? `img/${name}.webp`;
 
 /* ---------- radio : la hase et le renard ---------- */
 const SAY = {
-  start: [['zajacica-content', 'Orol štrnásť, štartujeme!', "Orol quatorze, on décolle !"], ['zajacica-content', 'Letíme! Drž sa!', "On vole ! Accroche-toi !"], ['lisiak-content', 'Ja sa držím. Veľmi!', "Je m'accroche. Très fort !"]],
+  start: [['zajacica-content', 'Orol štrnásť, štartujeme!', "Orol quatorze, on décolle !", 'gag'], ['zajacica-content', 'Letíme! Drž sa!', "On vole ! Accroche-toi !"], ['lisiak-content', 'Ja sa držím. Veľmi!', "Je m'accroche. Très fort !"]],
   ring: [['zajacica-bravo', 'Super!', 'Super !'], ['zajacica-content', 'Výborne!', 'Excellent !'], ['lisiak-bravo', 'Presne do stredu!', 'En plein milieu !'], ['zajacica-content', 'Ďalší krúžok je pred nami.', "L'anneau suivant est devant nous."]],
   miss: [['zajacica-think', 'Minul si krúžok.', "Tu as raté l'anneau."], ['lisiak-content', 'Ten krúžok sa pohol!', "Cet anneau a bougé !"]],
   hit: [['lisiak-content', 'Au! Skala!', 'Aïe ! Un rocher !'], ['zajacica-think', 'Vyššie! Vyššie!', 'Plus haut ! Plus haut !']],
@@ -124,6 +124,8 @@ const SAY = {
   roll: [['lisiak-content', 'Výkrut! Točí sa mi hlava!', "Un tonneau ! J'ai la tête qui tourne !"], ['zajacica-bravo', 'Krásny výkrut!', 'Joli tonneau !']],
   loop: [['zajacica-bravo', 'Premet! Ešte raz!', 'Un looping ! Encore !'], ['lisiak-content', 'Môj obed!', 'Mon déjeuner !']],
   upside: [['lisiak-content', 'Letíme dolu hlavou!', 'On vole la tête en bas !']],
+  gag: [['lisiak-content', 'A ja som Líška jedna!', 'Et moi, je suis Renard Un !', 'gag2']],
+  gag2: [['zajacica-think', 'Nestrieľaj!', 'Ne tire pas !']],
   fire: [['zajacica-think', 'Orol štrnásť, horí les! Naber vodu!', "Orol quatorze, la forêt brûle ! Prends de l'eau !"]],
   full: [['zajacica-content', 'Vedro je plné!', 'Le seau est plein !'], ['lisiak-content', 'Brr, studená voda!', "Brr, elle est froide, l'eau !"]],
   out: [['zajacica-bravo', 'Oheň je uhasený!', 'Le feu est éteint !'], ['lisiak-bravo', 'Som hasič roka!', "Je suis le pompier de l'année !"]],
@@ -131,11 +133,12 @@ const SAY = {
   dry: [['zajacica-think', 'Vedro je prázdne.', 'Le seau est vide.']],
   done: [['zajacica-bravo', 'Všetko je uhasené!', 'Tout est éteint !']],
 };
-let radioT = 0, quiet = 0;
+let radioT = 0, quiet = 0, reply = null;   // reply : la réplique qui répond à celle-ci
 const turnOf = {};
 function say(key, sec = 3) {   // en mission Pompier, ils sont en tenue
   const list = SAY[key], i = turnOf[key] = ((turnOf[key] ?? -1) + 1) % list.length;
-  const [img, sk, fr] = list[i];
+  const [img, sk, fr, then] = list[i];
+  reply = then ?? null;
   $('face').src = src(mode === 'fire' ? `${img}-feu` : img); $('sk').textContent = sk; $('fr').textContent = fr;
   $('radio').hidden = false; radioT = sec; quiet = 0;
 }
@@ -452,7 +455,7 @@ function update(dt) {
   const t = target(), off = angle(Math.atan2(t.y - bird.y, t.x - bird.x) - bird.a);
   if (Math.abs(off) > 1.2 && steerCall > 6 && quiet > 2.5) { say(off < 0 ? 'left' : 'right', 2); steerCall = 0; }
   if (quiet > 16) say('idle', 3.5);
-  if (radioT > 0 && (radioT -= dt) <= 0) $('radio').hidden = true;
+  if (radioT > 0 && (radioT -= dt) <= 0) { if (reply) say(reply, 2.8); else $('radio').hidden = true; }
 }
 
 /* ---------- décor ---------- */
