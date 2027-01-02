@@ -142,15 +142,13 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('orol.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('orol.' + k, JSON.stringify(v)); } catch { /* navigation privée */ } },
 };
-const opt = { two: store.get('two', true), aid: store.get('aid', true), inv: store.get('inv', false), tilt: store.get('tilt', false) };
+const opt = { aid: store.get('aid', true), inv: store.get('inv', false), tilt: store.get('tilt', false) };
 function labels() {
-  $('optPad').textContent = opt.two ? '🎮 2 pouces' : '🎮 1 doigt';
   $('optAid').textContent = 'Aide : ' + (opt.aid ? 'oui' : 'non');
   $('optInv').textContent = (opt.tilt ? 'Pencher vers soi : ' : 'Doigt en haut : ') + (opt.inv ? 'descendre' : 'monter');
   $('optTilt').textContent = opt.tilt ? '📱 Inclinaison' : '👆 Aux doigts';
-  $('optPad').hidden = opt.tilt;
 }
-for (const [id, k] of [['optPad', 'two'], ['optAid', 'aid'], ['optInv', 'inv']])
+for (const [id, k] of [['optAid', 'aid'], ['optInv', 'inv']])
   $(id).onclick = () => { opt[k] = !opt[k]; store.set(k, opt[k]); labels(); };
 labels();
 
@@ -307,9 +305,8 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys.delete(e.code));
 const over = $('over');
 over.addEventListener('pointerdown', e => {
-  const kind = !opt.two ? 'both' : e.clientX < innerWidth / 2 ? 'climb' : 'turn';
-  for (const s of sticks.values()) if (s.kind === kind) return;
-  sticks.set(e.pointerId, { kind, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY });
+  if (sticks.size) return;   // un seul manche : il tourne, monte et descend
+  sticks.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY });
   try { over.setPointerCapture(e.pointerId); } catch { /* pointeur déjà relâché */ }
 });
 over.addEventListener('pointermove', e => { const s = sticks.get(e.pointerId); if (s) { s.x = e.clientX; s.y = e.clientY; } });
@@ -321,8 +318,8 @@ function input() {
   let up = k('ArrowUp', 'KeyW', 'KeyZ') - k('ArrowDown', 'KeyS');
   const [lean, pull] = tiltInput(); tx += lean; up += pull;
   for (const s of opt.tilt ? [] : sticks.values()) {
-    if (s.kind !== 'climb') tx += clamp((s.x - s.x0) / RANGE, -1, 1);
-    if (s.kind !== 'turn') up += clamp((s.y0 - s.y) / RANGE, -1, 1) * (opt.inv ? -1 : 1);
+    tx += clamp((s.x - s.x0) / RANGE, -1, 1);
+    up += clamp((s.y0 - s.y) / RANGE, -1, 1) * (opt.inv ? -1 : 1);
   }
   return [clamp(tx, -1, 1), clamp(up, -1, 1)];
 }
@@ -753,7 +750,7 @@ function draw() {
     for (const s of opt.tilt ? [] : sticks.values()) {
       octx.strokeStyle = '#fff8'; octx.lineWidth = 2; octx.beginPath(); octx.arc(s.x0, s.y0, RANGE, 0, TAU); octx.stroke();
       octx.fillStyle = '#fff9'; octx.beginPath();
-      octx.arc(s.x0 + (s.kind === 'climb' ? 0 : clamp(s.x - s.x0, -RANGE, RANGE)), s.y0 + (s.kind === 'turn' ? 0 : clamp(s.y - s.y0, -RANGE, RANGE)), 20, 0, TAU); octx.fill();
+      octx.arc(s.x0 + clamp(s.x - s.x0, -RANGE, RANGE), s.y0 + clamp(s.y - s.y0, -RANGE, RANGE), 20, 0, TAU); octx.fill();
     }
     $('time').textContent = (time + hits * 3 + missed * 5).toFixed(1);
     $('rings').textContent = mode === 'fire' ? `🔥 ${out}/${FIRES.length} · ${full ? '💧 plein' : 'vide'}` : mode === 'race' ? `${taken}/12 ◯` : `${taken} ◯`;
