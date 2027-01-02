@@ -107,7 +107,7 @@ const RINGS = Array.from({ length: 12 }, (_, i) => {
   return { x, y, z: ground(x, y) + LIFT, a: Math.atan2(by - ay, bx - ax), r: 9 };
 });
 
-/* ---------- radio : Andrea et Gab ---------- */
+/* ---------- radio : la hase et le renard ---------- */
 const SAY = {
   start: [['andrea-content', 'Letíme! Drž sa!', "On vole ! Accroche-toi !"], ['gab-content', 'Ja sa držím. Veľmi!', "Je m'accroche. Très fort !"]],
   ring: [['andrea-bravo', 'Super!', 'Super !'], ['andrea-content', 'Výborne!', 'Excellent !'], ['gab-bravo', 'Presne do stredu!', 'En plein milieu !'], ['andrea-content', 'Ďalší krúžok je pred nami.', "L'anneau suivant est devant nous."]],

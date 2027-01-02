@@ -9,7 +9,7 @@ Les jeux de la console ESP32 / Odroid-Go et leurs grands frères, jouables dans 
 | **Zajko — point-and-click** (aperçu : le tram de Košice, décors peints, énigmes de slovaque) | `aventure/index.html` |
 | **Zajko Rally** (rallye, récompense du cours adulte) | `zajko-rally/index.html` |
 | **Na výlete so zajačicou** (balade et rallye 3D dans huit coins de Slovaquie, en alpha, en ligne sous `games/rallye/`) | `zajko-vylet/index.html` |
-| **Orol** (vol arcade : un aigle au-dessus des Tatras, radio de Gab et Andrea ; essai, prévu pour le cours adulte) | `orol/index.html` |
+| **Orol** (vol arcade : un aigle au-dessus des Tatras, radio du renard et de la hase ; essai, sans lien depuis les autres pages, prévu pour le cours adulte) | `orol/index.html` |
 
 Et deux pages autour des jeux :
 
