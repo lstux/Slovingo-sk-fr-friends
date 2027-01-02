@@ -767,6 +767,32 @@ function drawFire() {
 }
 
 /* ---------- affichage ---------- */
+// les images à plat (nuages, flammes, animaux…) restent d'aplomb sur l'horizon, pas sur l'écran
+const flats = new Set();
+scene.traverse(o => { if (o.isSprite) flats.add(o.material); });
+function uprights() {
+  camera.updateMatrixWorld();
+  const e = camera.matrixWorld.elements, tilted = Math.atan2(-e[1], e[5]);
+  for (const m of flats) m.rotation = tilted;
+}
+// horizon artificiel : ciel et terre vus par l'aigle, sa silhouette reste au centre
+function horizon() {
+  const r = 46, x = ow - r - 14, y = oh - r - (ow <= 640 ? 82 : 16);
+  fwd.set(0, 0, -1).applyQuaternion(attitude); side.copy(AX).applyQuaternion(attitude); upv.set(0, 1, 0).applyQuaternion(attitude);
+  const roll = Math.atan2(side.y, upv.y), drop = Math.asin(clamp(fwd.y, -1, 1)) * r * 0.9;
+  octx.save(); octx.translate(x, y); octx.beginPath(); octx.arc(0, 0, r, 0, TAU); octx.clip();
+  octx.save(); octx.rotate(roll);
+  octx.fillStyle = '#3f8fe0'; octx.fillRect(-3 * r, -4 * r + drop, 6 * r, 4 * r);
+  octx.fillStyle = '#8a5a2e'; octx.fillRect(-3 * r, drop, 6 * r, 4 * r);
+  octx.strokeStyle = '#fff'; octx.lineWidth = 2; octx.beginPath(); octx.moveTo(-3 * r, drop); octx.lineTo(3 * r, drop);
+  for (const step of [-2, -1, 1, 2]) { const h = drop + step * r * 0.9 * Math.PI / 6, w = step % 2 ? 9 : 16; octx.moveTo(-w, h); octx.lineTo(w, h); }
+  octx.stroke();
+  octx.restore();
+  octx.strokeStyle = '#ffc928'; octx.lineWidth = 4; octx.beginPath();
+  octx.moveTo(-28, 0); octx.lineTo(-9, 0); octx.lineTo(0, 7); octx.lineTo(9, 0); octx.lineTo(28, 0); octx.stroke();
+  octx.restore();
+  octx.strokeStyle = '#fffc'; octx.lineWidth = 2; octx.beginPath(); octx.arc(x, y, r, 0, TAU); octx.stroke();
+}
 const octx = $('over').getContext('2d');
 let ow, oh;
 function resize() {
@@ -839,10 +865,12 @@ function draw() {
     m.visible = mode !== 'fire' && ahead < 3; m.material.color.set(ahead ? 0xffffff : 0xffc928); m.material.opacity = ahead ? 0.65 : 1;
   });
   drawFire();
+  uprights();
   renderer.render(scene, camera);
 
   octx.clearRect(0, 0, ow, oh);
   if (mode) {
+    if (opt.sim) horizon();
     // flèche vers l'anneau quand il n'est pas à l'écran
     const r = target(), p = probe.set(r.x, r.z, r.y).project(camera);
     if (p.z > 1 || Math.abs(p.x) > 1) {
