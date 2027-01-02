@@ -53,6 +53,12 @@ export function sound(ac) {
   const tur = gain(0, duck), to = osc('sine', 1800), to2 = osc('triangle', 2700), tg = gain(.3, tur); to.connect(tur); to2.connect(tg); let boost = 0, was = 0, ready = 0, cruise = 0;
   // --- la nitro : un souffle de fusee qui gronde tant qu'on appuie ; et le bip-bip de Sputnik
   const nit = gain(0, master), nf = filt('bandpass', 900, .6), nl = filt('lowpass', 190, 1); noise.connect(nf); nf.connect(nit); { const g = gain(1.5, nit); noise.connect(nl); nl.connect(g); }
+  // --- electrique : le sifflement du moteur, le roulement, et un petit vaisseau spatial a basse vitesse pour prevenir les castors
+  let elektro = false;
+  const em = gain(0, duck), e1 = osc('sine', 200), e2 = osc('triangle', 400), e3 = osc('sine', 1600), g2 = gain(.28, em), g3 = gain(.1, em); e1.connect(em); e2.connect(g2); e3.connect(g3);
+  const ufo = gain(0, duck); { const v = osc('sine', 5.5), vg = gain(7); v.connect(vg); for (const [f, a] of [[392, .5], [523, .35], [659, .2]]) { const o = osc('sine', f), g = gain(a, ufo); vg.connect(o.frequency); o.connect(g); } }
+  const roul = gain(0, duck); { const f = filt('lowpass', 950, .5); noise.connect(f); f.connect(roul); }
+  const kondo = gain(0, master), kf = filt('bandpass', 2400, 5), ko = osc('sawtooth', 300), kl = osc('square', 31), klg = gain(900); ko.connect(kf); kf.connect(kondo); kl.connect(klg); klg.connect(kf.frequency);
   const psch = () => { const s = ac.createBufferSource(), f = filt('highpass', 2600), g = gain(0, duck), t = ac.currentTime; s.buffer = nb; s.connect(f).connect(g); g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); s.start(t, Math.random() * .5, .3); };
 
   // --- autour de la route. Chaque son traverse la stereo : il vient de devant et file derriere
@@ -87,12 +93,14 @@ export function sound(ac) {
 
   const api = {
     box,
+    /** Moteur a essence ou electrique. */
+    elektro(k) { elektro = !!k; },
     /** Change de moteur : 'kabrio' (balade) ou 'zajka' (course). */
     auto(n) { nacitaj(n); typ = n; box.c = MOTORY[n]; box.g = 0; cruise = 0; return auta[n].hotovo; },
     /** Une image : S = etat de la voiture, ou null pour couper. talk : quelqu'un parle, le moteur s'efface. */
     frame(dt, S, talk) {
       set(duck.gain, talk ? .42 : 1, talk ? .05 : .25);
-      if (!S) { for (const g of [motor, wind, scr, grit, rum, lg, tur, eg, nit]) set(g.gain, 0, .08); boost = 0; return; }
+      if (!S) { for (const g of [motor, wind, scr, grit, rum, lg, tur, eg, nit, em, ufo, roul, kondo]) set(g.gain, 0, .08); boost = 0; return; }
       const M = MOTORY[typ], rpm = box.step(dt, S), k = clamp((rpm - M.idle) / (M.max - M.idle), 0, 1), r = clamp(S.v / S.vmax, 0, 1), rychla = typ === 'zajka', load = S.gas ? 1 : .6;
       motorFrame(rpm, S.gas, dt); set(lp.frequency, 1600 + k * 4200 + (S.gas ? 1500 : 0), .06); cruise = clamp(cruise + (!rychla && S.v > 6 && !S.drift && Math.abs(S.climb || 0) < .08 ? dt / 3 : -dt * 1.5), 0, 1);   // en balade, le moteur s'efface vite : place au paysage et a la radio
       set(motor.gain, M.level * (1 - .55 * cruise) * (.75 + .25 * k) * (box.shift > 0 ? .4 : load), .04); set(eg.gain, (S.echo || 0) * (rychla ? .42 : .2), .3);
@@ -105,6 +113,15 @@ export function sound(ac) {
       set(nit.gain, S.nitro ? .27 : 0, S.nitro ? .06 : .18); set(nf.frequency, S.nitro ? 2100 : 500, S.nitro ? .5 : .2);
       if (S.turbo) { boost += ((S.gas ? k : 0) - boost) * Math.min(1, dt * (S.gas ? 1.8 : 7)); ready -= dt; if (was && !S.gas && boost > .3 && ready <= 0) { psch(); ready = .5; } set(to.frequency, 1300 + boost * 2300); set(to2.frequency, 1950 + boost * 3450); }
       set(tur.gain, S.turbo ? boost * .03 : 0); was = S.gas;
+      if (elektro) {
+        // des rapports « pour le plaisir » : le sifflement grimpe dans chaque rapport, puis retombe au passage
+        const v = Math.abs(S.v), f = 170 + 950 * k + 420 * (v / (v + 45)) + (S.air && S.gas ? 250 : 0), passe = box.shift > 0 ? .2 : 1;
+        for (const g of [motor, eg, tur, nit]) set(g.gain, 0, .04);   // plus de pistons, plus de turbo, plus de fusee
+        set(e1.frequency, f, .04); set(e2.frequency, f * 2.01, .04); set(e3.frequency, 900 + f * 3, .04);
+        set(em.gain, (rychla ? .09 : .055) * (S.gas ? 1 : v > 1 ? .55 : .06) * (.4 + .6 * Math.min(1, v / 12)) * passe, .025);
+        set(ufo.gain, v > .3 && v < 9 ? .03 * (1 - v / 9) : 0, .2); set(roul.gain, Math.min(.16, v / 240), .1);
+        set(kondo.gain, S.nitro ? .2 : 0, S.nitro ? .03 : .12); set(ko.frequency, S.nitro ? 780 : 260, S.nitro ? .7 : .1);
+      } else for (const g of [em, ufo, roul, kondo]) set(g.gain, 0, .05);
     },
     /** Un petit son enregistre (tools/hudba/zvuky.py) : side -1 a droite, 1 a gauche ; rate le rend plus grave ou plus aigu. */
     zvuk(id, { v = 1, side = 0, rate = 1, at = 0 } = {}) { const q = zv?.J[id]; if (!q) return false; const s = ac.createBufferSource(), g = gain(v, master); s.buffer = zv.b; s.playbackRate.value = rate; if (side && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = -side * .5; s.connect(p); p.connect(g); } else s.connect(g); s.start(ac.currentTime + at, q[0], q[1]); return true; },
