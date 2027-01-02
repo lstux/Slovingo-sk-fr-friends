@@ -84,7 +84,7 @@ export function buildBolide({ lesk, body, root, tc }) {
   texte(caisse, 'ZAJAČICOMOBIL', 1.1, .16, 0, .9, -1.83, Math.PI);
   {
     const coque = caisse.children.filter((o) => o.isMesh && o.material === peint), dessus = toit.children.filter((o) => o.material === peint);
-    auto(caisse, coque, 'capot', .84, [0, .8, 1.43], [0, -1, 0], [0, 0, 1], { h: .96 });
+    auto(caisse, coque, 'capot', .84, [0, .8, 1.43], [0, -1, 0], [0, 0, -1], { h: .96 });
     auto(toit, dessus, 'blason', .54, [0, 1.6, -.33], [0, -1, 0], [0, 0, 1]);
     add(coffre, uvs(new THREE.PlaneGeometry(.58, .59), 'blason'), mat, 0, .029, .36, -Math.PI / 2).castShadow = false;
     for (const s of [1, -1]) {
