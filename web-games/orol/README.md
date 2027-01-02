@@ -9,3 +9,7 @@ Vol arcade (mode Voltige) au-dessus des Tatras, décor en Three.js. Gaz réglabl
 Le crédit s'affiche dans le menu. Slovenský raj (niveau 2) : il faudra la tuile N48E020.
 
 Idées suivantes : mode Combat (drones venus de l'est), niveau 2 au Slovenský raj.
+
+## Mode Pompier
+
+Six feux dans la forêt. On remplit le seau en rasant un lac (colonnes bleues), puis on largue sur un feu avec 💧 ou Espace : le viseur au sol passe au vert quand l'eau l'atteindra. Un seau = un largage. Score au chrono, +3 s par choc.

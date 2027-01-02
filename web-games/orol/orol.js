@@ -118,6 +118,12 @@ const SAY = {
   idle: [['lisiak-content', 'Kedy bude obed?', 'On mange quand ?'], ['zajacica-content', 'Aký krásny výhľad!', 'Quelle belle vue !'], ['lisiak-content', 'Nepozerám sa dole!', 'Je ne regarde pas en bas !'], ['zajacica-think', 'Orly nejedia zajace, však?', "Les aigles ne mangent pas les lièvres, hein ?"]],
   low: [['zajacica-bravo', 'Letíš veľmi nízko!', 'Tu voles très bas !']],
   end: [['zajacica-bravo', 'Sme v cieli!', "On est à l'arrivée !"]],
+  fire: [['zajacica-think', 'Horí les! Naber vodu z plesa!', "La forêt brûle ! Prends de l'eau au lac !"]],
+  full: [['zajacica-content', 'Vedro je plné!', 'Le seau est plein !'], ['lisiak-content', 'Brr, studená voda!', "Brr, elle est froide, l'eau !"]],
+  out: [['zajacica-bravo', 'Oheň je uhasený!', 'Le feu est éteint !'], ['lisiak-bravo', 'Som hasič roka!', "Je suis le pompier de l'année !"]],
+  wet: [['zajacica-think', 'Vedľa!', 'À côté !'], ['lisiak-content', 'Ten hríb bol smädný.', 'Ce champignon avait soif.']],
+  dry: [['zajacica-think', 'Vedro je prázdne.', 'Le seau est vide.']],
+  done: [['zajacica-bravo', 'Všetko je uhasené!', 'Tout est éteint !']],
 };
 let radioT = 0, quiet = 0;
 const turnOf = {};
@@ -188,6 +194,57 @@ $('centerBtn').onclick = recentre;
 $('optTilt').onclick = () => { opt.tilt = !opt.tilt; store.set('tilt', opt.tilt); labels(); $('result').hidden = true; if (opt.tilt) tiltOn(); else tiltOff(); };
 addEventListener('orientationchange', () => { tilt.seen = false; tilt.zero = null; });
 
+/* ---------- mission pompier : puiser dans un lac, larguer sur les feux ---------- */
+const LAKES = (real?.lakes ?? [1, 5, 9].map(i => [...path[Math.round(i * path.length / 12)], 4]))
+  .map(([x, y, r]) => ({ x, y, r: r + 7, z: ground(x, y) }));
+const FIRES = (() => {
+  const rand = rng(29), found = [], far = (a, x, y) => Math.hypot(a.x - x, a.y - y);
+  for (let i = 0; i < 20000 && found.length < 6; i++) {
+    const t = TREE[(rand() * TREE.length) | 0];
+    if (!t) break;
+    const [x, y] = t, lake = Math.min(...LAKES.map(l => far(l, x, y)));
+    if (Math.min(x, y, N - x, N - y) < 50 || lake < 22 || lake > (i < 10000 ? 90 : 200) || found.some(f => far(f, x, y) < 45)) continue;
+    found.push({ x, y, z: ground(x, y), lit: false });
+  }
+  return found;
+})();
+const SPLASH = 11, FALL = 30;
+let full = false, out = 0, water = null;
+const nearest = list => list.reduce((best, p) => !best || Math.hypot(p.x - bird.x, p.y - bird.y) < Math.hypot(best.x - bird.x, best.y - bird.y) ? p : best, null);
+// ce que la radio, la flèche et la carte désignent
+const target = () => mode !== 'fire' ? RINGS[next] : full ? nearest(FIRES.filter(f => f.lit)) ?? LAKES[0] : nearest(LAKES);
+// où tomberait l'eau larguée maintenant
+function impact() {
+  const vx = Math.cos(bird.a) * bird.speed, vy = Math.sin(bird.a) * bird.speed;
+  let x = bird.x, y = bird.y, z = bird.z - 1.5, vz = -4;
+  for (let i = 0; i < 120 && z > ground(x, y); i++) { x += vx * 0.04; y += vy * 0.04; vz -= FALL * 0.04; z += vz * 0.04; }
+  return { x, y, z: ground(x, y) };
+}
+function drop() {
+  if (mode !== 'fire' || paused) return;
+  if (!full) return say('dry', 2);
+  full = false; water = { x: bird.x, y: bird.y, z: bird.z - 1.5, vx: Math.cos(bird.a) * bird.speed, vy: Math.sin(bird.a) * bird.speed, vz: -4, age: 0, down: false };
+}
+function fireUpdate(dt) {
+  if (water) {
+    water.age += dt;
+    if (!water.down) {
+      water.x += water.vx * dt; water.y += water.vy * dt; water.vz -= FALL * dt; water.z += water.vz * dt;
+      if (water.z <= ground(water.x, water.y)) {
+        water.down = true; water.age = 0;
+        const hit = FIRES.filter(f => f.lit && Math.hypot(f.x - water.x, f.y - water.y) <= SPLASH);
+        for (const f of hit) { f.lit = false; out++; score += 300; }
+        say(hit.length ? 'out' : 'wet', 2.5);
+        if (out === FIRES.length) finish();
+      }
+    } else if (water.age > 0.8) water = null;
+  }
+  if (mode === 'fire' && !full && LAKES.some(l => Math.hypot(l.x - bird.x, l.y - bird.y) < l.r && bird.z - l.z < 9)) {
+    full = true; say('full', 2); navigator.vibrate?.(40);
+  }
+}
+$('drop').addEventListener('pointerdown', e => { e.preventDefault(); drop(); });
+
 /* ---------- état ---------- */
 const bird = {};
 let mode = null, paused = true, time = 0, score = 0, next = 0, taken = 0, missed = 0, hits = 0, stun = 0, clock = 0, steerCall = 0;
@@ -198,9 +255,10 @@ function place() {
 place();
 
 function start(m) {
-  mode = m; paused = false; time = score = next = taken = missed = hits = stun = clock = quiet = 0;
+  mode = m; paused = false; time = score = next = taken = missed = hits = stun = clock = quiet = out = 0;
+  full = false; water = null; FIRES.forEach(f => { f.lit = m === 'fire'; }); $('drop').hidden = m !== 'fire';
   place(); setGas(0.5); if (opt.tilt) tiltOn(); $('menu').hidden = true; $('hud').hidden = false; $('result').hidden = true; $('resume').hidden = true;
-  say('start');
+  say(m === 'fire' ? 'fire' : 'start', m === 'fire' ? 4 : 3);
 }
 function pause() {
   if (!mode || paused) return;
@@ -208,6 +266,13 @@ function pause() {
 }
 const BEST = real ? 'best3d.tatry' : 'best3d';
 function finish() {
+  if (mode === 'fire') {
+    const total = time + hits * 3, key = real ? 'fire.tatry' : 'fire', best = store.get(key, null), record = best === null || total < best;
+    if (record) store.set(key, total);
+    $('result').textContent = `Feux éteints en ${total.toFixed(1)} s (${hits} choc${hits > 1 ? 's' : ''}) · ` + (record ? 'nouveau record !' : `record : ${best.toFixed(1)} s`);
+    say('done'); paused = true; mode = null; $('time').textContent = total.toFixed(1); $('rings').textContent = `🔥 ${out}/${FIRES.length}`;
+    $('result').hidden = false; $('menu').hidden = false; $('resume').hidden = true; return;
+  }
   const total = time + hits * 3 + missed * 5, best = store.get(BEST, null);
   const record = best === null || total < best;
   if (record) store.set(BEST, total);
@@ -229,7 +294,8 @@ const keys = new Set(), sticks = new Map(), RANGE = 60;
 addEventListener('keydown', e => {
   if (e.code === 'Escape') return paused ? $('resume').click() : pause();
   if (e.code === 'KeyM') return $('mapBtn').click();
-  if (e.code.startsWith('Arrow')) e.preventDefault();
+  if (e.code.startsWith('Arrow') || (e.code === 'Space' && !paused)) e.preventDefault();
+  if (e.code === 'Space' && !e.repeat) drop();
   keys.add(e.code);
 });
 addEventListener('keyup', e => keys.delete(e.code));
@@ -260,18 +326,26 @@ function update(dt) {
   setGas(gas + ((keys.has('KeyR') || keys.has('ShiftLeft') ? 1 : 0) - (keys.has('KeyF') ? 1 : 0)) * dt * 0.8);
   time += dt; clock += dt; quiet += dt; stun = Math.max(0, stun - dt); steerCall += dt;
   let [tx, up] = input();
-  const ring = RINGS[next];
+  const ring = RINGS[next], goal = target(), away = Math.hypot(goal.x - bird.x, goal.y - bird.y);
+  const toGoal = angle(Math.atan2(goal.y - bird.y, goal.x - bird.x) - bird.a);
+  const scooping = mode === 'fire' && !full && away < 45 && Math.abs(toGoal) < 0.7;
   if (opt.aid) {
     // évitement du relief : on regarde devant
     let need = 0;
     for (let d = 4; d <= 30; d += 5)
-      need = Math.max(need, ground(bird.x + Math.cos(bird.a) * d, bird.y + Math.sin(bird.a) * d) + 5 - bird.z);
+      need = Math.max(need, ground(bird.x + Math.cos(bird.a) * d, bird.y + Math.sin(bird.a) * d) + (scooping ? 2.5 : 5) - bird.z);
     if (need > 0) up = Math.max(up, clamp(need / 12, 0, 0.85));
+    if (mode === 'fire') {
+      // près d'un lac, seau vide : on descend puiser ; près d'un feu, seau plein : on s'aligne
+      if (scooping) { tx = clamp(tx + toGoal * 0.9, -1, 1); if (need <= 0) up = clamp(up + clamp((goal.z + 4 - bird.z) / 10, -0.6, 0.3), -1, 1); }
+      else if (full && away < 55 && Math.abs(toGoal) < 0.5) tx = clamp(tx + toGoal * 0.6, -1, 1);
+    } else {
     // petit aimant vers l'anneau, quand il est devant et proche
     const dx = ring.x - bird.x, dy = ring.y - bird.y, d = Math.hypot(dx, dy), off = angle(Math.atan2(dy, dx) - bird.a);
     if (d < 55 && Math.abs(off) < 0.6) {
       tx = clamp(tx + off * 0.9, -1, 1);
       up = clamp(up + clamp((ring.z - bird.z) / 14, -0.4, 0.4), -1, 1);
+    }
     }
   }
   // au bord de la carte, Orol fait demi-tour
@@ -296,6 +370,8 @@ function update(dt) {
     if (clear < 5 && quiet > 9) say('low', 2.5);
   }
 
+  if (mode === 'fire') fireUpdate(dt);
+  else {
   // franchissement du plan de l'anneau visé
   const dx = bird.x - ring.x, dy = bird.y - ring.y;
   const along = dx * Math.cos(ring.a) + dy * Math.sin(ring.a), lat = -dx * Math.sin(ring.a) + dy * Math.cos(ring.a);
@@ -305,9 +381,10 @@ function update(dt) {
     next = (next + 1) % RINGS.length; bird.side = null;
     if (mode === 'race' && taken + missed === RINGS.length) finish();
   } else bird.side = along;
+  }
 
   // la hase donne la direction quand on s'éloigne
-  const t = RINGS[next], off = angle(Math.atan2(t.y - bird.y, t.x - bird.x) - bird.a);
+  const t = target(), off = angle(Math.atan2(t.y - bird.y, t.x - bird.x) - bird.a);
   if (Math.abs(off) > 1.2 && steerCall > 6 && quiet > 2.5) { say(off < 0 ? 'left' : 'right', 2); steerCall = 0; }
   if (quiet > 16) say('idle', 3.5);
   if (radioT > 0 && (radioT -= dt) <= 0) $('radio').hidden = true;
@@ -451,6 +528,71 @@ const eagle = new THREE.Group(), body = new THREE.Group(), wings = [];
 }
 eagle.add(body); eagle.rotation.order = 'YXZ'; scene.add(eagle);
 
+// les feux (flammes et fumée), les repères des lacs, le seau et l'eau
+function puff(rgb) {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  q.addColorStop(0, `rgba(${rgb},0.9)`); q.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = q; x.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const smokeTex = puff('70,66,64'), glowTex = puff('255,140,30');
+const blazes = FIRES.map((f, i) => {
+  const group = new THREE.Group(), flames = [], smoke = [];
+  group.position.set(f.x, f.z, f.y);
+  for (let j = 0; j < 7; j++) {
+    const a = j / 7 * TAU, d = j ? 2.4 : 0, h = j ? 3 + (j % 3) : 6;
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(j ? 1 : 1.6, h, 6).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ color: j % 2 ? 0xffb020 : 0xff5a10, transparent: true, opacity: 0.9 }));
+    flame.position.set(Math.cos(a) * d, ground(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d) - f.z, Math.sin(a) * d); flames.push(flame); group.add(flame);
+  }
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, depthWrite: false, fog: false })); glow.position.y = 3; glow.scale.set(13, 13, 1); group.add(glow);
+  for (let j = 0; j < 9; j++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, depthWrite: false, fog: false, transparent: true })); smoke.push(s); group.add(s);
+  }
+  scene.add(group); return { group, flames, smoke, seed: i };
+});
+const beacons = LAKES.map(l => {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 60, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x35c8ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+  m.position.set(l.x, l.z + 38, l.y); scene.add(m); return m;
+});
+const bucket = new THREE.Group(), bucketWater = new THREE.Mesh(new THREE.CircleGeometry(0.4, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x35c8ff }));
+{
+  const can = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.32, 0.6, 14, 1, true), new THREE.MeshLambertMaterial({ color: 0xc0392b, side: THREE.DoubleSide }));
+  can.position.y = -1.25; bucketWater.position.y = -1.0;
+  const rope = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.42, -0.95, 0), new THREE.Vector3(0, -0.25, 0), new THREE.Vector3(0.42, -0.95, 0)]), new THREE.LineBasicMaterial({ color: 0x222222 }));
+  bucket.add(can, bucketWater, rope); eagle.add(bucket);
+}
+const drops = Array.from({ length: 70 }, (_, i) => { const r = rng(i * 13 + 7); return [r() - 0.5, r() - 0.5, r() - 0.5]; });
+const spray = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(drops.length * 3), 3)),
+  new THREE.PointsMaterial({ color: 0x8fdcff, size: 0.9, transparent: true, depthWrite: false }));
+spray.frustumCulled = false; scene.add(spray);
+const aim = new THREE.Mesh(new THREE.RingGeometry(3.2, 4, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthTest: false }));
+scene.add(aim);
+function drawFire() {
+  const on = mode === 'fire';
+  blazes.forEach(({ group, flames, smoke, seed }) => {
+    group.visible = on && FIRES[seed].lit;
+    flames.forEach((f, j) => f.scale.y = 0.8 + Math.sin(clock * 9 + j * 2 + seed) * 0.25);
+    smoke.forEach((s, j) => {
+      const t = (clock * 0.12 + j / smoke.length + seed * 0.07) % 1;
+      s.position.set(t * t * 9, 4 + t * 42, Math.sin(j * 5) * t * 5); s.scale.setScalar(3 + t * 12); s.material.opacity = (1 - t) * 0.8;
+    });
+  });
+  beacons.forEach(b => { b.visible = on && !full; });
+  bucket.visible = on; bucketWater.visible = full;
+  spray.visible = on && !!water;
+  if (spray.visible) {
+    const p = spray.geometry.attributes.position, wide = water.down ? 2 + water.age * 14 : 1 + water.age * 4;
+    drops.forEach(([a, b, c], i) => p.setXYZ(i, water.x + a * wide, water.z + (water.down ? Math.abs(b) * (3 - water.age * 3) : b * wide), water.y + c * wide));
+    p.needsUpdate = true; spray.material.opacity = water.down ? 1 - water.age : 0.95;
+  }
+  aim.visible = on && full;
+  if (aim.visible) {
+    const hit = impact();
+    aim.position.set(hit.x, hit.z + 0.6, hit.y);
+    aim.material.color.set(FIRES.some(f => f.lit && Math.hypot(f.x - hit.x, f.y - hit.y) <= SPLASH) ? 0x4dff6a : 0xffffff);
+  }
+}
+
 /* ---------- affichage ---------- */
 const octx = $('over').getContext('2d');
 let ow, oh;
@@ -477,13 +619,15 @@ function drawMap() {
   const k = 160 / 220, turn = -bird.a - Math.PI / 2, c = Math.cos(turn), s = Math.sin(turn);   // cap en haut
   mctx.save(); mctx.fillStyle = '#234'; mctx.fillRect(0, 0, 160, 160);
   mctx.translate(80, 80); mctx.rotate(turn); mctx.scale(k, k); mctx.drawImage(mapImg, -bird.x, -bird.y); mctx.restore();
-  RINGS.forEach((r, i) => {
+  const goal = target();
+  const marks = mode === 'fire' ? [...LAKES.map(l => [l, '#35c8ff']), ...FIRES.filter(f => f.lit).map(f => [f, '#ff6a1a'])] : RINGS.map((r, i) => [r, i === next ? '#ffc928' : '#fffa']);
+  marks.forEach(([r, color]) => {
     let dx = (r.x - bird.x) * k, dy = (r.y - bird.y) * k;
     const d = Math.hypot(dx, dy);
-    if (i !== next && d > 74) return;
+    if (r !== goal && d > 74) return;
     if (d > 74) { dx *= 74 / d; dy *= 74 / d; }
-    mctx.fillStyle = i === next ? '#ffc928' : '#fffa';
-    mctx.beginPath(); mctx.arc(80 + dx * c - dy * s, 80 + dx * s + dy * c, i === next ? 6 : 3, 0, TAU); mctx.fill();
+    mctx.fillStyle = color;
+    mctx.beginPath(); mctx.arc(80 + dx * c - dy * s, 80 + dx * s + dy * c, r === goal ? 6 : mode === 'fire' ? 4 : 3, 0, TAU); mctx.fill();
   });
   mctx.fillStyle = '#e33'; mctx.beginPath(); mctx.moveTo(80, 70); mctx.lineTo(86, 88); mctx.lineTo(74, 88); mctx.fill();
 }
@@ -508,18 +652,19 @@ function draw() {
 
   ringMeshes.forEach((m, i) => {
     const ahead = (i - next + 12) % 12;
-    m.visible = ahead < 3; m.material.color.set(ahead ? 0xffffff : 0xffc928); m.material.opacity = ahead ? 0.65 : 1;
+    m.visible = mode !== 'fire' && ahead < 3; m.material.color.set(ahead ? 0xffffff : 0xffc928); m.material.opacity = ahead ? 0.65 : 1;
   });
+  drawFire();
   renderer.render(scene, camera);
 
   octx.clearRect(0, 0, ow, oh);
   if (mode) {
     // flèche vers l'anneau quand il n'est pas à l'écran
-    const r = RINGS[next], p = probe.set(r.x, r.z, r.y).project(camera);
+    const r = target(), p = probe.set(r.x, r.z, r.y).project(camera);
     if (p.z > 1 || Math.abs(p.x) > 1) {
       const off = angle(Math.atan2(r.y - bird.y, r.x - bird.x) - bird.a), dir = off < 0 ? -1 : 1;
       const x = ow / 2 + dir * ow * 0.4, y = oh * 0.45;
-      octx.fillStyle = '#ffc928'; octx.beginPath(); octx.moveTo(x + dir * 26, y); octx.lineTo(x - dir * 8, y - 22); octx.lineTo(x - dir * 8, y + 22); octx.fill();
+      octx.fillStyle = mode !== 'fire' ? '#ffc928' : full ? '#ff6a1a' : '#35c8ff'; octx.beginPath(); octx.moveTo(x + dir * 26, y); octx.lineTo(x - dir * 8, y - 22); octx.lineTo(x - dir * 8, y + 22); octx.fill();
     }
     for (const s of opt.tilt ? [] : sticks.values()) {
       octx.strokeStyle = '#fff8'; octx.lineWidth = 2; octx.beginPath(); octx.arc(s.x0, s.y0, RANGE, 0, TAU); octx.stroke();
@@ -527,7 +672,7 @@ function draw() {
       octx.arc(s.x0 + (s.kind === 'climb' ? 0 : clamp(s.x - s.x0, -RANGE, RANGE)), s.y0 + (s.kind === 'turn' ? 0 : clamp(s.y - s.y0, -RANGE, RANGE)), 20, 0, TAU); octx.fill();
     }
     $('time').textContent = (time + hits * 3 + missed * 5).toFixed(1);
-    $('rings').textContent = mode === 'race' ? `${taken}/12 ◯` : `${taken} ◯`;
+    $('rings').textContent = mode === 'fire' ? `🔥 ${out}/${FIRES.length} · ${full ? '💧 plein' : 'vide'}` : mode === 'race' ? `${taken}/12 ◯` : `${taken} ◯`;
     $('score').textContent = `${score | 0} pt`;
     if (!$('map').hidden) drawMap();
   }
@@ -541,4 +686,4 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__orol = { bird, RINGS, ground, renderer, update, start, state: () => ({ mode, next, taken, missed, hits, time }) };
+window.__orol = { FIRES, LAKES, impact, drop, fire: () => ({ full, out }), bird, RINGS, ground, renderer, update, start, state: () => ({ mode, next, taken, missed, hits, time }) };
