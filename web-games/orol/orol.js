@@ -107,6 +107,9 @@ const RINGS = Array.from({ length: 12 }, (_, i) => {
   return { x, y, z: ground(x, y) + LIFT, a: Math.atan2(by - ay, bx - ax), r: 9 };
 });
 
+// les dessins (la version « un seul fichier » les range dans window.IMG)
+const src = name => window.IMG?.[name] ?? `img/${name}.webp`;
+
 /* ---------- radio : la hase et le renard ---------- */
 const SAY = {
   start: [['zajacica-content', 'Letíme! Drž sa!', "On vole ! Accroche-toi !"], ['lisiak-content', 'Ja sa držím. Veľmi!', "Je m'accroche. Très fort !"]],
@@ -127,10 +130,10 @@ const SAY = {
 };
 let radioT = 0, quiet = 0;
 const turnOf = {};
-function say(key, sec = 3) {
+function say(key, sec = 3) {   // en mission Pompier, ils sont en tenue
   const list = SAY[key], i = turnOf[key] = ((turnOf[key] ?? -1) + 1) % list.length;
   const [img, sk, fr] = list[i];
-  $('face').src = `img/${img}.webp`; $('sk').textContent = sk; $('fr').textContent = fr;
+  $('face').src = src(mode === 'fire' ? `${img}-feu` : img); $('sk').textContent = sk; $('fr').textContent = fr;
   $('radio').hidden = false; radioT = sec; quiet = 0;
 }
 
@@ -245,6 +248,9 @@ function fireUpdate(dt) {
 }
 $('drop').addEventListener('pointerdown', e => { e.preventDefault(); drop(); });
 
+$('medal').src = src('medaille');
+$('menu').style.setProperty('--art', `url("${src('menu')}")`);
+
 /* ---------- état ---------- */
 const bird = {};
 let mode = null, paused = true, time = 0, score = 0, next = 0, taken = 0, missed = 0, hits = 0, stun = 0, clock = 0, steerCall = 0;
@@ -255,7 +261,7 @@ function place() {
 place();
 
 function start(m) {
-  mode = m; paused = false; time = score = next = taken = missed = hits = stun = clock = quiet = out = 0;
+  $('menu').classList.remove('home'); $('medal').hidden = true; mode = m; paused = false; time = score = next = taken = missed = hits = stun = clock = quiet = out = 0;
   full = false; water = null; FIRES.forEach(f => { f.lit = m === 'fire'; }); $('drop').hidden = m !== 'fire';
   place(); setGas(0.5); if (opt.tilt) tiltOn(); $('menu').hidden = true; $('hud').hidden = false; $('result').hidden = true; $('resume').hidden = true;
   say(m === 'fire' ? 'fire' : 'start', m === 'fire' ? 4 : 3);
@@ -270,7 +276,7 @@ function finish() {
     const total = time + hits * 3, key = real ? 'fire.tatry' : 'fire', best = store.get(key, null), record = best === null || total < best;
     if (record) store.set(key, total);
     $('result').textContent = `Feux éteints en ${total.toFixed(1)} s (${hits} choc${hits > 1 ? 's' : ''}) · ` + (record ? 'nouveau record !' : `record : ${best.toFixed(1)} s`);
-    say('done'); paused = true; mode = null; $('time').textContent = total.toFixed(1); $('rings').textContent = `🔥 ${out}/${FIRES.length}`;
+    say('done'); $('medal').hidden = false; paused = true; mode = null; $('time').textContent = total.toFixed(1); $('rings').textContent = `🔥 ${out}/${FIRES.length}`;
     $('result').hidden = false; $('menu').hidden = false; $('resume').hidden = true; return;
   }
   const total = time + hits * 3 + missed * 5, best = store.get(BEST, null);
@@ -278,7 +284,7 @@ function finish() {
   if (record) store.set(BEST, total);
   $('result').textContent = `Arrivé en ${total.toFixed(1)} s (${taken}/12 anneaux, ${hits} choc${hits > 1 ? 's' : ''}) · ` +
     (record ? 'nouveau record !' : `record : ${best.toFixed(1)} s`);
-  say('end'); paused = true; mode = null;
+  say('end'); $('medal').hidden = false; paused = true; mode = null;
   $('time').textContent = total.toFixed(1); $('rings').textContent = `${taken}/12 ◯`;
   $('result').hidden = false; $('menu').hidden = false; $('resume').hidden = true;
 }
@@ -420,17 +426,31 @@ const grainTex = new THREE.CanvasTexture(grain);
 grainTex.wrapS = grainTex.wrapT = THREE.RepeatWrapping; grainTex.anisotropy = 4; grainTex.colorSpace = THREE.SRGBColorSpace;
 
 // le terrain, découpé en tuiles pour ne dessiner que celles qu'on voit
+const loader = new THREE.TextureLoader();
+const picture = name => { const t = loader.load(src(name)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+// en miroir d'une répétition à l'autre : aucune couture visible
+const tile = name => { const t = picture(name); t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; return t; };
+const rockTex = tile('roche'), grassTex = tile('prairie');
 const land = new THREE.MeshLambertMaterial({ vertexColors: true });
 land.onBeforeCompile = sh => {
-  sh.uniforms.grain = { value: grainTex };
+  sh.uniforms.grain = { value: grainTex }; sh.uniforms.rock = { value: rockTex }; sh.uniforms.grass = { value: grassTex };
   sh.vertexShader = 'varying vec3 wp; varying vec3 wn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n wp = position; wn = normal;');
-  sh.fragmentShader = 'uniform sampler2D grain; varying vec3 wp; varying vec3 wn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  sh.fragmentShader = 'uniform sampler2D grain; uniform sampler2D rock; uniform sampler2D grass; varying vec3 wp; varying vec3 wn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
     vec3 w3 = pow(abs(normalize(wn)), vec3(4.0)); w3 /= w3.x + w3.y + w3.z;
     float near = texture2D(grain, wp.zy / 7.0).g * w3.x + texture2D(grain, wp.xz / 7.0).g * w3.y + texture2D(grain, wp.xy / 7.0).g * w3.z;
     float wide = texture2D(grain, wp.zy / 37.0).g * w3.x + texture2D(grain, wp.xz / 37.0).g * w3.y + texture2D(grain, wp.xy / 37.0).g * w3.z;
-    diffuseColor.rgb *= near * wide * 1.9;`);
+    diffuseColor.rgb *= near * wide * 1.9;
+    // granite sur les pentes grises, alpage sur le vert ; la neige et la couleur d'ensemble restent
+    vec3 base = vColor.rgb;
+    float green = smoothstep(0.01, 0.06, base.g - max(base.r, base.b));
+    float stone = (1.0 - green) * (1.0 - smoothstep(0.45, 0.65, base.b));
+    vec3 tr = texture2D(rock, wp.zy / 23.0).rgb * w3.x + texture2D(rock, wp.xz / 23.0).rgb * w3.y + texture2D(rock, wp.xy / 23.0).rgb * w3.z;
+    vec3 tg = texture2D(grass, wp.xz / 13.0).rgb;
+    float far = 1.0 - smoothstep(90.0, 260.0, length(vViewPosition));
+    diffuseColor.rgb *= mix(vec3(1.0), tr / vec3(0.40, 0.35, 0.30), stone * (0.45 + 0.4 * far));
+    diffuseColor.rgb *= mix(vec3(1.0), tg / vec3(0.17, 0.32, 0.01 + tg.b), green * 0.7 * far);`);
 };
-const tmp = new THREE.Color(), TILE = 64;
+const tmp = new THREE.Color(), TILE = 64, probeScale = new THREE.Vector3();
 for (let ty = 0; ty < N - 1; ty += TILE) for (let tx = 0; tx < N - 1; tx += TILE) {
   const w = Math.min(TILE, N - 1 - tx) + 1, h = Math.min(TILE, N - 1 - ty) + 1;
   const pos = new Float32Array(w * h * 3), col = new Float32Array(w * h * 3), nor = new Float32Array(w * h * 3), idx = [];
@@ -450,18 +470,50 @@ for (let ty = 0; ty < N - 1; ty += TILE) for (let tx = 0; tx < N - 1; tx += TILE
   scene.add(new THREE.Mesh(geo, land));
 }
 
-// épicéas : deux cônes empilés, plantés par paquets
+// les choses posées dans le paysage, à bonne distance les unes des autres
+function spots(count, seed, ok) {
+  const rand = rng(seed), found = [];
+  for (let i = 0; i < 40000 && found.length < count; i++) {
+    // près du parcours, pour qu'on les croise en volant
+    const p = path[(rand() * path.length) | 0], x = p[0] + (rand() - 0.5) * 70, y = p[1] + (rand() - 0.5) * 70;
+    if (Math.min(x, y, N - x, N - y) < 40 || found.some(f => Math.hypot(f.x - x, f.y - y) < 60)) continue;
+    const z = ground(x, y), slope = Math.max(...[[3, 0], [-3, 0], [0, 3], [0, -3]].map(([a, b]) => Math.abs(ground(x + a, y + b) - z)));
+    const k = (y | 0) * N + (x | 0), dry = (real?.lakes ?? []).every(([a, b, r]) => Math.hypot(a - x, b - y) > r + 8);
+    if (dry && ok(slope, COL[k * 3], COL[k * 3 + 1], COL[k * 3 + 2], i)) found.push({ x, y, z });
+  }
+  return found;
+}
+const meadow = (slope, r, g, b, i) => (g > r + 5 && slope < 1.6) || (i > 20000 && slope < 2.2);
+const LANDMARKS = [
+  ['chata', 10, spots(2, 41, (s, r, g, b, i) => s < 1.8 && (i > 20000 || b > 60))],
+  ['salas', 8, spots(3, 53, meadow)],
+  ['kamzik', 5, spots(5, 61, (s, r, g, b) => s > 1 && s < 4 && g <= r + 5 && b < 170)],
+  ['medved', 5.5, spots(3, 71, meadow)],
+];
+for (const [name, h, list] of LANDMARKS) {
+  const mat = new THREE.SpriteMaterial({ alphaTest: 0.5 });
+  const tex = loader.load(src(name), t => { for (const m of group) m.scale.set(h * (name === 'salas' || name === 'chata' ? 1 : 0.9) * t.image.width / t.image.height, h * (name === 'salas' || name === 'chata' ? 0.9 : 1), 1); });
+  tex.colorSpace = THREE.SRGBColorSpace; mat.map = tex;
+  const group = list.map(p => { const m = new THREE.Sprite(mat); m.center.set(0.5, 0.06); m.position.set(p.x, p.z, p.y); scene.add(m); return m; });
+}
+const taken_ = LANDMARKS.flatMap(([, h, list]) => list.map(p => ({ ...p, room: Math.max(h * 1.2, 11) })));
+
+// épicéas : deux panneaux croisés qui portent le dessin
 {
-  const cone = (r, h, y) => new THREE.ConeGeometry(r, h, 6, 1, true).translate(0, y, 0).toNonIndexed();
-  const parts = [cone(0.55, 1.4, 0.8), cone(0.4, 1.2, 1.55)], tree = new THREE.BufferGeometry();
-  for (const name of ['position', 'normal']) tree.setAttribute(name, new THREE.Float32BufferAttribute(parts.flatMap(p => [...p.attributes[name].array]), 3));
-  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff }), m = new THREE.Matrix4(), cells = new Map();
-  for (const t of TREE) { const k = (t[0] / TILE | 0) + (t[1] / TILE | 0) * 100; (cells.get(k) ?? cells.set(k, []).get(k)).push(t); }
+  const plane = turn => new THREE.PlaneGeometry(1.25, 2.5).translate(0, 1.22, 0).rotateY(turn).toNonIndexed();
+  const parts = [plane(0), plane(Math.PI / 2)], tree = new THREE.BufferGeometry();
+  for (const [name, size] of [['position', 3], ['uv', 2]]) tree.setAttribute(name, new THREE.Float32BufferAttribute(parts.flatMap(p => [...p.attributes[name].array]), size));
+  const mat = new THREE.MeshBasicMaterial({ map: picture('epicea'), alphaTest: 0.35, side: THREE.DoubleSide }), m = new THREE.Matrix4(), cells = new Map();
+  for (const t of TREE) {
+    if (taken_.some(p => Math.hypot(p.x - t[0], p.y - t[1]) < p.room)) continue;   // une clairière autour
+    const k = (t[0] / TILE | 0) + (t[1] / TILE | 0) * 100; (cells.get(k) ?? cells.set(k, []).get(k)).push(t);
+  }
   for (const list of cells.values()) {
     const mesh = new THREE.InstancedMesh(tree, mat, list.length);
     list.forEach(([x, y, s], i) => {
-      m.makeScale(s, s, s).setPosition(x, ground(x, y) - 0.15, y); mesh.setMatrixAt(i, m);
-      mesh.setColorAt(i, tmp.setHSL(0.36 + fine(x * 3, y * 3) * 0.06, 0.42, 0.12 + s * 0.05));
+      const turn = fine(x * 5, y * 5) * TAU;
+      m.makeRotationY(turn).scale(probeScale.set(s, s, s)).setPosition(x, ground(x, y) - 0.15, y); mesh.setMatrixAt(i, m);
+      mesh.setColorAt(i, tmp.setScalar(0.38 + fine(x * 3, y * 3) * 0.28));
     });
     mesh.computeBoundingSphere(); scene.add(mesh);
   }
@@ -471,21 +523,13 @@ if (WATER >= 0) {
   water.position.set(N / 2, WATER + 0.15, N / 2); scene.add(water);
 }
 
-// quelques cumulus, peints une fois puis semés dans le ciel
+// quelques cumulus semés dans le ciel
 {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
-  const g = c.getContext('2d'), rand = rng(17);
-  for (let i = 0; i < 40; i++) {
-    const x = 45 + rand() * 166, y = 62 + rand() * 30 - (1 - Math.abs(x - 128) / 100) * 22, rad = 14 + rand() * 24;
-    const q = g.createRadialGradient(x, y, 0, x, y, rad); q.addColorStop(0, '#ffffffb0'); q.addColorStop(1, '#ffffff00');
-    g.fillStyle = q; g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
-  }
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.SpriteMaterial({ map: tex, depthWrite: false });
+  const rand = rng(17), mat = new THREE.SpriteMaterial({ map: picture('nuage'), depthWrite: false, opacity: 0.92 });
   for (let i = 0; i < 38; i++) {
     const cloud = new THREE.Sprite(mat), w = 45 + rand() * 60;
     cloud.position.set(rand() * (N + 300) - 150, 95 + rand() * 60, rand() * (N + 300) - 150);
-    cloud.scale.set(w, w * 0.45, 1); scene.add(cloud);
+    cloud.scale.set(w, w * 0.46, 1); scene.add(cloud);
   }
 }
 
@@ -515,15 +559,25 @@ const eagle = new THREE.Group(), body = new THREE.Group(), wings = [];
   body.add(blob(0x4f321d, 0.48, 0.4, 1.05, 0, 0), blob(0xc9923f, 0.3, 0.28, 0.42, 0.14, -1.02));
   const beak = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.34, 6).rotateX(-Math.PI / 2), mat(0xf2b71f)); beak.position.set(0, 0.1, -1.52);
   body.add(beak, flat(0x2a190e, [[-0.25, -0.8], [0.25, -0.8], [0.75, -1.85], [0, -2.05], [-0.75, -1.85]]));
+  const wingMat = new THREE.MeshBasicMaterial({ map: picture('aile'), color: 0xdddddd, alphaTest: 0.5, side: THREE.DoubleSide });
   for (const side of [1, -1]) {
     const inner = new THREE.Group(), outer = new THREE.Group();
-    const s = pts => pts.map(([x, z]) => [x * side, z]);
     inner.position.set(0.3 * side, 0.08, 0); outer.position.set(1.6 * side, 0, 0);
-    inner.add(flat(0x4a2f1b, s([[0, 0.65], [1.6, 0.75], [1.65, -0.6], [0, -0.7]])), flat(0x8a5a2e, s([[0, 0.55], [1.55, 0.66], [1, 0.05], [0, -0.05]]), 0.02));
-    outer.add(flat(0x3a2415, s([[-0.05, 0.75], [1.2, 0.55], [1.2, -0.25], [-0.05, -0.6]])));
-    for (let i = 0; i < 5; i++)                                   // les « doigts » du bout de l'aile
-      outer.add(flat(i % 2 ? 0x2a190e : 0x1f120a, s([[0.85, 0.55 - i * 0.22], [2.15 - i * 0.14, 0.35 - i * 0.34], [2.1 - i * 0.14, 0.2 - i * 0.34], [0.8, 0.35 - i * 0.22]]), 0.01 * i));
-    inner.add(outer); inner.scale.z = 1.4; body.add(inner); wings.push({ inner, outer, side });
+    // un morceau du dessin, de l'abscisse a (depuis l'épaule) à b ; l'image est une aile gauche, miroir à droite
+    const piece = (a, b) => {
+      const span = 3.9, chord = span * 354 / 768, geo = new THREE.PlaneGeometry(b - a, chord).rotateX(-Math.PI / 2);
+      const p = geo.attributes.position, uv = geo.attributes.uv;
+      for (let i = 0; i < p.count; i++) {
+        const along = a + (b - a) * (1 - uv.getX(i));
+        uv.setX(i, 1 - along / span); p.setX(i, along * side);
+      }
+      return new THREE.Mesh(geo, wingMat);
+    };
+    inner.add(piece(0, 1.64)); outer.add(piece(0, 2.3));
+    for (let i = 0; i < outer.children[0].geometry.attributes.uv.count; i++) {
+      const uv = outer.children[0].geometry.attributes.uv; uv.setX(i, uv.getX(i) - 1.6 / 3.9);
+    }
+    inner.add(outer); body.add(inner); wings.push({ inner, outer, side });
   }
 }
 eagle.add(body); eagle.rotation.order = 'YXZ'; scene.add(eagle);
@@ -535,18 +589,19 @@ function puff(rgb) {
   q.addColorStop(0, `rgba(${rgb},0.9)`); q.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = q; x.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const smokeTex = puff('70,66,64'), glowTex = puff('255,140,30');
+const smokeTex = picture('fumee'), flameTex = picture('flammes'), glowTex = puff('255,140,30');
 const blazes = FIRES.map((f, i) => {
   const group = new THREE.Group(), flames = [], smoke = [];
   group.position.set(f.x, f.z, f.y);
-  for (let j = 0; j < 7; j++) {
-    const a = j / 7 * TAU, d = j ? 2.4 : 0, h = j ? 3 + (j % 3) : 6;
-    const flame = new THREE.Mesh(new THREE.ConeGeometry(j ? 1 : 1.6, h, 6).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ color: j % 2 ? 0xffb020 : 0xff5a10, transparent: true, opacity: 0.9 }));
+  for (let j = 0; j < 5; j++) {
+    const a = j / 4 * TAU, d = j ? 2.6 : 0, h = j ? 4.5 + (j % 2) : 8;
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, alphaTest: 0.05, depthWrite: false, fog: false }));
+    flame.center.set(0.5, 0.05); flame.userData.h = h;
     flame.position.set(Math.cos(a) * d, ground(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d) - f.z, Math.sin(a) * d); flames.push(flame); group.add(flame);
   }
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, depthWrite: false, fog: false })); glow.position.y = 3; glow.scale.set(13, 13, 1); group.add(glow);
   for (let j = 0; j < 9; j++) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, depthWrite: false, fog: false, transparent: true })); smoke.push(s); group.add(s);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: 0x6a6360, depthWrite: false, fog: false, transparent: true })); smoke.push(s); group.add(s);
   }
   scene.add(group); return { group, flames, smoke, seed: i };
 });
@@ -578,13 +633,17 @@ const drops = Array.from({ length: 70 }, (_, i) => { const r = rng(i * 13 + 7); 
 const spray = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(drops.length * 3), 3)),
   new THREE.PointsMaterial({ color: 0x8fdcff, size: 0.9, transparent: true, depthWrite: false }));
 spray.frustumCulled = false; scene.add(spray);
+const burst = new THREE.Sprite(new THREE.SpriteMaterial({ map: picture('splash'), depthWrite: false })); burst.center.set(0.5, 0.08); scene.add(burst);
 const aim = new THREE.Mesh(new THREE.RingGeometry(3.2, 4, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthTest: false }));
 scene.add(aim);
 function drawFire() {
   const on = mode === 'fire';
   blazes.forEach(({ group, flames, smoke, seed }) => {
     group.visible = on && FIRES[seed].lit;
-    flames.forEach((f, j) => f.scale.y = 0.8 + Math.sin(clock * 9 + j * 2 + seed) * 0.25);
+    flames.forEach((f, j) => {
+      const h = f.userData.h * (0.9 + Math.sin(clock * 9 + j * 2 + seed) * 0.16);
+      f.scale.set(f.userData.h * (1.05 + Math.sin(clock * 7 + j) * 0.08), h, 1);
+    });
     smoke.forEach((s, j) => {
       const t = (clock * 0.12 + j / smoke.length + seed * 0.07) % 1;
       s.position.set(t * t * 9, 4 + t * 42, Math.sin(j * 5) * t * 5); s.scale.setScalar(3 + t * 12); s.material.opacity = (1 - t) * 0.8;
@@ -604,6 +663,11 @@ function drawFire() {
     const p = spray.geometry.attributes.position, wide = water.down ? 2 + water.age * 14 : 1 + water.age * 4;
     drops.forEach(([a, b, c], i) => p.setXYZ(i, water.x + a * wide, water.z + (water.down ? Math.abs(b) * (3 - water.age * 3) : b * wide), water.y + c * wide));
     p.needsUpdate = true; spray.material.opacity = water.down ? 1 - water.age : 0.95;
+  }
+  burst.visible = on && !!water?.down;
+  if (burst.visible) {
+    const w = 7 + water.age * 10;
+    burst.position.set(water.x, ground(water.x, water.y), water.y); burst.scale.set(w, w * 0.8, 1); burst.material.opacity = clamp(1.3 - water.age * 1.6, 0, 1);
   }
   aim.visible = on && full;
   if (aim.visible) {
@@ -706,4 +770,4 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__orol = { FIRES, LAKES, impact, drop, fire: () => ({ full, out }), bird, RINGS, ground, renderer, update, start, state: () => ({ mode, next, taken, missed, hits, time }) };
+window.__orol = { LANDMARKS, FIRES, LAKES, impact, drop, fire: () => ({ full, out }), bird, RINGS, ground, renderer, update, start, state: () => ({ mode, next, taken, missed, hits, time }) };

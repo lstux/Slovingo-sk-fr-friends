@@ -29,3 +29,15 @@ a{color:#9cf;font-size:13px}
 #drop{position:fixed;left:calc(max(8px,env(safe-area-inset-left)) + 64px);bottom:18px;width:76px;height:76px;border-radius:50%;background:#1273c4cc;border:2px solid #fff9;font-size:26px;line-height:1.1;padding:0;touch-action:none}
 #drop span{display:block;font-size:11px;font-weight:700}
 @media (max-width:640px){#drop{bottom:78px}}
+#medal{display:block;height:min(16vh,96px);margin:4px auto}
+/* écran d'accueil : la grande illustration, les boutons en bas */
+#menu.home{position:fixed;inset:0;width:auto;max-width:none;max-height:none;transform:none;border-radius:0;overflow:auto;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+  background:var(--art) center/cover no-repeat,#2a86e8}
+#menu.home h1{position:absolute;top:10px;left:0;right:0;margin:0;text-shadow:0 2px 8px #0009}
+#menu.home .sub{display:none}
+#menu.home .row{margin:5px 0}
+#menu.home .help{display:none}
+#menu.home #credit,#menu.home>a{font-size:11px;margin:1px 0;text-shadow:0 1px 3px #000;color:#fff}
+#menu.home #credit:not([hidden]){display:block}
+#menu.home button{box-shadow:0 2px 10px #0006}
+@media (orientation:portrait){#menu.home{background:var(--art) 48% 22%/175% auto no-repeat,linear-gradient(#2a86e8 45%,#1f5a45 60%,#14352c)}}

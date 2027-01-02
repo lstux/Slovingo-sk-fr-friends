@@ -13,3 +13,7 @@ Idées suivantes : mode Combat (drones venus de l'est), niveau 2 au Slovenský r
 ## Mode Pompier
 
 Six feux dans la forêt. On remplit le seau en rasant un lac (repéré par une goutte bleue), puis on largue sur un feu avec 💧 ou Espace : le viseur au sol passe au vert quand l'eau l'atteindra. Un seau = un largage. Score au chrono, +3 s par choc.
+
+## Dessins
+
+Les images de `img/` viennent de prompts ChatGPT (fonds magenta ou noir détourés). Les textures `roche` et `prairie` sont répétées en miroir.
