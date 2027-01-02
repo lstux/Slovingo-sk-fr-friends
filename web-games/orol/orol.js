@@ -109,15 +109,15 @@ const RINGS = Array.from({ length: 12 }, (_, i) => {
 
 /* ---------- radio : la hase et le renard ---------- */
 const SAY = {
-  start: [['andrea-content', 'Letíme! Drž sa!', "On vole ! Accroche-toi !"], ['gab-content', 'Ja sa držím. Veľmi!', "Je m'accroche. Très fort !"]],
-  ring: [['andrea-bravo', 'Super!', 'Super !'], ['andrea-content', 'Výborne!', 'Excellent !'], ['gab-bravo', 'Presne do stredu!', 'En plein milieu !'], ['andrea-content', 'Ďalší krúžok je pred nami.', "L'anneau suivant est devant nous."]],
-  miss: [['andrea-think', 'Minul si krúžok.', "Tu as raté l'anneau."], ['gab-content', 'Ten krúžok sa pohol!', "Cet anneau a bougé !"]],
-  hit: [['gab-content', 'Au! Skala!', 'Aïe ! Un rocher !'], ['andrea-think', 'Vyššie! Vyššie!', 'Plus haut ! Plus haut !']],
-  left: [['andrea-think', 'Doľava!', 'À gauche !']],
-  right: [['andrea-think', 'Doprava!', 'À droite !']],
-  idle: [['gab-content', 'Kedy bude obed?', 'On mange quand ?'], ['andrea-content', 'Aký krásny výhľad!', 'Quelle belle vue !'], ['gab-content', 'Nepozerám sa dole!', 'Je ne regarde pas en bas !'], ['andrea-think', 'Orly nejedia zajace, však?', "Les aigles ne mangent pas les lièvres, hein ?"]],
-  low: [['andrea-bravo', 'Letíš veľmi nízko!', 'Tu voles très bas !']],
-  end: [['andrea-bravo', 'Sme v cieli!', "On est à l'arrivée !"]],
+  start: [['zajacica-content', 'Letíme! Drž sa!', "On vole ! Accroche-toi !"], ['lisiak-content', 'Ja sa držím. Veľmi!', "Je m'accroche. Très fort !"]],
+  ring: [['zajacica-bravo', 'Super!', 'Super !'], ['zajacica-content', 'Výborne!', 'Excellent !'], ['lisiak-bravo', 'Presne do stredu!', 'En plein milieu !'], ['zajacica-content', 'Ďalší krúžok je pred nami.', "L'anneau suivant est devant nous."]],
+  miss: [['zajacica-think', 'Minul si krúžok.', "Tu as raté l'anneau."], ['lisiak-content', 'Ten krúžok sa pohol!', "Cet anneau a bougé !"]],
+  hit: [['lisiak-content', 'Au! Skala!', 'Aïe ! Un rocher !'], ['zajacica-think', 'Vyššie! Vyššie!', 'Plus haut ! Plus haut !']],
+  left: [['zajacica-think', 'Doľava!', 'À gauche !']],
+  right: [['zajacica-think', 'Doprava!', 'À droite !']],
+  idle: [['lisiak-content', 'Kedy bude obed?', 'On mange quand ?'], ['zajacica-content', 'Aký krásny výhľad!', 'Quelle belle vue !'], ['lisiak-content', 'Nepozerám sa dole!', 'Je ne regarde pas en bas !'], ['zajacica-think', 'Orly nejedia zajace, však?', "Les aigles ne mangent pas les lièvres, hein ?"]],
+  low: [['zajacica-bravo', 'Letíš veľmi nízko!', 'Tu voles très bas !']],
+  end: [['zajacica-bravo', 'Sme v cieli!', "On est à l'arrivée !"]],
 };
 let radioT = 0, quiet = 0;
 const turnOf = {};
