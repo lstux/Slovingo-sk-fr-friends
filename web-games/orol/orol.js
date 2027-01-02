@@ -145,15 +145,16 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('orol.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('orol.' + k, JSON.stringify(v)); } catch { /* navigation privée */ } },
 };
-const opt = { aid: store.get('aid', true), inv: store.get('inv', false), tilt: store.get('tilt', false), sim: store.get('sim', true) };
+const opt = { aid: store.get('aid', true), inv: store.get('inv', true), invTilt: store.get('invTilt', false), tilt: store.get('tilt', false), sim: store.get('sim', true) };
 function labels() {
   $('optSim').textContent = opt.sim ? '✈️ Pilotage : voltige' : '🕊️ Pilotage : facile';
   $('optAid').textContent = 'Aide : ' + (opt.aid ? 'oui' : 'non');
-  $('optInv').textContent = (opt.tilt ? 'Pencher vers soi : ' : 'Doigt en haut : ') + (opt.inv ? 'descendre' : 'monter');
+  $('optInv').textContent = (opt.tilt ? 'Pencher vers soi : ' : 'Doigt en haut : ') + ((opt.tilt ? opt.invTilt : opt.inv) ? 'descendre' : 'monter');
   $('optTilt').textContent = opt.tilt ? '📱 Inclinaison' : '👆 Aux doigts';
 }
-for (const [id, k] of [['optSim', 'sim'], ['optAid', 'aid'], ['optInv', 'inv']])
+for (const [id, k] of [['optSim', 'sim'], ['optAid', 'aid']])
   $(id).onclick = () => { opt[k] = !opt[k]; store.set(k, opt[k]); labels(); };
+$('optInv').onclick = () => { const k = opt.tilt ? 'invTilt' : 'inv'; opt[k] = !opt[k]; store.set(k, opt[k]); labels(); };
 labels();
 
 /* ---------- gaz et inclinaison ---------- */
@@ -193,7 +194,7 @@ async function tiltOn() {   // à appeler depuis un appui : l'iPhone demande la 
 function tiltInput() {
   if (!opt.tilt || !tilt.zero) return [0, 0];
   const dead = (d, full) => Math.sign(d) * clamp((Math.abs(d) - 2.5) / (full - 2.5), 0, 1);
-  return [dead(tilt.roll - tilt.zero[0], 25), dead(tilt.pitch - tilt.zero[1], 18) * (opt.inv ? -1 : 1)];
+  return [dead(tilt.roll - tilt.zero[0], 25), dead(tilt.pitch - tilt.zero[1], 18) * (opt.invTilt ? -1 : 1)];
 }
 $('centerBtn').onclick = recentre;
 $('optTilt').onclick = () => { opt.tilt = !opt.tilt; store.set('tilt', opt.tilt); labels(); $('result').hidden = true; if (opt.tilt) tiltOn(); else tiltOff(); };
