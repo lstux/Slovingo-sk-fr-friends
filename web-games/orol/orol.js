@@ -550,9 +550,22 @@ const blazes = FIRES.map((f, i) => {
   }
   scene.add(group); return { group, flames, smoke, seed: i };
 });
+// au-dessus de chaque lac, une goutte qui flotte ; sur l'eau, des ronds
+const dropTex = (() => {
+  const c = document.createElement('canvas'); c.width = 96; c.height = 128;
+  const g = c.getContext('2d');
+  g.beginPath(); g.moveTo(48, 8); g.bezierCurveTo(62, 38, 88, 58, 88, 82); g.arc(48, 82, 40, 0, Math.PI); g.bezierCurveTo(8, 58, 34, 38, 48, 8); g.closePath();
+  g.fillStyle = '#2bb3f3'; g.fill(); g.lineWidth = 7; g.strokeStyle = '#fff'; g.stroke();
+  g.beginPath(); g.ellipse(30, 84, 7, 15, 0.35, 0, TAU); g.fillStyle = '#fffc'; g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
 const beacons = LAKES.map(l => {
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 60, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x35c8ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false, fog: false }));
-  m.position.set(l.x, l.z + 38, l.y); scene.add(m); return m;
+  const group = new THREE.Group(), mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: dropTex, fog: false }));
+  const ripples = [0, 0.5].map(() => {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe8f8ff, transparent: true, depthWrite: false }));
+    m.position.y = 0.3; group.add(m); return m;
+  });
+  group.position.set(l.x, l.z, l.y); group.add(mark); scene.add(group); return { group, mark, ripples, size: l.r - 7 };
 });
 const bucket = new THREE.Group(), bucketWater = new THREE.Mesh(new THREE.CircleGeometry(0.4, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x35c8ff }));
 {
@@ -577,7 +590,14 @@ function drawFire() {
       s.position.set(t * t * 9, 4 + t * 42, Math.sin(j * 5) * t * 5); s.scale.setScalar(3 + t * 12); s.material.opacity = (1 - t) * 0.8;
     });
   });
-  beacons.forEach(b => { b.visible = on && !full; });
+  beacons.forEach(({ group, mark, ripples, size }, i) => {
+    group.visible = on && !full;
+    if (!group.visible) return;
+    // plus grosse de loin, pour rester repérable
+    const h = clamp(Math.hypot(group.position.x - bird.x, group.position.z - bird.y) / 16, 3, 11);
+    mark.scale.set(h * 0.75, h, 1); mark.position.y = 6 + h / 2 + Math.sin(clock * 2.5 + i) * 0.8;
+    ripples.forEach((m, j) => { const t = (clock * 0.6 + j * 0.5) % 1; m.scale.setScalar(size * (0.3 + t * 0.8)); m.material.opacity = 0.8 * (1 - t); });
+  });
   bucket.visible = on; bucketWater.visible = full;
   spray.visible = on && !!water;
   if (spray.visible) {
